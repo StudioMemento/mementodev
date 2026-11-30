@@ -1,25 +1,14 @@
 {
-  "name": "memento-hub",
-  "version": "24.0.0",
+  "name": "memento-navigation",
+  "version": "30.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "vite build && node scripts/routes.mjs",
-    "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test tests/*.test.mjs",
-    "test:apps": "node scripts/test-apps.mjs",
-    "test:all": "npm test && npm run test:apps"
-  },
-  "dependencies": {
-    "delaunator": "5.1.0",
-    "parse5": "^7.3.0",
-    "three": "0.187.0"
-  },
-  "devDependencies": {
-    "vite": "8.3.6"
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/serve.mjs --dev",
+    "preview": "node scripts/serve.mjs"
   },
   "engines": {
-    "node": "^22.12.0"
+    "node": "22.x || 24.x"
   }
 }
