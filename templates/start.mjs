@@ -1,12 +1,18 @@
 const escape = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const icon = name => `<span class="icon ${name}" aria-hidden="true"></span>`;
-const art = (name,cls='',size=800) => `<img class="${cls}" src="assets/images/${name}.webp" width="${size}" height="${size===1536?1024:size}" alt="" loading="lazy" decoding="async">`;
+function art(name, cls='', question='') {
+  const landscape = name.startsWith('email-') || !!question;
+  const width = landscape ? 1536 : 1254;
+  const sizes = question ? '(max-width:767px) 80vw, 36vw' : name.startsWith('email-') ? '(max-width:767px) 80vw, 30vw' : '(max-width:767px) 39vw, 18vw';
+  const path = 'assets/matrix/'+name;
+  return `<img class="${cls}" ${question ? 'data-question="'+escape(question)+'"' : ''} src="${path}.webp" srcset="${path}-640.webp 640w, ${path}.webp ${width}w" sizes="${sizes}" width="${width}" height="${landscape ? 1024 : 1254}" alt="" loading="lazy" decoding="async">`;
+}
 const shade = '<span class="card-legibility" aria-hidden="true"></span>';
 const external = ' target="_blank" rel="noopener noreferrer"';
 export function startPage(data) {
   function email(id, address) {
     return `<a id="mm-email-${id}" class="email-card cut-frame mm-tab" href="mailto:${escape(address)}" aria-label="Scrivi a ${escape(address)}">
-      ${art('email-'+id,'email-photo',1536)}${shade}${icon('chevron-down card-chevron')}
+      ${art('email-'+id,'email-photo')}${shade}${icon('chevron-down card-chevron')}
       <span class="contact-copy">${icon('mail')}<span class="email-address contact-title mm-type">${escape(address)}</span></span></a>`;
   }
   const channels = [
@@ -34,7 +40,7 @@ export function startPage(data) {
       <div class="location-card location-hours-card cut-frame mm-tab">${art('location-hours','location-photo')}${shade}${icon('clock')}<dl class="hours"><div><dt>Lunedì — Venerdì</dt><dd><time datetime="14:00">14:00</time><span>—</span><time datetime="18:00">18:00</time></dd></div></dl></div></div>
     </section>
     <section class="faq-section content-width" id="faq" aria-labelledby="faq-title"><div class="faq-panel cut-frame mm-tab">
-      <div class="faq-visual" aria-hidden="true">${data.questions.map((q,i)=>`<img class="faq-photo${i===0?' is-active':''}" data-question="${q.id}" src="assets/images/${q.image}.webp" loading="lazy" decoding="async" alt="">`).join('')}</div>
+      <div class="faq-visual" aria-hidden="true">${data.questions.map((q,i)=>art(q.image,'faq-photo'+(i===0?' is-active':''),q.id)).join('')}</div>
       <h2 class="faq-title mm-type" id="faq-title"><span>Frequently Asked</span> <span>Questions</span></h2>
       <div class="faq-list">${data.questions.map(q=>`<details class="faq-item" name="faq" id="faq-${q.id}"><summary>${escape(q.q)}<span class="faq-toggle" aria-hidden="true">${icon('plus')}${icon('minus')}</span></summary><div class="faq-answer"><p>${escape(q.a)}</p></div></details>`).join('')}</div></div></section>
     <section class="legal-section content-width" aria-labelledby="legal-title"><div class="legal-card cut-frame mm-tab"><h2 class="board-title mm-type" id="legal-title">Privacy &amp; legal</h2>

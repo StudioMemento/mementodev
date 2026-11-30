@@ -53,20 +53,6 @@
       "heading": "LET’S WORK TOGETHER"
     }
   ],
-  "studio": {
-    "url": "https://mementostudio.vercel.app/",
-    "galleryProject": "studio",
-    "models": [
-      {
-        "label": "Desktop",
-        "file": "studio-v4-desktop.glb"
-      },
-      {
-        "label": "Mobile",
-        "file": "studio-v4-mobile.glb"
-      }
-    ]
-  },
   "domains": {
     "web": "Web",
     "3d": "3D",

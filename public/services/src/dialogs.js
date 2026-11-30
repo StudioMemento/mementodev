@@ -1,309 +1,192 @@
 import { catalogue } from './content.js';
 import { detail as renderDetail } from './render.js';
-import { Carousel, bindDots } from './carousel.js';
 
-class DetailDeck {
-  constructor(element, onRender) {
-    this.controller = new AbortController();
-    const status = element.querySelector('.service-deck-status');
-    this.scenes = [...element.querySelectorAll('.service-scene')];
-    this.carousel = new Carousel(element.querySelector('.popup-carousel'), {
-      interactiveContents: true,
-      onRender,
-      onSettle: (index) => {
-        update(index);
-        status.textContent = this.scenes[index].getAttribute('aria-label');
-        const focused = document.activeElement?.closest('.service-scene');
-        if (focused && focused !== this.scenes[index])
-          this.scenes[index].focus({ preventScroll: true });
-      },
-    });
-    const update = bindDots(element.querySelector('.service-deck-controls'), this.carousel, {
-      attribute: 'scene-dot',
-      signal: this.controller.signal,
-    });
-    status.textContent = this.scenes[0].getAttribute('aria-label');
-  }
-  show(index) {
-    this.carousel.select(index);
-  }
-  destroy() {
-    this.controller.abort();
-    this.carousel.destroy();
-  }
-}
+export function createDialogs(bundleCarousel) {
+  const $ = selector => document.querySelector(selector);
+  const detail = $('#service-detail'), stack = detail.querySelector('.detail-stack');
+  const closeButton = detail.querySelector('[data-close-detail]'), lead = $('#lead-dialog');
+  const root = document.documentElement, pageTitle = document.title;
+  const byId = new Map([...catalogue.services,...catalogue.bundles].map(item=>[item.id,item]));
+  const aliases = {stampa:'design',grafica:'design',fotografia:'visual',rd:'design'};
+  const categories = new Set(catalogue.categories.map(section=>section.id));
+  let renderedHash = null, leadContext = '', draft = '', dismissDirect = false, dismissing = false;
+  const state = () => history.state?.mementoServices || {};
+  const save = data => history.replaceState({...history.state,mementoServices:data},'');
+  const hashOf = item => '#'+(item.kind==='bundle' ? 'bundle/' : 'servizio/')+item.id;
+  const goY = y => window.scrollTo({top:y,behavior:'instant'});
 
-// hooks.onDetail(dialog): a detail was rendered and shown; hooks.onRender: every frame of its carousel.
-export function createDialogs(bundleCarousel, hooks = {}) {
-  const $ = (selector) => document.querySelector(selector);
-  const detail = $('#detail-dialog'),
-    lead = $('#lead-dialog');
-  const byId = new Map(
-    [...catalogue.services, ...catalogue.bundles].map((item) => [item.id, item]),
-  );
-  const sections = catalogue.categories,
-    bundles = catalogue.bundles;
-  let serviceDeck = null,
-    currentDetail = null,
-    parentBundle = null;
-  let returnScroll = 0,
-    returnHash = '#inizio',
-    focusReturn = null,
-    leadContext = '',
-    draft = '';
-  const pageRoot = document.documentElement;
-  const catalogueShell = $('#catalogue-shell');
-  let lockedScroll = null,
-    lockedX = 0,
-    shellHeight = '',
-    viewportFrame = 0;
-  function syncVisualViewport() {
-    viewportFrame = 0;
-    const view = window.visualViewport;
-    if (lockedScroll === null) return;
-    // Browser pinch zoom owns its viewport; only follow keyboard/toolbar resizing at 1×.
-    if (view && Math.abs(view.scale - 1) > 0.01) return;
-    // Embedded pages use their own layout viewport. During an iframe resize,
-    // visualViewport can report the previous height until a later paint.
-    const embedded = window !== window.top;
-    const height = Math.round(embedded || !view ? window.innerHeight : view.height);
-    const top = Math.round(embedded || !view ? 0 : view.offsetTop);
-    [detail, lead].forEach((dialog) => {
-      for (const [name, value] of [
-        ['--dialog-height', height + 'px'],
-        ['--dialog-top', top + 'px'],
-      ]) {
-        if (dialog.style.getPropertyValue(name) !== value) dialog.style.setProperty(name, value);
+  function focusSelector(el) {
+    if(!el || el===document.body)return null;
+    if(el.id)return '#'+CSS.escape(el.id);
+    for(const key of ['component','service','item','medium','dot']) {
+      if(el.dataset[key]===undefined)continue;
+      const scope=key==='dot' ? el.closest('[id]') : null;
+      return (scope ? '#'+CSS.escape(scope.id)+' ' : '')+'[data-'+key+'="'+CSS.escape(el.dataset[key])+'"]';
+    }
+    return null;
+  }
+  function remember(el=document.activeElement) {
+    if(renderedHash!==location.hash || lead.open) return;
+    save({...state(),y:detail.open ? detail.scrollTop : scrollY,focus:focusSelector(el),
+      medium:$('.catalogue-filters').dataset.selected});
+  }
+  function selectMedium(medium) {
+    if(medium && $('.catalogue-filters').dataset.selected!==medium)
+      document.querySelector('[data-medium="'+CSS.escape(medium)+'"]')?.click();
+  }
+  function restoreFocus(selector, fallback) {
+    const target=selector && document.querySelector(selector);
+    (target || fallback)?.focus({preventScroll:true});
+  }
+  function enter(hash,trigger,extra={}) {
+    if(location.hash===hash)return;
+    remember(trigger);
+    const from=state(), nested=detail.open;
+    const entry={back:location.hash,internal:true,depth:nested?(from.depth||0)+1:1,
+      direct:nested && (from.direct || !from.internal),underY:scrollY,medium:$('.catalogue-filters').dataset.selected,...extra};
+    history.pushState({mementoServices:entry},'',hash);route();
+  }
+  function placeUnderlay(item) {
+    if(item.kind==='bundle') {
+      bundleCarousel.select(catalogue.bundles.indexOf(item));bundleCarousel.finish();
+      $('#bundles').scrollIntoView({behavior:'instant'});return $('#bundle-boards [data-item="'+item.id+'"]');
+    }
+    selectMedium(item.medium);
+    const tile=document.querySelector('[data-service="'+item.id+'"]');
+    tile?.scrollIntoView({block:'center',behavior:'instant'});
+    return tile;
+  }
+  function replaceWithCatalogue() {
+    const from=state(),origin=from.origin || '#catalogo';
+    history.replaceState({mementoServices:{y:scrollY,focus:from.originFocus,medium:$('.catalogue-filters').dataset.selected}},'',origin);
+    route();
+  }
+  function dismissDetail() {
+    if(dismissing || !detail.open)return;
+    const from=state();
+    if(!from.depth){replaceWithCatalogue();return;}
+    dismissing=true;dismissDirect=!!from.direct;
+    history.go(-from.depth);
+  }
+  function showDetail(item) {
+    const from=state();
+    if(!detail.open) {
+      if(Number.isFinite(from.underY)) {selectMedium(from.medium);goY(from.underY);}
+      else {
+        const tile=placeUnderlay(item);
+        save({...from,underY:scrollY,medium:$('.catalogue-filters').dataset.selected,originFocus:focusSelector(tile),
+          origin:item.kind==='bundle'?'#percorso-'+item.id:'#catalogo'});
       }
-    });
-  }
-  const scheduleViewport = () => {
-    if (lockedScroll !== null && !viewportFrame)
-      viewportFrame = requestAnimationFrame(syncVisualViewport);
-  };
-  window.addEventListener('resize', scheduleViewport, { passive: true });
-  window.visualViewport?.addEventListener('resize', scheduleViewport, { passive: true });
-  window.visualViewport?.addEventListener('scroll', scheduleViewport, { passive: true });
-  function lockBody(open = detail.open || lead.open, announce = true) {
-    if (open && lockedScroll === null) {
-      lockedScroll = window.scrollY;
-      lockedX = window.scrollX;
-      shellHeight = catalogueShell.style.height;
-      // Preserve document height and scroll position. Only the viewport-sized
-      // catalogue surface is frozen; body and the native top layer never move.
-      catalogueShell.style.height = catalogueShell.getBoundingClientRect().height + 'px';
-      pageRoot.style.setProperty('--catalogue-scroll-y', -lockedScroll + 'px');
-      pageRoot.dataset.overlayOpen = 'true';
-    } else if (!open && lockedScroll !== null) {
-      const y = lockedScroll;
-      lockedScroll = null;
-      cancelAnimationFrame(viewportFrame);
-      viewportFrame = 0;
-      pageRoot.dataset.overlayOpen = 'false';
-      pageRoot.style.removeProperty('--catalogue-scroll-y');
-      catalogueShell.style.height = shellHeight;
-      window.scrollTo({ left: lockedX, top: y, behavior: 'instant' });
-      [detail, lead].forEach((dialog) => {
-        dialog.style.removeProperty('--dialog-height');
-        dialog.style.removeProperty('--dialog-top');
-      });
     }
-    syncVisualViewport();
-    if (announce) document.dispatchEvent(new Event('memento:overlay-change'));
+    stack.innerHTML=renderDetail(item);
+    detail.setAttribute('aria-label','Dettaglio '+item.title);
+    document.title=item.title+' — Memento Design Studio';
+    root.setAttribute('data-service-detail','');
+    if(!detail.open) detail.showModal();
+    detail.scrollTop=Number.isFinite(from.y)?from.y:0;
+    restoreFocus(from.focus && detail.querySelector(from.focus) ? from.focus : null,closeButton);
   }
-  function setHash(hash) {
-    history.replaceState(null, '', hash);
-  }
-  function restoreFocus() {
-    if (focusReturn?.isConnected) focusReturn.focus({ preventScroll: true });
-  }
-  function rememberOrigin() {
-    if (!detail.open && !lead.open) {
-      focusReturn = document.activeElement;
-      returnScroll = window.scrollY;
-      const [prefix, id] = location.hash.slice(1).split('/');
-      const legacySection =
-        { stampa: 'design', grafica: 'design', fotografia: 'visual', rd: 'design' }[prefix] ||
-        prefix;
-      returnHash = /^#(servizio|bundle|levelup)(\/|$)/.test(location.hash)
-        ? '#inizio'
-        : byId.has(id) || id === 'levelup'
-          ? '#' + legacySection
-          : location.hash || '#inizio';
-    }
-  }
-  function openDetail(item, { fromBundle = null } = {}) {
-    if (!item) return;
-    rememberOrigin();
-    // Lock before showModal() can focus a control or change the viewport.
-    lockBody(true, false);
-    if (lead.open) lead.close();
-    serviceDeck?.destroy();
-    serviceDeck = null;
-    currentDetail = item;
-    parentBundle = fromBundle;
-    detail.dataset.kind = item.kind;
-    detail.classList.add('has-item-master');
-    $('#detail-content').innerHTML = renderDetail(item, parentBundle);
-    if (!detail.open) detail.showModal();
-    lockBody();
-    detail.scrollTop = 0;
-    setHash(`#${item.kind === 'bundle' ? 'bundle' : 'servizio'}/${item.id}`);
-    serviceDeck = new DetailDeck(detail.querySelector('.service-deck'), hooks.onRender);
-    hooks.onDetail?.(detail);
-    $('#detail-title').focus({ preventScroll: true });
-  }
-  function closeDetail(restore = true, updateRoute = true) {
-    serviceDeck?.destroy();
-    serviceDeck = null;
+  function hideDetail() {
+    if(!detail.open)return;
     detail.close();
-    currentDetail = null;
-    parentBundle = null;
-    lockBody();
-    if (updateRoute) setHash(returnHash);
-    if (restore) {
-      if (Math.abs(window.scrollY - returnScroll) > 1)
-        window.scrollTo({ top: returnScroll, behavior: 'instant' });
-      restoreFocus();
-    }
+    root.removeAttribute('data-service-detail');
+    stack.replaceChildren();
+    document.title=pageTitle;
   }
-  function openLead(context = '') {
-    rememberOrigin();
-    lockBody(true, false);
-    if (detail.open) {
-      serviceDeck?.destroy();
-      serviceDeck = null;
-      detail.close();
-      currentDetail = null;
-      parentBundle = null;
-    }
-    leadContext = context;
-    $('#lead-context').hidden = !context;
-    $('#lead-context').textContent = context ? `Ti interessa: ${context}` : '';
-    $('#lead-form').hidden = false;
-    $('#lead-result').hidden = true;
-    if (!lead.open) lead.showModal();
-    lockBody();
-    lead.scrollTop = 0;
-    setHash('#levelup');
-    $('#lead-goal').focus({ preventScroll: true });
+  function showCatalogue(prefix) {
+    hideDetail();
+    const entry=state();
+    selectMedium(entry.medium);
+    if(Number.isFinite(entry.y))goY(entry.y);
+    else if(prefix.startsWith('percorso-')) {
+      const index=catalogue.bundles.findIndex(item=>prefix==='percorso-'+item.id);
+      if(index>=0){bundleCarousel.select(index);bundleCarousel.finish();$('#bundles').scrollIntoView({behavior:'instant'});}
+    } else document.getElementById(aliases[prefix] || prefix)?.scrollIntoView({behavior:'instant'});
+    if(entry.focus)restoreFocus(entry.focus);
   }
-  function closeLead(updateRoute = true) {
-    lead.close();
-    lockBody();
-    if (updateRoute) setHash(returnHash);
-    restoreFocus();
+  function fitLead() {
+    if(!lead.open)return;
+    const v=window.visualViewport;
+    if(v && Math.abs(v.scale-1)>.01)return;
+    const use=v && window===window.top;
+    lead.style.setProperty('--dialog-height',Math.round(use?v.height:innerHeight)+'px');
+    lead.style.setProperty('--dialog-top',Math.round(use?v.offsetTop:0)+'px');
   }
-  document.addEventListener('click', (event) => {
-    if (event.defaultPrevented) return;
-    const target = event.target.closest(
-      'button, a[data-bundle], a[data-service], a[data-related], a[data-component], a[data-back-bundle], a[data-action]',
-    );
-    if (!target) return;
-    if (target.tagName === 'A') {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-        return;
-      event.preventDefault();
+  function showLead() {
+    hideDetail();
+    leadContext=state().context || '';
+    $('#lead-context').hidden=!leadContext;$('#lead-context').textContent=leadContext?'Ti interessa: '+leadContext:'';
+    $('#lead-form').hidden=false;$('#lead-result').hidden=true;
+    root.dataset.overlayOpen='true';
+    lead.showModal();fitLead();lead.scrollTop=0;$('#lead-goal').focus({preventScroll:true});
+  }
+  function hideLead() {
+    if(!lead.open)return;
+    lead.close();delete root.dataset.overlayOpen;
+    lead.style.removeProperty('--dialog-height');lead.style.removeProperty('--dialog-top');
+  }
+  function closeLead() {
+    if(state().internal)history.back();
+    else replaceWithCatalogue();
+  }
+  function route() {
+    if(renderedHash===location.hash)return;
+    dismissing=false;
+    if(dismissDirect) {dismissDirect=false;replaceWithCatalogue();return;}
+    const [prefix,id]=location.hash.slice(1).split('/'),item=byId.get(id);
+    if(item && (prefix==='servizio'||prefix==='bundle'||categories.has(prefix)||aliases[prefix])) {
+      const hash=hashOf(item);
+      if(hash!==location.hash)history.replaceState(history.state,'',hash);
+      renderedHash=hash;hideLead();showDetail(item);
+    } else {
+      renderedHash=location.hash;
+      if(prefix==='levelup'||id==='levelup') {if(!lead.open)showLead();}
+      else {hideLead();showCatalogue(prefix);}
     }
-    if (target.dataset.bundle) {
-      openDetail(byId.get(target.dataset.bundle));
-      return;
-    }
-    if (target.dataset.service) {
-      openDetail(byId.get(target.dataset.service));
-      return;
-    }
-    if (target.dataset.related) {
-      openDetail(byId.get(target.dataset.related));
-      return;
-    }
-    if (target.dataset.component) {
-      openDetail(byId.get(target.dataset.component), { fromBundle: currentDetail });
-      return;
-    }
-    if (target.dataset.backBundle) {
-      openDetail(byId.get(target.dataset.backBundle));
-      serviceDeck.show(1);
-      return;
-    }
-    const action = target.dataset.action;
-    if (action === 'close-detail') closeDetail();
-    if (action === 'close-lead') closeLead();
-    if (action === 'levelup') openLead();
-    if (action === 'project') openLead(currentDetail ? currentDetail.title : '');
+    document.dispatchEvent(new Event('memento:overlay-change'));
+    document.dispatchEvent(new Event('memento:view-change'));
+  }
+  function open(item,trigger) {
+    if(item)enter(hashOf(item),trigger || document.querySelector('[data-item="'+item.id+'"][data-active="true"]'));
+  }
+  history.scrollRestoration='manual';
+  window.addEventListener('popstate',route);
+  window.addEventListener('hashchange',route);
+  window.addEventListener('pagehide',()=>remember());
+  document.addEventListener('scrollend',event=>{if(event.target===(detail.open?detail:document))remember();},true);
+  window.visualViewport?.addEventListener('resize',fitLead,{passive:true});
+  window.visualViewport?.addEventListener('scroll',fitLead,{passive:true});
+  window.addEventListener('resize',fitLead,{passive:true});
+
+  // Only a deliberate click dismisses the overlay. Native flicks and dragged content can be read freely.
+  let down=null, dragged=false;
+  detail.addEventListener('pointerdown',e=>{if(e.isPrimary){down={id:e.pointerId,x:e.clientX,y:e.clientY};dragged=false;}},{passive:true});
+  detail.addEventListener('pointermove',e=>{if(e.pointerId===down?.id && Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)dragged=true;},{passive:true});
+  detail.addEventListener('pointercancel',()=>{down=null;dragged=true;},{passive:true});
+  detail.addEventListener('click',event=>{
+    if(event.defaultPrevented || event.button!==0)return;
+    if(event.detail && dragged){event.preventDefault();return;}
+    if(event.target.closest('a[href]'))return;
+    if(event.target===detail && event.clientX>=detail.clientWidth)return;
+    event.preventDefault();dismissDetail();
   });
-  detail.addEventListener('cancel', (event) => {
-    event.preventDefault();
-    closeDetail();
+  detail.addEventListener('cancel',event=>{event.preventDefault();dismissDetail();});
+  document.addEventListener('click',event=>{
+    if(event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)return;
+    const el=event.target.closest('[data-component],[data-service],[data-bundle],[data-related],[data-action]');
+    if(!el)return;
+    const item=byId.get(el.dataset.component || el.dataset.service || el.dataset.bundle || el.dataset.related);
+    if(item){event.preventDefault();open(item,el);return;}
+    if(el.dataset.action==='close-lead'){event.preventDefault();closeLead();return;}
+    if(['levelup','project'].includes(el.dataset.action)){event.preventDefault();enter('#levelup',el);}
   });
-  lead.addEventListener('cancel', (event) => {
-    event.preventDefault();
-    closeLead();
+  lead.addEventListener('cancel',event=>{event.preventDefault();closeLead();});
+  lead.addEventListener('click',event=>{
+    if(event.target!==lead)return;
+    const b=lead.getBoundingClientRect();
+    if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)closeLead();
   });
-  // A swipe leaving the card must never turn into a backdrop click.
-  let backdropPress = null;
-  const popupSurface = (target) =>
-    target.closest(
-      '.carousel-card, .service-deck-controls, .service-deck-topline a, .dialog-close',
-    );
-  detail.addEventListener(
-    'pointerdown',
-    (event) => {
-      if (event.isPrimary === false || event.button !== 0) {
-        backdropPress = null;
-        return;
-      }
-      backdropPress = {
-        id: event.pointerId,
-        x: event.clientX,
-        y: event.clientY,
-        outside: !popupSurface(event.target),
-        moved: false,
-      };
-    },
-    true,
-  );
-  const trackBackdropPress = (event) => {
-    if (
-      backdropPress?.id === event.pointerId &&
-      Math.hypot(event.clientX - backdropPress.x, event.clientY - backdropPress.y) > 8
-    )
-      backdropPress.moved = true;
-  };
-  detail.addEventListener('pointermove', trackBackdropPress, true);
-  detail.addEventListener('pointerup', trackBackdropPress, true);
-  detail.addEventListener(
-    'pointercancel',
-    () => {
-      backdropPress = null;
-    },
-    true,
-  );
-  detail.addEventListener('click', (event) => {
-    const press = backdropPress;
-    backdropPress = null;
-    if (
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      popupSurface(event.target)
-    )
-      return;
-    if (press?.outside && !press.moved) closeDetail();
-  });
-  lead.addEventListener('click', (event) => {
-    if (event.target !== lead) return;
-    const rect = lead.getBoundingClientRect();
-    if (
-      event.clientX < rect.left ||
-      event.clientX > rect.right ||
-      event.clientY < rect.top ||
-      event.clientY > rect.bottom
-    )
-      closeLead();
-  });
+
   $('#lead-form').addEventListener('submit', (event) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -342,40 +225,5 @@ export function createDialogs(bundleCarousel, hooks = {}) {
 
     }
   });
-  function route() {
-    const [prefix, id] = location.hash.slice(1).split('/');
-    if (
-      (prefix === 'servizio' ||
-        prefix === 'bundle' ||
-        sections.some((section) => section.id === prefix) ||
-        ['stampa', 'grafica', 'fotografia'].includes(prefix)) &&
-      byId.has(id)
-    ) {
-      openDetail(byId.get(id));
-      return;
-    }
-    if (prefix === 'levelup' || id === 'levelup') {
-      openLead();
-      return;
-    }
-    if (detail.open) closeDetail(false, false);
-    if (lead.open) closeLead(false);
-    const bundleIndex = bundles.findIndex((item) => prefix === 'percorso-' + item.id);
-    if (bundleIndex >= 0) {
-      bundleCarousel.select(bundleIndex);
-      bundleCarousel.finish();
-      $('#bundles').scrollIntoView({ behavior: 'auto', block: 'start' });
-      return;
-    }
-    const alias = { stampa: 'design', grafica: 'design', fotografia: 'visual', rd: 'design' }[
-      prefix
-    ];
-    if (alias) {
-      setHash('#' + alias);
-      $('#' + alias).scrollIntoView({ behavior: 'instant' });
-    }
-  }
-
-  window.addEventListener('hashchange', route);
-  return Object.freeze({ open: openDetail, route });
+  return {open,route};
 }

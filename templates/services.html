@@ -23,7 +23,7 @@
     <link rel="modulepreload" href="src/content.js" />
     <link rel="modulepreload" href="src/media.js" />
     <link rel="modulepreload" href="src/render.js" />
-    <link rel="modulepreload" href="src/carousel.js" />
+    <link rel="modulepreload" href="/js/slider.mjs" />
     <link rel="modulepreload" href="src/dialogs.js" />
     
     <script type="module" src="src/app.js"></script>
@@ -87,48 +87,16 @@
             <div id="catalogue-groups"></div>
           </section>
           <div id="category-sections"></div>
-          <section class="start-section page-width" id="finale" aria-labelledby="start-heading">
-            <a
-              id="start-link"
-              class="start-action mm-tab"
-              href="/start/"
-              target="_top"
-            >
-              <span class="start-art" aria-hidden="true">
-                <img
-                  class="start-sparkle"
-                  src="assets/icons/sparkle-sculpture-v34.webp"
-                  alt=""
-                  aria-hidden="true"
-                  width="1254"
-                  height="1254"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <h2 class="mm-type" id="start-heading">
-                <span>Ready to</span> <span>start<span class="start-question">?</span></span>
-              </h2>
-              <svg class="chevron" viewBox="0 0 48 80" fill="none" aria-hidden="true">
-                <path
-                  d="m12 14 26 26-26 26"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="square"
-                  stroke-linejoin="miter"
-                />
-              </svg>
-            </a>
-          </section>
+          <!--services-cta-->
           <div class="sr-only" id="catalog-status" aria-live="polite" aria-atomic="true"></div>
         </main>
       </div>
     </div>
-    <dialog id="detail-dialog" aria-labelledby="detail-title">
-      <button class="dialog-close" data-action="close-detail" aria-label="Chiudi dettaglio">
-        <img src="assets/icons/x.svg" alt="" />
+    <dialog id="service-detail" aria-label="Dettaglio del servizio">
+      <button class="detail-close" type="button" data-close-detail aria-label="Chiudi dettaglio" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg>
       </button>
-      <div id="detail-content"></div>
+      <div class="detail-stack"></div>
     </dialog>
     <dialog id="lead-dialog" aria-labelledby="lead-title">
       <button class="dialog-close" data-action="close-lead" aria-label="Chiudi LevelUp">

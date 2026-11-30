@@ -163,38 +163,11 @@ export const catalogue = freeze({
           titleUnits: 7.2299,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/modello-3d/03-processo-v28',
-          title: ['Dal prodotto al 3D.'],
-          steps: [
-            {
-              title: 'Riferimenti',
-              copy: 'Raccogliamo misure, foto e finiture.',
-            },
-            {
-              title: 'Modellazione',
-              copy: 'Costruiamo geometria, materiali e dettagli.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Prepariamo i file per gli utilizzi previsti.',
-            },
-          ],
-          titleUnits: 8.1871,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/modello-3d/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo il tuo modello',
           copy: [
             'Vuoi portare il tuo prodotto in digitale?',
             'Parliamone e definiamo il modello che ti serve.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -229,38 +202,11 @@ export const catalogue = freeze({
           titleUnits: 9.1971,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/render-animazione/03-processo-v28',
-          title: ['Dal modello al visual.'],
-          steps: [
-            {
-              title: 'Direzione',
-              copy: 'Definiamo le scene e cosa mettere in risalto.',
-            },
-            {
-              title: 'Produzione',
-              copy: 'Costruiamo luci, materiali e animazioni.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Rifiniamo ed esportiamo immagini e video.',
-            },
-          ],
-          titleUnits: 9.1249,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/render-animazione/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo i tuoi render',
           copy: [
             'Vuoi mostrare meglio il tuo prodotto?',
             'Valutiamo insieme immagini e animazioni.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -295,38 +241,11 @@ export const catalogue = freeze({
           titleUnits: 7.2269,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/realta-aumentata/03-processo-v28',
-          title: ['Dal 3D allo spazio.'],
-          steps: [
-            {
-              title: 'Scenario',
-              copy: 'Definiamo prodotto, misure e dispositivi.',
-            },
-            {
-              title: 'Preparazione',
-              copy: 'Adattiamo il modello all’esperienza AR.',
-            },
-            {
-              title: 'Verifica',
-              copy: 'Proviamo l’accesso e la resa nello spazio.',
-            },
-          ],
-          titleUnits: 8.0657,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/realta-aumentata/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Parliamo della realtà aumentata',
           copy: [
             'Vuoi far vedere come sta il tuo prodotto?',
             'Contattaci per valutare l’esperienza in AR.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -361,38 +280,11 @@ export const catalogue = freeze({
           titleUnits: 10.2749,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/configuratore/03-processo-v28',
-          title: ['Dalle opzioni alla scelta.'],
-          steps: [
-            {
-              title: 'Opzioni',
-              copy: 'Definiamo varianti e regole di combinazione.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Disegniamo prodotto, controlli e navigazione.',
-            },
-            {
-              title: 'Sviluppo',
-              copy: 'Realizziamo e verifichiamo le combinazioni.',
-            },
-          ],
-          titleUnits: 10.3139,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/configuratore/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo le tue varianti',
           copy: [
             'Il tuo prodotto ha più versioni possibili?',
             'Parliamone e valutiamo come farle scegliere.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -427,38 +319,11 @@ export const catalogue = freeze({
           titleUnits: 10.1572,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/showroom/03-processo-v28',
-          title: ['Dai prodotti allo spazio.'],
-          steps: [
-            {
-              title: 'Selezione',
-              copy: 'Definiamo prodotti, contenuti e percorso.',
-            },
-            {
-              title: 'Allestimento',
-              copy: 'Progettiamo lo spazio e gli approfondimenti.',
-            },
-            {
-              title: 'Realizzazione',
-              copy: 'Costruiamo e verifichiamo la navigazione.',
-            },
-          ],
-          titleUnits: 10.123,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/showroom/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo il tuo showroom',
           copy: [
             'Vuoi rendere esplorabile la tua offerta?',
             'Contattaci e valutiamo il tuo showroom.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -493,38 +358,11 @@ export const catalogue = freeze({
           titleUnits: 10.2744,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/esperienza-digitale/03-processo-v28',
-          title: ['Dal racconto al percorso.'],
-          steps: [
-            {
-              title: 'Concept',
-              copy: 'Definiamo messaggio, pubblico e obiettivo.',
-            },
-            {
-              title: 'Progettazione',
-              copy: 'Disegniamo sequenze, movimento e interazioni.',
-            },
-            {
-              title: 'Realizzazione',
-              copy: 'Sviluppiamo e proviamo l’intero percorso.',
-            },
-          ],
-          titleUnits: 10.9635,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/esperienza-digitale/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo la tua esperienza',
           copy: [
             'Vuoi far esplorare il tuo brand in modo nuovo?',
             'Parliamone e definiamo il percorso adatto.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -559,38 +397,11 @@ export const catalogue = freeze({
           titleUnits: 8.9507,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/landing/03-processo-v28',
-          title: ['Dall’offerta al click.'],
-          steps: [
-            {
-              title: 'Obiettivo',
-              copy: 'Definiamo offerta, pubblico e azione.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Ordiniamo messaggio, contenuti e contatto.',
-            },
-            {
-              title: 'Pubblicazione',
-              copy: 'Realizziamo e verifichiamo la pagina.',
-            },
-          ],
-          titleUnits: 8.1986,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/landing/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo la tua landing',
           copy: [
             'Hai un’offerta da presentare online?',
             'Parliamone e definiamo la pagina che serve.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -625,38 +436,11 @@ export const catalogue = freeze({
           titleUnits: 7.2329,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/sito/03-processo-v27',
-          title: ['Dall’idea al sito.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Definiamo obiettivi, pagine e contenuti.',
-            },
-            {
-              title: 'Progettazione',
-              copy: 'Disegniamo la navigazione e lo stile.',
-            },
-            {
-              title: 'Realizzazione',
-              copy: 'Sviluppiamo, verifichiamo e pubblichiamo.',
-            },
-          ],
-          titleUnits: 6.7272,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/sito/04-getting-started-v27',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo il tuo sito',
           copy: [
             'Vuoi creare o rinnovare il tuo sito?',
             'Contattaci: valutiamo insieme il progetto.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -691,38 +475,11 @@ export const catalogue = freeze({
           titleUnits: 9.4047,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/catalogo/03-processo-v28',
-          title: ['Dai prodotti alle schede.'],
-          steps: [
-            {
-              title: 'Contenuti',
-              copy: 'Raccogliamo prodotti, immagini e dettagli.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Organizziamo categorie, filtri e schede.',
-            },
-            {
-              title: 'Sviluppo',
-              copy: 'Realizziamo e verifichiamo il catalogo.',
-            },
-          ],
-          titleUnits: 10.4927,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/catalogo/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo il tuo catalogo',
           copy: [
             'Vuoi presentare meglio la tua offerta?',
             'Parliamone e organizziamo il catalogo.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -757,38 +514,11 @@ export const catalogue = freeze({
           titleUnits: 8.9649,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/ecommerce/03-processo-v28',
-          title: ['Dal prodotto all’ordine.'],
-          steps: [
-            {
-              title: 'Analisi',
-              copy: 'Definiamo prodotti e regole di vendita.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Disegniamo negozio e percorso di acquisto.',
-            },
-            {
-              title: 'Sviluppo',
-              copy: 'Realizziamo e verifichiamo i collegamenti.',
-            },
-          ],
-          titleUnits: 9.827,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/ecommerce/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Parliamo del tuo negozio',
           copy: [
             'Vuoi iniziare o migliorare le vendite online?',
             'Valutiamo insieme negozio e strumenti.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -823,38 +553,11 @@ export const catalogue = freeze({
           titleUnits: 9.3554,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/vetrina/03-processo-v28',
-          title: ['Dall’attività al web.'],
-          steps: [
-            {
-              title: 'Raccolta',
-              copy: 'Definiamo informazioni e immagini utili.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Disegniamo una pagina chiara da mobile.',
-            },
-            {
-              title: 'Messa online',
-              copy: 'Realizziamo e verifichiamo i collegamenti.',
-            },
-          ],
-          titleUnits: 8.06,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/vetrina/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo la tua vetrina',
           copy: [
             'Vuoi farti trovare con informazioni chiare?',
             'Parliamone e costruiamo la tua pagina.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -889,38 +592,11 @@ export const catalogue = freeze({
           titleUnits: 10.12,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/menu-digitale/03-processo-v28',
-          title: ['Dal menù al tavolo.'],
-          steps: [
-            {
-              title: 'Contenuti',
-              copy: 'Ordiniamo piatti, bevande e informazioni.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Disegniamo categorie e schede leggibili.',
-            },
-            {
-              title: 'Messa online',
-              copy: 'Verifichiamo il menù e il suo accesso.',
-            },
-          ],
-          titleUnits: 8.3364,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/menu-digitale/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo il tuo menù',
           copy: [
             'Vuoi rendere il tuo menù più accessibile?',
             'Parliamone e troviamo la struttura adatta.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -955,38 +631,11 @@ export const catalogue = freeze({
           titleUnits: 9.6122,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/video-aziendali/03-processo-v28',
-          title: ['Dal lavoro al racconto.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Scegliamo gli aspetti da raccontare.',
-            },
-            {
-              title: 'Riprese',
-              copy: 'Definiamo le scene e raccogliamo il materiale.',
-            },
-            {
-              title: 'Montaggio',
-              copy: 'Costruiamo il racconto e i formati finali.',
-            },
-          ],
-          titleUnits: 9.7403,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/video-aziendali/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Parliamo del tuo video',
           copy: [
             'Vuoi raccontare meglio la tua attività?',
             'Valutiamo insieme scene, messaggio e formati.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -1021,38 +670,11 @@ export const catalogue = freeze({
           titleUnits: 10.5039,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/video-esplicativi/03-processo-v28',
-          title: ['Dai passaggi al video.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Individuiamo ciò che serve spiegare.',
-            },
-            {
-              title: 'Progettazione',
-              copy: 'Organizziamo scene, grafica e sequenze.',
-            },
-            {
-              title: 'Realizzazione',
-              copy: 'Produciamo e montiamo la spiegazione.',
-            },
-          ],
-          titleUnits: 9.5149,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/video-esplicativi/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo cosa spiegare',
           copy: [
             'Hai un prodotto o una procedura da spiegare?',
             'Parliamone e scegliamo come mostrarli.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -1087,38 +709,11 @@ export const catalogue = freeze({
           titleUnits: 10.4216,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/video-social/03-processo-v28',
-          title: ['Dall’idea al feed.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Definiamo messaggio, canale e contenuto.',
-            },
-            {
-              title: 'Preparazione',
-              copy: 'Selezioniamo le scene e il taglio verticale.',
-            },
-            {
-              title: 'Montaggio',
-              copy: 'Diamo ritmo al video e prepariamo i formati.',
-            },
-          ],
-          titleUnits: 7.1944,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/video-social/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Progettiamo i tuoi reel',
           copy: [
             'Vuoi dare forma ai tuoi prossimi contenuti?',
             'Valutiamo insieme messaggi e canali social.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -1153,38 +748,11 @@ export const catalogue = freeze({
           titleUnits: 8.7825,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/video-lancio/03-processo-v28',
-          title: ['Dalla novità al lancio.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Mettiamo a fuoco novità e pubblico.',
-            },
-            {
-              title: 'Produzione',
-              copy: 'Prepariamo e realizziamo le scene.',
-            },
-            {
-              title: 'Montaggio',
-              copy: 'Costruiamo il video e i formati di campagna.',
-            },
-          ],
-          titleUnits: 9.0725,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/video-lancio/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Parliamo del tuo lancio',
           copy: [
             'Hai un prodotto o una collezione in arrivo?',
             'Valutiamo insieme come presentarli in video.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -1219,38 +787,11 @@ export const catalogue = freeze({
           titleUnits: 10.3034,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/teaser/03-processo-v28',
-          title: ['Dall’indizio all’attesa.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Decidiamo cosa svelare e cosa lasciare intuire.',
-            },
-            {
-              title: 'Selezione',
-              copy: 'Scegliamo i dettagli e i momenti chiave.',
-            },
-            {
-              title: 'Montaggio',
-              copy: 'Costruiamo ritmo, titoli e chiusura.',
-            },
-          ],
-          titleUnits: 8.9353,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/teaser/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Progettiamo l’anteprima',
           copy: [
             'Stai per annunciare qualcosa di nuovo?',
             'Valutiamo insieme come creare l’attesa.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -1285,38 +826,11 @@ export const catalogue = freeze({
           titleUnits: 10.5425,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/motion/03-processo-v28',
-          title: ['Dal segno al movimento.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Definiamo messaggio e contesto di utilizzo.',
-            },
-            {
-              title: 'Progettazione',
-              copy: 'Prepariamo stile, composizioni e ritmo.',
-            },
-            {
-              title: 'Animazione',
-              copy: 'Animiamo gli elementi e prepariamo i file.',
-            },
-          ],
-          titleUnits: 10.8158,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/motion/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Animiamo la tua grafica',
           copy: [
             'Vuoi dare movimento alla tua comunicazione?',
             'Valutiamo insieme contenuti e applicazioni.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -1351,38 +865,11 @@ export const catalogue = freeze({
           titleUnits: 9.9474,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/foto-prodotti/03-processo-v28',
-          title: ['Dal prodotto allo scatto.'],
-          steps: [
-            {
-              title: 'Direzione',
-              copy: 'Scegliamo stile, utilizzi e inquadrature.',
-            },
-            {
-              title: 'Riprese',
-              copy: 'Prepariamo il set e fotografiamo i prodotti.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Selezioniamo e lavoriamo gli scatti.',
-            },
-          ],
-          titleUnits: 10.3069,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/foto-prodotti/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo i tuoi scatti',
           copy: [
             'Vuoi presentare meglio i tuoi prodotti?',
             'Parliamo delle immagini che ti servono.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -1417,38 +904,11 @@ export const catalogue = freeze({
           titleUnits: 8.0955,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/foto-spazi/03-processo-v28',
-          title: ['Dallo spazio alla foto.'],
-          steps: [
-            {
-              title: 'Sopralluogo',
-              copy: 'Studiamo ambienti, luce e punti di vista.',
-            },
-            {
-              title: 'Riprese',
-              copy: 'Fotografiamo gli spazi concordati.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Selezioniamo e rifiniamo le immagini.',
-            },
-          ],
-          titleUnits: 9.2187,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/foto-spazi/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valorizziamo i tuoi spazi',
           copy: [
             'Il tuo spazio merita immagini all’altezza?',
             'Valutiamo insieme come raccontarlo.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -1483,38 +943,11 @@ export const catalogue = freeze({
           titleUnits: 10.2167,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/foto-emozionali/03-processo-v28',
-          title: ['Dal concept allo scatto.'],
-          steps: [
-            {
-              title: 'Concept',
-              copy: 'Traduciamo il messaggio in una scena.',
-            },
-            {
-              title: 'Set',
-              copy: 'Definiamo materiali, luce e composizione.',
-            },
-            {
-              title: 'Immagini',
-              copy: 'Realizziamo e lavoriamo gli scatti finali.',
-            },
-          ],
-          titleUnits: 10.1652,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/foto-emozionali/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo la tua campagna',
           copy: [
             'Quale sensazione deve lasciare il tuo brand?',
             'Parliamo delle immagini per comunicarla.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -1549,38 +982,11 @@ export const catalogue = freeze({
           titleUnits: 9.4101,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/template-social/03-processo-v28',
-          title: ['Dal brand ai post.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Scegliamo contenuti e formati ricorrenti.',
-            },
-            {
-              title: 'Progettazione',
-              copy: 'Disegniamo i layout per post e storie.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Prepariamo modelli e istruzioni d’uso.',
-            },
-          ],
-          titleUnits: 7.6585,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/template-social/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo i tuoi template',
           copy: [
             'Vuoi rendere più coerenti i tuoi social?',
             'Contattaci e definiamo i modelli che ti servono.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -1615,38 +1021,11 @@ export const catalogue = freeze({
           titleUnits: 10.6085,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/grafiche-pubblicitarie/03-processo-v28',
-          title: ['Dal messaggio al visual.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Definiamo offerta, pubblico e messaggio.',
-            },
-            {
-              title: 'Progettazione',
-              copy: 'Costruiamo il visual e i diversi formati.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Verifichiamo ed esportiamo gli esecutivi.',
-            },
-          ],
-          titleUnits: 10.4395,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/grafiche-pubblicitarie/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo la tua campagna',
           copy: [
             'Hai un’offerta o un evento da comunicare?',
             'Parliamone e scegliamo i formati più adatti.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -1681,38 +1060,11 @@ export const catalogue = freeze({
           titleUnits: 9.1716,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/insegne/03-processo-v28',
-          title: ['Dal logo alla vetrina.'],
-          steps: [
-            {
-              title: 'Analisi',
-              copy: 'Raccogliamo foto, misure e vincoli.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Studiamo visibilità, logo e informazioni.',
-            },
-            {
-              title: 'Esecutivi',
-              copy: 'Prepariamo i file per il tuo fornitore.',
-            },
-          ],
-          titleUnits: 8.7293,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/insegne/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo la tua insegna',
           copy: [
             'La tua attività si riconosce dalla strada?',
             'Studiamo insieme insegna e vetrina.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -1747,38 +1099,11 @@ export const catalogue = freeze({
           titleUnits: 11.0416,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/espositori/03-processo-v28',
-          title: ['Dall’idea allo stand.'],
-          steps: [
-            {
-              title: 'Obiettivo',
-              copy: 'Definiamo messaggio, spazio e supporti.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Disegniamo pannelli e fondali coordinati.',
-            },
-            {
-              title: 'Esecutivi',
-              copy: 'Prepariamo i file sulle schede tecniche.',
-            },
-          ],
-          titleUnits: 8.3642,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/espositori/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo il tuo stand',
           copy: [
             'Stai preparando una fiera o un allestimento?',
             'Parliamo dei supporti e del messaggio da mostrare.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -1813,38 +1138,11 @@ export const catalogue = freeze({
           titleUnits: 8.3515,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/grafica-spazi/03-processo-v28',
-          title: ['Dal segno allo spazio.'],
-          steps: [
-            {
-              title: 'Analisi',
-              copy: 'Studiamo superfici, percorsi e identità.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Disegniamo grafiche e indicazioni coordinate.',
-            },
-            {
-              title: 'Esecutivi',
-              copy: 'Adattiamo i file alle misure di produzione.',
-            },
-          ],
-          titleUnits: 9.5067,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/grafica-spazi/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Diamo identità agli spazi',
           copy: [
             'Vuoi rendere riconoscibili i tuoi ambienti?',
             'Valutiamo superfici, grafiche e percorsi.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -1879,38 +1177,11 @@ export const catalogue = freeze({
           titleUnits: 6.4069,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/branding/03-processo-v28',
-          title: ['Dall’idea al marchio.'],
-          steps: [
-            {
-              title: 'Direzione',
-              copy: 'Definiamo identità, pubblico e riferimenti.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Disegniamo marchio, colori e caratteri.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Prepariamo le versioni e i file concordati.',
-            },
-          ],
-          titleUnits: 8.7354,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/branding/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo la tua identità',
           copy: [
             'Vuoi creare o rinnovare il tuo brand?',
             'Parliamone e valutiamo la direzione insieme.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -1945,38 +1216,11 @@ export const catalogue = freeze({
           titleUnits: 8.7583,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/guida-brand/03-processo-v28',
-          title: ['Dal logo alle regole.'],
-          steps: [
-            {
-              title: 'Raccolta',
-              copy: 'Esaminiamo identità e materiali esistenti.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Definiamo regole ed esempi applicativi.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Organizziamo la guida digitale consultabile.',
-            },
-          ],
-          titleUnits: 8.5582,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/guida-brand/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Parliamo della tua guida',
           copy: [
             'Il tuo brand viene applicato in modi diversi?',
             'Contattaci: valutiamo quali regole servono.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -2011,38 +1255,11 @@ export const catalogue = freeze({
           titleUnits: 10.1444,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/presentazione/03-processo-v28',
-          title: ['Dal racconto alle slide.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Definiamo pubblico e messaggi da spiegare.',
-            },
-            {
-              title: 'Progettazione',
-              copy: 'Organizziamo la sequenza e impaginiamo.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Rivediamo i contenuti ed esportiamo i file.',
-            },
-          ],
-          titleUnits: 9.7686,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/presentazione/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo la presentazione',
           copy: [
             'Devi presentare un’attività o un progetto?',
             'Parliamone e diamo ordine al tuo racconto.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -2077,38 +1294,11 @@ export const catalogue = freeze({
           titleUnits: 10.0687,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/menu-listini/03-processo-v28',
-          title: ['Dalle voci alle pagine.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Raccogliamo voci, prezzi e informazioni.',
-            },
-            {
-              title: 'Progettazione',
-              copy: 'Ordiniamo categorie e disegniamo il layout.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Verifichiamo i contenuti e prepariamo i file.',
-            },
-          ],
-          titleUnits: 9.4168,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/menu-listini/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo il tuo menù',
           copy: [
             'Il tuo menù o listino va creato o rinnovato?',
             'Parliamone e rendiamo più chiara la tua offerta.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -2143,38 +1333,11 @@ export const catalogue = freeze({
           titleUnits: 11.3812,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/brochure/03-processo-v28',
-          title: ['Dai contenuti alle pagine.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Definiamo formato, struttura e contenuti.',
-            },
-            {
-              title: 'Progettazione',
-              copy: 'Disegniamo e impaginiamo tutte le pagine.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Verifichiamo i file per digitale e stampa.',
-            },
-          ],
-          titleUnits: 10.9086,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/brochure/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo la tua brochure',
           copy: [
             'Hai un’offerta da raccogliere in un catalogo?',
             'Contattaci e valutiamo formato e contenuti.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -2209,38 +1372,11 @@ export const catalogue = freeze({
           titleUnits: 8.7906,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/biglietti/03-processo-v28',
-          title: ['Dal brand al biglietto.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Raccogliamo identità, contatti e preferenze.',
-            },
-            {
-              title: 'Progettazione',
-              copy: 'Disegniamo il fronte e il retro.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Verifichiamo dati e file per la stampa.',
-            },
-          ],
-          titleUnits: 9.1207,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/biglietti/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo i tuoi biglietti',
           copy: [
             'Vuoi creare o rinnovare i tuoi biglietti?',
             'Parliamone e scegliamo formato e finitura.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -2275,38 +1411,11 @@ export const catalogue = freeze({
           titleUnits: 9.6698,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/carta/03-processo-v28',
-          title: ['Dal brand ai documenti.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Raccogliamo logo, dati e modalità d’uso.',
-            },
-            {
-              title: 'Progettazione',
-              copy: 'Disegniamo intestazione e gerarchie.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Verifichiamo i dati e prepariamo i file.',
-            },
-          ],
-          titleUnits: 10.373,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/carta/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo la carta intestata',
           copy: [
             'I tuoi documenti riflettono la tua identità?',
             'Contattaci e valutiamo come coordinarli.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -2341,38 +1450,11 @@ export const catalogue = freeze({
           titleUnits: 9.0004,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/moduli/03-processo-v28',
-          title: ['Dal lavoro al modulo.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Esaminiamo utilizzo e informazioni necessarie.',
-            },
-            {
-              title: 'Progettazione',
-              copy: 'Ordiniamo i campi e disegniamo i documenti.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Verifichiamo la lettura e prepariamo i file.',
-            },
-          ],
-          titleUnits: 9.1691,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/moduli/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo i tuoi moduli',
           copy: [
             'I tuoi documenti sono difficili da compilare?',
             'Contattaci e valutiamo come organizzarli.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -2407,38 +1489,11 @@ export const catalogue = freeze({
           titleUnits: 8.5185,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/merchandising/03-processo-v28',
-          title: ['Dal brand al kit.'],
-          steps: [
-            {
-              title: 'Scelta',
-              copy: 'Definiamo occasione, capi e accessori.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Adattiamo il brand ai materiali scelti.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Prepariamo i file per la personalizzazione.',
-            },
-          ],
-          titleUnits: 6.7395,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/merchandising/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo il tuo kit brand',
           copy: [
             'Vuoi coordinare capi e accessori del team?',
             'Contattaci: valutiamo il kit adatto.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -2473,38 +1528,11 @@ export const catalogue = freeze({
           titleUnits: 10.1201,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/tessere/03-processo-v28',
-          title: ['Dal contatto alla card.'],
-          steps: [
-            {
-              title: 'Funzione',
-              copy: 'Definiamo uso, contenuti e destinazione.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Disegniamo le card e l’eventuale accesso NFC.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Prepariamo i file e verifichiamo il link.',
-            },
-          ],
-          titleUnits: 9.4193,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/tessere/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo le tue card',
           copy: [
             'Ti servono gift card o tessere per i clienti?',
             'Parliamone e scegliamo come utilizzarle.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -2539,38 +1567,11 @@ export const catalogue = freeze({
           titleUnits: 9.8956,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/gadget/03-processo-v28',
-          title: ['Dal brand al regalo.'],
-          steps: [
-            {
-              title: 'Scelta',
-              copy: 'Definiamo occasione, destinatari e oggetti.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Adattiamo il marchio ai supporti scelti.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Prepariamo le grafiche per i fornitori.',
-            },
-          ],
-          titleUnits: 8.4714,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/gadget/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Parliamo dei tuoi gadget',
           copy: [
             'Vuoi un regalo riconoscibile e coerente?',
             'Contattaci: valutiamo oggetti e personalizzazione.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -2605,38 +1606,11 @@ export const catalogue = freeze({
           titleUnits: 7.2244,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/scatole/03-processo-v28',
-          title: ['Dall’idea alla scatola.'],
-          steps: [
-            {
-              title: 'Analisi',
-              copy: 'Esaminiamo prodotto, misure e fustella.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Disegniamo la grafica della confezione.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Prepariamo gli esecutivi per il fornitore.',
-            },
-          ],
-          titleUnits: 8.9948,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/scatole/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo il tuo packaging',
           copy: [
             'Il tuo prodotto merita una confezione curata?',
             'Parliamone: valutiamo formato e grafica.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -2671,38 +1645,11 @@ export const catalogue = freeze({
           titleUnits: 6.9031,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/shopper/03-processo-v28',
-          title: ['Dal brand alla borsa.'],
-          steps: [
-            {
-              title: 'Formato',
-              copy: 'Scegliamo misure, materiali e supporti.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Adattiamo la grafica ai formati scelti.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Prepariamo gli esecutivi per il produttore.',
-            },
-          ],
-          titleUnits: 8.9314,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/shopper/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo le tue shopper',
           copy: [
             'Vuoi curare anche la consegna dei prodotti?',
             'Parliamone: valutiamo shopper e sacchetti.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -2737,38 +1684,11 @@ export const catalogue = freeze({
           titleUnits: 9.0366,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/etichette/03-processo-v28',
-          title: ['Dal prodotto al segno.'],
-          steps: [
-            {
-              title: 'Contenuti',
-              copy: 'Raccogliamo testi, misure e referenze.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Organizziamo marchio e informazioni.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Prepariamo le varianti e i file esecutivi.',
-            },
-          ],
-          titleUnits: 9.6281,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/etichette/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo le tue etichette',
           copy: [
             'Le informazioni sul prodotto sono poco chiare?',
             'Contattaci: valutiamo grafica e formati.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -2803,38 +1723,11 @@ export const catalogue = freeze({
           titleUnits: 8.8729,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/trailer/03-processo-v28',
-          title: ['Dalle scene al trailer.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Definiamo cosa deve emergere dal progetto.',
-            },
-            {
-              title: 'Selezione',
-              copy: 'Scegliamo le scene che costruiscono il racconto.',
-            },
-            {
-              title: 'Montaggio',
-              copy: 'Diamo ritmo e forma all’anteprima finale.',
-            },
-          ],
-          titleUnits: 8.9623,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/trailer/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Parliamo del tuo trailer',
           copy: [
             'Hai un progetto da presentare al pubblico?',
             'Valutiamo insieme come costruirne il trailer.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -2866,38 +1759,11 @@ export const catalogue = freeze({
           titleUnits: 10.6334,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/logo-animato/03-processo-v28',
-          title: ['Dal marchio al gesto.'],
-          steps: [
-            {
-              title: 'Ideazione',
-              copy: 'Studiamo identità e utilizzi del marchio.',
-            },
-            {
-              title: 'Progettazione',
-              copy: 'Definiamo movimento, ritmo e durata.',
-            },
-            {
-              title: 'Animazione',
-              copy: 'Realizziamo le versioni finali concordate.',
-            },
-          ],
-          titleUnits: 9.1767,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/logo-animato/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Parliamo del tuo logo',
           copy: [
             'Vuoi rendere il tuo marchio riconoscibile in video?',
             'Valutiamo insieme il movimento più adatto.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -2932,38 +1798,11 @@ export const catalogue = freeze({
           titleUnits: 8.3134,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/foto-food/03-processo-v28',
-          title: ['Dal piatto allo scatto.'],
-          steps: [
-            {
-              title: 'Scelta',
-              copy: 'Definiamo piatti, utilizzi e stile visivo.',
-            },
-            {
-              title: 'Riprese',
-              copy: 'Curiamo luce, impiattamento e dettagli.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Selezioniamo e lavoriamo le fotografie.',
-            },
-          ],
-          titleUnits: 9.0009,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/foto-food/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Raccontiamo la tua cucina',
           copy: [
             'Vuoi far scegliere i tuoi piatti a colpo d’occhio?',
             'Valutiamo gli scatti adatti al tuo locale.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -2998,38 +1837,11 @@ export const catalogue = freeze({
           titleUnits: 9.3509,
         },
         {
-          key: 'process',
-          label: 'Il processo',
-          image: 'item-masters/app-dedicata/03-processo-v28',
-          title: ['Dal bisogno all’app.'],
-          steps: [
-            {
-              title: 'Analisi',
-              copy: 'Definiamo utenti e attività da semplificare.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Disegniamo funzioni e percorsi d’uso.',
-            },
-            {
-              title: 'Sviluppo',
-              copy: 'Realizziamo e verifichiamo l’applicazione.',
-            },
-          ],
-          titleUnits: 8.544,
-        },
-        {
           key: 'start',
-          label: 'Parliamone',
-          image: 'item-masters/app-dedicata/04-getting-started-v28',
-          title: ['Parliamone.'],
-          action: 'start',
-          cta: 'Valutiamo la tua app',
           copy: [
             'Hai un’attività da semplificare con un’app?',
             'Parliamone e definiamo cosa deve fare.',
           ],
-          titleUnits: 5.3058,
         },
       ],
     },
@@ -3071,38 +1883,11 @@ export const catalogue = freeze({
           scope: 'Testi e contenuti del sito seguono la stessa identità.',
         },
         {
-          key: 'process',
-          label: 'Il percorso',
-          title: ['Dal brand al web.'],
-          titleUnits: 7.6682,
-          image: 'bundles-v29/b-online/process',
-          steps: [
-            {
-              title: 'Direzione',
-              copy: 'Definiamo identità e obiettivi del sito.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Disegniamo marchio, pagine e contenuti.',
-            },
-            {
-              title: 'Online',
-              copy: 'Prepariamo i file e pubblichiamo il sito.',
-            },
-          ],
-        },
-        {
           key: 'start',
-          label: 'Partiamo insieme',
-          title: ['Partiamo insieme.'],
-          titleUnits: 7.8582,
-          image: 'bundles-v29/b-online/hero',
           copy: [
             'Vuoi costruire la tua presenza online?',
             'Valutiamo insieme identità, sito e priorità.',
           ],
-          action: 'start',
-          cta: 'Parliamo del tuo brand',
         },
       ],
     },
@@ -3150,35 +1935,8 @@ export const catalogue = freeze({
           scope: 'Concept e formati coordinati per i canali concordati.',
         },
         {
-          key: 'process',
-          label: 'Il percorso',
-          title: ['Dal prodotto al lancio.'],
-          titleUnits: 9.4513,
-          image: 'bundles-v29/b-lancio/process',
-          steps: [
-            {
-              title: 'Concept',
-              copy: 'Mettiamo a fuoco prodotto, pubblico e messaggio.',
-            },
-            {
-              title: 'Produzione',
-              copy: 'Creiamo immagini, video, pagina e grafiche.',
-            },
-            {
-              title: 'Lancio',
-              copy: 'Consegniamo i formati e pubblichiamo la pagina.',
-            },
-          ],
-        },
-        {
           key: 'start',
-          label: 'Partiamo insieme',
-          title: ['Partiamo insieme.'],
-          titleUnits: 7.8582,
-          image: 'bundles-v29/b-lancio/hero',
           copy: ['Hai un prodotto da presentare?', 'Definiamo insieme contenuti, canali e tempi.'],
-          action: 'start',
-          cta: 'Prepariamo il tuo lancio',
         },
       ],
     },
@@ -3218,38 +1976,11 @@ export const catalogue = freeze({
           scope: 'Le applicazioni iniziali si definiscono sul tuo progetto.',
         },
         {
-          key: 'process',
-          label: 'Il percorso',
-          title: ['Dal segno al sistema.'],
-          titleUnits: 9.2722,
-          image: 'bundles-v29/b-identita/process',
-          steps: [
-            {
-              title: 'Direzione',
-              copy: 'Definiamo il carattere e i riferimenti del brand.',
-            },
-            {
-              title: 'Identità',
-              copy: 'Disegniamo marchio, palette e tipografia.',
-            },
-            {
-              title: 'Sistema',
-              copy: 'Raccogliamo regole, versioni e file nella guida.',
-            },
-          ],
-        },
-        {
           key: 'start',
-          label: 'Partiamo insieme',
-          title: ['Partiamo insieme.'],
-          titleUnits: 7.8582,
-          image: 'bundles-v29/b-identita/hero',
           copy: [
             'Vuoi creare o rinnovare la tua identità?',
             'Raccontaci l’attività e dove vuoi portarla.',
           ],
-          action: 'start',
-          cta: 'Costruiamo la tua identità',
         },
       ],
     },
@@ -3293,38 +2024,11 @@ export const catalogue = freeze({
           scope: 'Produzione fisica e posa si concordano separatamente.',
         },
         {
-          key: 'process',
-          label: 'Il percorso',
-          title: ['Pronti ad aprire.'],
-          titleUnits: 6.971,
-          image: 'bundles-v29/b-apertura/process',
-          steps: [
-            {
-              title: 'Brief',
-              copy: 'Raccogliamo obiettivi, spazi e data di apertura.',
-            },
-            {
-              title: 'Progetto',
-              copy: 'Coordiniamo identità, insegne e sito.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Prepariamo gli esecutivi e pubblichiamo il sito.',
-            },
-          ],
-        },
-        {
           key: 'start',
-          label: 'Partiamo insieme',
-          title: ['Partiamo insieme.'],
-          titleUnits: 7.8582,
-          image: 'bundles-v29/b-apertura/hero',
           copy: [
             'Stai aprendo o rinnovando la tua attività?',
             'Valutiamo insieme spazi, materiali e presenza online.',
           ],
-          action: 'start',
-          cta: 'Progettiamo la tua apertura',
         },
       ],
     },
@@ -3368,38 +2072,11 @@ export const catalogue = freeze({
           scope: 'Spazi pubblicitari e gestione annunci si concordano a parte.',
         },
         {
-          key: 'process',
-          label: 'Il percorso',
-          title: ['Un’idea, più canali.'],
-          titleUnits: 8.2277,
-          image: 'bundles-v29/b-campagna/process',
-          steps: [
-            {
-              title: 'Messaggio',
-              copy: 'Definiamo offerta, pubblico e canali.',
-            },
-            {
-              title: 'Campagna',
-              copy: 'Realizziamo immagine, grafiche e landing.',
-            },
-            {
-              title: 'Consegna',
-              copy: 'Prepariamo i formati per la pubblicazione.',
-            },
-          ],
-        },
-        {
           key: 'start',
-          label: 'Partiamo insieme',
-          title: ['Partiamo insieme.'],
-          titleUnits: 7.8582,
-          image: 'bundles-v29/b-campagna/hero',
           copy: [
             'Hai un’offerta o un evento da promuovere?',
             'Scegliamo insieme il messaggio e i contenuti.',
           ],
-          action: 'start',
-          cta: 'Diamo forma alla campagna',
         },
       ],
     },
@@ -3439,38 +2116,11 @@ export const catalogue = freeze({
           scope: 'Quantità, frequenza e aggiornamenti si definiscono insieme.',
         },
         {
-          key: 'process',
-          label: 'Il percorso',
-          title: ['Un ritmo condiviso.'],
-          titleUnits: 8.507,
-          image: 'bundles-v29/b-social/process',
-          steps: [
-            {
-              title: 'Piano',
-              copy: 'Scegliamo temi, formati e frequenza.',
-            },
-            {
-              title: 'Contenuti',
-              copy: 'Progettiamo template e realizziamo i video.',
-            },
-            {
-              title: 'Ciclo',
-              copy: 'Coordiniamo le nuove uscite e gli aggiornamenti.',
-            },
-          ],
-        },
-        {
           key: 'start',
-          label: 'Partiamo insieme',
-          title: ['Partiamo insieme.'],
-          titleUnits: 7.8582,
-          image: 'bundles-v29/b-social/hero',
           copy: [
             'Vuoi dare continuità ai tuoi contenuti?',
             'Valutiamo insieme canali, materiali e frequenza.',
           ],
-          action: 'start',
-          cta: 'Pianifichiamo i tuoi contenuti',
         },
       ],
     },

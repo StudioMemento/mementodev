@@ -1,3 +1,4 @@
+import { fitInk, fitOnResize } from '../js/fit-ink.mjs';
 const preferenceKey = 'memento.maps.enabled';
 const checkbox = document.getElementById('map-enabled');
 const outlet = document.getElementById('mm-map-area');
@@ -56,18 +57,7 @@ for (const question of document.querySelectorAll('.faq-item')) {
     for(const img of document.querySelectorAll('.faq-photo')) img.classList.toggle('is-active',question.id==='faq-'+img.dataset.question);
   });
 }
-const fontProbe = document.createElement('canvas').getContext('2d');
-const titles = [...document.querySelectorAll('.hero-line,.explore-line,.fit-heading')];
-function fitTitles() {
-  if(!fontProbe) return;
-  for (const item of titles) {
-    const css=getComputedStyle(item), unit=Number.parseFloat(css.letterSpacing)||0;
-    fontProbe.font='350 100px Inter';
-    const width=fontProbe.measureText(item.textContent).width/100;
-    const spacing=unit/Number.parseFloat(css.fontSize)*(item.textContent.length-1);
-    item.style.fontSize=Math.min(260,Math.max(14,item.clientWidth*.98/(width+spacing)))+'px';
-  }
-}
-new ResizeObserver(fitTitles).observe(document.querySelector('.hero'));
-document.fonts.ready.then(fitTitles);
-fitTitles();
+fitOnResize(document.querySelectorAll('.hero-title,.explore-words,.location-section'),(parent,width)=>{
+  const lines=parent.querySelectorAll('.hero-line,.explore-line,.fit-heading');
+  for (const line of lines)fitInk(line,width);
+});

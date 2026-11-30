@@ -1,3 +1,4 @@
+import { readyCard } from '../../js/ready-card.mjs';
 import { catalogue } from './content.js';
 import { media } from './media.js';
 
@@ -11,11 +12,11 @@ export const escape = (value) =>
 export const icon = (name = 'caret-right') =>
   `<img class="chevron" src="assets/icons/${name}.svg" alt="" aria-hidden="true">`;
 const sizes = {
-  grid: '(max-width: 500px) 154px, (max-width: 927px) 200px, (min-width: 1900px) 325px, calc((100vw - 180px) / 5)',
+  grid: '(max-width: 767px) 39vw, (max-width: 1023px) 23vw, (max-width: 1279px) 17vw, (min-width:1600px) and (min-aspect-ratio:21/10) 10vw, 15vw',
   slide:
     '(max-width: 500px) 320px, (max-width: 1023px) calc(100vw - 180px), (min-width: 1900px) 1342px, calc((100vw - 180px) * .78)',
   detail:
-    '(max-width: 500px) 320px, (max-width: 1023px) calc(100vw - 180px), (max-width: 1555px) 656px, (min-width: 2370px) 999px, 42.12vw',
+    '(max-width:767px) 80vw, (max-width:1279px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 40vw, 60vw',
   thumbnail: '(max-width: 500px) 40px, 80px',
 };
 function image(name, profile, { deferred = true, eager = false, className = '' } = {}) {
@@ -23,31 +24,10 @@ function image(name, profile, { deferred = true, eager = false, className = '' }
   const prefix = deferred ? 'data-' : '';
   return `<img class="${className}" ${prefix}src="${photo.src}" ${prefix}srcset="${photo.srcset}" sizes="${sizes[profile]}" width="${photo.width}" height="${photo.height}" alt="" draggable="false" decoding="async" ${eager ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'}>`;
 }
-const surface = '<span class="card-surface" aria-hidden="true"></span>';
-const titleLines = (lines) =>
-  `<span class="item-master-gradient mm-type">${lines.map((line) => `<span class="item-master-title-line">${escape(line)} </span>`).join('')}</span>`;
-const copyLines = (lines) =>
-  `<p>${lines.map((line) => `<span class="item-master-copy-line">${escape(line)}</span>`).join(' ')}</p>`;
+const copyLines = (lines, className) =>
+  `<p class="${className}">${lines.map(line => `<span>${escape(line)}</span>`).join(' ')}</p>`;
 export const includes = (ids) =>
   `<ul class="bundle-services">${ids.map((id) => `<li>${escape(getItem(id).title)}</li>`).join('')}</ul>`;
-const steps = (list) =>
-  `<dl class="item-master-steps">${list.map((step) => `<div><dt>${escape(step.title)}</dt><dd>${escape(step.copy)}</dd></div>`).join('')}</dl>`;
-export function balancedTitle(title) {
-  const words = title.split(' ');
-  if (words.length < 2) return escape(title);
-  let split = 1,
-    score = Infinity;
-  for (let i = 1; i < words.length; i++) {
-    const balance =
-      Math.abs(words.slice(0, i).join(' ').length - words.slice(i).join(' ').length) +
-      (/^(di|del|degli|&|o)$/.test(words[i - 1]) ? 6 : 0);
-    if (balance < score) {
-      split = i;
-      score = balance;
-    }
-  }
-  return `<span>${escape(words.slice(0, split).join(' '))}</span> <span>${escape(words.slice(split).join(' '))}</span>`;
-}
 export function dots(labels, attribute = 'data-dot') {
   return `<div class="carousel-dots">${labels.map((label, i) => `<button class="carousel-dot" ${attribute}="${i}" aria-label="${escape(label)}" aria-pressed="${i === 0}"><span></span></button>`).join('')}</div>`;
 }
@@ -58,10 +38,12 @@ export function cover(item, index) {
     eager: bundle && index === 0,
     className: bundle ? 'bundle-visual' : 'slide-visual',
   });
-  const content = bundle
-    ? `<div class="bundle-layout"><div class="bundle-summary"><span class="bundle-kicker">Bundle di servizi</span><p class="bundle-intro">${escape(item.slides[0].copy[0])}</p>${includes(item.covers)}</div><h2 class="bundle-title">${titleLines(item.slides[0].title)}</h2></div>`
-    : `<span class="slide-description">${item.slides[0].copy.map((line) => `<span>${escape(line)}</span>`).join('')}</span><span class="slide-title mm-type">${balancedTitle(item.title)}</span>`;
-  return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="#${bundle ? 'bundle' : 'servizio'}/${item.id}" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}"  data-slide="${index}" data-item="${item.id}" aria-label="Scopri ${bundle ? 'il bundle ' : ''}${escape(item.title)}${bundle ? ': ' + escape(item.includes) : ''}" tabindex="${index === 0 ? 0 : -1}">${surface}${photo}<span class="photo-caption-shade" aria-hidden="true"></span>${content}</a>`;
+  const titleTag = bundle ? 'h2' : 'span';
+  const bundleInfo = bundle
+    ? `<div class="bundle-meta"><span class="bundle-kicker">Bundle di servizi</span>${includes(item.covers)}</div>` : '';
+  const content = `<div class="slide-caption">${bundleInfo}${copyLines(item.slides[0].copy,'slide-description')}
+    <${titleTag} class="slide-title mm-type">${escape(item.title)}</${titleTag}></div>`;
+  return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="#${bundle ? 'bundle' : 'servizio'}/${item.id}" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}" data-slide="${index}" data-item="${item.id}" aria-label="Scopri ${bundle ? 'il bundle ' : ''}${escape(item.title)}${bundle ? ': ' + escape(item.includes) : ''}" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face">${photo}<span class="photo-caption-shade" aria-hidden="true"></span>${content}</div></a>`;
 }
 export function categories() {
   return catalogue.categories
@@ -84,28 +66,24 @@ function components(slide) {
   return `<div class="bundle-components-content"><p class="sr-only">${escape(slide.intro)}</p><ul class="bundle-components">${slide.components
     .map(({ id, role }) => {
       const item = getItem(id);
-      return `<li><a href="#servizio/${id}" class="component-row" data-component="${id}"><span class="component-thumbnail">${image(item.cover, 'thumbnail')}</span><span class="component-copy"><strong class="mm-type">${escape(item.title)}</strong><span>${escape(role)}</span></span><span class="component-arrow" aria-hidden="true">${icon()}</span></a></li>`;
+      return `<li><a href="#servizio/${id}" class="component-row" data-component="${id}"><span class="component-thumbnail">${image(item.cover, 'thumbnail', {deferred:false})}</span><span class="component-copy"><strong class="mm-type">${escape(item.title)}</strong><span>${escape(role)}</span></span><span class="component-arrow" aria-hidden="true">${icon()}</span></a></li>`;
     })
     .join('')}</ul><p class="bundle-scope">${escape(slide.scope)}</p></div>`;
 }
-function board(item, slide, index) {
-  const heading = index === 0 ? 'h2' : 'h3';
-  const artworkName = slide.image || (slide.components ? item.cover : null);
-  const artwork = artworkName
-    ? `<div class="item-master-art" aria-hidden="true">${image(artworkName, 'detail')}</div><span class="photo-caption-shade" aria-hidden="true"></span>`
-    : '';
-  const copy = slide.components
-    ? components(slide)
-    : `<div class="item-master-copy">${slide.includes ? '<p class="bundle-kicker">Bundle di servizi</p>' : ''}${slide.steps ? steps(slide.steps) : slide.list ? `<ul class="item-master-list">${slide.list.map((line) => `<li>${escape(line)}</li>`).join('')}</ul>` : copyLines(slide.copy)}${slide.includes ? includes(slide.includes) : ''}</div>`;
-  const cta =
-    slide.action === 'start'
-      ? `<a class="item-master-cta" href="${catalogue.config.startUrl}" target="_top" aria-label="${escape(slide.cta)}: vai a Start"><span>${escape(slide.cta)}</span>${icon()}</a>`
-      : '';
-  return `<section class="carousel-card showcase-card service-scene scene-${slide.key} mm-tab"  data-slide="${index}" aria-label="${escape(slide.label)}" tabindex="${index === 0 ? 0 : -1}"><div class="popup-card-scroll"><div class="popup-card-body">${surface}${artwork}${copy}<${heading} class="item-master-title" style="--title-units:${slide.titleUnits}" ${index === 0 ? 'id="detail-title"' : ''} tabindex="-1">${titleLines(slide.title)}</${heading}>${cta}</div></div></section>`;
+function answerCard(question, art, content, first=false) {
+  return `<section class="answer-frame mm-tab"><div class="answer-face">
+    ${image(art, 'detail', {deferred:false,eager:first,className:'answer-photo'})}
+    <h2 class="detail-question mm-type">${question}</h2>
+    <div class="answer-copy">${content}</div>
+  </div></section>`;
 }
-export function detail(item, parent = null) {
-  return `<article class="service-deck item-master${item.kind === 'bundle' ? ' bundle-master' : ''}" role="region" aria-roledescription="slideshow" aria-label="${escape(item.title)}">${parent ? `<div class="service-deck-topline"><a href="#bundle/${parent.id}" class="back-link" data-back-bundle="${parent.id}" aria-label="Torna a ${escape(parent.title)}">${icon('caret-left')}</a></div>` : ''}<div class="carousel service-carousel popup-carousel" role="region" aria-roledescription="carosello" aria-label="Tavole di ${escape(item.title)}"><div class="carousel-stage">${item.slides.map((slide, index) => board(item, slide, index)).join('')}</div></div><nav class="service-deck-controls" aria-label="Tavole ${item.kind === 'bundle' ? 'del bundle' : 'del servizio'}">${dots(
-    item.slides.map((slide) => slide.label),
-    'data-scene-dot',
-  )}</nav><span class="sr-only service-deck-status" aria-live="polite"></span></article>`;
+
+export function detail(item) {
+  const [result,outputs,start]=item.slides;
+  const first=copyLines(result.copy,'answer-lines')+(result.includes ? includes(result.includes) : '');
+  const second=outputs.components ? components(outputs) :
+    `<ul class="answer-list">${outputs.list.map(line=>`<li>${escape(line)}</li>`).join('')}</ul>`;
+  return answerCard('Cosa facciamo?', result.image || item.cover,first,true)+
+    answerCard('Cosa ottieni?', outputs.image || item.cover,second)+
+    readyCard({href:catalogue.config.startUrl,copy:start.copy,inDialog:true});
 }

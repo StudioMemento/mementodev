@@ -1,4 +1,4 @@
-// Destinations and icon identities verified against mementonav.vercel.app/src/config.mjs.
+// The five sections: destination, title on the Home card and its advance (in em), dock label, focal point and alt text.
 // Title advances use Inter 280 and the carousel’s .23em letter spacing.
 export const PAGES=Object.freeze([
  {id:'memento',slug:'studio',title:'STUDIO',titleEm:4.88486,label:'Studio',focal:61,alt:'Le due postazioni reali dello studio, reinterpretate in carbone e ambra.',url:'https://mementostudio.it/studio'},

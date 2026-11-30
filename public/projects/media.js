@@ -6,7 +6,7 @@ export const setManifest = value => { if (value?.images) manifest = { images: va
 export const imageData = src => manifest.images[manifest.aliases[src] || src] || null;
 export const imageRatio = src => { const data = imageData(src); return data ? data.width / data.height : 16 / 9; };
 
-// R24 (site): on a phone of three device pixels per CSS pixel a photograph comes at about two (the slot is declared at two
+// On a phone of three device pixels per CSS pixel a photograph comes at about two (the slot is declared at two
 // thirds of its width there): a third of the bytes, a difference a photograph does not show. Portfolio weighed 1.9 MB
 // on a phone against 0.97 MB on a desktop (the stage asked for the 1600 px source)
 const phone = slot => `(max-width:767px) and (min-resolution:2.5dppx) calc((${slot}) * .67), (max-width:767px) ${slot.includes(' ') ? `calc(${slot})` : slot}`;
