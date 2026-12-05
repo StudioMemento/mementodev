@@ -5,8 +5,22 @@
   "buildCommand": "node scripts/build.mjs",
   "outputDirectory": "public",
   "cleanUrls": true,
-  "trailingSlash": true,
   "redirects": [
+    {
+      "source": "/projects",
+      "destination": "/portfolio",
+      "permanent": true
+    },
+    {
+      "source": "/projects/",
+      "destination": "/portfolio",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/",
+      "destination": "/portfolio",
+      "permanent": true
+    },
     {
       "source": "/memento/",
       "destination": "/studio/",
@@ -16,6 +30,16 @@
       "source": "/index/",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/projects/progetto/:id*",
+      "destination": "/portfolio",
+      "permanent": false
+    },
+    {
+      "source": "/portfolio/progetto/:id*",
+      "destination": "/portfolio",
+      "permanent": false
     }
   ],
   "headers": [

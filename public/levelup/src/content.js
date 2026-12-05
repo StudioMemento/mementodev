@@ -2,20 +2,20 @@ export const START_URL = '/start/';
 export const SERVICES_URL = '/services/';
 
 export const benefits = [
-  { id: 'web', domain: 'WEB DESIGN', title: ['Un sito che parla di te.'], copy: 'Racconta ciò che fai.\nRendi semplice il prossimo passo.', asset: 'assets/matrix/v14/web.webp', alt: 'Lo schermo di un portatile emerge da piccoli glifi color grafite e ambra' },
-  { id: '3d', domain: '3D DESIGN', title: ['Ogni dettaglio, da esplorare.'], copy: 'Dai forma ai tuoi prodotti.\nLasciali scoprire, ruotare, personalizzare.', asset: 'assets/matrix/v14/3d.webp', alt: 'Un anello tridimensionale emerge da una trama di glifi' },
-  { id: 'video', domain: 'VIDEO', title: ['La tua storia, in movimento.'], copy: 'Dai ritmo al tuo messaggio.\nDal primo sguardo all’ultimo frame.', asset: 'assets/matrix/v14/video.webp', alt: 'Una striscia di pellicola disegnata da piccoli glifi' },
-  { id: 'visual', domain: 'VISUAL', title: ['Immagini che parlano per te.'], copy: 'Mostra ciò che ti distingue.\nCon luce, atmosfera e dettagli.', asset: 'assets/matrix/v14/visual.webp', alt: 'Il diaframma di un obiettivo con riflessi ambra' },
-  { id: 'design', domain: 'DESIGN', title: ['Il tuo messaggio prende forma.'], copy: 'Dai ordine alle tue idee.\nGrafiche chiare, dal digitale alla stampa.', asset: 'assets/matrix/v14/design.webp', alt: 'Un impaginato aperto e una matita tra le pagine' },
-  { id: 'branding', domain: 'BRANDING', title: ['Un’identità che si riconosce.'], copy: 'Esprimi il carattere del tuo brand.\nCon coerenza, in ogni incontro.', asset: 'assets/matrix/v14/branding.webp', alt: 'Una confezione e il suo cartellino con lo stesso segno grafico' },
+  { id: 'web', domain: 'WEB DESIGN', title: ['Un sito che parla di te.'], copy: 'Racconta ciò che fai.\nRendi semplice il prossimo passo.', asset: 'assets/r48/web.webp', alt: 'Postazione web illuminata sul banco dello studio' },
+  { id: '3d', domain: '3D DESIGN', title: ['Ogni dettaglio, da esplorare.'], copy: 'Dai forma ai tuoi prodotti.\nLasciali scoprire, ruotare, personalizzare.', asset: 'assets/r48/3d.webp', alt: 'Materiali e geometrie su un piano di lavoro' },
+  { id: 'video', domain: 'VIDEO', title: ['La tua storia, in movimento.'], copy: 'Dai ritmo al tuo messaggio.\nDal primo sguardo all’ultimo frame.', asset: 'assets/r48/video.webp', alt: 'Cinepresa e ciak nella luce di un set' },
+  { id: 'visual', domain: 'VISUAL', title: ['Immagini che parlano per te.'], copy: 'Mostra ciò che ti distingue.\nCon luce, atmosfera e dettagli.', asset: 'assets/r48/visual.webp', alt: 'Set fotografico con luce radente su materiali e oggetti' },
+  { id: 'design', domain: 'DESIGN', title: ['Il tuo messaggio prende forma.'], copy: 'Dai ordine alle tue idee.\nGrafiche chiare, dal digitale alla stampa.', asset: 'assets/r48/design.webp', alt: 'Tavole impaginate, carta e campioni sul banco' },
+  { id: 'branding', domain: 'BRANDING', title: ['Un’identità che si riconosce.'], copy: 'Esprimi il carattere del tuo brand.\nCon coerenza, in ogni incontro.', asset: 'assets/r48/branding.webp', alt: 'Confezioni e materiali coordinati in studio' },
 ];
 
 export const serviceUrl = item => `${SERVICES_URL}#${item.id}`;
 
 export const visions = [
-  { id: 'product', title: ['Il tuo prodotto, protagonista.'], copy: 'Materiali e dettagli che raccontano\nil\u00a0suo\u00a0valore.', alt: 'Cuffie premium con materiali e dettagli di prodotto', before: 'assets/v14/product-before.webp', after: 'assets/v14/product-after.webp' },
-  { id: 'brand', title: ['La tua identità, ovunque.'], copy: 'Dal packaging allo schermo.\nLo\u00a0stesso\u00a0carattere.', alt: 'Packaging per caffetteria e pagina mobile con la stessa composizione grafica', before: 'assets/v14/brand-before.webp', after: 'assets/v14/brand-after.webp' },
-  { id: 'collection', title: ['La tua collezione, da scoprire.'], copy: 'Prodotti da esplorare,\nanche\u00a0prima\u00a0di averli davanti.', alt: 'Poltrona, lampada e catalogo digitale della collezione', before: 'assets/v14/collection-before.webp', after: 'assets/v14/collection-after.webp' },
+  { id: 'product', title: ['Il tuo prodotto, protagonista.'], copy: 'Il suo valore, nei materiali e nei dettagli.', alt: 'Cuffie premium con materiali e dettagli di prodotto', before: 'assets/r48/product-before.webp', after: 'assets/r48/product-after.webp' },
+  { id: 'brand', title: ['La tua identità, ovunque.'], copy: 'Un solo stile, dal packaging allo schermo.', alt: 'Packaging per caffetteria e pagina mobile con la stessa composizione grafica', before: 'assets/r48/brand-before.webp', after: 'assets/r48/brand-after.webp' },
+  { id: 'collection', title: ['La tua collezione, da scoprire.'], copy: 'Esplora i prodotti prima di averli davanti.', alt: 'Poltrona, lampada e catalogo digitale della collezione', before: 'assets/r48/collection-before.webp', after: 'assets/r48/collection-after.webp' },
 ];
 
 export const steps = [

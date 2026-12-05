@@ -11,7 +11,7 @@ const portIndex = args.indexOf('--port');
 const port = Number(portIndex >= 0 ? args[portIndex + 1] : process.env.PORT || 5173);
 const hostIndex = args.indexOf('--host');
 const host = hostIndex >= 0 ? args[hostIndex + 1] || '0.0.0.0' : '127.0.0.1';
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json', '.woff2':'font/woff2', '.png':'image/png', '.gz':'application/gzip', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.wasm': 'application/wasm', '.bin': 'application/octet-stream', '.glb': 'model/gltf-binary', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json', '.woff2':'font/woff2', '.png':'image/png', '.gz':'application/gzip', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.gif':'image/gif', '.wasm': 'application/wasm', '.bin': 'application/octet-stream', '.glb': 'model/gltf-binary', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8' };
 
 if (args.includes('--dev')) {
   const rebuild = () => execFileSync(process.execPath, ['scripts/build.mjs'], { cwd: project, stdio: 'inherit' });
@@ -47,6 +47,12 @@ http.createServer((req, res) => {
   }
   if (/^\/memento\/?$/.test(path)) return redirect(res, '/studio/', url.search);
   if (/^\/index\/?$/.test(path)) return redirect(res, '/', url.search);
+  if (['/projects','/projects/','/portfolio/'].includes(path)) return redirect(res, '/portfolio', url.search);
+  if (/^\/(?:portfolio|projects)\/progetto(?:\/|$)/.test(path)) {
+    res.writeHead(307, { Location: '/portfolio' + url.search }).end();
+    return;
+  }
+  if (path === '/portfolio') path = '/portfolio.html';
   let file = resolve(root, '.' + path);
   if ((file !== root && !file.startsWith(root + sep)) || /[\u0000-\u001F\\]/.test(path) || path.startsWith('//')) {
     res.writeHead(400).end();
@@ -61,7 +67,27 @@ http.createServer((req, res) => {
     file = resolve(root, '404.html');
     status = 404;
   }
-  res.writeHead(status, { 'Content-Type': types[extname(file)] || 'application/octet-stream' });
+  const size = statSync(file).size;
+  const extension = extname(file);
+  const headers = { 'Content-Type': types[extension] || 'application/octet-stream', 'Content-Length': size };
+  let range;
+  if (status === 200 && ['.mp4', '.pdf', '.glb'].includes(extension)) {
+    headers['Accept-Ranges'] = 'bytes';
+    const match = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    if (match && (match[1] || match[2])) {
+      const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+      const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+      if (start > end || start >= size) {
+        res.writeHead(416, { 'Content-Range': `bytes */${size}` }).end();
+        return;
+      }
+      range = { start, end };
+      status = 206;
+      headers['Content-Length'] = end - start + 1;
+      headers['Content-Range'] = `bytes ${start}-${end}/${size}`;
+    }
+  }
+  res.writeHead(status, headers);
   if (req.method === 'HEAD') res.end();
-  else createReadStream(file).on('error', () => res.destroy()).pipe(res);
+  else createReadStream(file, range).on('error', () => res.destroy()).pipe(res);
 }).listen(port, host, () => console.log(`Memento su http://${host}:${port}/`));

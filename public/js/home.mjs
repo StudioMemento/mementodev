@@ -1,137 +1,120 @@
-import { layout, pose, relative, nearest, wrap, dragSnap, slideStep, queuedStep, wheelStep, titleSize } from './home-model.mjs';
-import { setDeckMoving } from './effects/surface-targets.mjs';
+import { layout } from './home-model.mjs';
+import { Slider } from './slider.mjs';
+import { bindHomeWheel } from './home-wheel.mjs';
 
 const hub = document.querySelector('#hub');
-const scene = document.querySelector('#scene');
-const cards = [...scene.querySelectorAll('a')];
-const faces = cards.map(card => ({card,image:card.querySelector('img'),title:card.querySelector('h2')}));
+const cards = [...hub.querySelectorAll('.home-card')];
 const dock = [...document.querySelectorAll('.mm-dock a')];
 const previous = document.querySelector('#previous');
 const next = document.querySelector('#next');
 const status = document.querySelector('#home-status');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const wheel = { time: -Infinity, stepTime: -Infinity, delta: 0 };
+const titles = cards.map(card => card.querySelector('h2'));
+
+const words=titles.map(title=>{
+  const svg=title.querySelector('.home-type-art');
+  const letters=[...svg.querySelectorAll('[data-ink-letter]')];
+  const ink=letters.reduce((total,letter)=>total+Number(letter.dataset.width),0);
+  return {svg,letters,ink};
+});
+const bearing=60, minimumSpacing=22;
+const widest=Math.max(...words.map(w=>2*bearing+w.ink+(w.letters.length-1)*minimumSpacing));
+let lastWidth=0, lastHeight=0;
+
+function fitTitles(frame) {
+  const width=frame.width-2*frame.padding;
+  if (width===lastWidth && frame.height===lastHeight) return;
+  lastWidth=width;lastHeight=frame.height;
+  const em=Math.min(frame.height*.32,width*1000/widest);
+  const units=width*1000/em;
+  hub.style.setProperty('--home-type-size',em.toFixed(3)+'px');
+  for (const {svg,letters,ink} of words) {
+    svg.setAttribute('viewBox','0 -54 '+units.toFixed(3)+' 838');
+    const space=(units-2*bearing-ink)/(letters.length-1);
+    let at=bearing;
+    for (const letter of letters) {
+      letter.setAttribute('x',at.toFixed(3));
+      at+=Number(letter.dataset.width)+space;
+    }
+  }
+}
+const brand=document.querySelector('.mm-brand');
+const brandGlyphs=[...brand.querySelectorAll('.mm-glyph')];
+function clearBrandLight() {
+  for (const glyph of brandGlyphs) glyph.style.removeProperty('--mark-light');
+}
+function lightBrand(event) {
+  for (const glyph of brandGlyphs) {
+    const r=glyph.getBoundingClientRect();
+    const distance=Math.hypot(Math.max(r.left-event.clientX,0,event.clientX-r.right),Math.max(r.top-event.clientY,0,event.clientY-r.bottom));
+    const t=Math.max(0,1-distance/18);
+    glyph.style.setProperty('--mark-light',(t*t*(3-2*t)).toFixed(3));
+  }
+}
+brand.addEventListener('pointermove',lightBrand,{passive:true});
+brand.addEventListener('pointerdown',lightBrand,{passive:true});
+brand.addEventListener('pointerleave',clearBrandLight);
+brand.addEventListener('pointercancel',clearBrandLight);
+
 function hashIndex() {
   const slug = location.hash.slice(1).toLowerCase();
-  return cards.findIndex(card => card.dataset.page === (slug === 'memento' ? 'studio' : slug));
+  return cards.findIndex(card => card.dataset.page === (slug === 'memento' ? 'studio' : slug === 'projects' ? 'portfolio' : slug));
 }
-let position = Math.max(0, hashIndex()), target = position, velocity = 0;
-let frame, frameId = 0, last = 0, drag = null, suppressClick = false, activeIndex = -1;
-function measure() {
-  const height = window.visualViewport && visualViewport.scale === 1 ? Math.min(innerHeight, visualViewport.height) : innerHeight;
-  const root = document.documentElement;
-  const width = root.clientWidth;
-  frame = layout(width, height, {
-    logoBottom: document.querySelector('.mm-brand').getBoundingClientRect().bottom,
-    dockTop: document.querySelector('.mm-dock').getBoundingClientRect().top
+function sizeHome() {
+  const viewport = window.visualViewport;
+  const height = viewport?.scale === 1 ? Math.min(innerHeight, viewport.height) : innerHeight;
+  const frame = layout(document.documentElement.clientWidth, height, {
+    logoBottom:document.querySelector('.mm-brand').getBoundingClientRect().bottom,
+    dockTop:document.querySelector('.mm-dock').getBoundingClientRect().top
   });
-  const sizes = {'--view-height':height,'--card-w':frame.width,'--card-h':frame.height,'--card-pad':frame.padding,'--cut':frame.cut,'--previous-y':frame.previousY,'--next-y':frame.nextY,'--arrow-h':frame.arrowHeight};
-  for (const [name,value] of Object.entries(sizes)) hub.style.setProperty(name,value+'px');
-  scene.style.perspective = frame.perspective+'px';
+  const sizes = {'--view-height':height, '--card-w':frame.width, '--card-h':frame.height,
+    '--card-pad':frame.padding, '--cut':frame.cut, '--previous-y':frame.previousY,
+    '--next-y':frame.nextY, '--arrow-h':frame.arrowHeight};
+  for (const [name, value] of Object.entries(sizes)) hub.style.setProperty(name, value + 'px');
+  fitTitles(frame);
   for (const card of cards) {
-    card.style.setProperty('--title-size',titleSize(frame,Number(card.dataset.titleEm))+'px');
-    card.querySelector('img').sizes = Math.ceil(frame.width)+'px';
+    card.querySelector('img').sizes = Math.ceil(frame.width) + 'px';
   }
-  draw();
 }
-function draw() {
-  const active = wrap(Math.round(position), cards.length);
-  for (const [i,{card,image,title}] of faces.entries()) {
-    const distance = relative(i,position,cards.length), amount = Math.abs(distance), p = pose(distance,frame);
-    if (card.hidden === p.visible) card.hidden = !p.visible;
-    if (activeIndex !== active) {
-      card.tabIndex = i === active ? 0 : -1;
-      card.setAttribute('aria-hidden',String(i !== active));
-      if (i === active) dock[i].setAttribute('aria-current','location');
-      else dock[i].removeAttribute('aria-current');
-    }
-    if (!p.visible) continue;
-    if (!image.hasAttribute('srcset')) {image.srcset = image.dataset.srcset; image.src = image.dataset.src;}
-    card.style.transform = 'translate(-50%,-50%) translate3d(0,'+p.y+'px,'+p.z+'px) rotateX('+p.angle+'rad)';
-    const rim = Math.min(1,(1.75-amount)/.5);
-    card.style.opacity = String((1-.63*Math.min(1,amount))*rim);
-    title.style.opacity = String(Math.max(0,1-2*amount));
+function markSection(index) {
+  dock.forEach((link, i) => {
+    if (i === index) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+}
+const initial = Math.max(0, hashIndex());
+const slider = new Slider(hub, {
+  cards:'.home-card', axis:'y', threeVisible:true, wheel:false, active:initial, fit:sizeHome,
+  onSettle:markSection,
+  onCommit(index) {
+    const card = cards[index];
+    status.textContent = card.getAttribute('aria-label');
+    history.replaceState(history.state, '', '#' + card.dataset.page);
   }
-  activeIndex = active;
-}
-function commit() {
-  hub.classList.remove('is-dragging');
-  setDeckMoving(hub,false);
-  const active = cards[wrap(Math.round(target), cards.length)];
-  status.textContent = active.getAttribute('aria-label');
-  history.replaceState(history.state,'','#'+active.dataset.page);
-  if (scene.contains(document.activeElement) && document.activeElement!==active) active.focus({preventScroll:true});
-}
-function animate(stamp) {
-  frameId=0;
-  const step = slideStep(position,velocity,target,last ? (stamp-last)/1000 : 1/60,reduced.matches);
-  position=step.position; velocity=step.velocity; last=stamp; draw();
-  if (step.settled) { last=0; commit(); }
-  else frameId=requestAnimationFrame(animate);
-}
-function select(value) {
-  setDeckMoving(hub,true);
-  target=value;
-  if (!frameId) frameId=requestAnimationFrame(animate);
-}
-function step(n) { select(queuedStep(position,target,n)); }
-previous.hidden=next.hidden=false;
-previous.addEventListener('click',()=>step(-1));
-next.addEventListener('click',()=>step(1));
-hub.addEventListener('wheel',event=>{
-  if (event.ctrlKey || Math.abs(event.deltaX)>Math.abs(event.deltaY)) return;
-  event.preventDefault();
-  const units=event.deltaMode===1?16:event.deltaMode===2?frame.h:1;
-  const n=wheelStep(wheel,event.deltaY*units,performance.now());
-  if(n) step(n);
-},{passive:false});
-document.addEventListener('keydown',event=>{
-  if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey) return;
-  if(event.key==='ArrowDown'||event.key==='ArrowUp') { event.preventDefault(); step(event.key==='ArrowDown'?1:-1); }
-  else if(event.key==='Home'||event.key==='End') { event.preventDefault(); select(nearest(event.key==='Home'?0:cards.length-1,position,cards.length)); }
-  else if(event.key==='Enter'&&(document.activeElement===document.body||document.activeElement===hub)) { event.preventDefault(); cards[wrap(Math.round(target),cards.length)].click(); }
 });
-hub.addEventListener('pointerdown',event=>{
-  if(!event.isPrimary||event.button!==0||event.target.closest('button')) return;
-  suppressClick=false;
-  drag={id:event.pointerId, y:event.clientY, x:event.clientX, start:position, last:position, time:performance.now(), speed:0, moved:false};
-});
-hub.addEventListener('pointermove',event=>{
-  if(!drag||drag.id!==event.pointerId) return;
-  const dy=event.clientY-drag.y;
-  if(!drag.moved) {
-    if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(event.clientX-drag.x)) return;
-    drag.moved=true; drag.start=position; drag.last=position;
-    hub.classList.add('is-dragging');setDeckMoving(hub,true);
-    hub.setPointerCapture(event.pointerId);cancelAnimationFrame(frameId);frameId=0;last=0;
-  }
-  const time=performance.now();
-  position=drag.start-Math.max(-1,Math.min(1,dy/Math.max(64,frame.height*.85)));
-  drag.speed=(position-drag.last)*1000/Math.max(12,time-drag.time); drag.last=position; drag.time=time;
-  if (!frameId) frameId=requestAnimationFrame(()=>{frameId=0;draw();});
-});
-function endDrag(event) {
-  if(!drag||drag.id!==event.pointerId) return;
-  const pointer=drag; drag=null;
-  if(!pointer.moved) return;
-  cancelAnimationFrame(frameId); frameId=0;
-  suppressClick=true;
-  const speed=performance.now()-pointer.time<140?pointer.speed:0;
-  velocity=Math.max(-5,Math.min(5,speed));
-  select(dragSnap(pointer.start,position,speed,event.type==='pointercancel'));
-  setTimeout(()=>{suppressClick=false;},0);
+bindHomeWheel(slider);
+markSection(initial);
+previous.hidden = next.hidden = false;
+previous.addEventListener('click', () => slider.step(-1));
+next.addEventListener('click', () => slider.step(1));
+for (const arrow of [previous,next]) {
+  let timer=0;
+  arrow.addEventListener('pointerdown',()=>{
+    clearTimeout(timer);
+    arrow.setAttribute('data-flash','');
+    timer=setTimeout(()=>arrow.removeAttribute('data-flash'),380);
+  },{passive:true});
 }
-window.addEventListener('pointerup',endDrag);
-window.addEventListener('pointercancel',endDrag);
-hub.addEventListener('click',event=>{
-  const card=event.target.closest('.home-card');
-  if(suppressClick) {event.preventDefault(); return;}
-  if(!card||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
-  const index=cards.indexOf(card);
-  if(index!==wrap(Math.round(position),cards.length)) { event.preventDefault(); select(nearest(index,position,cards.length)); }
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (document.activeElement !== document.body && document.activeElement !== hub) return;
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    hub.querySelector('.home-card[data-active=true]')?.click();
+  } else slider.key(event);
 });
-window.addEventListener('hashchange',()=>{const i=hashIndex();if(i>=0)select(nearest(i,position,cards.length));});
-window.addEventListener('resize',measure);
-window.visualViewport?.addEventListener('resize',measure);
-window.addEventListener('pageshow',measure);
-measure();
+window.addEventListener('hashchange', () => {
+  const index = hashIndex();
+  if (index >= 0) slider.select(index);
+});
+window.visualViewport?.addEventListener('resize', () => slider.scheduleMeasure(), {passive:true});
+window.addEventListener('pageshow', () => slider.measure());

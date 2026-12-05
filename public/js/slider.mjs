@@ -1,353 +1,524 @@
-import { drumPose, drumEdge, perspectiveFor, poseTransform, poseBleed } from './effects/deck-pose.mjs';
+import { clamp, EDGE, deckGeometry, deckPose, deckTransform } from './effects/deck-pose.mjs';
 import { setDeckMoving } from './effects/surface-targets.mjs';
 
-// The one slider engine of the site (Services, LevelUp, the Portfolio strip). It owns horizontal gestures, the
-// spring and the pose of every card (deck-pose.mjs); content and routing are callbacks.
-//
-// options:
-//   cards       selector of the slides inside the element (default: the children of .carousel-stage)
-//   loop        true, false, or 'auto' (loops when there are more than four slides)
-//   active      the slide shown first
-//   stride      px of drag per slide, as a share of the card width
-//   fit         (slider) => sets the CSS size of the cards before they are measured
-//   bleed       the element that reserves room above and below for the projected cards (null: none)
-//   hideNeighbours  neighbours are hidden from assistive technology (the strip of the Portfolio keeps them)
-//   focus       (distance) => --slide-focus, 1 on the active slide
-//   hydrate     (card) => loads the media of a slide about to be seen
-//   onSelect    the destination is chosen (click, key, wheel, released swipe), while the cards still move
-//   onSettle    the active slide changed, during the move
-//   onCommit    the cards came to rest
-//   onOpen      the active slide was clicked
-const ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-function hydrateImages(card) {
-  for (const img of card.querySelectorAll('img')) {
-    if (img.dataset.srcset) {img.srcset = img.dataset.srcset; delete img.dataset.srcset;}
-    if (img.dataset.src) {img.src = img.dataset.src; delete img.dataset.src;}
-    // Native lazy loading can miss projected 3D neighbours inside an overflow mask.
-    img.loading = 'eager';
+const wrap = (value, length) => ((value % length) + length) % length;
+const shortest = (value, length) => wrap(value + length / 2, length) - length / 2;
+const SPRING = .021; // critically damped, in inverse milliseconds
+const fields = 'input,textarea,select,[contenteditable=true],[data-no-swipe]';
+
+function inputTime(event) {
+  const stamp = event.timeStamp;
+  if (!Number.isFinite(stamp) || stamp <= 0) return performance.now();
+  return stamp > 1e12 ? stamp - (performance.timeOrigin || Date.now() - performance.now()) : stamp;
+}
+
+function hydrateImages(item, full) {
+  if (!item.loaded && item.blur) {
+    const art = item.card.querySelector('[data-slider-art]');
+    const source = art?.dataset.preview || art?.dataset.src || art?.currentSrc || art?.getAttribute('src');
+    if (source) item.blur.style.setProperty('--mm-blur-image', 'url(' + JSON.stringify(new URL(source, document.baseURI).href) + ')');
+  }
+  for (const source of item.card.querySelectorAll('picture source[data-srcset]')) {
+    source.srcset = source.dataset.srcset;
+    delete source.dataset.srcset;
+  }
+  for (const image of item.images) {
+    image.loading = 'eager';
+    if (!full && image.dataset.preview) {
+      if (!image.hasAttribute('src')) image.src = image.dataset.preview;
+      continue;
+    }
+    if (image.dataset.srcset) {
+      image.srcset = image.dataset.srcset;
+      delete image.dataset.srcset;
+    }
+    if (image.dataset.src) {
+      image.src = image.dataset.src;
+      delete image.dataset.src;
+    }
   }
 }
-const OMEGA = 1 / 95;
 
+// Slides own content and activation. The rail owns input, continuous position,
+// momentum, projection and focus. A step is one original item, including in short loops.
 export class Slider {
   constructor(element, {
-    cards = ':scope > .carousel-stage > *', loop = true, active = 0, stride = .55, fit = null, bleed,
-    hideNeighbours = true, focus = distance => 1 - ease(Math.min(1, Math.abs(distance))),
-    hydrate = hydrateImages, onSelect = () => {}, onSettle = () => {}, onCommit = () => {}, onOpen = () => {}
+    cards = ':scope > .carousel-stage > *', axis = 'x', active = 0, loop = true,
+    threeVisible = false, wheel = true, fit, onSelect, onSettle, onCommit, onOpen
   } = {}) {
     this.element = element;
     this.cards = [...element.querySelectorAll(cards)];
     this.count = this.cards.length;
-    this.loop = loop === 'auto' ? this.count > 4 : loop;
-    this.strideShare = stride;
+    this.vertical = axis === 'y';
+    this.threeVisible = threeVisible;
+    this.loop = loop && this.count > 1;
     this.fit = fit;
-    this.bleed = bleed === undefined ? (element.closest('.bundle-opening') && element.classList.contains('bundle-carousel') ? element.closest('.bundle-opening') : element) : bleed;
-    this.hideNeighbours = hideNeighbours;
-    this.focusOf = focus;
-    this.hydrate = hydrate;
-    this.items = this.cards.map(card => ({
-      card,
-      controls:[...card.querySelectorAll('[data-slide-control]')], visible:null, active:null, hydrated:false
-    }));
-    this.saveData = !!navigator.connection?.saveData;
     Object.assign(this, {onSelect, onSettle, onCommit, onOpen});
-    this.current = this.target = this.active = active;
-    this.velocity = this.raf = 0;
-    this.pointer = this.motion = this.wheelGesture = null;
-    this.suspended = this.suppressClick = this.focusAfterSettle = false;
+    this.active = this.count ? wrap(active, this.count) : 0;
+    this.current = this.target = this.active;
+    this.velocity = this.raf = this.wheelTimer = 0;
+    this.suppressClick = false;
+    this.motion = this.pointer = this.wheelInput = null;
+    this.suspended = this.focusAfterSettle = false;
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    this.saveData = !!navigator.connection?.saveData;
     this.controller = new AbortController();
-    element.dataset.mmSlider = '';
-    const listen = (target, type, handler, options = {}) => target.addEventListener(type, handler, {...options, signal:this.controller.signal});
-    this.observer = new ResizeObserver(() => this.measure());
-    this.observer.observe(element);
-    if (this.cards[0]) this.observer.observe(this.cards[0]);
+    this.visible = new Set();
+    this.byNode = new WeakMap();
+
+    const nodes = [...this.cards];
+    // Preserve real pagination and URLs. Extra DOM slots exist only for a collection
+    // of 2–5 items, when one face must enter before its opposite copy leaves.
+    while (this.loop && nodes.length < (threeVisible ? 3 : 2 * EDGE)) {
+      for (const original of this.cards) {
+        const copy = original.cloneNode(true);
+        copy.removeAttribute('id');
+        for (const child of copy.querySelectorAll('[id]')) child.removeAttribute('id');
+        original.parentElement.append(copy);
+        nodes.push(copy);
+      }
+    }
+    this.items = nodes.map((card, slot) => {
+      card.hidden = false;
+      card.dataset.sliderCard = '';
+      card.dataset.active = 'false';
+      card.removeAttribute('aria-current');
+      if (card.hasAttribute('aria-pressed')) card.setAttribute('aria-pressed', 'false');
+      const primary = card.querySelector('[data-slide-primary]') || card;
+      card.tabIndex = primary.tabIndex = -1;
+      card.setAttribute('aria-hidden', 'true');
+      card.style.visibility = 'hidden';
+      const controls = [...card.querySelectorAll('[data-slide-control]')];
+      for (const control of controls) { control.inert = true; control.tabIndex = -1; }
+      const item = {card, primary, slot, index:slot % this.count, controls, loaded:0, active:false,
+        images:[...card.querySelectorAll('img')], blur:card.querySelector('.mm-slide-blur')};
+      if (primary.hasAttribute('aria-pressed')) primary.setAttribute('aria-pressed', 'false');
+      this.byNode.set(card, item);
+      return item;
+    });
+    element.dataset.mmSlider = axis;
     this.measure();
     element.querySelector('.carousel-stage')?.setAttribute('data-positioned', '');
-    listen(element, 'dragstart', e => e.preventDefault());
-    listen(element, 'pointerdown', e => this.down(e));
-    listen(element, 'pointermove', e => this.move(e), {passive:false});
-    listen(window, 'pointerup', e => this.up(e));
-    listen(window, 'pointercancel', e => this.up(e, true));
-    listen(element, 'wheel', e => this.wheel(e), {passive:false});
-    listen(window, 'blur', () => {
-      if (this.pointer) this.up({pointerId:this.pointer.id}, true);
-      this.wheelGesture = null;
+    this.resizeFrame = 0;
+    this.observer = new ResizeObserver(() => this.scheduleMeasure());
+    this.observer.observe(element);
+    if (this.cards[0]) this.observer.observe(this.cards[0]);
+    this.listen(window, 'resize', () => this.scheduleMeasure(), {passive:true});
+    this.listen(element, 'dragstart', event => event.preventDefault());
+    this.installInput();
+    if (wheel) this.listen(element, 'wheel', event => this.wheel(event), {passive:false});
+    this.listen(element, 'click', event => this.click(event), {capture:true});
+    this.listen(element, 'keydown', event => this.key(event));
+    this.listen(window, 'blur', () => this.cancelInput());
+    this.listen(document, 'visibilitychange', () => { if (document.hidden) this.cancelInput(); });
+    this.listen(document, 'memento:overlay-change', () => {
+      const modal = [...document.querySelectorAll('dialog[open]')].at(-1);
+      this.suspended = !!modal && !modal.contains(element);
+      if (this.suspended) {
+        this.cancelInput();
+        cancelAnimationFrame(this.raf);
+        this.raf = 0;
+      } else if (this.motion) this.requestFrame();
     });
-    listen(element, 'lostpointercapture', e => {
-      if (e.target === element && this.pointer?.id === e.pointerId) this.up(e, true);
-    });
-    listen(element, 'click', e => this.click(e));
-    listen(element, 'keydown', e => this.key(e));
-    listen(document, 'memento:overlay-change', () => {
-      this.suspended = !!document.querySelector('dialog[open]') && !element.closest('dialog');
-      if (this.suspended) {cancelAnimationFrame(this.raf); this.raf = 0;}
-      else if (this.motion) this.requestFrame();
-    });
-    listen(this.reduced, 'change', () => { if (this.reduced.matches && this.motion) this.finish(); });
+    this.listen(this.reduced, 'change', () => { if (this.reduced.matches && this.motion === 'settle') this.finish(); });
   }
-  mod(value) { return ((value % this.count) + this.count) % this.count; }
-  delta(value) { return this.loop ? this.mod(value + this.count / 2) - this.count / 2 : value; }
-  // Cards hide before they wrap around to the other side.
-  get edge() { return this.loop ? Math.min(drumEdge('wide'), this.count / 2 - .06) : drumEdge('wide'); }
-  pose(distance) { return drumPose(distance, this.width, 'wide'); }
 
+  listen(target, type, handler, options = {}) {
+    target.addEventListener(type, handler, {...options, signal:this.controller.signal});
+  }
+  mod(value) { return this.count ? wrap(value, this.count) : 0; }
+  scheduleMeasure() {
+    if (this.resizeFrame) return;
+    this.resizeFrame = requestAnimationFrame(() => { this.resizeFrame = 0; this.measure(); });
+  }
   measure() {
-    this.fit?.(this);
-    const width = this.cards[0]?.offsetWidth || 1;
-    const height = this.cards[0]?.offsetHeight || 1;
-    if (this.width === width && this.height === height) return;
-    if (this.width && this.width !== width && this.pointer) this.up({pointerId:this.pointer.id}, true);
-    this.width = width;
-    this.height = height;
-    this.stride = Math.max(40, width * this.strideShare);
-    this.perspective = perspectiveFor(width);
-    this.reserveBleed();
+    if (!this.count) return;
+    this.fit?.();
+    const first = this.cards[0], box = getComputedStyle(first);
+    const width = box.boxSizing === 'border-box' ? parseFloat(box.width) || first.offsetWidth : first.offsetWidth;
+    const height = box.boxSizing === 'border-box' ? parseFloat(box.height) || first.offsetHeight : first.offsetHeight;
+    const room = this.vertical ? this.element.clientHeight : this.element.clientWidth;
+    const compact = this.threeVisible || box.getPropertyValue('--mm-visible-cards').trim() === '3';
+    if (!width || !height || !room || (width === this.width && height === this.height && room === this.room && compact === this.geometry?.compact)) return;
+    Object.assign(this, {width, height, room});
+    const size = this.vertical ? height : width;
+    this.geometry = deckGeometry(size, room, compact);
+    this.stride = Math.max(40, this.geometry.stride);
+    // The fade follows the rail and its available room, even mid-swipe.
+    const flank = this.geometry.gutter * size;
+    this.element.style.setProperty('--mm-fan-width', flank + 'px');
+    this.element.style.setProperty('--mm-fan-inset', Math.max(0, (room - size) / 2 - flank) + 'px');
+    // Keep the content under the finger through a change of orientation or browser chrome.
+    const held = this.pointer;
+    if (held?.lock === 'rail') held.along = this.coordinate(held.last) - (held.start - this.target) * this.stride;
     this.render();
   }
-  // A CSS mask clips to its box: reserve the projected envelope for every visible swipe position.
-  reserveBleed() {
-    if (!this.bleed) return;
-    const {top, bottom} = poseBleed(d => this.pose(d), this.width, this.height, this.perspective, this.edge);
-    for (const [side, amount] of [['top', top], ['bottom', bottom]]) {
-      const property = '--carousel-bleed-' + side, value = Math.ceil(Math.max(0, amount)) + 24 + 'px';
-      if (this.bleed.style.getPropertyValue(property) !== value) this.bleed.style.setProperty(property, value);
-    }
-  }
   render() {
-    const active = this.mod(Math.round(this.current)), edge = this.edge;
-    for (const [index,item] of this.items.entries()) {
-      const {card} = item, distance = this.delta(index-this.current), amount = Math.abs(distance);
-      const visible = amount < edge, isActive = index === active;
-      if (!item.hydrated && amount < (this.saveData ? .6 : edge+.55)) {
-        this.hydrate(card);
-        item.hydrated = true;
+    if (!this.geometry) return;
+    const nearest = Math.round(this.current);
+    const active = this.loop ? this.mod(nearest) : clamp(nearest, 0, this.count - 1);
+    const next = new Set(), length = this.items.length;
+    if (active !== this.active && this.element.contains(document.activeElement) && document.activeElement.closest('[data-slider-card]')) {
+      this.focusAfterSettle = true;
+      if (!this.element.hasAttribute('tabindex')) this.element.tabIndex = -1;
+      this.element.focus({preventScroll:true});
+    }
+    const edge = this.geometry.edge;
+    for (let slot = Math.floor(this.current - edge); slot <= Math.ceil(this.current + edge); slot++) {
+      const distance = slot - this.current, amount = Math.abs(distance);
+      if (!this.loop && (slot < 0 || slot >= length)) continue;
+      const item = this.items[this.loop ? wrap(slot, length) : slot];
+      const front = slot === nearest;
+      const quality = front || (!this.saveData && amount < 1.65) ? 2 : 1;
+      if (item.loaded < quality && (amount < edge || (!this.saveData && amount <= edge + .5))) {
+        hydrateImages(item, quality === 2);
+        item.loaded = quality;
       }
-      if (item.active !== isActive || item.visible !== visible) {
-        card.style.visibility = visible ? 'visible' : 'hidden';
-        card.setAttribute('aria-hidden',String(this.hideNeighbours ? !isActive : !visible));
-        if (item.active !== isActive) {
-          card.dataset.active = String(isActive);
-          card.tabIndex = isActive ? 0 : -1;
-          if (isActive) card.setAttribute('aria-current','true'); else card.removeAttribute('aria-current');
-          for (const control of item.controls) control.inert = !isActive;
-          item.active = isActive;
-        }
-        item.visible = visible;
+      if (amount >= edge || (this.threeVisible && Math.abs(slot - nearest) > 1)) continue;
+      next.add(item);
+      if (!this.visible.has(item)) {
+        item.card.style.visibility = 'visible';
+        item.card.setAttribute('data-slide-visible', '');
       }
-      if (!visible) continue;
-      const pose = this.pose(distance);
-      card.style.transform = poseTransform(pose,this.perspective);
-      card.style.zIndex = String(isActive ? 4 : 3-Math.floor(amount));
-      card.style.opacity = String(Math.min(pose.opacity, Math.min(1,(edge-amount)/.35)));
-      if (this.focusOf) card.style.setProperty('--slide-focus',this.focusOf(distance).toFixed(3));
+      if (item.active !== front || item.card.dataset.active === undefined) this.mark(item, front);
+      const pose = deckPose(distance, this.geometry), style = item.card.style;
+      // The outside face is transparent at the instant its slot changes sides.
+      if (this.threeVisible) {
+        const t = clamp((1.5 - amount) * 2, 0, 1);
+        style.opacity = String(t * t * (3 - 2 * t));
+      }
+      style.transform = deckTransform(pose, this.geometry, this.vertical);
+      style.zIndex = String(front ? 4 : amount < 1.5 ? 3 : 2);
+      style.setProperty('--slide-focus', pose.focus.toFixed(3));
+      const side = pose.sign < 0 ? 'before' : 'after';
+      if (item.card.dataset.depthSide !== side) item.card.dataset.depthSide = side;
+      style.setProperty('--mm-depth-alpha', pose.shadow.toFixed(3));
 
     }
-    if (active !== this.active) {this.active = active; this.onSettle(active);}
+    for (const item of this.visible) {
+      if (next.has(item)) continue;
+      item.card.style.visibility = 'hidden';
+      item.card.removeAttribute('data-slide-visible');
+      if (item.active) this.mark(item, false);
+    }
+    this.visible = next;
+    if (active !== this.active) {
+      this.active = active;
+      this.onSettle?.(active);
+      this.element.dispatchEvent(new CustomEvent('memento:slide-active', {bubbles:true}));
+    }
+  }
+  mark(item, active) {
+    item.active = active;
+    const {card, primary} = item;
+    card.dataset.active = String(active);
+    primary.tabIndex = active ? 0 : -1;
+    card.setAttribute('aria-hidden', String(!active));
+    if (active) card.setAttribute('aria-current', 'true'); else card.removeAttribute('aria-current');
+    if (primary.hasAttribute('aria-pressed')) primary.setAttribute('aria-pressed', String(active));
+    for (const control of item.controls) { control.inert = !active; control.tabIndex = active ? 0 : -1; }
   }
   requestFrame() {
     if (this.raf || this.suspended) return;
-    setDeckMoving(this.element,true);
     this.previous = performance.now();
-    this.raf = requestAnimationFrame(now => this.frame(now));
+    setDeckMoving(this.element, true);
+    this.raf = requestAnimationFrame(time => this.frame(time));
   }
-  frame(now) {
+  frame(time) {
     this.raf = 0;
-    if (!this.motion) return;
-    if (this.motion === 'drag') {
-      // Pointer samples are coalesced into one direct pose per displayed frame.
-      this.current = this.target;
+    if (this.motion === 'wheel') {
+      const dt = Math.min(48,Math.max(1,time-this.previous));
+      this.previous = time;
+      const previous = this.current;
+      this.current += (this.target-this.current) * (1-Math.exp(-dt/47));
+      this.velocity = (this.current-previous)/dt;
       this.render();
+      if (Math.abs(this.target-this.current) * this.geometry.size > .12)
+        this.raf=requestAnimationFrame(stamp=>this.frame(stamp));
       return;
     }
-    const dt = Math.max(0,now-this.previous);
-    this.previous = now;
-    const offset = this.current-this.target, mixed = this.velocity+OMEGA*offset, decay = Math.exp(-OMEGA*dt);
-    this.current = this.target+(offset+mixed*dt)*decay;
-    this.velocity = (this.velocity-OMEGA*mixed*dt)*decay;
-    if (Math.abs(this.target-this.current)*this.width < .22 && Math.abs(this.velocity)*this.width < .003) {
+    if (this.motion !== 'settle') {
+      if (this.motion) {
+        this.current = this.target;
+        this.render();
+      }
+      return;
+    }
+    const dt = Math.max(0, time - this.previous);
+    this.previous = time;
+    const offset = this.current - this.target;
+    const blend = this.velocity + SPRING * offset, decay = Math.exp(-SPRING * dt);
+    this.current = this.target + (offset + blend * dt) * decay;
+    this.velocity = (this.velocity - SPRING * blend * dt) * decay;
+    if (Math.abs(this.current - this.target) * this.geometry.size < .35 && Math.abs(this.velocity) * this.geometry.size < .006) {
       this.finish();
       return;
     }
     this.render();
-    this.raf = requestAnimationFrame(time => this.frame(time));
+    this.raf = requestAnimationFrame(stamp => this.frame(stamp));
+  }
+  stopFrame() {
+    cancelAnimationFrame(this.raf);
+    this.motion = null;
+    this.raf = 0;
   }
   finish() {
-    cancelAnimationFrame(this.raf);
-    this.raf = 0;
-    this.current = this.target = this.loop ? this.mod(Math.round(this.target)) : Math.round(this.target);
+    if (!this.count) return;
+    this.stopFrame();
+    const rounded = Math.round(this.target);
+    this.target = this.current = this.loop ? wrap(rounded, this.items.length) : clamp(rounded, 0, this.count - 1);
     this.velocity = 0;
-    this.motion = null;
     this.render();
-    setDeckMoving(this.element,false);
-    this.onCommit(this.active);
+    setDeckMoving(this.element, false);
+    this.onCommit?.(this.active);
     if (this.focusAfterSettle) {
-      this.cards[this.active].focus({preventScroll:true});
+      this.items[this.current].primary.focus({preventScroll:true});
       this.focusAfterSettle = false;
     }
   }
-  // Move to the target with the spring; quiet: the destination is not a new choice (a tap, a cancelled drag).
-  settle(velocity = this.velocity, quiet = false) {
-    if (!this.loop) this.target = Math.max(0, Math.min(this.count - 1, this.target));
-    if (!quiet) this.onSelect(this.mod(Math.round(this.target)));
+  settle(to, speed = 0, silent = false) {
+    if (!this.count) return;
+    this.clearWheel();
+    this.target = this.loop ? Math.round(to) : clamp(Math.round(to), 0, this.count - 1);
+    if (!silent) this.onSelect?.(this.mod(this.target));
     const gap = this.target - this.current;
-    this.velocity = Math.sign(gap) === Math.sign(velocity) ? Math.sign(velocity) * Math.min(Math.abs(velocity), Math.abs(gap) * OMEGA) : 0;
+    // This bound makes the final approach monotone while carrying release velocity.
+    this.velocity = Math.sign(gap) * clamp(Math.sign(gap) * speed, 0, Math.abs(gap) * SPRING);
     this.motion = 'settle';
-    if (this.reduced.matches || Math.abs(gap) < .00001) this.finish(); else this.requestFrame();
+    if (this.reduced.matches || Math.abs(gap) < .00005) this.finish();
+    else this.requestFrame();
   }
-  // silent: the page already shows that slide (no onSelect).
   select(index, {silent = false} = {}) {
-    this.target = this.loop ? this.current + this.delta(index - this.current) : index;
-    this.settle(this.velocity,silent);
+    if (!this.count) return;
+    const to = this.loop ? this.current + shortest(index - this.current, this.count) : index;
+    this.settle(to, this.velocity, silent);
   }
   step(direction) {
-    if (this.count < 2) return;
-    this.target = Math.round(this.target) + direction;
-    if (!this.loop) this.target = this.mod(this.target);
-    this.settle();
+    if (this.count > 1) this.settle(Math.round(this.target) + Math.sign(direction), this.velocity);
   }
-  click(e) {
-    const card = this.cards.find(c => c.contains(e.target));
-    if (!card || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.target.closest('[data-no-swipe]')) return;
-    if (this.suppressClick) {e.preventDefault(); e.stopImmediatePropagation(); return;}
-    const index = this.cards.indexOf(card), here = Math.abs(this.delta(index - this.current)) <= .025;
-    if (here && e.target.closest('[data-domain-link]')) return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (here) this.onOpen(index); else this.select(index);
-  }
-  key(e) {
-    if (e.defaultPrevented || e.target.closest('[data-mm-slider]') !== this.element || e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
-    e.preventDefault();
-    if (this.cards.includes(e.target)) this.focusAfterSettle = true;
-    if (e.key === 'Home') this.select(0);
-    else if (e.key === 'End') this.select(this.count - 1);
-    else this.step(e.key === 'ArrowRight' ? 1 : -1);
-  }
-  wheel(event) {
-    if (event.defaultPrevented || event.ctrlKey || event.metaKey || this.pointer || this.count < 2) return;
-    if (event.target.closest('[data-mm-slider]') !== this.element || event.target.closest('input,textarea,select,[contenteditable="true"],[data-no-swipe]')) return;
-    // Vertical page scrolling and trackpad pinch zoom stay native. Shift with a mouse wheel scrolls sideways.
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? this.width : 1;
-    const dx = (event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX) * unit;
-    const dy = event.shiftKey && !event.deltaX ? 0 : event.deltaY * unit;
-    if (!Number.isFinite(dx) || !Number.isFinite(dy) || Math.abs(dx) < .1 || Math.abs(dx) <= Math.abs(dy) * 1.1) return;
-    if (event.cancelable) event.preventDefault();
-    const now = performance.now(), magnitude = Math.abs(dx), direction = Math.sign(dx);
-    let gesture = this.wheelGesture;
-    const quiet = !gesture || now - gesture.lastAt > 160;
-    const reverseTotal = gesture && direction !== gesture.direction ? (gesture.reverseTotal || 0) + magnitude : 0;
-    if (gesture) gesture.reverseTotal = reverseTotal;
-    const reverse = reverseTotal >= 12;
-    // A fresh stroke can begin while the inertial tail of the previous one still arrives: a renewed pulse after the
-    // tail re-arms the slider at once, the decaying tail itself never advances another slide.
-    const freshPulse = gesture?.committed && direction === gesture.direction && now - gesture.committedAt >= 180 &&
-      gesture.tail && magnitude >= Math.max(8, gesture.trough * 3);
-    if (quiet || reverse || freshPulse) {
-      gesture = this.wheelGesture = {direction, total:reverse && !quiet ? reverseTotal - magnitude : 0, peak:magnitude, trough:Infinity, tail:false, committed:false};
-    }
-    gesture.lastAt = now;
-    if (direction !== gesture.direction) return;
-    gesture.peak = Math.max(gesture.peak, magnitude);
-    if (gesture.committed) {
-      if (magnitude <= gesture.peak * .35) {gesture.tail = true; gesture.trough = Math.min(gesture.trough, magnitude);}
+  click(event) {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.detail && this.suppressClick) {
+      this.suppressClick = false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
       return;
     }
-    gesture.total += magnitude;
-    // The threshold is in normalized pixels, never a fraction of a wide card.
-    if (gesture.total >= 12) {
-      gesture.committed = true;
-      gesture.committedAt = now;
-      this.step(direction);
-    }
+    if (event.target.closest('[data-no-swipe]')) return;
+    const item = this.byNode.get(event.target.closest('[data-slider-card]'));
+    if (!item) return;
+    const centered = item.active && Math.abs(this.current - Math.round(this.current)) < .06;
+    if (centered && (event.target.closest('[data-slide-control],[data-domain-link],[data-slide-link]') || (!this.onOpen && item.card.matches('a[href]')))) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (centered) this.onOpen?.(item.index);
+    else this.settle(this.loop ? this.current + shortest(item.slot - this.current, this.items.length) : item.slot, this.velocity);
   }
-  down(event) {
-    if (event.isPrimary === false && this.pointer) {this.up({pointerId:this.pointer.id}, true); return;}
-    if (this.pointer || event.isPrimary === false || event.button !== 0 || this.count < 2 ||
-      event.target.closest('input,textarea,select,[contenteditable="true"],[data-no-swipe]')) return;
-    const origin = Math.round(this.motion === 'settle' ? this.target : this.current);
-    this.wheelGesture = null;
-    cancelAnimationFrame(this.raf);
-    this.raf = 0;
-    this.motion = null;
-    this.target = this.current;
-    this.velocity = 0;
-    this.suppressClick = false;
-    this.pointer = {id:event.pointerId, x:event.clientX, y:event.clientY, start:this.current, origin, lastX:event.clientX, lastT:performance.now(), velocity:0, axis:null};
-  }
-  move(event) {
-    const pointer = this.pointer;
-    if (!pointer || pointer.id !== event.pointerId || pointer.axis === 'y') return;
-    const dx = event.clientX - pointer.x, dy = event.clientY - pointer.y;
-    if (!pointer.axis) {
-      if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx) * 1.1) {pointer.axis = 'y'; return;}
-      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy) * 1.1) return;
-      pointer.axis = 'x';
-      // Capture only a confirmed drag: a tap keeps its original target.
-      try { this.element.setPointerCapture(event.pointerId); } catch { /* native scrolling may have released it */ }
-      this.element.classList.add('is-dragging');
-    }
-    if (event.cancelable) event.preventDefault();
-    const now = performance.now(), speed = -(event.clientX - pointer.lastX) / (Math.max(8, now - pointer.lastT) * this.stride);
-    pointer.velocity = pointer.velocity * .35 + speed * .65;
-    pointer.lastX = event.clientX;
-    pointer.lastT = now;
-    this.target = pointer.start - dx / this.stride;
-    if (!this.loop) this.target = Math.max(-.35, Math.min(this.count - .65, this.target));
-    this.motion = 'drag';
-    this.requestFrame();
-  }
-  up(event, cancelled = false) {
-    const pointer = this.pointer;
-    if (!pointer || event.pointerId !== pointer.id) return;
-    // A short flick can have no intermediate pointermove on a busy touch device.
-    const dx = (event.clientX ?? pointer.lastX) - pointer.x, dy = (event.clientY ?? pointer.y) - pointer.y;
-    if (!cancelled && !pointer.axis && Math.abs(dx) >= 18 && Math.abs(dx) > Math.abs(dy) * 1.15) {
-      pointer.axis = 'x';
-      this.target = pointer.start - dx / this.stride;
-    }
-    this.pointer = null;
-    this.element.classList.remove('is-dragging');
-    if (this.element.hasPointerCapture?.(pointer.id)) this.element.releasePointerCapture(pointer.id);
-    // A tap or a cancelled drag: the slides return to rest, nothing new is chosen.
-    if (pointer.axis !== 'x' || cancelled) {
-      if (pointer.axis === 'x') this.holdClicks();
-      if (this.motion || this.element.classList.contains('is-moving') || Math.abs(this.current-pointer.origin) > .0001) {
-        this.target = pointer.origin;
-        this.settle(0,true);
+  key(event) {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.target.closest(fields)) return;
+    const prev = this.vertical ? 'ArrowUp' : 'ArrowLeft', next = this.vertical ? 'ArrowDown' : 'ArrowRight';
+    if (![prev, next, 'Home', 'End'].includes(event.key)) {
+      const item = this.byNode.get(event.target.closest('[data-slider-card]'));
+      const spaceOnLinkButton = event.key === ' ' && event.target.matches('a[role=button]');
+      if (item?.active && (spaceOnLinkButton || (!event.target.matches('a,button') && ['Enter', ' '].includes(event.key)))) {
+        event.preventDefault();
+        this.onOpen?.(item.index);
       }
       return;
     }
-    this.holdClicks();
-    this.target = pointer.start - dx / this.stride;
-    const velocity = performance.now() - pointer.lastT > 100 ? 0 : Math.max(-.004, Math.min(.004, pointer.velocity));
-    const progress = this.target - pointer.start;
-    const projection = Math.abs(dx) >= 12 ? Math.max(-.7, Math.min(.7, velocity * 220)) : 0;
-    let destination = Math.round(this.target + projection);
-    if (Math.abs(dx) >= 18 || Math.abs(progress) > .12 || (Math.abs(dx) >= 12 && Math.abs(velocity) > .0005)) {
-      const direction = Math.sign(Math.abs(dx) >= 18 ? -dx : Math.abs(progress) > .04 ? progress : velocity);
-      destination = direction > 0 ? Math.max(destination, pointer.origin + 1) : Math.min(destination, pointer.origin - 1);
-    }
-    this.target = destination;
-    this.settle(velocity, destination === pointer.origin);
+    event.preventDefault();
+    this.focusAfterSettle = !!event.target.closest('[data-slider-card]');
+    if (event.key === 'Home') this.select(0);
+    else if (event.key === 'End') this.select(this.count - 1);
+    else this.step(event.key === next ? 1 : -1);
   }
-  // The click that ends a drag must not open the slide under the pointer.
-  holdClicks() {
-    this.suppressClick = true;
-    clearTimeout(this.clickTimer);
-    this.clickTimer = setTimeout(() => { this.suppressClick = false; }, 450);
+  coordinate(point) { return this.vertical ? point.clientY : point.clientX; }
+  cross(point) { return this.vertical ? point.clientX : point.clientY; }
+
+  installInput() {
+    const root = this.element;
+    const touchEvents = 'ontouchstart' in window;
+    this.listen(root, 'pointerdown', event => {
+      if (event.pointerType === 'touch' && touchEvents) return;
+      if (event.isPrimary === false) { this.cancelInput(); return; }
+      if (event.button !== 0 || this.pointer) return;
+      this.begin(event, event.pointerId, 'pointer', event.target, inputTime(event));
+    }, {passive:true});
+    this.listen(root, 'pointermove', event => {
+      if (!this.owns('pointer', event.pointerId)) return;
+      if (this.move(event, inputTime(event)) && !root.hasPointerCapture?.(event.pointerId)) {
+        try { root.setPointerCapture(event.pointerId); } catch { /* native gesture ended */ }
+      }
+    }, {passive:true});
+    this.listen(window, 'pointerup', event => {
+      if (this.owns('pointer', event.pointerId)) this.end(event, false, inputTime(event));
+    }, {passive:true});
+    this.listen(window, 'pointercancel', event => {
+      if (this.owns('pointer', event.pointerId)) this.end(this.pointer.last, true);
+    }, {passive:true});
+    this.listen(root, 'lostpointercapture', event => {
+      if (event.target === root && this.owns('pointer', event.pointerId)) this.end(this.pointer.last, true);
+    });
+
+    // Keep the original touch target while the projected faces cross on iOS.
+    this.listen(root, 'touchstart', event => {
+      if (event.touches.length !== 1) { this.cancelInput(); return; }
+      const touch = event.changedTouches[0];
+      if (!this.pointer) {
+        this.begin(touch, touch.identifier, 'touch', event.target, inputTime(event));
+      }
+    }, {passive:true});
+    this.listen(root, 'touchmove', event => {
+      if (this.pointer?.source !== 'touch') return;
+      if (event.touches.length !== 1) { this.cancelInput(); return; }
+      const touch = event.touches[0];
+      if (touch.identifier !== this.pointer.id) return;
+      if (this.move(touch, inputTime(event)) && event.cancelable) event.preventDefault();
+    }, {passive:false});
+    const endTouch = (event, cancelled) => {
+      if (this.pointer?.source !== 'touch') return;
+      const touch = Array.from(event.changedTouches).find(point => point.identifier === this.pointer.id);
+      if (touch) this.end(touch, cancelled, inputTime(event));
+    };
+    this.listen(root, 'touchend', event => endTouch(event, false), {passive:true});
+    this.listen(root, 'touchcancel', event => endTouch(event, true), {passive:true});
+  }
+  owns(source, id) { return this.pointer?.source === source && this.pointer.id === id; }
+  begin(point, id, source, target, time) {
+    this.suppressClick = false;
+    if (this.suspended || this.count < 2 || !this.geometry || target.closest(fields) || (window.visualViewport?.scale || 1) > 1.01) return;
+    const resume = Math.round(this.target);
+    this.clearWheel();
+    this.stopFrame();
+    this.target = this.current;
+    this.velocity = 0;
+    this.pointer = {id, source, start:this.current, resume, origin:Math.round(this.current),
+      along:this.coordinate(point), across:this.cross(point), last:{clientX:point.clientX, clientY:point.clientY},
+      time, speed:0, lock:null};
+  }
+  move(point, time) {
+    const p = this.pointer, along = this.coordinate(point), travel = along - p.along;
+    const first = !p.lock;
+    if (p.lock === 'page') return false;
+    if (!p.lock) {
+      const cross = Math.abs(this.cross(point) - p.across);
+      if (Math.max(Math.abs(travel), cross) < 4) return false;
+      if (cross > Math.abs(travel) * 1.08) { p.lock = 'page'; return false; }
+      if (Math.abs(travel) < cross * 1.08) return false;
+      p.lock = 'rail';
+      this.element.classList.add('is-dragging');
+    }
+    const dt = Math.max(4, time - p.time);
+    const speed = (this.coordinate(p.last) - along) / (dt * this.stride);
+    p.speed += (clamp(speed, -.025, .025) - p.speed) * (1 - Math.exp(-dt / 34));
+    p.last = {clientX:point.clientX, clientY:point.clientY};
+    p.time = time;
+    const position = p.start - travel / this.stride;
+    this.target = this.limitDrag(this.vertical ? clamp(position, p.origin - 1, p.origin + 1) : position);
+    this.motion = 'drag';
+    if (first) {
+      setDeckMoving(this.element, true);
+      this.current = this.target;
+      this.render();
+    } else this.requestFrame();
+    return true;
+  }
+  limitDrag(value) {
+    if (this.loop) return value;
+    const limit = clamp(value, 0, this.count - 1);
+    return limit + clamp((value - limit) * .24, -.28, .28);
+  }
+  end(point, cancelled = false, time = performance.now()) {
+    const p = this.pointer;
+    if (!p) return;
+    if (!cancelled && p.lock === 'rail' && this.coordinate(point) !== this.coordinate(p.last)) this.move(point, time);
+    const travel = this.coordinate(point) - p.along;
+    const cross = Math.abs(this.cross(point) - p.across);
+    // A quick flick may arrive with its final sample only.
+    const dragged = p.lock === 'rail' || (!p.lock && !cancelled && Math.abs(travel) >= 16 && Math.abs(travel) > cross * 1.15);
+    this.pointer = null;
+    this.element.classList.remove('is-dragging');
+    if (p.source === 'pointer' && this.element.hasPointerCapture?.(p.id)) this.element.releasePointerCapture(p.id);
+    // A delayed compatibility click belongs to this drag until another real contact starts.
+    if (dragged) this.suppressClick = true;
+    if (!dragged || cancelled) {
+      if (this.motion || Math.abs(this.current - p.resume) > .00005 || this.element.classList.contains('is-moving')) this.settle(p.resume, 0, true);
+      return;
+    }
+    const idle = time - p.time;
+    const speed = clamp(p.speed * Math.exp(-Math.max(0, idle - 22) / 48), -.016, .016);
+    const position = p.start - travel / this.stride;
+    this.current = this.limitDrag(this.vertical ? clamp(position, p.origin - 1, p.origin + 1) : position);
+    const drift = clamp(speed * 125, -1.38, 1.38);
+    let to = Math.round(this.current + drift);
+    const progress = this.current - p.start;
+    if (this.vertical) {
+      const deliberate = Math.abs(travel) >= clamp(this.stride * .16, 23, 48);
+      const flick = Math.abs(travel) >= 15 && (Math.abs(speed) > .001 || !p.lock);
+      const choice = deliberate || flick ? p.origin - Math.sign(travel) : p.origin;
+      this.settle(choice, speed);
+      return;
+    }
+    if (to === p.origin && (Math.abs(progress) > .26 || (Math.abs(travel) >= 16 && (Math.abs(speed) > .001 || !p.lock)))) {
+      to += Math.sign(Math.abs(speed) > .001 ? speed : progress);
+    }
+    this.settle(to, speed, false);
+  }
+  cancelInput() {
+    if (this.pointer) this.end(this.pointer.last, true);
+    if (this.wheelInput) this.settle(Math.round(this.current), 0, true);
+  }
+  clearWheel() {
+    clearTimeout(this.wheelTimer);
+    this.wheelInput = null;
+  }
+  wheel(event) {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || this.pointer || this.suspended || this.count < 2 || event.target.closest(fields)) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? this.room : 1;
+    const shifted = !this.vertical && event.shiftKey && !event.deltaX;
+    const along = (this.vertical || shifted ? event.deltaY : event.deltaX) * unit;
+    const cross = (shifted ? 0 : this.vertical ? event.deltaX : event.deltaY) * unit;
+    if (!Number.isFinite(along) || Math.abs(along) < .1 || Math.abs(along) <= Math.abs(cross) * 1.08) return;
+    if (event.cancelable) event.preventDefault();
+    if (!this.wheelInput) {
+      this.stopFrame();
+      this.wheelInput = {origin:Math.round(this.current),pixels:0,lastSign:0};
+      this.target = this.current;
+    }
+    const wheel = this.wheelInput, sign = Math.sign(along);
+    if (wheel.lastSign && wheel.lastSign !== sign) {
+      wheel.origin = Math.round(this.current);
+      wheel.pixels = 0;
+      this.target = this.current;
+    }
+    wheel.lastSign = sign;
+    wheel.pixels += along;
+    const gain = event.deltaMode === 1 ? 1/74 : event.deltaMode === 2 ? 1/this.room : 1/Math.max(150,this.stride*.66);
+    this.target = this.limitDrag(this.target + clamp(along*gain,-1,1));
+    this.motion = 'wheel';
+    this.requestFrame();
+    clearTimeout(this.wheelTimer);
+    this.wheelTimer = setTimeout(() => {
+      let to = Math.round(this.target);
+      if (to === wheel.origin && Math.abs(wheel.pixels) >= 24) to += sign;
+      this.settle(to,this.velocity);
+    }, 112);
   }
   destroy() {
     this.controller.abort();
-    cancelAnimationFrame(this.raf);
-    clearTimeout(this.clickTimer);
     this.observer.disconnect();
-    if (this.pointer && this.element.hasPointerCapture?.(this.pointer.id)) this.element.releasePointerCapture(this.pointer.id);
-    this.motion = this.pointer = this.wheelGesture = null;
+    cancelAnimationFrame(this.resizeFrame);
+    this.stopFrame();
+    this.clearWheel();
+    const p = this.pointer;
+    this.pointer = null;
+    if (p?.source === 'pointer' && this.element.hasPointerCapture?.(p.id)) this.element.releasePointerCapture(p.id);
+    for (const item of this.items.slice(this.count)) item.card.remove();
     this.element.classList.remove('is-dragging');
-    setDeckMoving(this.element,false);
+    setDeckMoving(this.element, false);
     delete this.element.dataset.mmSlider;
+    this.element.style.removeProperty('--mm-fan-width');
+    this.element.style.removeProperty('--mm-fan-inset');
   }
 }
 

@@ -1,6 +1,6 @@
-// The depth and mask of a slide belong to its own DOM stacking context.
-const SLIDE = '.home-card,.flow-card,.showcase-card[data-slide]';
-export const MOVING = '#hub.is-moving,[data-mm-slider].is-moving';
+// Recessed or moving slides do not receive foreground highlights.
+const SLIDE = '.home-card,.gallery-slide,.showcase-card[data-slide]';
+export const MOVING = '[data-mm-slider].is-moving';
 export const slideOf = element => element?.closest(SLIDE);
 
 export function setDeckMoving(deck, moving) {
@@ -10,16 +10,16 @@ export function setDeckMoving(deck, moving) {
 }
 
 export function available(element) {
-  return element?.isConnected && !element.closest('[hidden],[inert],dialog:not([open])');
+  return element?.isConnected && !element.closest('[hidden],[inert],dialog:not([open]):not([role=group])');
 }
 
 export function acceptsLight(element) {
   if (!available(element) || element.closest(MOVING)) return false;
   const slide = slideOf(element);
-  return !slide || (slide.tabIndex === 0 && slide.dataset.active !== 'false' && slide.getAttribute('aria-hidden') !== 'true');
+  return !slide || (slide.dataset.active === 'true' && slide.getAttribute('aria-hidden') !== 'true');
 }
 
-const faceSelector = ':scope > :is(.mm-slide-face,.flow-face,.tile-frame,.home-shade,.answer-face,.mm-ready-face)';
+const faceSelector = ':scope > :is(.mm-slide-face,.flow-face,.tile-frame,.answer-face,.mm-ready-face)';
 export const faceOf = card => card.querySelector(faceSelector) || card;
 
 // Resolve the polygons already used by the stylesheets, in the face's own CSS pixels.
@@ -44,6 +44,28 @@ export function outlineOf(card) {
   const face = faceOf(card), box = face.getBoundingClientRect();
   return outlinePoints(getComputedStyle(face).clipPath, box.width, box.height)
     .map(p => ({x:box.left + p.x, y:box.top + p.y}));
+}
+
+// A tilted card is a trapezoid on screen. Keep the homogeneous coordinate
+// so a point on a screen-space segment can be mapped back to the bevel.
+export function projectedOutline(card, face=faceOf(card)) {
+  const box=face.getBoundingClientRect(), w=face.offsetWidth, h=face.offsetHeight;
+  if (!w || !h || !box.width || !box.height) return [];
+  const css=getComputedStyle(card), [ox,oy]=css.transformOrigin.split(' ').map(parseFloat);
+  const matrix=new DOMMatrixReadOnly(css.transform==='none' ? undefined : css.transform);
+  const project=(x,y)=>{
+    const p=matrix.transformPoint({x:x-ox,y:y-oy,z:0,w:1});
+    return {x:p.x/p.w,y:p.y/p.w,w:p.w,lx:x,ly:y};
+  };
+  const corners=[project(0,0),project(w,0),project(w,h),project(0,h)];
+  const xs=corners.map(v=>v.x), ys=corners.map(v=>v.y);
+  const left=Math.min(...xs), top=Math.min(...ys);
+  const sx=box.width/(Math.max(...xs)-left), sy=box.height/(Math.max(...ys)-top);
+  return outlinePoints(getComputedStyle(face).clipPath,w,h).map(pt=>{
+    const v=project(pt.x,pt.y);
+    v.x=box.left+(v.x-left)*sx; v.y=box.top+(v.y-top)*sy;
+    return v;
+  });
 }
 
 export function boxDistance(box, point) {

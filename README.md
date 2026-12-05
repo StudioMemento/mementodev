@@ -1,56 +1,27 @@
-# Memento Navigation R35
+# Memento Design Studio · R55
 
-Sito statico di mementostudio.it con una home a scorrimento verticale e cinque sezioni. La navbar apre Studio, Services, Projects, Level Up e Start. Il logotipo riporta alla home sulla sezione di provenienza.
+La Home usa cinque composizioni in ossidiana e ambra, con un’inquadratura dedicata ai dispositivi verticali. Il fondo comune è carbone `#090909`. Il Portfolio è predisposto per la prossima selezione.
 
-## Avvio e pubblicazione
+## Avvio e deploy
 
-Estrai lo ZIP e usa come radice la cartella che contiene `vercel.json` e `package.json`. Vercel esegue `node scripts/build.mjs` e pubblica `public/`. Il pacchetto include le pagine generate, lo Studio compilato e le risorse locali.
+1. Estrai lo ZIP. Apri la directory che contiene questo file e `vercel.json`.
+2. Con Node.js 22 o 24 esegui `npm run dev`. Il sito risponde su `http://localhost:5173/`.
+3. Esegui `npm run build` dopo aver modificato testi, immagini o dati fiscali. `npm run preview` serve il risultato. La configurazione Vercel esegue la stessa build e distribuisce `public/`.
 
-Per lavorare in locale usa Node 22 o 24. `npm run dev` avvia il sito su `http://localhost:5173/`. `npm run build` rigenera le pagine dai template.
+## Prima della pubblicazione
 
-## Contenuti
+- I dati fiscali e le informative di Servizi sono in `templates/services-legal.mjs`. La Home e le altre pagine usano ancora la configurazione R48 in `templates/dati-legali.json`. Gli adempimenti per il sito pubblico sono in [DATI_LEGALI.md](DATI_LEGALI.md).
+- Le composizioni dei sei bundle provengono dagli ID dei servizi collegati nel catalogo. Aggiorna questi riferimenti quando cambia l’offerta commerciale.
 
-| Area | Sorgenti |
+## Contenuti e componenti
+
+| Area | Dove intervenire |
 | --- | --- |
-| Home e navigazione | `templates/home-config.mjs`, `templates/navigation.mjs`, `templates/nav-icons.mjs` |
-| Favicon e icone del dock | `public/favicon.svg`, `public/navigation/*-facet.webp` |
-| Titoli e metadati | `templates/site.json` |
-| Studio 3D | `public/studio/app/`, `templates/studio.html` |
-| Servizi e bundle | `public/services/src/content.js` |
-| Progetti e immagini | `public/projects/projects.json`, `public/projects/images.json` |
-| Esperienze e confronti | `public/levelup/src/content.js` |
-| Start, contatti e FAQ | `templates/start.json` |
+| Navigazione e caroselli | `templates/home-config.mjs`, `public/js/slider.mjs`, `public/js/effects/deck-pose.mjs` e `public/visuals.css`. I gesti del trackpad della Home sono in `public/js/home-wheel.mjs`, l’hover arancione e le onde ambientali e al tocco in `public/js/effects/home-glyph-motion.mjs`. I tracciati Inter dei titoli sono in `templates/home-type.mjs`. |
+| Icone Home | I cinque master in `sources/home/` condividono il set fotografico e usano i tracciati M, E, N, T e O. Le WebP orizzontali e verticali sono già in `public/assets/home-r55/`. Per riesportarle dopo una modifica ai master, esegui `node scripts/render-home.mjs` con Inkscape e ImageMagick 7. |
+| Servizi | `public/services/src/content.js` raccoglie le 46 voci, le consegne, gli inviti al contatto e le inclusioni dei 6 bundle. |
+| Portfolio | La pagina temporanea è in `templates/projects.html` e lo stile in `public/portfolio.css`. Le schede e i media verranno reintegrati nella fase dedicata. |
+| LevelUp e Start | Le immagini responsive sono nelle rispettive directory `assets/r48/`. I confronti di LevelUp usano due immagini registrate, in rapporto 21:9. I recapiti di Start sono in `templates/start.json`. |
+| Studio3D | La build V7 e le licenze sono in `public/studio/app/`. I controlli di locomozione sono in `public/studio/joystick.mjs`. In vista interna usa la levetta per spostarti e trascina la stanza per guardarti intorno. |
 
-## Navbar e layout
-
-`public/site.css` definisce i margini responsive, `public/visuals.css` il dock e gli effetti condivisi. Il dock usa cinque icone sfaccettate con fondo trasparente. La sezione corrente mostra i riflessi ambra del disegno originale. La piastra misura 40 px su desktop e 38 px su telefono, con un’area interattiva rispettivamente di 46 e 44 px. Le estremità delle piastre satinate si allineano alle estremità del logotipo anche su telefono. Il blur usa cinque fasce progressive da 0,6 a 12 px. Il filo sul bordo destro indica la porzione di pagina percorsa.
-
-## Slider e luce
-
-Services, Projects e Level Up usano `public/js/slider.mjs` per trascinamento, touch, rotella orizzontale, tastiera e selezione. Il trascinamento segue il puntatore al ritmo del rendering. Al rilascio una molla raccorda posizione e velocità. La posa delle card in prospettiva è definita in `public/js/effects/deck-pose.mjs`. La home usa lo stesso stato di movimento per il suo slider verticale.
-
-La faccia ritagliata e il bordo luminoso di una slide condividono la trasformazione e l’ordine di sovrapposizione della card. La faccia opaca copre i bordi posteriori e il bagliore si estende all’esterno del contorno. Durante il gesto la luce si attenua e riprende sulla posizione finale. In Level Up il player carica la demo selezionata quando lo slider si ferma. Il comando di apertura esplicito la carica subito.
-
-| File in `public/js/effects/` | Funzione |
-| --- | --- |
-| `edge-light.mjs` | Disegna il filo e l’alone sul contorno locale della card |
-| `type-light.mjs` | Misura le parole e dosa l’ambra in funzione della distanza del cursore |
-| `surface-targets.mjs` | Tiene traccia di superfici e titoli visibili e del ritaglio della faccia |
-| `surfaces.mjs` | Coordina puntatore, focus da tastiera, area centrale su touch e finestre di dialogo |
-| `glyph-tile.mjs`, `glyph-cells.mjs` | Definiscono la griglia di lettere condivisa |
-| `glyph-field.mjs`, `glyph-surfaces.mjs` | Animano i margini e le scie sulle superfici |
-| `surface-intro.mjs` | Rivela le superfici all’apertura della pagina |
-
-`templates/facet-texture.mjs` genera la trama dei titoli. `INTRO` in `scripts/build.mjs` controlla il reveal iniziale. Con la preferenza di movimento ridotto la parete resta statica e gli slider passano direttamente alla selezione.
-
-Su touch la fascia centrale illumina i contorni delle card da entrambi i lati con un unico tratto sottile e accompagna anche i titoli. Un tap genera una piccola onda tra i glifi e un riflesso sul bordo della tab toccata. I tap ravvicinati mantengono il feedback immediato, con un massimo di tre fronti manuali ancora in propagazione.
-
-## Dettagli dei servizi
-
-Il catalogo dispone quattro servizi per riga su desktop, tre su tablet e due su telefono. Ogni servizio e bundle apre un dialogo sopra il catalogo. «Cosa facciamo?» presenta il servizio, «Cosa ottieni?» mostra le consegne o i componenti del bundle e «Ready to start?» porta a Start. La X, Esc o un clic sullo sfondo e sui contenuti di lettura chiudono il dettaglio. I percorsi `#servizio/` e `#bundle/` mantengono link diretti e cronologia.
-
-La card finale e i richiami su Servizi, Projects e Level Up usano lo stesso componente in `public/js/ready-card.mjs` e le tre risoluzioni dello sparkle in `public/ready-to-start/`.
-
-## Studio 3D
-
-La pagina Studio monta direttamente la V6 Clean fornita, con le viste Esterno e Interno. Rotella, pinch e tastiera controllano lo zoom. L’HTML di ingresso è in `templates/studio.html`. Moduli, worker, WebAssembly, modelli e licenze originali sono in `public/studio/app/`. Il build principale integra questa distribuzione precompilata nella navigazione del sito.
+Il Portfolio è accessibile da `/portfolio`. I vecchi percorsi di dettaglio `/projects/progetto/…` e `/portfolio/progetto/…` riportano alla pagina temporanea. Le demo accessibili da LevelUp appartengono alla rispettiva sezione.

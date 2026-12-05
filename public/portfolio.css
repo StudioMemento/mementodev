@@ -1,0 +1,19 @@
+.portfolio-intro {
+  box-sizing:border-box;
+  width:var(--content-width);
+  min-height:calc(76svh - var(--memento-safe-top));
+  margin-inline:auto;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:clamp(12px,2vh,28px);
+}
+.portfolio-intro h1 {
+  margin:0;
+  font-size:clamp(28px,calc(var(--content-width) / 5.2),160px);
+}
+.portfolio-intro p {
+  margin:0;
+  color:#b8b2aa;
+  font-size:clamp(15px,1.3vw,20px);
+}

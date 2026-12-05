@@ -1,0 +1,42 @@
+{
+  "professionisti": [
+    {
+      "nome": "Gianluigi",
+      "intestazione": "",
+      "partitaIVA": ""
+    },
+    {
+      "nome": "Nuru",
+      "intestazione": "",
+      "partitaIVA": ""
+    }
+  ],
+  "email": "info@mementostudio.it",
+  "informative": {
+    "cookies": {
+      "title": "Cookie",
+      "paragraphs": [
+        "Questa versione presenta la mappa attraverso immagini locali. Le esperienze interattive possono aprire contenuti di fornitori esterni.",
+        "Puoi aprire Maps e i filmati del Portfolio seguendo i rispettivi collegamenti. Le demo interattive indicano il sito di destinazione."
+      ],
+      "contact": "Richiedi la cookie policy completa",
+      "subject": "Richiesta cookie policy completa"
+    },
+    "privacy": {
+      "title": "Privacy",
+      "paragraphs": [
+        "Puoi esplorare il sito senza registrarti. Se ci contatti, riceviamo i recapiti e le informazioni che scegli di inviarci.",
+        "Email e telefono aprono le app del tuo dispositivo. Facebook, WhatsApp, Instagram e Fiverr aprono i rispettivi servizi."
+      ],
+      "contact": "Richiedi l’informativa privacy completa",
+      "subject": "Richiesta informativa privacy"
+    },
+    "studio": {
+      "title": "Note legali",
+      "paragraphs": [
+        "Memento Design Studio. Per informazioni sullo studio, sulle immagini o sui lavori presentati puoi scrivere a info@mementostudio.it.",
+        "Lo studio riceve in Piazza Trento 12, 33085 Maniago (PN)."
+      ]
+    }
+  }
+}

@@ -4,7 +4,29 @@ import { detail as renderDetail } from './render.js';
 export function createDialogs(bundleCarousel) {
   const $ = selector => document.querySelector(selector);
   const detail = $('#service-detail'), stack = detail.querySelector('.detail-stack');
-  const closeButton = detail.querySelector('[data-close-detail]'), lead = $('#lead-dialog');
+  const lead = $('#lead-dialog');
+  const legal = $('#legal-dialog');
+  let legalOpener;
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('button[data-legal]');
+    if (!trigger || legal.open) return;
+    const id = trigger.dataset.legal;
+    const title = document.getElementById('legal-title-' + id);
+    if (!title) return;
+    legalOpener = trigger;
+    for (const panel of legal.querySelectorAll('[data-policy-panel]')) panel.hidden = panel.dataset.policyPanel !== id;
+    legal.setAttribute('aria-labelledby', title.id);
+    legal.showModal();
+    legal.scrollTop = 0;
+    title.focus({preventScroll:true});
+  });
+  legal.addEventListener('click', event => {
+    if (event.target.closest('[data-legal-close]')) { legal.close(); return; }
+    if (event.target !== legal) return;
+    const box = legal.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) legal.close();
+  });
+  legal.addEventListener('close', () => legalOpener?.focus({preventScroll:true}));
   const root = document.documentElement, pageTitle = document.title;
   const byId = new Map([...catalogue.services,...catalogue.bundles].map(item=>[item.id,item]));
   const aliases = {stampa:'design',grafica:'design',fotografia:'visual',rd:'design'};
@@ -27,12 +49,7 @@ export function createDialogs(bundleCarousel) {
   }
   function remember(el=document.activeElement) {
     if(renderedHash!==location.hash || lead.open) return;
-    save({...state(),y:detail.open ? detail.scrollTop : scrollY,focus:focusSelector(el),
-      medium:$('.catalogue-filters').dataset.selected});
-  }
-  function selectMedium(medium) {
-    if(medium && $('.catalogue-filters').dataset.selected!==medium)
-      document.querySelector('[data-medium="'+CSS.escape(medium)+'"]')?.click();
+    save({...state(),y:detail.open ? detail.scrollTop : scrollY,focus:focusSelector(el)});
   }
   function restoreFocus(selector, fallback) {
     const target=selector && document.querySelector(selector);
@@ -43,7 +60,7 @@ export function createDialogs(bundleCarousel) {
     remember(trigger);
     const from=state(), nested=detail.open;
     const entry={back:location.hash,internal:true,depth:nested?(from.depth||0)+1:1,
-      direct:nested && (from.direct || !from.internal),underY:scrollY,medium:$('.catalogue-filters').dataset.selected,...extra};
+      direct:nested && (from.direct || !from.internal),underY:scrollY,...extra};
     history.pushState({mementoServices:entry},'',hash);route();
   }
   function placeUnderlay(item) {
@@ -51,14 +68,13 @@ export function createDialogs(bundleCarousel) {
       bundleCarousel.select(catalogue.bundles.indexOf(item));bundleCarousel.finish();
       $('#bundles').scrollIntoView({behavior:'instant'});return $('#bundle-boards [data-item="'+item.id+'"]');
     }
-    selectMedium(item.medium);
     const tile=document.querySelector('[data-service="'+item.id+'"]');
     tile?.scrollIntoView({block:'center',behavior:'instant'});
     return tile;
   }
   function replaceWithCatalogue() {
     const from=state(),origin=from.origin || '#catalogo';
-    history.replaceState({mementoServices:{y:scrollY,focus:from.originFocus,medium:$('.catalogue-filters').dataset.selected}},'',origin);
+    history.replaceState({mementoServices:{y:scrollY,focus:from.originFocus}},'',origin);
     route();
   }
   function dismissDetail() {
@@ -71,10 +87,10 @@ export function createDialogs(bundleCarousel) {
   function showDetail(item) {
     const from=state();
     if(!detail.open) {
-      if(Number.isFinite(from.underY)) {selectMedium(from.medium);goY(from.underY);}
+      if(Number.isFinite(from.underY)) {goY(from.underY);}
       else {
         const tile=placeUnderlay(item);
-        save({...from,underY:scrollY,medium:$('.catalogue-filters').dataset.selected,originFocus:focusSelector(tile),
+        save({...from,underY:scrollY,originFocus:focusSelector(tile),
           origin:item.kind==='bundle'?'#percorso-'+item.id:'#catalogo'});
       }
     }
@@ -84,7 +100,7 @@ export function createDialogs(bundleCarousel) {
     root.setAttribute('data-service-detail','');
     if(!detail.open) detail.showModal();
     detail.scrollTop=Number.isFinite(from.y)?from.y:0;
-    restoreFocus(from.focus && detail.querySelector(from.focus) ? from.focus : null,closeButton);
+    restoreFocus(from.focus && detail.querySelector(from.focus) ? from.focus : null,detail.querySelector('[data-close-detail]'));
   }
   function hideDetail() {
     if(!detail.open)return;
@@ -96,7 +112,6 @@ export function createDialogs(bundleCarousel) {
   function showCatalogue(prefix) {
     hideDetail();
     const entry=state();
-    selectMedium(entry.medium);
     if(Number.isFinite(entry.y))goY(entry.y);
     else if(prefix.startsWith('percorso-')) {
       const index=catalogue.bundles.findIndex(item=>prefix==='percorso-'+item.id);
@@ -166,7 +181,7 @@ export function createDialogs(bundleCarousel) {
   detail.addEventListener('click',event=>{
     if(event.defaultPrevented || event.button!==0)return;
     if(event.detail && dragged){event.preventDefault();return;}
-    if(event.target.closest('a[href]'))return;
+    if(event.target.closest('a[href],.mm-scrollbar'))return;
     if(event.target===detail && event.clientX>=detail.clientWidth)return;
     event.preventDefault();dismissDetail();
   });

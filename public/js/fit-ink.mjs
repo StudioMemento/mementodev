@@ -49,8 +49,19 @@ export function fitOnResize(containers,update) {
   const size=el=>el.getBoundingClientRect().width;
   const refresh=()=>{for(const el of elements){const w=size(el);widths.set(el,w);update(el,w);}};
   if('ResizeObserver' in window){
-    const observer=new ResizeObserver(entries=>{
-      for(const {target:el} of entries){const w=size(el);if(w!==widths.get(el)){widths.set(el,w);update(el,w);}}
+    const pending = new Map();
+    let frame = 0;
+    const observer = new ResizeObserver(entries => {
+      for (const {target} of entries) {
+        const width = size(target);
+        if (width !== widths.get(target)) pending.set(target, width);
+      }
+      if (!pending.size || frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        for (const [element, width] of pending) {widths.set(element,width);update(element,width);}
+        pending.clear();
+      });
     });
     for(const el of elements)observer.observe(el);
   } else window.addEventListener('resize',refresh,{passive:true});

@@ -6,20 +6,21 @@
   <meta name="description" content="Esplora lo Studio Memento in 3D dall’esterno e dall’interno.">
   <link rel="icon" href="data:,">
   <title>Studio Memento</title>
-  <script type="module" crossorigin src="./assets/index-TcepTDhm.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DpFUH6Eq.css">
+  <script type="module" crossorigin src="./assets/v7-r48-619c63f7eb58/studio-r48.mjs"></script>
+  <link rel="stylesheet" crossorigin href="./assets/v7-r48-619c63f7eb58/studio-r48.css">
 </head>
 <body>
   <main id="experience">
     <div id="studio" role="group" aria-label="Studio Memento in 3D" aria-describedby="help" tabindex="0">
       <canvas class="surface" aria-hidden="true"></canvas>
-      <img id="poster" class="outside" src="./assets/studio-X_zU8oey.webp" alt="" draggable="false" fetchpriority="high">
+      <img id="poster" class="outside" src="./assets/v7-r48-619c63f7eb58/studio-X_zU8oey.webp" alt="" draggable="false" fetchpriority="high">
     </div>
-    <p class="sr-only" id="help">Trascina per ruotare. Usa la rotella o allarga due dita per avvicinarti fino a 60 centimetri dagli arredi. Da tastiera usa le frecce e i tasti più e meno. Seleziona di nuovo la vista per ripristinarla.</p>
+    <p class="sr-only" id="help">Trascina per ruotare. Usa la rotella o allarga due dita per avvicinarti fino a 60 centimetri dagli arredi. All’interno usa la levetta per muoverti in ogni direzione e trascina lo spazio libero per guardarti attorno. Puoi anche spostarti di lato con A e D, con Maiusc e trascinamento oppure facendo scorrere due dita insieme. Da tastiera usa le frecce per ruotare e i tasti più e meno per lo zoom. Seleziona di nuovo la vista per ripristinarla.</p>
     <div class="switch" role="group" aria-label="Vista dello studio">
       <button type="button" data-view="outside" aria-controls="studio" aria-pressed="true">Esterno</button>
       <button type="button" data-view="inside" aria-controls="studio" aria-pressed="false">Interno</button>
     </div>
+    <button id="walk-stick" type="button" aria-label="Levetta per muoversi nello studio. Usa anche i tasti freccia." hidden><span aria-hidden="true"></span></button>
     <output class="sr-only" id="status" aria-live="polite"></output>
   </main>
 </body>
