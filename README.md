@@ -1,6 +1,7 @@
-# Memento Design Studio · R55
+# Memento Design Studio · R53
 
-La Home usa cinque composizioni in ossidiana e ambra, con un’inquadratura dedicata ai dispositivi verticali. Il fondo comune è carbone `#090909`. Il Portfolio è predisposto per la prossima selezione.
+Sito statico completo per mementostudio.it. La R53 aggiorna la Home della R52. Le cinque tab usano composizioni in ossidiana e ambra. I frammenti riprendono i tracciati del logotipo e i titoli HTML condividono la stessa dimensione per viewport. Il fondo #090909 usa onde lente di glifi e porta la luce del click o del tap attraverso la scena.
+
 
 ## Avvio e deploy
 
@@ -11,17 +12,18 @@ La Home usa cinque composizioni in ossidiana e ambra, con un’inquadratura dedi
 ## Prima della pubblicazione
 
 - I dati fiscali e le informative di Servizi sono in `templates/services-legal.mjs`. La Home e le altre pagine usano ancora la configurazione R48 in `templates/dati-legali.json`. Gli adempimenti per il sito pubblico sono in [DATI_LEGALI.md](DATI_LEGALI.md).
+- Otto cinematiche hanno il collegamento esterno già presente nella R47. Per HyperKnife Aurora, HyperKnife Cloudy, HyperKnife Studio e Motion Logo aggiungi il campo `filmLink` con l’URL definitivo nella rispettiva scheda di `public/projects/projects.json`. Le quattro schede presentano già i materiali disponibili.
 - Le composizioni dei sei bundle provengono dagli ID dei servizi collegati nel catalogo. Aggiorna questi riferimenti quando cambia l’offerta commerciale.
 
 ## Contenuti e componenti
 
 | Area | Dove intervenire |
 | --- | --- |
-| Navigazione e caroselli | `templates/home-config.mjs`, `public/js/slider.mjs`, `public/js/effects/deck-pose.mjs` e `public/visuals.css`. I gesti del trackpad della Home sono in `public/js/home-wheel.mjs`, l’hover arancione e le onde ambientali e al tocco in `public/js/effects/home-glyph-motion.mjs`. I tracciati Inter dei titoli sono in `templates/home-type.mjs`. |
-| Icone Home | I cinque master in `sources/home/` condividono il set fotografico e usano i tracciati M, E, N, T e O. Le WebP orizzontali e verticali sono già in `public/assets/home-r55/`. Per riesportarle dopo una modifica ai master, esegui `node scripts/render-home.mjs` con Inkscape e ImageMagick 7. |
+| Navigazione e caroselli | `templates/home-config.mjs`, `public/js/slider.mjs`, `public/js/effects/deck-pose.mjs` e `public/visuals.css`. I gesti del trackpad della Home sono in `public/js/home-wheel.mjs`, le onde in `public/js/effects/home-glyph-motion.mjs`. |
+| Icone Home | Le immagini WebP e i livelli di luce sono in `public/assets/home-r53/`. I cinque master SVG modificabili in `sources/home-r53/` incorporano la base fotografica e i frammenti vettoriali M, E, N, T e O. Lo sfondo usa gli stessi tracciati in `templates/glyphs.svg`. |
 | Servizi | `public/services/src/content.js` raccoglie le 46 voci, le consegne, gli inviti al contatto e le inclusioni dei 6 bundle. |
-| Portfolio | La pagina temporanea è in `templates/projects.html` e lo stile in `public/portfolio.css`. Le schede e i media verranno reintegrati nella fase dedicata. |
+| Portfolio | `public/projects/projects.json` raccoglie i 72 lavori. `public/projects/images.json` contiene dimensioni e varianti. La build genera un indice leggero e un file per ciascun progetto in `public/projects/dati/`. |
 | LevelUp e Start | Le immagini responsive sono nelle rispettive directory `assets/r48/`. I confronti di LevelUp usano due immagini registrate, in rapporto 21:9. I recapiti di Start sono in `templates/start.json`. |
 | Studio3D | La build V7 e le licenze sono in `public/studio/app/`. I controlli di locomozione sono in `public/studio/joystick.mjs`. In vista interna usa la levetta per spostarti e trascina la stanza per guardarti intorno. |
 
-Il Portfolio è accessibile da `/portfolio`. I vecchi percorsi di dettaglio `/projects/progetto/…` e `/portfolio/progetto/…` riportano alla pagina temporanea. Le demo accessibili da LevelUp appartengono alla rispettiva sezione.
+Il Portfolio si apre su `/portfolio`. I vecchi indirizzi `/projects/`, i link con `#progetto/` e i preferiti della Home continuano a portare al contenuto corretto. I film si aprono sulla piattaforma esterna. PDF, modelli e demo interattive si avviano su richiesta.

@@ -8,14 +8,6 @@ const smooth = t => t*t*(3-2*t);
 function measure(title, box) {
   const sample = title.querySelector('.hero-line,.explore-line,.fit-line') || title;
   const em = parseFloat(getComputedStyle(sample).fontSize) || 16;
-  const svg=title.querySelector('.home-type-art');
-  if (svg) {
-    const words=[...svg.querySelectorAll('[data-ink-letter]')].map(letter=>{
-      const r=letter.getBoundingClientRect();
-      return {left:r.left-box.left,right:r.right-box.left,top:r.top-box.top,bottom:r.bottom-box.top};
-    });
-    return {words,em,reach:Math.min(34,Math.max(16,em*.32)),width:box.width,height:box.height,text:title.textContent};
-  }
   const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
   const range = document.createRange(), words = [];
   while (walker.nextNode()) {
@@ -28,7 +20,7 @@ function measure(title, box) {
       }
     }
   }
-  const reach = Math.min(MAX_REACH,64+em*.85);
+  const reach = title.closest('.home-card') ? Math.min(42, Math.max(19, em * .36)) : Math.min(MAX_REACH,64+em*.85);
   return {words,em,reach,width:box.width,height:box.height,text:title.textContent};
 }
 
@@ -39,7 +31,6 @@ export function typeLight(titles) {
     clearTimeout(cooling.get(title));
     cooling.delete(title); lit.delete(title);
     title.removeAttribute('data-lit');
-    title.style.removeProperty('--home-type-heat');
     for (const prop of ['--mm-warm','--ink-x','--ink-y','--ink-tile']) title.style.removeProperty(prop);
   }
   function warm(title, level, x, y, em) {
@@ -47,17 +38,6 @@ export function typeLight(titles) {
     if (!lit.has(title)) {
       lit.add(title);
       title.setAttribute('data-lit','');
-    }
-    const svg=title.querySelector('.home-type-art');
-    if (svg) {
-      const box=title.getBoundingClientRect(), matrix=svg.getScreenCTM();
-      if (matrix) {
-        const p=new DOMPoint(box.left+x,box.top+y).matrixTransform(matrix.inverse());
-        const lens=svg.querySelector('[data-type-lens]');
-        lens.setAttribute('cx',p.x.toFixed(2));lens.setAttribute('cy',p.y.toFixed(2));
-      }
-      title.style.setProperty('--home-type-heat',level.toFixed(3));
-      return;
     }
     title.style.setProperty('--ink-x',x.toFixed(1)+'px');
     title.style.setProperty('--ink-y',y.toFixed(1)+'px');
@@ -104,7 +84,6 @@ export function typeLight(titles) {
       if (!title.isConnected) {remove(title);continue;}
       if (next.has(title) || cooling.has(title)) continue;
       title.style.setProperty('--mm-warm','0');
-      if (title.classList.contains('home-type')) title.style.setProperty('--home-type-heat','0');
       cooling.set(title,setTimeout(() => remove(title),220));
     }
   }

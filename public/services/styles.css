@@ -101,7 +101,7 @@ section[id] {scroll-margin-top:24px;}
   opacity:clamp(0,calc((var(--slide-focus,1) - .18)/.82),1);
 }
 .showcase-card:is([data-mm-hover],:focus-visible) .category-chevron {color:var(--memento-amber);}
-.slide-description {text-shadow:0 1px 4px #090909a0;max-width:100%;color:#d5d0c9;font-size:clamp(14px,1.78cqw,23px);line-height:1.32;letter-spacing:-.02em;}
+.slide-description {text-shadow:0 1px 4px #080808a0;max-width:100%;color:#d5d0c9;font-size:clamp(14px,1.78cqw,23px);line-height:1.32;letter-spacing:-.02em;}
 .slide-description > span,.answer-lines > span,#service-detail .mm-ready-copy > span {display:block;}
 .slide-title {
   --caption-title:clamp(30px,6.25cqw,100px);
@@ -215,7 +215,7 @@ html[data-memento-native=services] #service-detail::backdrop {background:rgb(6 6
 
 .answer-face::before {
   content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
-  background:linear-gradient(90deg,rgba(9,9,9,.96),rgba(9,9,9,.83) 29%,rgba(9,9,9,.31) 60%,transparent 82%),linear-gradient(0deg,rgba(9,9,9,.42),transparent 45%);
+  background:linear-gradient(90deg,rgba(0,0,0,.96),rgba(0,0,0,.83) 29%,rgba(0,0,0,.31) 60%,transparent 82%),linear-gradient(0deg,rgba(0,0,0,.42),transparent 45%);
 }
 .answer-face > .answer-photo {
   left:auto;right:0;width:auto;max-width:100%;object-fit:contain;object-position:right center;
@@ -265,7 +265,7 @@ html[data-memento-native=services] #service-detail::backdrop {background:rgb(6 6
   .bundle-components-content {font-size:clamp(.72rem,3.8cqw,.9rem);}
   .bundle-components {column-gap:8px;row-gap:3px;}
   .component-copy > span,.bundle-scope {font-size:.92em;}
-  .answer-face::before {background:linear-gradient(0deg,#090909f2 0%,#090909bb 26%,#09090922 65%,#09090966),linear-gradient(90deg,#09090970,transparent 78%);}
+  .answer-face::before {background:linear-gradient(0deg,#000000f2 0%,#000000bb 26%,#00000022 65%,#00000066),linear-gradient(90deg,#00000070,transparent 78%);}
   .answer-face > .answer-photo {inset:0;width:100%;max-width:none;object-fit:cover;object-position:57% center;mask-image:none;-webkit-mask-image:none;}
   #service-detail .service-start-media .mm-ready-art {object-fit:cover;object-position:57% center;}
 }
@@ -364,6 +364,22 @@ html[data-memento-native=services] #service-detail::backdrop {background:rgb(6 6
 /* Before a carousel is built (it is built as it comes into view) its first board already sits centred and the others wait. */
 .carousel-stage:not([data-positioned]) > .carousel-card:not(:first-child) {visibility:hidden;}
 .carousel[data-mm-slider=x] {--mm-visible-cards:3;}
+.carousel[data-mm-slider=x] .carousel-stage {
+  --outer-fade:calc(var(--mm-fan-inset, 0px) + var(--mm-fan-width, var(--gutter)) * .5);
+  --edge-mask:linear-gradient(to right,transparent,#000 var(--outer-fade),#000 calc(100% - var(--outer-fade)),transparent);
+  -webkit-mask-image:var(--edge-mask);
+  mask-image:var(--edge-mask);
+}
+/* Diffuse the shadow itself as well as the photo below it. Extend the black end past the hinge so the blur has no bright rim. */
+.carousel [data-depth-side] > .mm-slide-face::after {
+  --contact-bleed:clamp(8px,2.1cqw,24px);
+  inset:calc(-1 * var(--contact-bleed)) auto calc(-1 * var(--contact-bleed)) calc(-1 * var(--contact-bleed));
+  width:calc(49% + var(--contact-bleed));
+  background:linear-gradient(var(--shadow-direction),#000 0% 6%,rgb(0 0 0 / .95) 14%,rgb(0 0 0 / .80) 28%,rgb(0 0 0 / .54) 45%,rgb(0 0 0 / .27) 63%,rgb(0 0 0 / .09) 79%,rgb(0 0 0 / .015) 93%,transparent);
+  -webkit-mask:none;mask:none;box-shadow:none;filter:blur(clamp(2px,.75cqw,9px));
+  opacity:var(--mm-depth-alpha,0);
+}
+.carousel [data-depth-side=before] > .mm-slide-face::after {left:auto;right:calc(-1 * var(--contact-bleed));}
 /* Use the slider's hydrated photograph for every diffusion layer so a swipe never reveals a different image. */
 .carousel .mm-slide-blur {clip-path:none;}
 .contact-blur {
@@ -395,7 +411,7 @@ html[data-memento-native=services] #service-detail::backdrop {background:rgb(6 6
 .bundle-label {display:block;margin-bottom:.48em;font-size:.86em;font-weight:550;letter-spacing:.14em;}
 .bundle-includes {display:grid;gap:.12em;list-style:disc outside;margin:0;padding-inline-start:1.12em;}
 .bundle-includes li::marker {font-size:.77em;}
-.bundle-section,.category-section {--carousel-bleed-top:14px;--carousel-bleed-bottom:14px;}
+.bundle-section,.category-section {--carousel-bleed-top:9px;--carousel-bleed-bottom:13px;}
 .catalogue-group .category-heading {margin-bottom:calc(clamp(6px,.65vw,12px) - var(--heading-size) * .30);}
 .catalogue-group+.catalogue-group {margin-top:clamp(38px,7vw,100px);}
 #service-detail .detail-stack {--stack-top:max(12px,2.4dvh,env(safe-area-inset-top));--stack-bottom:max(12px,2.4dvh,env(safe-area-inset-bottom));--detail-gap:clamp(8px,1.1dvh,16px);--card-height:calc((100dvh - var(--stack-top) - var(--stack-bottom) - 2*var(--detail-gap))/3);box-sizing:border-box;gap:var(--detail-gap);}
@@ -405,7 +421,7 @@ html[data-memento-native=services] #service-detail::backdrop {background:rgb(6 6
   inset:0 0 0 auto;width:78%;height:100%;max-width:none;object-fit:cover;object-position:70% 50%;
   -webkit-mask-image:var(--photo-fade);mask-image:var(--photo-fade);
 }
-#service-detail .answer-face::before {background:linear-gradient(0deg,#09090944,transparent 38%);}
+#service-detail .answer-face::before {background:linear-gradient(0deg,#0004,transparent 38%);}
 #service-detail .answer-copy {max-width:68%;font-size:clamp(13px,min(2cqw,2.1dvh),21px);}
 #service-detail .answer-lines span,.slide-description span {white-space:normal;}
 #service-detail .detail-question {font-size:clamp(23px,min(5.6cqw,5.9dvh),74px);}

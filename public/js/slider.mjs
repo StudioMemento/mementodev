@@ -18,10 +18,6 @@ function hydrateImages(item, full) {
     const source = art?.dataset.preview || art?.dataset.src || art?.currentSrc || art?.getAttribute('src');
     if (source) item.blur.style.setProperty('--mm-blur-image', 'url(' + JSON.stringify(new URL(source, document.baseURI).href) + ')');
   }
-  for (const source of item.card.querySelectorAll('picture source[data-srcset]')) {
-    source.srcset = source.dataset.srcset;
-    delete source.dataset.srcset;
-  }
   for (const image of item.images) {
     image.loading = 'eager';
     if (!full && image.dataset.preview) {

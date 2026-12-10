@@ -17,6 +17,7 @@ const LIFE = {
   trail:{rise:.06, steps:[4, 6], tempo:[.11, .15], fall:.55},
   wave:{rise:.14, steps:[1, 2], tempo:[.13, .17], fall:[.6, .9]},
   swell:{rise:.38, steps:0, tempo:.55, fall:.72},
+  homeFold:{rise:.64, steps:0, tempo:1.55, fall:[.88,1.3]},
   word:{rise:.05, steps:[8, 10], tempo:[.07, .09], fall:.35}
 };
 // A front torn by slow noise: sparse cells reached at their own moment. Calm: slower, sparser, one at a time.
@@ -68,6 +69,8 @@ export class CellField {
     this.scheduled = new Map();
     this.nextBucket = 0;
     this.inputWave = 0;
+    this.viewportWave = 0;
+    this.viewportUntil = 0;
     this.waveUntil = 0;
     this.onIgnite = null;
   }
@@ -94,6 +97,8 @@ export class CellField {
     this.active.clear();
     this.scheduled.clear();
     this.inputWave = 0;
+    this.viewportWave = 0;
+    this.viewportUntil = 0;
     this.waveUntil = 0;
     this.nextBucket = Math.floor(this.time * 30);
     // A device-sized sprite sheet: four tones of the five letters. Partial repaints never rasterize an SVG again.
@@ -117,7 +122,7 @@ export class CellField {
     if (ground) {
       // The lit glyph covers the letter of the wall beneath it.
       ctx.globalAlpha = Math.min(1, ground);
-      ctx.fillStyle = this.ground || '#090909';
+      ctx.fillStyle = this.ground || '#000';
       ctx.fillRect(x, y, PITCH, PITCH);
     }
     ctx.globalAlpha = clamp(alpha);
@@ -135,8 +140,8 @@ export class CellField {
   ignite(id, strength, options = {}) {
     if (id < 0 || id >= this.count) return;
     const existing = this.active.get(id);
-    const swell = options.life === 'swell';
-    if (swell && existing && existing.life !== options.life) return;
+    const swell = options.life === 'swell' || options.life === 'homeFold';
+    if (swell && existing && existing.life !== options.life && !options.viewportWave) return;
     if (existing?.pinned && this.time < existing.until && options.letter === undefined) return;
     const pinned = options.letter !== undefined, life = LIFE[options.life] || LIFE.ambient;
     const warm = !!options.warm, hot = pinned || !!options.hot, quiet = !!options.quiet;
@@ -209,8 +214,8 @@ export class CellField {
       const events = this.scheduled.get(this.nextBucket);
       if (!events) continue;
       for (const event of events) {
-        const {wave} = event.options;
-        if (wave && wave <= this.inputWave - 3) continue;
+        const {wave, viewportWave} = event.options;
+        if (wave && wave <= this.inputWave - 3 || viewportWave && viewportWave <= this.viewportWave - 3) continue;
         this.ignite(event.id, event.strength, event.options);
       }
       this.scheduled.delete(this.nextBucket);
@@ -227,7 +232,7 @@ export class CellField {
           // Decoded: the glyph settles on the letter of the wall beneath it, with a short flash.
           cell.resolved = true;
           cell.until = this.time;
-          if (cell.target >= 0) {cell.letter = cell.target; cell.flash = cell.life === 'swell' ? 0 : 1;}
+          if (cell.target >= 0) {cell.letter = cell.target; cell.flash = cell.life === 'swell' || cell.life === 'homeFold' ? 0 : 1;}
         }
       }
       const age = this.time - cell.start, after = Math.max(0, this.time - cell.until);

@@ -22,7 +22,7 @@ export class GlyphDistortion {
     this.canvas.height = Math.ceil(height * scale);
     this.canvas.style.height = height + 'px';
     this.ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    this.ctx.fillStyle = field.ground;
+    this.ctx.fillStyle = '#000';
 
     this.letters = document.createElement('canvas');
     this.letters.width = slot * 5;

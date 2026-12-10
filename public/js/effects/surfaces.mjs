@@ -4,13 +4,12 @@ import { glyphSurfaces } from './glyph-surfaces.mjs';
 import { acceptsLight, faceOf, surfaceIndex } from './surface-targets.mjs';
 
 export function mountSurfaces(field) {
-  const home = document.documentElement.dataset.mementoNative === 'home';
   const forced = matchMedia('(forced-colors:active)');
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   const touch = matchMedia('(hover:none) and (pointer:coarse)');
   const {cards,titles} = surfaceIndex(changed);
   const edges = edgeLight(cards), ink = typeLight(titles);
-  const glyphs = field && !home ? glyphSurfaces(field,{cards,feed:edges.feed}) : null;
+  const glyphs = field && glyphSurfaces(field,{cards,feed:edges.feed});
   let frame = 0, pointer = null, keyboard = null, press = null, trail = null;
   let hovered = new Set(), central = new Set(), lastScroll=scrollY, pulseAt=scrollY;
   let contact=null,contactTimer=0,usingKeys=false,touchInput=touch.matches,lastScrollFlash=-Infinity;
@@ -61,18 +60,13 @@ export function mountSurfaces(field) {
     const modal = document.documentElement.hasAttribute('data-mm-modal');
     const scope = modal ? (document.fullscreenElement || document.webkitFullscreenElement || [...document.querySelectorAll('dialog[open]')].at(-1)) : null;
     if (modal && !scope) {clear();return;}
-    if (touchInput && !keyboard) {
-      if (!home) {phoneFocus(scope);return;}
-      const point=press && !press.drag ? press : contact;
-      hover(new Set());edges.target(point);ink.target(point);
-      return;
-    }
+    if (touchInput && !keyboard) {phoneFocus(scope);return;}
     const target = keyboard || (pointer && document.elementFromPoint(pointer.x,pointer.y));
     if (!target || press?.drag || target.closest('.mm-header,.mm-dock,.mm-scrollbar') || (scope && !scope.contains(target))) {
       hover(new Set()); edges.target(null); ink.target(null); trail = null;
       return;
     }
-    if (!home && target.closest('[data-mm-slider].is-moving')) {
+    if (target.closest('[data-mm-slider].is-moving')) {
       hover(new Set()); edges.target(null); ink.target(null); trail = null;
       return;
     }
@@ -91,7 +85,6 @@ export function mountSurfaces(field) {
       glyphs.move(primary,pointer.x,pointer.y,trail.distance);
     }
     trail = null;
-    if (home && pointer && !keyboard && document.querySelector('#hub.is-moving')) schedule();
   }
   function schedule() {
     if (!frame && !document.hidden && !forced.matches) frame = requestAnimationFrame(paint);
@@ -138,10 +131,10 @@ export function mountSurfaces(field) {
     if(tap && !reduced.matches && !forced.matches && !target.closest('.mm-scrollbar')) {
       const finger=event.pointerType==='touch' || (event.pointerType==='pen' && touch.matches);
       const card=target.closest('.mm-tab');
-      if(card && !home && acceptsLight(card)) edges.flash(card,{x,y},finger ? .54 : .62,finger);
+      if(card && acceptsLight(card)) edges.flash(card,{x,y},finger ? .54 : .62,finger);
       if(finger) {
         contact={x,y};
-        contactTimer=setTimeout(()=>{contact=null;schedule();},home ? 480 : 270);
+        contactTimer=setTimeout(()=>{contact=null;schedule();},270);
       }
       field?.impulse(x,y,{input:true});
     }
@@ -165,10 +158,8 @@ export function mountSurfaces(field) {
     if (!event.target.classList.contains('is-moving')) changed();
   });
   document.addEventListener('memento:deck-motion',event => {
-    if (event.detail.moving) {
-      if (!home) edges.stopMotion(event.target);
-      glyphs?.release();trail=null;
-    }
+    if (event.detail.moving) {edges.stopMotion(event.target);glyphs?.release();trail = null;}
+    else if (field && field.cells.time < field.cells.viewportUntil) glyphs?.realign();
     changed();
   });
   document.addEventListener('scroll',event => {

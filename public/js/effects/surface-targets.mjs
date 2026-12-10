@@ -46,28 +46,6 @@ export function outlineOf(card) {
     .map(p => ({x:box.left + p.x, y:box.top + p.y}));
 }
 
-// A tilted card is a trapezoid on screen. Keep the homogeneous coordinate
-// so a point on a screen-space segment can be mapped back to the bevel.
-export function projectedOutline(card, face=faceOf(card)) {
-  const box=face.getBoundingClientRect(), w=face.offsetWidth, h=face.offsetHeight;
-  if (!w || !h || !box.width || !box.height) return [];
-  const css=getComputedStyle(card), [ox,oy]=css.transformOrigin.split(' ').map(parseFloat);
-  const matrix=new DOMMatrixReadOnly(css.transform==='none' ? undefined : css.transform);
-  const project=(x,y)=>{
-    const p=matrix.transformPoint({x:x-ox,y:y-oy,z:0,w:1});
-    return {x:p.x/p.w,y:p.y/p.w,w:p.w,lx:x,ly:y};
-  };
-  const corners=[project(0,0),project(w,0),project(w,h),project(0,h)];
-  const xs=corners.map(v=>v.x), ys=corners.map(v=>v.y);
-  const left=Math.min(...xs), top=Math.min(...ys);
-  const sx=box.width/(Math.max(...xs)-left), sy=box.height/(Math.max(...ys)-top);
-  return outlinePoints(getComputedStyle(face).clipPath,w,h).map(pt=>{
-    const v=project(pt.x,pt.y);
-    v.x=box.left+(v.x-left)*sx; v.y=box.top+(v.y-top)*sy;
-    return v;
-  });
-}
-
 export function boxDistance(box, point) {
   return Math.hypot(Math.max(box.left-point.x, 0, point.x-box.right), Math.max(box.top-point.y, 0, point.y-box.bottom));
 }

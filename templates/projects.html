@@ -2,21 +2,42 @@
 <html lang="it" data-memento-native="projects">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090909">
-  <meta name="description" content="Il portfolio di Memento Design Studio. La selezione dei progetti è in aggiornamento.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Esplora esperienze interattive, cinematiche, 3D, grafica, clothing e sketch di Memento Design Studio.">
   <title>Portfolio — Memento</title>
-  <link rel="stylesheet" href="/portfolio.css">
-  <!--global-head-->
+  
+  
+  <link rel="stylesheet" href="/portfolio/styles.css">
+  
+  <script type="module" src="/portfolio/app.js"></script>
+<!--global-head-->
 </head>
 <body>
-  <!--navigation-->
+<!--navigation-->
+  <a class="skip-link" href="#catalogue-title">Vai al Portfolio</a>
   <main id="main">
-    <section class="portfolio-intro" aria-labelledby="catalogue-title">
-      <h1 id="catalogue-title" class="mm-type">PORTFOLIO</h1>
-      <p>Stiamo aggiornando la selezione dei progetti.</p>
+    <section id="catalogue" class="catalogue" aria-labelledby="catalogue-title">
+      <div class="catalogue-frame">
+        <header class="catalogue-heading">
+          <h1 id="catalogue-title" class="gradient-text mm-type" tabindex="-1">PORTFOLIO</h1>
+        </header>
+          <div class="filters-slot" id="filters-home"><button type="button" class="rail-prev" aria-label="Categorie precedenti" hidden>‹</button><nav id="filters" class="filters" aria-label="Categorie del Portfolio"></nav><button type="button" class="rail-next" aria-label="Categorie successive" hidden>›</button></div>
+        <div id="grid-home">
+          <div id="grid-block">
+            <div id="project-grid" class="project-grid"></div>
+            <div id="empty-state" class="empty-state" hidden><span>Nessun progetto.</span><button type="button" data-action="reset-filters">Azzera filtri</button></div>
+          </div>
+        </div>
+        <!--projects-cta-->
+      </div>
     </section>
-    <!--projects-cta-->
   </main>
+  <dialog id="project-view" class="project-view" aria-labelledby="selected-title">
+    <button type="button" class="project-close" data-action="close-project" aria-label="Chiudi il progetto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button><div class="detail-stack project-stack"></div>
+    <!--project-scroll-cue-->
+  </dialog>
+  <div class="sr-only" id="announcement" aria-live="polite" aria-atomic="true"></div>
+  <noscript><p class="noscript">Attiva JavaScript per esplorare il portfolio. <a href="mailto:info@mementostudio.it">info@mementostudio.it</a></p></noscript>
 </body>
 </html>

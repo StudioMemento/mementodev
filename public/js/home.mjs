@@ -1,4 +1,5 @@
 import { layout } from './home-model.mjs';
+import { measureInk } from './fit-ink.mjs';
 import { Slider } from './slider.mjs';
 import { bindHomeWheel } from './home-wheel.mjs';
 
@@ -10,51 +11,40 @@ const next = document.querySelector('#next');
 const status = document.querySelector('#home-status');
 const titles = cards.map(card => card.querySelector('h2'));
 
-const words=titles.map(title=>{
-  const svg=title.querySelector('.home-type-art');
-  const letters=[...svg.querySelectorAll('[data-ink-letter]')];
-  const ink=letters.reduce((total,letter)=>total+Number(letter.dataset.width),0);
-  return {svg,letters,ink};
-});
-const bearing=60, minimumSpacing=22;
-const widest=Math.max(...words.map(w=>2*bearing+w.ink+(w.letters.length-1)*minimumSpacing));
-let lastWidth=0, lastHeight=0;
+const characterSamples = new Map();
+for (const title of titles) for (const span of title.children) characterSamples.set(span.textContent, span);
+let lastFit = '';
 
 function fitTitles(frame) {
-  const width=frame.width-2*frame.padding;
-  if (width===lastWidth && frame.height===lastHeight) return;
-  lastWidth=width;lastHeight=frame.height;
-  const em=Math.min(frame.height*.32,width*1000/widest);
-  const units=width*1000/em;
-  hub.style.setProperty('--home-type-size',em.toFixed(3)+'px');
-  for (const {svg,letters,ink} of words) {
-    svg.setAttribute('viewBox','0 -54 '+units.toFixed(3)+' 838');
-    const space=(units-2*bearing-ink)/(letters.length-1);
-    let at=bearing;
-    for (const letter of letters) {
-      letter.setAttribute('x',at.toFixed(3));
-      at+=Number(letter.dataset.width)+space;
+  const type = getComputedStyle(titles[0]);
+  const key = [frame.width,frame.height,frame.padding,type.fontWeight,document.fonts?.check('360 100px Inter')].join('/');
+  if (key === lastFit) return;
+  lastFit = key;
+  const available = frame.width - 2 * frame.padding;
+  let size = Math.min(frame.height * .32, available * .20);
+  // DOM advances include the actual variable font axis chosen by the browser.
+  // Canvas supplies only the edge of the painted ink inside the first/last span.
+  for (let pass = 0; pass < 3; pass++) {
+    hub.style.setProperty('--home-type-size',size.toFixed(3)+'px');
+    const metrics = new Map();
+    for (const [letter, span] of characterSamples) {
+      const advance = parseFloat(getComputedStyle(span).width);
+      const ink = measureInk(letter,size,type.fontWeight,type.fontFamily);
+      metrics.set(letter,{advance,left:ink?.left ?? 0,right:ink ? ink.right-advance : 0});
     }
+    let widest = 0;
+    for (const title of titles) {
+      const letters = Array.from(title.textContent,letter => metrics.get(letter));
+      const first = letters[0].left, last = letters.at(-1).right;
+      const inkWidth = letters.reduce((sum,letter) => sum + letter.advance,first + last);
+      widest = Math.max(widest,inkWidth + (letters.length-1) * size * .014);
+      title.style.setProperty('--first-bearing',first.toFixed(3)+'px');
+      title.style.setProperty('--last-bearing',last.toFixed(3)+'px');
+    }
+    if (widest <= available || pass === 2) break;
+    size *= (available-.75)/widest;
   }
 }
-const brand=document.querySelector('.mm-brand');
-const brandGlyphs=[...brand.querySelectorAll('.mm-glyph')];
-function clearBrandLight() {
-  for (const glyph of brandGlyphs) glyph.style.removeProperty('--mark-light');
-}
-function lightBrand(event) {
-  for (const glyph of brandGlyphs) {
-    const r=glyph.getBoundingClientRect();
-    const distance=Math.hypot(Math.max(r.left-event.clientX,0,event.clientX-r.right),Math.max(r.top-event.clientY,0,event.clientY-r.bottom));
-    const t=Math.max(0,1-distance/18);
-    glyph.style.setProperty('--mark-light',(t*t*(3-2*t)).toFixed(3));
-  }
-}
-brand.addEventListener('pointermove',lightBrand,{passive:true});
-brand.addEventListener('pointerdown',lightBrand,{passive:true});
-brand.addEventListener('pointerleave',clearBrandLight);
-brand.addEventListener('pointercancel',clearBrandLight);
-
 function hashIndex() {
   const slug = location.hash.slice(1).toLowerCase();
   return cards.findIndex(card => card.dataset.page === (slug === 'memento' ? 'studio' : slug === 'projects' ? 'portfolio' : slug));
@@ -72,7 +62,7 @@ function sizeHome() {
   for (const [name, value] of Object.entries(sizes)) hub.style.setProperty(name, value + 'px');
   fitTitles(frame);
   for (const card of cards) {
-    card.querySelector('img').sizes = Math.ceil(frame.width) + 'px';
+    card.querySelector('img').sizes = Math.ceil(Math.max(frame.width, frame.height * 2)) + 'px';
   }
 }
 function markSection(index) {
@@ -92,18 +82,11 @@ const slider = new Slider(hub, {
   }
 });
 bindHomeWheel(slider);
+document.fonts?.ready.then(() => slider.scheduleMeasure());
 markSection(initial);
 previous.hidden = next.hidden = false;
 previous.addEventListener('click', () => slider.step(-1));
 next.addEventListener('click', () => slider.step(1));
-for (const arrow of [previous,next]) {
-  let timer=0;
-  arrow.addEventListener('pointerdown',()=>{
-    clearTimeout(timer);
-    arrow.setAttribute('data-flash','');
-    timer=setTimeout(()=>arrow.removeAttribute('data-flash'),380);
-  },{passive:true});
-}
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
   if (document.activeElement !== document.body && document.activeElement !== hub) return;

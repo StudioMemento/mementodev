@@ -30,16 +30,6 @@
       "source": "/index/",
       "destination": "/",
       "permanent": true
-    },
-    {
-      "source": "/projects/progetto/:id*",
-      "destination": "/portfolio",
-      "permanent": false
-    },
-    {
-      "source": "/portfolio/progetto/:id*",
-      "destination": "/portfolio",
-      "permanent": false
     }
   ],
   "headers": [
@@ -164,6 +154,12 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/portfolio/:resource+",
+      "destination": "/projects/:resource+"
     }
   ]
 }

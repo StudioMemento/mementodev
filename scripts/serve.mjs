@@ -48,11 +48,8 @@ http.createServer((req, res) => {
   if (/^\/memento\/?$/.test(path)) return redirect(res, '/studio/', url.search);
   if (/^\/index\/?$/.test(path)) return redirect(res, '/', url.search);
   if (['/projects','/projects/','/portfolio/'].includes(path)) return redirect(res, '/portfolio', url.search);
-  if (/^\/(?:portfolio|projects)\/progetto(?:\/|$)/.test(path)) {
-    res.writeHead(307, { Location: '/portfolio' + url.search }).end();
-    return;
-  }
   if (path === '/portfolio') path = '/portfolio.html';
+  else if (path.startsWith('/portfolio/')) path = '/projects/' + path.slice('/portfolio/'.length);
   let file = resolve(root, '.' + path);
   if ((file !== root && !file.startsWith(root + sep)) || /[\u0000-\u001F\\]/.test(path) || path.startsWith('//')) {
     res.writeHead(400).end();

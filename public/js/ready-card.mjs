@@ -1,6 +1,6 @@
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chevron = '<svg class="mm-ready-arrow" viewBox="0 0 14 26" fill="none" aria-hidden="true"><path d="m1 1 12 12L1 25" stroke="currentColor" stroke-width="1.35" stroke-linejoin="miter"/></svg>';
-const sparkle = '<span class="mm-ready-media"><img class="mm-ready-art" src="/ready-to-start/sparkle.webp" srcset="/ready-to-start/sparkle-672.webp 672w, /ready-to-start/sparkle-1344.webp 1344w, /ready-to-start/sparkle.webp 1680w" sizes="(max-width:767px) 80vw, 60vw" width="1680" height="720" alt="" loading="lazy" decoding="async"></span>';
+const sparkle = '<span class="mm-ready-media"><img class="mm-ready-art" src="/ready-to-start/atelier.webp" srcset="/ready-to-start/atelier-672.webp 672w, /ready-to-start/atelier-1344.webp 1344w, /ready-to-start/atelier.webp 1680w" sizes="(max-width:767px) 80vw, 60vw" width="1680" height="720" alt="" loading="lazy" decoding="async"></span>';
 
 export function readyCard({href='/start/', id='', copy=[], inDialog=false, art=sparkle} = {}) {
   const label = '<span class="mm-type"><span>READY TO</span> <span>START?</span></span>'+chevron;

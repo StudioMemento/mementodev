@@ -95,7 +95,7 @@ function eligible(tab) {
 }
 
 export function glyphSurfaces(field, {cards, feed}) {
-  const trail = TRAIL;
+  const home = document.documentElement.dataset.mementoNative === 'home', trail = TRAIL;
   const cells = field.cells, layer = document.createElement('div'), canvas = document.createElement('canvas');
   layer.className = 'mm-glyph-surface';
   layer.setAttribute('aria-hidden', 'true');
@@ -222,6 +222,10 @@ export function glyphSurfaces(field, {cards, feed}) {
     if (!field.ready || field.blocked) return;
     if (!tab) {current = null;return;}
     show();
+    if (home) {
+      if (tab !== current && eligible(tab)) {map(tab);current=tab;}
+      return;
+    }
     if (tab !== current) {
       current = null;
       if (!eligible(tab)) return;
