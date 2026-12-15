@@ -1,7 +1,6 @@
 import { CellField, PITCH, WORD, TONE, range, clamp, hash, noise } from './glyph-cells.mjs';
 
-import { GlyphDistortion } from './glyph-distortion.mjs';
-import { homeFold, homeTrace } from './home-glyph-motion.mjs';
+import { MEDIA } from '../media.mjs';
 
 function marginOpacity(distance, margin) {
   const start = margin * .4, end = Math.max(margin + 20, margin * 1.3);
@@ -10,18 +9,17 @@ function marginOpacity(distance, margin) {
 }
 // Short runs of glyphs scramble and settle between the wider travelling folds.
 const AMBIENT = {density:.0015, rate:[3, 9], length:[1, 5], gap:[.1, .18], strength:[.19, .43]};
-// The pointer in the margins leaves the same trail as on the surfaces.
-const TRAIL = {every:8, radius:142, strength:[.45, .9], wave:55, gap:.30, reach:345, power:.64};
+// The R35 halo opens laterally as the pointer gathers speed.
+const TRAIL = {spacing:8, baseRadius:104, extraRadius:76, waveDistance:112, waveInterval:.28};
 const WORD_START = .85, LETTER_DELAY = .09;
 
 // The wall’s quiet lettering, travelling light, pointer trail and occasional decoded word.
 class Backdrop {
-  constructor(field, canvas, layer, home, onWord) {
+  constructor(field, canvas, layer, onWord) {
     this.field = field;
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.layer = layer;
-    this.home = home;
     this.onWord = onWord;
     this.distortion = null;
     this.baseCanvas = document.createElement('canvas');
@@ -48,7 +46,7 @@ class Backdrop {
     this.canvas.style.height = height + 'px';
     this.nextSwell = field.time + range(.8, 1.8);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.mask = new Float32Array(cols);
+    this.mask = field.mask = new Float32Array(cols);
     this.marginCols = [];
     for (let col = 0; col < cols; col++) {
       const x = (col + .5) * PITCH;
@@ -56,12 +54,11 @@ class Backdrop {
       if (this.mask[col] > .12) this.marginCols.push(col);
     }
     this.rate = Math.max(AMBIENT.rate[0], Math.min(AMBIENT.rate[1], this.marginCols.length * (view / PITCH) * AMBIENT.density));
-    if (this.home) this.rate *= .52;
     this.baseCanvas.width = this.canvas.width;
     this.baseCanvas.height = this.canvas.height;
     this.baseCanvas.style.height = this.canvas.style.height;
     this.baseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.drift = Array.from({length:this.home ? 28 : 24}, () => []);
+    this.drift = Array.from({length:26}, () => []);
     this.nextLetter = new Float32Array(count);
     this.period = new Float32Array(count);
     this.ink = new Float32Array(count);
@@ -82,7 +79,7 @@ class Backdrop {
     const f = this.field, tick = Math.floor(f.time * 10);
     if (tick === this.lastDrift) return;
     this.lastDrift = tick;
-    const lanes = this.home ? 1 : 3;
+    const lanes = 2;
     for (let lane = 0; lane < lanes; lane++) {
       for (const id of this.drift[(tick * lanes + lane) % this.drift.length]) {
         const col = id % f.cols, row = Math.floor(id / f.cols);
@@ -132,22 +129,35 @@ class Backdrop {
       field.schedule(row * field.cols + c, n * range(...AMBIENT.gap), strength * (1 - n * .08), {life:'ambient', surface:false});
     }
   }
-  // The pointer's trail in the margins: glyphs wake around it and decode; every few steps a small front.
-  trail(x, y, distance, localSparks) {
-    const field = this.field, trail = TRAIL;
-    this.travel = localSparks ? (this.travel || 0) + Math.min(distance, 120) : 0;
-    this.waveTravel = (this.waveTravel || 0) + Math.min(distance, 200);
-    while (this.travel > trail.every) {
-      this.travel -= trail.every;
-      const a = range(0, 6.283), r = trail.radius * Math.sqrt(Math.random());
-      const id = field.cellAt(x + r * Math.cos(a), y + r * Math.sin(a));
-      if (id < 0) continue;
-      if (Math.random() < 1 - (r / trail.radius) ** 2) field.ignite(id, range(...trail.strength), {life:'trail', warm:true, surface:false, floor:.48});
+  trail({x,y,dx,dy,distance,localSparks}, dt) {
+    if (!localSparks || distance < .5) return;
+    const field = this.field;
+    const length = Math.hypot(dx,dy);
+    if (!length) return;
+    const ux = dx / length, uy = dy / length;
+    const speed = clamp(distance / (Math.max(dt,1/60) * 1450));
+    const radius = Math.min(field.width * .42, TRAIL.baseRadius + TRAIL.extraRadius * speed);
+    const step = Math.min(distance,144);
+    this.travel = (this.travel || 0) + step;
+    const count = Math.floor(this.travel / TRAIL.spacing);
+    this.travel -= count * TRAIL.spacing;
+    for (let i=0; i<count; i++) {
+      const along = Math.min(length,144) * (i + Math.random()) / count;
+      const angle = range(0,2*Math.PI), depth = Math.sqrt(Math.random());
+      const side = Math.sin(angle) * radius * depth;
+      const back = along + Math.cos(angle) * radius * .62 * depth;
+      const id = field.cellAt(x - ux*back - uy*side, y - uy*back + ux*side);
+      const warm = Math.random() < .74;
+      field.schedule(id, depth * .12, (.95 - .38*depth) * range(.70,1), {
+        life:'trail', warm, hot:warm && depth < .35, surface:false, feed:false, floor:.66
+      });
     }
-    if (this.waveTravel >= trail.wave && field.time - (this.lastWave || -5) >= trail.gap) {
-      this.waveTravel = 0; this.lastWave = field.time;
-      field.impulse(x, y, {input:true,moving:true,power:trail.power,reach:Math.min(field.width * .75,trail.reach),speed:460,surface:false,feed:false});
-    }
+    this.waveTravel = (this.waveTravel || 0) + step;
+    if (this.waveTravel < TRAIL.waveDistance || field.time - (this.lastWave ?? -1) < TRAIL.waveInterval) return;
+    this.waveTravel = 0;
+    this.lastWave = field.time;
+    field.impulse(x,y,{input:true,moving:true,power:.57+.16*speed,
+      reach:Math.min(field.width*.74,radius*1.95),speed:480,surface:false,feed:false});
   }
   decrypt() {
     const field = this.field;
@@ -246,13 +256,9 @@ class Backdrop {
     this.driftLetters();
     this.paintWord();
     if (field.time >= this.nextSwell) {
-      if (this.home) {
-        homeFold(field);
-        this.nextSwell = field.time + range(9,14);
-      } else {
-        this.swell();
-        this.nextSwell = field.time + range(2.6,4.1);
-      }
+      // The same travelling folds on every page, Home included.
+      this.swell();
+      this.nextSwell = field.time + range(3.2,5.4);
     }
     for (let n = (this.rate || AMBIENT.rate[0]) * dt; n > 0; n--) if (Math.random() < n) this.glitch();
     if (field.time >= this.wordAt) {this.decrypt(); this.wordAt = field.time + range(16, 30) + 3;}
@@ -260,21 +266,24 @@ class Backdrop {
 }
 
 export function mountGlyphField(layer) {
-  const motion = matchMedia('(prefers-reduced-motion: reduce)'), forced = matchMedia('(forced-colors: active)');
-  const coarse = matchMedia('(pointer:coarse)'), saveData = navigator.connection?.saveData;
+  const motion = matchMedia(MEDIA.reducedMotion), forced = matchMedia(MEDIA.forcedColors);
+  const coarse = matchMedia(MEDIA.coarse), saveData = navigator.connection?.saveData;
   const atlas = new Image();
   const field = new CellField(atlas);
   const home = document.documentElement.dataset.mementoNative === 'home';
-  if (home) field.ground = '#090909';
+  // The wall's own canvas, taken before anything else is added to the layer.
+  const wallCanvas = layer.querySelector('canvas');
+  const tickers = new Set();
+  field.ground = getComputedStyle(document.documentElement).getPropertyValue('--ground').trim() || '#090909';
   let backdrop = null, timer = 0, frame = 0, resizing = 0, previous = 0, sizeKey = '';
   let pointer = null, motionSample = null, nextMotionAt = 0;
   const pending=[];
   let lastInput=-Infinity, lateFrames=0;
-  const listeners = {ready:new Set(), impulse:new Set()};
+  const listeners = {ready:new Set(), impulse:new Set(), press:new Set()};
   const emit = (name, ...args) => { for (const listener of listeners[name]) listener(...args); };
   const still = () => motion.matches || forced.matches;
-  let movingDeck = false;
-  const halted = () => movingDeck || still() || document.hidden || document.documentElement.hasAttribute('data-mm-modal');
+  let movingDeck = false,scrollTimer = 0;
+  const halted = () => scrollTimer || movingDeck || still() || document.hidden || document.documentElement.hasAttribute('data-mm-modal');
   function stop() {
     clearTimeout(timer); cancelAnimationFrame(frame); timer = frame = previous = 0;
     pointer = motionSample = null;
@@ -283,8 +292,7 @@ export function mountGlyphField(layer) {
   function rest() { stop(); layer.removeAttribute('data-live'); }
   function nextTick() {
     const interval = 1000 / (coarse.matches ? 18 : 30);
-    // Keep Home's canvas on a capped, independent clock while the slider
-    // owns the compositor frames. The visibility and motion policies still stop it.
+    // Use a capped clock for the ambient field between gestures.
     if (home || backdrop.distortion?.active) {
       timer = setTimeout(() => {timer = 0; tick(performance.now());}, interval);
     } else {
@@ -303,15 +311,13 @@ export function mountGlyphField(layer) {
     const dt = Math.max(0,Math.min(.25,elapsed / 1000));
     previous = now;
     const started = performance.now();
-    if (motionSample && now >= nextMotionAt) {
-      if (home) homeTrace(field,motionSample);
-      else backdrop.trail(motionSample.x,motionSample.y,motionSample.distance,motionSample.localSparks);
-    }
+    // The pointer's light on the wall is drawn by the strata of neon-depth.mjs (one background).
     motionSample = null;
-    field.step(dt,saveData ? null : () => backdrop.before(dt));
+    // One clock for the whole background: the reactions (neon-depth.mjs) run inside the wall's tick.
+    field.step(dt,saveData ? null : () => {backdrop.before(dt); for (const ticker of tickers) ticker(dt);});
     backdrop.distortion?.paint(home ? field.time * 1000 : now);
     // Reserve time for scrolling and card transforms on a busy device.
-    if (performance.now() - started > 11) nextMotionAt = now + 700;
+    if (performance.now() - started > 11) nextMotionAt = now + 60;
     if(saveData && !field.active.size && !field.scheduled.size && !backdrop.distortion?.active){previous=0;return;}
     nextTick();
   }
@@ -327,12 +333,10 @@ export function mountGlyphField(layer) {
     const dpr = Math.max(1, Math.min(devicePixelRatio || 1, coarse.matches ? 1.5 : 2, Math.sqrt(6e6 / area)));
     const key = [width, view, dpr.toFixed(2)].join('/');
     if (!backdrop) {
-      const canvas = layer.querySelector('canvas');
-      if (!canvas.getContext('2d')) return;
-      backdrop = new Backdrop(field, canvas, layer, home, (x, y) => {
-        if (home) viewportWave(x, y, false);
-        else field.impulse(x, y, {quiet:true, warm:false, power:.35, reach:700});
-      });
+      const canvas = wallCanvas;
+      if (!canvas?.getContext('2d')) return;
+      // Once decoded, the word sets off a small chain reaction through the strata.
+      backdrop = new Backdrop(field, canvas, layer, (x, y) => emit('press', x, y, {power:.34}));
       field.renderers.unshift(backdrop);
     }
     if (sizeKey !== key || !layer.hasAttribute('data-live')) {
@@ -347,34 +351,28 @@ export function mountGlyphField(layer) {
   function requestResize() { if (!resizing) resizing = requestAnimationFrame(resize); }
   function sync() { if (still()) rest(); else if (halted()) stop(); else start(); }
   function changePolicy() { if (still()) rest(); else resize(); }
-  function viewportWave(x, y, fromTouch) {
-    emit('impulse', x, y, {input:fromTouch, surface:true, feed:false});
-    homeFold(field,{x,y},fromTouch);
-  }
   function impulse(x, y, options = {}) {
     if (halted()) return false;
     if (!backdrop) {
       if(options.input) {pending.push([x,y,options]);if(pending.length>3)pending.shift();}
       return false;
     }
-    if (home && options.intro) {
-      homeFold(field);
-      backdrop.nextSwell = field.time + range(9,14);
+    // Opening a page: a fold of grey glyphs crosses the wall, the same on every page.
+    if (options.intro) {
+      backdrop.swell();
+      backdrop.nextSwell = field.time + range(4,6);
       start();
       return true;
     }
     const now=performance.now();
     // A tap inside the 3D Studio can also report a model-edge reflection during the same input.
     if(options.input) {
-      if(now-lastInput < (home ? 150 : 60)) return false;
+      if(now-lastInput < 90) return false;
       lastInput=now;
       if (!options.moving) {
-        if (home) viewportWave(x, y, true);
-        else {
-          backdrop.distortion ??= new GlyphDistortion(layer, field);
-          backdrop.distortion.press(x, y, now);
-          field.impulse(x,y,{input:true,warm:true,surface:false,feed:false,power:.65,reach:Math.min(420,field.width*.65)});
-        }
+        // A press starts the chain reaction of the strata (neon-depth.mjs) on every page.
+        emit('impulse', x, y, {input:true, surface:false, feed:false});
+        emit('press', x, y, {touch:!!options.touch});
         clearTimeout(timer);
         cancelAnimationFrame(frame);
         frame = 0;
@@ -384,12 +382,18 @@ export function mountGlyphField(layer) {
     }
     else if(options.feed===undefined && now-lastInput<95)return false;
     emit('impulse', x, y, options);
+    // Every other impulse (a card entering on scroll…) is a softer chain reaction, not a ring.
+    if (!options.cells) {
+      emit('press', x, y, {power:.3 * clamp(options.power ?? 1)});
+      start();
+      return true;
+    }
     const sent = field.impulse(x, y, options);
     start();
     return sent;
   }
   atlas.onload = resize;
-  atlas.src = home ? '/navigation/home-glyph-atlas.svg' : '/navigation/glyph-atlas.svg';
+  atlas.src = '/navigation/glyph-atlas.svg';
   for (const query of [motion, forced, coarse]) {
     if (query.addEventListener) query.addEventListener('change', changePolicy);
     else query.addListener(changePolicy);
@@ -398,11 +402,17 @@ export function mountGlyphField(layer) {
   window.visualViewport?.addEventListener('resize', requestResize, {passive:true});
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('memento:modal-visibility', sync);
-  // The Home wall keeps its own clock even while a face is being dragged or settling.
-  if (!home) document.addEventListener('memento:deck-motion', event => {
+  // Keep the last complete wall frame while the compositor turns the cards.
+  document.addEventListener('memento:deck-motion', event => {
     movingDeck = event.detail.moving || !!document.querySelector('[data-mm-slider].is-moving');
     if (movingDeck) stop(); else start();
   });
+  if (!home) window.addEventListener('scroll', () => {
+    if (!coarse.matches || still()) return;
+    if (!scrollTimer) stop();
+    clearTimeout(scrollTimer);
+    scrollTimer=setTimeout(()=>{scrollTimer=0;start();},105);
+  }, {passive:true});
   window.addEventListener('pagehide', stop);
   window.addEventListener('pageshow', requestResize);
   document.addEventListener('pointermove', event => {
@@ -418,7 +428,10 @@ export function mountGlyphField(layer) {
       distance:Math.min(200,(motionSample?.distance || 0)+distance),localSparks};
     start();
   }, {passive:true});
-  const endPointer = () => {pointer = null;};
+  const endPointer = () => {
+    pointer = motionSample = null;
+    if (backdrop) backdrop.travel = backdrop.waveTravel = 0;
+  };
   document.addEventListener('pointercancel',endPointer,{passive:true});
   document.addEventListener('pointerup',event=>{if(event.pointerType !== 'mouse') endPointer();},{passive:true});
   document.addEventListener('pointerout',event=>{if(!event.relatedTarget) endPointer();},{passive:true});
@@ -433,6 +446,9 @@ export function mountGlyphField(layer) {
       field.renderers.push(renderer);
       if (field.cols) renderer.resize(field);
     },
-    on(name, listener) { listeners[name].add(listener); }
+    on(name, listener) { listeners[name].add(listener); },
+    tick(listener) { tickers.add(listener); },
+    // Easter egg: decode the word now.
+    word() { if (backdrop && !halted()) { backdrop.decrypt(); start(); } }
   };
 }

@@ -1,6 +1,5 @@
 import { readFile } from 'node:fs/promises';
 import { PAGES } from './home-config.mjs';
-import { iconTile } from './nav-icons.mjs';
 import { tile, TILE_COLS, TILE_ROWS, TILE_PITCH } from '../public/js/effects/glyph-tile.mjs';
 
 // The same traced alpha-vector shapes supply the masthead and the decorative margin pattern.
@@ -14,25 +13,33 @@ const mark = letters.map(letter => {
   return `<svg class="mm-glyph" viewBox="${box}" style="--glyph-aspect:${(w/h).toFixed(7)}" aria-hidden="true" focusable="false">${shape}</svg>`;
 }).join('');
 
-export function scrollCue(label, target='') {
-  return `<div class="mm-scrollbar" role="scrollbar" tabindex="0" aria-label="${label}"${target?' aria-controls="'+target+'"':''} aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span class="mm-scrollbar-thumb" aria-hidden="true"></span></div>`;
+export const pageScrollTargets = {services:'memento-catalogo', portfolio:'main', levelup:'levelup', start:'start', legal:'informazioni-legali', '404':'main'};
+
+export function scrollCue(label, target, hidden=false) {
+  return `<div class="mm-scrollbar" role="scrollbar" tabindex="0" aria-label="${label}" aria-controls="${target}" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"${hidden?' hidden':''}><span class="mm-scrollbar-thumb" aria-hidden="true"></span></div>`;
 }
 
+// Dock names in the page language (the English pages translate them); the section
+// brands Studio, Portfolio and LevelUp stay as they are.
+const DOCK_NAMES = {services:'Servizi', start:'START'};
+export function navigationLabel(slug, label) { return DOCK_NAMES[slug] || label; }
 export function navigation(slug) {
   const home=slug==='home', missing=slug==='404';
-  const items=PAGES.map(page=>{
-    const current=(page.slug===slug||home&&page.slug==='studio')?' aria-current="'+(home?'location':'page')+'"':'';
-    return `<a class="mm-link" href="/${page.slug}${page.slug==='portfolio'?'':'/'}" aria-label="${page.label}" title="${page.label}"${current}>${iconTile(page.id)}</a>`;
+  const links = PAGES.map(({id, slug: destination, label}) => {
+    label = navigationLabel(destination, label);
+    const current = destination === slug ? 'page' : home && destination === 'studio' ? 'location' : '';
+    const href = `/${destination}/`;
+    // The visible label is also the link's name: no aria-label/title needed.
+    return `<a class="mm-link" href="${href}"${current ? ` aria-current="${current}"` : ''}><span class="mm-nav-label">${label}</span><span class="mm-tile mm-nav-tile" aria-hidden="true"><img src="/navigation/${id}-facet.webp" class="mm-nav-symbol" width="128" height="128" alt="" draggable="false"></span></a>`;
   }).join('');
-  const cue=['services','portfolio','levelup','start'].includes(slug)
-    ? scrollCue('Scorri la pagina') : '';
+  const dock = `<nav class="mm-dock" aria-label="Navigazione principale">${links}</nav>`;
+  const cue = pageScrollTargets[slug] ? scrollCue('Scorri la pagina', pageScrollTargets[slug]) : '';
   // The gradual blur under the logotype and over the dock: five layers a side, each twice the blur of the one before.
-  const blur = '<i></i>'.repeat(5);
-  const bands = slug==='studio' ? '' : `<div class="mm-blur mm-blur-top" aria-hidden="true">${blur}</div><div class="mm-blur mm-blur-bottom" aria-hidden="true">${blur}</div>
-  <div class="mm-focus mm-focus-top" aria-hidden="true"></div><div class="mm-focus mm-focus-bottom" aria-hidden="true"></div>`;
-  return `<div class="mm-glyph-field" aria-hidden="true"><canvas></canvas></div>
-  <div class="mm-site-chrome">${bands}<header class="mm-header"><a class="mm-brand" href="${home||missing?'/':'/#'+slug}" aria-label="Memento — torna alla home"><span class="mm-letter-row">${mark}</span></a></header>
-  <nav class="mm-dock" aria-label="Navigazione principale">${items}</nav></div>${cue}`;
+  const blur = '<i></i>'.repeat(2);
+  const bands = slug==='studio' ? '' : `<div class="mm-blur mm-blur-top" aria-hidden="true">${blur}</div><div class="mm-blur mm-blur-bottom" aria-hidden="true">${blur}</div>`;
+  const field = slug === 'studio' ? '' : '<div class="mm-glyph-field" aria-hidden="true"><canvas></canvas></div>';
+  return `${field}<div class="mm-site-chrome">${bands}<header class="mm-header"><a class="mm-brand" href="${home||missing||slug==='legal'?'/':'/#'+slug}" aria-label="Memento — torna alla home"><span class="mm-letter-row">${mark}</span></a></header>
+  ${dock}</div>${cue}`;
 }
 
 // The wall at rest: the tile of glyph-tile.mjs, in grey. The live field lights the same letters.
@@ -46,7 +53,7 @@ export function glyphField(fill=2/3) {
 // two warm rows for what the pointer touches, two greys for the wall on its own.
 export function glyphAtlas(coverage=2/3) {
   const size=12*coverage, inset=(12-size)/2;
-  const rows = ['#ff7950', '#ffa074', '#9c958c', '#ebe6de'].map((fill, row) => {
+  const rows = ['#ff8210', '#ffa05f', '#9c958c', '#ebe6de'].map((fill, row) => {
     const shapes = [...glyphs.keys()].map((key, index) => `<use href="#letter-${key}" x="${index*12+inset}" y="${row*12+inset}" width="${size}" height="${size}"/>`);
     return `<g fill="${fill}">${shapes.join('')}</g>`;
   });

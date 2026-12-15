@@ -1,9 +1,10 @@
 import { clamp, EDGE, deckGeometry, deckPose, deckTransform } from './effects/deck-pose.mjs';
-import { setDeckMoving } from './effects/surface-targets.mjs';
+import { setDeckMoving, setDeckFrame } from './effects/surface-targets.mjs';
+import { MEDIA } from './media.mjs';
 
 const wrap = (value, length) => ((value % length) + length) % length;
 const shortest = (value, length) => wrap(value + length / 2, length) - length / 2;
-const SPRING = .021; // critically damped, in inverse milliseconds
+const SPRING = .025; // critically damped, in inverse milliseconds
 const fields = 'input,textarea,select,[contenteditable=true],[data-no-swipe]';
 
 function inputTime(event) {
@@ -17,6 +18,10 @@ function hydrateImages(item, full) {
     const art = item.card.querySelector('[data-slider-art]');
     const source = art?.dataset.preview || art?.dataset.src || art?.currentSrc || art?.getAttribute('src');
     if (source) item.blur.style.setProperty('--mm-blur-image', 'url(' + JSON.stringify(new URL(source, document.baseURI).href) + ')');
+  }
+  for (const source of item.card.querySelectorAll('picture source[data-srcset]')) {
+    source.srcset = source.dataset.srcset;
+    delete source.dataset.srcset;
   }
   for (const image of item.images) {
     image.loading = 'eager';
@@ -35,12 +40,25 @@ function hydrateImages(item, full) {
   }
 }
 
+// Only the front slide competes with the first paint; neighbours load once the page has
+// finished loading and the main thread is idle (Home fetched all five photos at once).
+let pageSettled = document.readyState === 'complete';
+const waitingSliders = new Set();
+if (!pageSettled) addEventListener('load', () => {
+  const settle = () => { pageSettled = true; for (const slider of waitingSliders) slider.render(); waitingSliders.clear(); };
+  // Two more portraits are needed as soon as the first swipe crosses
+  // its midpoint. Start once the visible images finish, even on a busy GPU.
+  if ([...waitingSliders].some(slider => slider.vertical && !slider.saveData)) settle();
+  else if (typeof requestIdleCallback === 'function') requestIdleCallback(settle, {timeout:1200});
+  else setTimeout(settle, 200);
+}, {once:true});
+
 // Slides own content and activation. The rail owns input, continuous position,
 // momentum, projection and focus. A step is one original item, including in short loops.
 export class Slider {
   constructor(element, {
     cards = ':scope > .carousel-stage > *', axis = 'x', active = 0, loop = true,
-    threeVisible = false, wheel = true, fit, onSelect, onSettle, onCommit, onOpen
+    threeVisible = false, wheel = true, fit, paintCard, onSelect, onSettle, onCommit, onOpen
   } = {}) {
     this.element = element;
     this.cards = [...element.querySelectorAll(cards)];
@@ -49,14 +67,14 @@ export class Slider {
     this.threeVisible = threeVisible;
     this.loop = loop && this.count > 1;
     this.fit = fit;
-    Object.assign(this, {onSelect, onSettle, onCommit, onOpen});
+    Object.assign(this, {paintCard, onSelect, onSettle, onCommit, onOpen});
     this.active = this.count ? wrap(active, this.count) : 0;
     this.current = this.target = this.active;
     this.velocity = this.raf = this.wheelTimer = 0;
     this.suppressClick = false;
     this.motion = this.pointer = this.wheelInput = null;
     this.suspended = this.focusAfterSettle = false;
-    this.reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    this.reduced = matchMedia(MEDIA.reducedMotion);
     this.saveData = !!navigator.connection?.saveData;
     this.controller = new AbortController();
     this.visible = new Set();
@@ -68,6 +86,8 @@ export class Slider {
     while (this.loop && nodes.length < (threeVisible ? 3 : 2 * EDGE)) {
       for (const original of this.cards) {
         const copy = original.cloneNode(true);
+        copy.querySelectorAll('.mm-edge').forEach(edge=>edge.remove());
+        copy.removeAttribute('data-mm-hover');
         copy.removeAttribute('id');
         for (const child of copy.querySelectorAll('[id]')) child.removeAttribute('id');
         original.parentElement.append(copy);
@@ -165,10 +185,22 @@ export class Slider {
       if (!this.loop && (slot < 0 || slot >= length)) continue;
       const item = this.items[this.loop ? wrap(slot, length) : slot];
       const front = slot === nearest;
-      const quality = front || (!this.saveData && amount < 1.65) ? 2 : 1;
+      const quality = front || (!this.saveData && (this.vertical || amount < 1.65)) ? 2 : 1;
       if (item.loaded < quality && (amount < edge || (!this.saveData && amount <= edge + .5))) {
-        hydrateImages(item, quality === 2);
-        item.loaded = quality;
+        // On Home the two folded photographs are visible on first paint.
+        // Fetch them at low priority while leaving hidden images for idle time.
+        const firstWing=this.vertical && amount<=1 && !this.saveData;
+        if (!front && !firstWing && !pageSettled && !this.pointer) waitingSliders.add(this);
+        else {
+          if (this.vertical && !front) {
+            for(const image of item.images) image.fetchPriority='low';
+          }
+          hydrateImages(item, quality === 2);
+          item.loaded = quality;
+          if (this.vertical && quality===2) {
+            for (const image of item.images) image.decode?.().catch(()=>{});
+          }
+        }
       }
       if (amount >= edge || (this.threeVisible && Math.abs(slot - nearest) > 1)) continue;
       next.add(item);
@@ -183,12 +215,16 @@ export class Slider {
         const t = clamp((1.5 - amount) * 2, 0, 1);
         style.opacity = String(t * t * (3 - 2 * t));
       }
-      style.transform = deckTransform(pose, this.geometry, this.vertical);
       style.zIndex = String(front ? 4 : amount < 1.5 ? 3 : 2);
-      style.setProperty('--slide-focus', pose.focus.toFixed(3));
       const side = pose.sign < 0 ? 'before' : 'after';
       if (item.card.dataset.depthSide !== side) item.card.dataset.depthSide = side;
-      style.setProperty('--mm-depth-alpha', pose.shadow.toFixed(3));
+      // The photograph, contact shadow and illuminated path use this exact pose.
+      if (item.focus!==pose.focus) {
+        item.focus=pose.focus;
+        style.setProperty('--slide-focus',pose.focus.toFixed(3));
+        if(!this.vertical) style.setProperty('--mm-depth-alpha',pose.shadow.toFixed(3));
+      }
+      style.transform = this.paintCard?.(item.card, pose, this.geometry) ?? deckTransform(pose, this.geometry, this.vertical);
 
     }
     for (const item of this.visible) {
@@ -198,6 +234,12 @@ export class Slider {
       if (item.active) this.mark(item, false);
     }
     this.visible = next;
+    // Keep both neighbours ready to turn. Projected outer wings participate
+    // in desktop proximity only while the deck is at rest.
+    const center = this.loop ? wrap(nearest,length) : active;
+    const adjacent = [center,center-1,center+1].map(i=>this.items[this.loop ? wrap(i,length) : i])
+      .filter(item=>next.has(item)).map(item=>item.card);
+    setDeckFrame(this.element,this.width,this.height,adjacent,next);
     if (active !== this.active) {
       this.active = active;
       this.onSettle?.(active);
@@ -226,7 +268,7 @@ export class Slider {
       const dt = Math.min(48,Math.max(1,time-this.previous));
       this.previous = time;
       const previous = this.current;
-      this.current += (this.target-this.current) * (1-Math.exp(-dt/47));
+      this.current += (this.target-this.current) * (1-Math.exp(-dt/32));
       this.velocity = (this.current-previous)/dt;
       this.render();
       if (Math.abs(this.target-this.current) * this.geometry.size > .12)
@@ -240,7 +282,9 @@ export class Slider {
       }
       return;
     }
-    const dt = Math.max(0, time - this.previous);
+    // Bound a late frame after decoding or resuming a tab. Never skip
+    // directly from the first fold to a fully exposed photograph.
+    const dt = Math.min(this.vertical ? 34 : Infinity, Math.max(0, time - this.previous));
     this.previous = time;
     const offset = this.current - this.target;
     const blend = this.velocity + SPRING * offset, decay = Math.exp(-SPRING * dt);
@@ -412,7 +456,7 @@ export class Slider {
     const position = p.start - travel / this.stride;
     this.target = this.limitDrag(this.vertical ? clamp(position, p.origin - 1, p.origin + 1) : position);
     this.motion = 'drag';
-    if (first) {
+    if ((!this.vertical && first) || this.element.hasAttribute('data-direct-drag')) {
       setDeckMoving(this.element, true);
       this.current = this.target;
       this.render();
@@ -444,10 +488,9 @@ export class Slider {
     const idle = time - p.time;
     const speed = clamp(p.speed * Math.exp(-Math.max(0, idle - 22) / 48), -.016, .016);
     const position = p.start - travel / this.stride;
-    this.current = this.limitDrag(this.vertical ? clamp(position, p.origin - 1, p.origin + 1) : position);
-    const drift = clamp(speed * 125, -1.38, 1.38);
-    let to = Math.round(this.current + drift);
-    const progress = this.current - p.start;
+    // A flick can end before a paint. Start a vertical spring from the
+    // last displayed position, not from an unpainted final touch sample.
+    if (!this.vertical) this.current = this.limitDrag(position);
     if (this.vertical) {
       const deliberate = Math.abs(travel) >= clamp(this.stride * .16, 23, 48);
       const flick = Math.abs(travel) >= 15 && (Math.abs(speed) > .001 || !p.lock);
@@ -455,6 +498,9 @@ export class Slider {
       this.settle(choice, speed);
       return;
     }
+    const drift = clamp(speed * 125, -1.38, 1.38);
+    let to = Math.round(this.current + drift);
+    const progress = this.current - p.start;
     if (to === p.origin && (Math.abs(progress) > .26 || (Math.abs(travel) >= 16 && (Math.abs(speed) > .001 || !p.lock)))) {
       to += Math.sign(Math.abs(speed) > .001 ? speed : progress);
     }

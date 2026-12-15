@@ -6,9 +6,6 @@
   "whatsappMessage": "Ciao Memento! Vorrei parlarvi di un progetto.",
   "instagramUrl": "https://www.instagram.com/mementostudio.it/",
   "fiverrUrl": "https://www.fiverr.com/studio_memento",
-  "privacyUrl": "",
-  "cookiePolicyUrl": "",
-  "legalUrl": "",
   "hubUrl": "/#start",
   "mapsUrl": "https://www.google.com/maps/place/Studio+Memento/@46.1728195,12.7091736,17z/data=!3m1!4b1!4m6!3m5!1s0x477983c7589f96e3:0xc01de6724c9b8d3d!8m2!3d46.1728195!4d12.7091736!16s%2Fg%2F11xlzkk8fv?entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D",
   "addressLine": "Piazza Trento 12",
@@ -16,25 +13,25 @@
   "questions": [
     {
       "id": "idea",
-      "image": "faq-idea",
+      "image": "idea",
       "q": "Basta un’idea?",
       "a": "Sì. Partiamo da quello che hai in mente."
     },
     {
       "id": "existing",
-      "image": "faq-existing",
+      "image": "materiale",
       "q": "E se ho già qualcosa?",
       "a": "Lo guardiamo insieme e capiamo come farlo crescere."
     },
     {
       "id": "time",
-      "image": "faq-planning",
+      "image": "tempi",
       "q": "Costi e tempi?",
       "a": "Li definiamo insieme, prima di iniziare."
     },
     {
       "id": "commit",
-      "image": "faq-conversation",
+      "image": "colloquio",
       "q": "Scriverci mi impegna?",
       "a": "No. Il primo passo è conoscerci."
     }

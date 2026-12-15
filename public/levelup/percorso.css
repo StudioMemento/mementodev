@@ -1,0 +1,48 @@
+#memento-percorso {width:100%;}
+
+.step-card {--step-pad:clamp(15px,3cqw,44px);}
+.step-copy {left:var(--step-pad);}
+.step-number {
+  position:absolute;z-index:1;left:var(--step-pad);bottom:var(--step-pad);pointer-events:none;
+  font:125 clamp(52px,18cqw,230px)/.79 var(--font-sans);letter-spacing:var(--tracking-caps);
+  color:color-mix(in srgb,var(--color-ink) 28%,transparent);font-variant-numeric:lining-nums;
+}
+.steps-section[data-stack] {
+  --stage-pad:clamp(26px,8svh,98px);--heading-gap:clamp(14px,3svh,38px);
+  --step-travel:clamp(240px,88svh,1150px);
+  --peek:clamp(12px,2.4svh,26px);--photo-height:calc(var(--page-content) * 3 / 7);
+  position:relative;height:calc(100svh + (var(--transitions) + var(--hold)) * var(--step-travel));padding-block:0;
+}
+.steps-section[data-stack] .steps-sticky {
+  position:sticky;top:0;display:flex;flex-direction:column;justify-content:center;height:100svh;overflow:clip;
+  /* Room on both sides for the rim glow: the cards fill the width, so the clip must not touch them. */
+  margin-inline:calc(-1 * var(--carousel-bleed-inline,36px));padding-inline:var(--carousel-bleed-inline,36px);
+}
+.steps-section[data-stack] .section-heading {margin:0 0 var(--heading-gap);}
+.steps-section[data-stack] .steps-grid {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:0;isolation:isolate;
+  padding-bottom:calc(var(--transitions) * var(--peek));
+}
+.steps-section[data-stack] .step-slot {
+  grid-area:1/1;position:relative;z-index:var(--step);transform-origin:50% 0;
+  transform:translate3d(0,calc(var(--step) * var(--peek) + var(--approach,0px)),0) scale(var(--scale,1));
+}
+.steps-section[data-stack] .step-card {
+  width:100%;aspect-ratio:auto;height:min(var(--photo-height),max(120px,calc(100svh - 2 * var(--stage-pad) - var(--heading-height,15svh) - var(--heading-gap) - var(--transitions) * var(--peek))));
+}
+.steps-section[data-stack] .step-card::after {
+  background:linear-gradient(rgb(9 9 9 / var(--shade,0)),rgb(9 9 9 / var(--shade,0))),
+    linear-gradient(110deg,#090909b8,transparent 70%),linear-gradient(180deg,#0909099e,transparent 62%);
+}
+.steps-section[data-stack] :is(.step-number,.step-copy) {opacity:calc(1 - var(--shade,0));}
+@media (--phone) {
+  .steps-section[data-stack] {--photo-height:calc(var(--page-content) * 9 / 16);}
+  .step-number {font-size:clamp(49px,20cqw,100px);}
+}
+@media (max-height:520px) and (orientation:landscape) {
+  .steps-section[data-stack] {--stage-pad:clamp(22px,7svh,36px);--heading-gap:10px;--peek:9px;}
+  #steps-title .fit-line.line-wide {display:block;font-size:min(7vw,12svh)!important;letter-spacing:var(--tracking-display)!important;text-indent:0!important;}
+  #steps-title .fit-line.line-phone {display:none;}
+  .step-number {font-size:min(15cqw,20svh);}
+}
+@media (--forced-colors) {.step-number {color:GrayText;}}

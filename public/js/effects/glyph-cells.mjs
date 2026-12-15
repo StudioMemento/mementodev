@@ -18,8 +18,13 @@ const LIFE = {
   wave:{rise:.14, steps:[1, 2], tempo:[.13, .17], fall:[.6, .9]},
   swell:{rise:.38, steps:0, tempo:.55, fall:.72},
   homeFold:{rise:.64, steps:0, tempo:1.55, fall:[.88,1.3]},
-  word:{rise:.05, steps:[8, 10], tempo:[.07, .09], fall:.35}
+  word:{rise:.05, steps:[8, 10], tempo:[.07, .09], fall:.35},
+  // Hover, click/tap chain reactions and their echoes: one life for every stratum.
+  react:{rise:.12, steps:[3, 5], tempo:[.12, .18], fall:[.8, 1.25]}
 };
+// Strata of the one lattice: 0 is the wall; the empty places belong to two deeper strata,
+// drawn smaller and softer in their own cell (no glyph ever overlaps another).
+export const STRATA = [{size:1, gain:1}, {size:.8, gain:.8}, {size:.56, gain:.55}];
 // A front torn by slow noise: sparse cells reached at their own moment. Calm: slower, sparser, one at a time.
 const WAVE = {speed:600, reach:1600, share:[.34, .08], strength:[.18, .5], far:.55, tear:.22, grain:260, floor:.22, hot:.02};
 
@@ -73,6 +78,8 @@ export class CellField {
     this.viewportUntil = 0;
     this.waveUntil = 0;
     this.onIgnite = null;
+    // Other strata of the same background listen to every glyph that lights up.
+    this.echoes = new Set();
   }
   get count() { return this.cols * this.rows; }
   // A front is still on its way, or its last cells are still falling.
@@ -94,6 +101,9 @@ export class CellField {
       if (hash(col + 89, row) < .022 + .73 * density ** 1.7)
         this.base[id] = Math.floor(hash(col, row + 101) * 5);
     }
+    this.depth = new Uint8Array(this.count);
+    for (let id = 0; id < this.count; id++)
+      if (this.base[id] < 0 && hash(id, 29) < .82) this.depth[id] = hash(id, 23) < .58 ? 1 : 2;
     this.active.clear();
     this.scheduled.clear();
     this.inputWave = 0;
@@ -122,11 +132,12 @@ export class CellField {
     if (ground) {
       // The lit glyph covers the letter of the wall beneath it.
       ctx.globalAlpha = Math.min(1, ground);
-      ctx.fillStyle = this.ground || '#000';
+      ctx.fillStyle = this.ground || '#090909';
       ctx.fillRect(x, y, PITCH, PITCH);
     }
-    ctx.globalAlpha = clamp(alpha);
-    ctx.drawImage(this.sprites, letter * this.slot, tone * this.slot, this.slot, this.slot, x, y, PITCH, PITCH);
+    const stratum = STRATA[this.depth?.[id] || 0], size = PITCH * stratum.size, inset = (PITCH - size) / 2;
+    ctx.globalAlpha = clamp(alpha * stratum.gain);
+    ctx.drawImage(this.sprites, letter * this.slot, tone * this.slot, this.slot, this.slot, x + inset, y + inset, size, size);
     ctx.globalAlpha = 1;
   }
   schedule(id, delay, strength, options) {
@@ -156,6 +167,7 @@ export class CellField {
     };
     this.active.set(id, cell);
     this.onIgnite?.(id, strength, cell);
+    for (const echo of this.echoes) echo(id, strength, cell, options);
   }
   // Sample a fixed number of points along the expanding front. Cost depends
   // on the interaction, never on the number of pixels or glyphs in the window.

@@ -1,25 +1,79 @@
 (() => {
   'use strict';
-  // Keep native clicks, scrolling, text entry and clipboard buttons independent of page selection.
-  for (const name of ['contextmenu','selectstart']) document.addEventListener(name,event=>event.preventDefault(),true);
+  const root = document.documentElement;
+  // The intro flag (first page of a visit) is set by a small inline script in <head>;
+  // this file loads with defer and only handles input.
+  // Readable copy, links and fields keep the browser's own menu and selection.
+  // Drag surfaces (sliders, dock, 3D canvas, decorative art) keep the gesture to themselves.
+  const readable = 'p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable';
+  const gesture = 'a,button,[data-slider-card],.mm-dock,.mm-header';
   const textFields='textarea,input:not([type]),input[type=text],input[type=email],input[type=tel],input[type=search],input[type=url],input[type=password],[contenteditable=true]';
-  document.addEventListener('mousedown',event=>{
-    if (event.button===0 && (event.detail>1 || event.shiftKey) && event.target.matches?.(textFields)) event.preventDefault();
-  },true);
-  document.addEventListener('keydown',event=>{
-    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase()==='a') event.preventDefault();
-    if (event.shiftKey && event.target.matches?.(textFields) &&
-        ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(event.key)) event.preventDefault();
-  },true);
-  function collapseSelection() {
-    const field=document.activeElement;
-    if (field && (field.tagName==='TEXTAREA' || field.tagName==='INPUT') && field.selectionStart!=null && field.selectionStart!==field.selectionEnd) {
-      const caret=field.selectionDirection==='backward'?field.selectionStart:field.selectionEnd;
-      field.setSelectionRange(caret,caret);
+  const element = target => target instanceof Element ? target : target?.parentElement;
+  const selectable = target => {
+    const el = element(target);
+    if (!el) return false;
+    if (el.closest(textFields)) return true;
+    const text = el.closest(readable);
+    return !!text && !text.closest(gesture);
+  };
+  document.addEventListener('contextmenu', event => {
+    const el = element(event.target);
+    if (el && (el.closest('a[href]') || selectable(el))) return;
+    event.preventDefault();
+  }, true);
+  document.addEventListener('selectstart', event => {
+    if (!selectable(event.target)) event.preventDefault();
+  }, true);
+  document.addEventListener('dragstart', event => {
+    if (!selectable(event.target)) event.preventDefault();
+  }, true);
+
+  // Keyboard focus cue.
+  let keyboard = false, cue = null, frame = 0;
+  function paintCue() {
+    frame = 0;
+    const target = document.activeElement;
+    if (!keyboard || !target || target.tabIndex < 0 || target.matches('html,body,iframe') || !target.matches(':focus-visible')) {
+      if (cue) cue.hidden = true;
+      return;
     }
-    const selection=window.getSelection();
-    if (selection && !selection.isCollapsed) selection.collapseToEnd();
+    const box = target.getBoundingClientRect();
+    if (!box.width || !box.height || box.bottom <= 0 || box.top >= innerHeight) {
+      if (cue) cue.hidden = true;
+      return;
+    }
+    if (!cue) {
+      cue = document.createElement('span');
+      cue.className = 'mm-key-cue';
+      cue.setAttribute('aria-hidden','true');
+    }
+    const scope = target.closest('dialog[open]') || document.fullscreenElement || document.body;
+    if (cue.parentElement !== scope) scope.append(cue);
+    // Keep the indicator near the left edge, away from title baselines and focus rectangles.
+    const x = Math.max(2,Math.min(innerWidth-12,box.left-12));
+    const y = Math.max(3,Math.min(innerHeight-12,box.top+Math.min(22,box.height*.5)-4.5));
+    cue.style.transform = 'translate('+Math.round(x)+'px,'+Math.round(y)+'px)';
+    cue.hidden = false;
   }
-  document.addEventListener('selectionchange',collapseSelection);
-  document.addEventListener('select',collapseSelection,true);
+  function queueCue() {
+    if (keyboard && !frame) frame = requestAnimationFrame(paintCue);
+  }
+  function clearCue() {
+    keyboard = false;
+    if (cue) cue.hidden = true;
+  }
+  document.addEventListener('pointerdown',clearCue,true);
+  document.addEventListener('wheel',clearCue,{passive:true,capture:true});
+  window.addEventListener('blur',clearCue);
+  window.addEventListener('pagehide',clearCue);
+  document.addEventListener('focusin',queueCue);
+  document.addEventListener('focusout',queueCue);
+  document.addEventListener('scroll',queueCue,{passive:true,capture:true});
+  window.addEventListener('resize',queueCue,{passive:true});
+  document.addEventListener('keydown',event=>{
+    if (!event.metaKey && !event.ctrlKey && !event.altKey && /^(Tab|Arrow(Up|Down|Left|Right)|Home|End|Enter|Escape| )$/.test(event.key)) {
+      keyboard = true;
+      queueCue();
+    }
+  },true);
 })();

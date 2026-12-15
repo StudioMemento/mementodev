@@ -1,0 +1,122 @@
+import { readFile, readdir } from 'node:fs/promises';
+import { posix } from 'node:path';
+import { labAssets } from '../levelup-lab/media.js';
+import { detailMarkup, playerMarkup } from '../public/projects/project-layout.js';
+import { detail } from '../public/services/src/render.js';
+import { catalogue } from '../public/services/src/content.js';
+import { experiences, experienceArt } from '../public/levelup/src/content.js';
+
+// Start from the published routes. The two views built after interaction are
+// rendered by the same functions used on the site, including every srcset.
+export async function checkAssets(root, routes, origin, portfolio, renamed = new Map()) {
+  const original = new Map([...renamed].map(([from, to]) => [to, from]));
+  const files = new Set(await listFiles(root));
+  const required = new Set(routes);
+  const missing = new Set();
+  const extensions = /\.(?:avif|bin|css|gif|glb(?:\.gz)?|gltf|html|ico|jpe?g|js|json|ktx2|mjs|mp[34]|ogg|otf|pdf|png|svg|ttf|txt|wasm|webm|webp|woff2?|xml)$/i;
+  const notices = {
+    'assets/fonts/InterVariable-61fb6b13d8.woff2': 'assets/fonts/Inter-OFL.txt',
+    'studio/app/studio.mjs': 'studio/app/THIRD-PARTY-LICENSES.txt',
+  };
+  // Hashed names (dist/) are looked up by the name they have in public/.
+  const named = file => original.get(file) || file;
+  function add(raw, from) {
+    if (!raw || raw.startsWith('#') || raw.includes('${')) return;
+    const url = new URL(raw, new URL(from, origin));
+    if (url.origin !== origin) return;
+    const pathname = decodeURIComponent(url.pathname.slice(1));
+    const file = pathname.endsWith('/') ? pathname+'index.html' : pathname;
+    if (files.has(file)) required.add(file);
+    else if (extensions.test(url.pathname)) missing.add(file + '  ←  ' + from);
+  }
+  function sources(srcset, from) {
+    for (const candidate of srcset.split(',')) add(candidate.trim().split(/\s+/)[0], from);
+  }
+  function cssURLs(text, from) {
+    for (const [,value] of text.matchAll(/url\(\s*["']?([^)"'\s]+)["']?\s*\)/gi)) add(value, from);
+    for (const [,value] of text.matchAll(/@import\s+["']([^"']+)["']/gi)) add(value, from);
+  }
+  function markup(text, from) {
+    for (const [,attr,,value] of text.matchAll(/\s((?:data-)?(?:srcset|src|preview)|href|poster)=(["'])(.*?)\2/gs)) {
+      if (attr.endsWith('srcset')) sources(value, from);
+      else add(value, from);
+    }
+    for (const [,value] of text.matchAll(/property="og:image"\s+content="([^"]+)"/g)) add(value, from);
+    cssURLs(text, from);
+  }
+  function interactiveViews(html, from) {
+    if (html.includes('id="project-view"')) {
+      for (const project of portfolio) {
+        add('/projects/dati/' + project.id + '.json', from);
+        markup(detailMarkup(project), from);
+        for (const [index, player] of project.players.entries()) {
+          markup(playerMarkup(project,index), from);
+          if (player.embed) add(player.embed,from);
+          if (player.type === 'pdf') {
+            for (const page of player.pages) {
+              add(page.src,from);
+              if (page.small) add(page.small,from);
+            }
+          }
+        }
+      }
+    }
+    if (html.includes('id="service-detail"')) {
+      for (const item of [...catalogue.services, ...catalogue.bundles]) markup(detail(item), from);
+    }
+    if (html.includes('id="lu-mount"')) {
+      for (const asset of labAssets) add(asset,from);
+    }
+    if (html.includes('id="demo-panel"')) {
+      for (const {id} of experiences) {
+        const art = experienceArt(id);
+        add(art.icon, from);
+        add(art.source, from);
+        sources(art.srcset, from);
+      }
+    }
+  }
+  for (const file of required) {
+    if (notices[named(file)]) add('/'+notices[named(file)], file);
+    if (!/\.(?:html|svg|css|js|mjs|json)$/i.test(file)) continue;
+    const text = await readFile(new URL(file, root),'utf8');
+    if (/\.(?:html|svg)$/i.test(file)) {
+      // Relative addresses follow <base href>, as in the browser.
+      const base = text.match(/<base href="\/([^"]*)"/)?.[1];
+      markup(text,base !== undefined ? base+'index.html' : file);
+      if (file.endsWith('.html')) interactiveViews(text,base !== undefined ? base+'index.html' : file);
+    }
+    else if (file.endsWith('.css')) cssURLs(text,file);
+    else {
+      // Walk imports, root-relative paths, workers and URL constructors. A
+      // filename painted on the studio's virtual monitors is ordinary text.
+      for (const [,value] of text.matchAll(/["'`]((?:\/(?!\/)|(?:\.\.?\/)+)[\w./%+@-]+(?:[?#][\w&%=./-]+)?)["'`]/gi)) add(value,file);
+      for (const [,value] of text.matchAll(/\b(?:new URL|new Worker|fetch|import|importScripts)\(\s*["'`]([^"'`$\n]+)["'`]/g)) add(value,file);
+      if (named(file) === 'studio/app/studio-texture-sources.mjs') {
+        const {sources: scenes} = await import(new URL(file,root));
+        for (const images of Object.values(scenes)) {
+          for (const [filename,,,lighter] of Object.values(images)) { add(filename,file); if (lighter) add(lighter,file); }
+        }
+      }
+    }
+  }
+  const orphaned = [...files].filter(file => !required.has(file)).map(file => 'public/'+file);
+  const photos = new URL('../foto/',root);
+  try { orphaned.push(...(await listFiles(photos)).map(file => 'foto/'+file)); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  const issues = [];
+  if (missing.size) issues.push('Risorse mancanti:\n' + [...missing].sort().join('\n'));
+  if (orphaned.length) issues.push('File estranei alla distribuzione:\n' + orphaned.sort().join('\n'));
+  if (issues.length) throw Error(issues.join('\n\n'));
+  return required.size;
+}
+
+async function listFiles(root, directory='') {
+  const result = [];
+  for (const entry of await readdir(new URL(directory || '.',root), {withFileTypes:true})) {
+    const path = posix.join(directory,entry.name);
+    if (entry.isDirectory()) result.push(...await listFiles(root,path+'/'));
+    else result.push(path);
+  }
+  return result;
+}

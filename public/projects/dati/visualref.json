@@ -1,1 +1,102 @@
-{"project":{"id":"visualref","title":"VisualRef","cover":"/portfolio/assets/cover-r48/visualref.webp","thumbnail":"/portfolio/assets/cover-r48/visualref-480.webp","hero":"/portfolio/assets/visualref-01.webp","layout":"wide","domains":["web","3d"],"modules":[{"id":"render","title":"Render","items":[{"type":"image","src":"/portfolio/assets/visualref-01.webp","thumb":"/portfolio/assets/visualref-01-thumb.webp","alt":"L’inquadratura"},{"type":"image","src":"/portfolio/assets/visualref-02.webp","thumb":"/portfolio/assets/visualref-02-thumb.webp","alt":"La sequenza"}]}],"experience":{"type":"web","url":"https://visualref.vercel.app/"},"overview":[{"type":"image","src":"/portfolio/assets/covers-landscape/visualref.webp","thumb":"/portfolio/assets/covers-landscape/visualref-thumb.webp","alt":"VisualRef"},{"type":"image","src":"/portfolio/assets/visualref-01.webp","thumb":"/portfolio/assets/visualref-01-thumb.webp","alt":"L’inquadratura"}],"vision":{"copy":"Il veicolo resta il riferimento mentre si regolano luce e inquadratura. La scena permette di valutare il taglio prima di scegliere il fotogramma.","image":"/portfolio/assets/visualref-02.webp"},"category":"esperienze","format":"Demo interattiva","galleryCover":"/portfolio/assets/covers-landscape/visualref.webp"},"manifest":{"images":{"/portfolio/assets/cover-r48/visualref.webp":{"width":1400,"height":850,"variants":[{"width":240,"src":"/portfolio/assets/cover-r48/visualref-240.webp"},{"width":480,"src":"/portfolio/assets/cover-r48/visualref-480.webp"},{"width":800,"src":"/portfolio/assets/cover-r48/visualref-800.webp"},{"width":1400,"src":"/portfolio/assets/cover-r48/visualref.webp"}]},"/portfolio/assets/visualref-01.webp":{"width":1600,"height":900,"variants":[{"src":"/portfolio/assets/responsive/80928220a89cdc-160.webp","width":160,"height":90},{"src":"/portfolio/assets/responsive/80928220a89cdc-480.webp","width":480,"height":270},{"src":"/portfolio/assets/responsive/80928220a89cdc-960.webp","width":960,"height":540},{"src":"/portfolio/assets/visualref-01.webp","width":1600,"height":900}]},"/portfolio/assets/visualref-02.webp":{"width":1600,"height":900,"variants":[{"src":"/portfolio/assets/responsive/23b51696068490-160.webp","width":160,"height":90},{"src":"/portfolio/assets/responsive/23b51696068490-480.webp","width":480,"height":270},{"src":"/portfolio/assets/responsive/23b51696068490-960.webp","width":960,"height":540},{"src":"/portfolio/assets/visualref-02.webp","width":1600,"height":900}]},"/portfolio/assets/covers-landscape/visualref.webp":{"width":1600,"height":900,"variants":[{"src":"/portfolio/assets/responsive/ac9e3aedc19d34-160.webp","width":160,"height":90},{"src":"/portfolio/assets/responsive/ac9e3aedc19d34-480.webp","width":480,"height":270},{"src":"/portfolio/assets/responsive/ac9e3aedc19d34-960.webp","width":960,"height":540},{"src":"/portfolio/assets/covers-landscape/visualref.webp","width":1600,"height":900}]}},"aliases":{"/portfolio/assets/visualref-01-thumb.webp":"/portfolio/assets/visualref-01.webp","/portfolio/assets/visualref-02-thumb.webp":"/portfolio/assets/visualref-02.webp","/portfolio/assets/covers-landscape/visualref-thumb.webp":"/portfolio/assets/covers-landscape/visualref.webp"}}}
+{
+  "id": "visualref",
+  "order": 11,
+  "title": "VisualRef",
+  "domains": [
+    "web",
+    "3d",
+    "visual"
+  ],
+  "format": "Montaggio di sequenze 3D",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/visualref/cover.webp",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/visualref/cover-small.webp",
+    "smallWidth": 352
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/visualref/viewport.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/visualref/viewport-small.webp",
+      "smallWidth": 680,
+      "alt": "VisualRef · Area di lavoro con anteprima orizzontale"
+    },
+    {
+      "src": "/projects/assets/visualref/colore.webp",
+      "width": 1728,
+      "height": 972,
+      "small": "/projects/assets/visualref/colore-small.webp",
+      "smallWidth": 680,
+      "alt": "VisualRef · Variante chiara su fondo rosato"
+    },
+    {
+      "src": "/projects/assets/visualref/inquadratura.webp",
+      "width": 1728,
+      "height": 972,
+      "small": "/projects/assets/visualref/inquadratura-small.webp",
+      "smallWidth": 680,
+      "alt": "VisualRef · Inquadratura ravvicinata a tre quarti"
+    },
+    {
+      "src": "/projects/assets/visualref/scena.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/visualref/scena-small.webp",
+      "smallWidth": 680,
+      "alt": "VisualRef · Controlli della scena su fondo sabbia"
+    },
+    {
+      "src": "/projects/assets/visualref/verticale.webp",
+      "width": 1280,
+      "height": 720,
+      "small": "/projects/assets/visualref/verticale-small.webp",
+      "smallWidth": 680,
+      "alt": "VisualRef · Composizione nel formato verticale"
+    },
+    {
+      "src": "/projects/assets/visualref/ripresa.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/visualref/ripresa-small.webp",
+      "smallWidth": 680,
+      "alt": "VisualRef · Inquadratura su fondo scuro"
+    },
+    {
+      "src": "/projects/assets/visualref/timeline.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/visualref/timeline-small.webp",
+      "smallWidth": 680,
+      "alt": "VisualRef · Montaggio delle riprese sulla timeline"
+    },
+    {
+      "src": "/projects/assets/visualref/sequenza.webp",
+      "width": 1728,
+      "height": 972,
+      "small": "/projects/assets/visualref/sequenza-small.webp",
+      "smallWidth": 680,
+      "alt": "VisualRef · Anteprima della sequenza montata"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://visualref.vercel.app/",
+      "embed": "https://visualref.vercel.app/",
+      "posterIndex": 2,
+      "focusX": 47
+    }
+  ],
+  "vision": {
+    "index": 5,
+    "copy": "La timeline combina le riprese 3D.\nIl brand può vedere lo spot in anteprima."
+  },
+  "experienceProject": true,
+  "sharingIndex": 2
+}

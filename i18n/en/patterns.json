@@ -1,0 +1,12 @@
+[
+ ["Apri progetto (.+)", "Open project $1"],
+ ["Apri (.+) in una nuova scheda", "Open $1 in a new tab"],
+ ["Apri (LevelUp|Portfolio|Services|Start|Studio)", "Open $1"],
+ ["Chiudi (LevelUp|Portfolio|Services|Start|Studio)", "Close $1"],
+ ["Scopri il bundle (.+)", "Discover the bundle $1"],
+ ["Scopri (.+)", "Discover $1"],
+ ["Servizi ([A-Z0-9 ]+)", "$1 services"],
+ ["Altri servizi · (.+)", "More services · $1"],
+ ["(.+)\\. Confronta (.+) e (.+)\\.", "$1. Compare $2 and $3."],
+ ["(.+) Esplora i servizi\\.", "$1 Explore the services."]
+]

@@ -1,50 +1,154 @@
-// One mounted frame for the settled selection or an explicit request to open the demo.
-// Loading veil hides first paint; fullscreen changes presentation, never DOM parentage.
-export class DemoPlayer {
-  constructor({mount,loading,fallback,poster,link,play,panel}) {
-    Object.assign(this,{mount,loading,fallback,poster,link,play,panel});
-    this.item=null; this.frame=null; this.generation=0; this.timer=0;
+import { t, isEnglish } from '../../js/lang.mjs';
+import { experienceArt } from './content.js';
+import { icon } from '../../js/interface-icons.mjs';
+import { mountExperienceStrip } from './experience-strip.js';
+
+export function mountExperiencePlayer(root, items, onChoose) {
+  const find = id => root.querySelector('#' + id);
+  const slot = find('demo-slot'), panel = find('demo-panel'), dialog = find('demo-dialog');
+  const mount = find('frame-mount'), poster = find('demo-poster'), title = find('demo-title');
+  const play = find('play-demo'), stop = find('stop-demo'), expand = find('expand-demo');
+  const open = find('open-demo'), loading = find('demo-loading'), fallback = find('demo-fallback');
+  const retry = find('retry-demo'), reveal = find('show-demo');
+  let selected = items[0], frame = null, loadTimer = 0, releaseTimer = 0;
+  let expanding = false, expanded = false;
+
+  function setMode(mode) {
+    panel.dataset.mode = mode;
+    slot.toggleAttribute('data-running',mode !== 'preview');
+    play.hidden = mode !== 'preview';
+    loading.hidden = mode !== 'loading';
+    fallback.hidden = mode !== 'slow';
+    stop.hidden = mode === 'preview';
+    mount.inert = mode !== 'live';
+    mount.setAttribute('aria-busy',String(mode === 'loading'));
   }
-  load(item,force=false) {
-    if(!force && this.item?.id===item.id)return;
-    this.item=item;
-    this.play.hidden=true;
-    const token=++this.generation;
-    clearTimeout(this.timer);
-    this.panel.setAttribute('aria-label',item.title+' — demo interattiva');
-    this.poster.src=item.asset;
-    this.link.href=item.url;
-    this.loading.textContent='Caricamento '+item.title+'…';
-    this.loading.hidden=false; this.fallback.hidden=true;
-    this.panel.setAttribute('aria-busy','true');
-    const frame=document.createElement('iframe');
-    frame.loading='eager';
-    frame.title=item.title+' — demo interattiva';
-    frame.dataset.experience=item.id;
-    frame.referrerPolicy='strict-origin-when-cross-origin';
-    frame.allow='fullscreen; autoplay; xr-spatial-tracking'; frame.allowFullscreen=true;
-    frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock allow-downloads');
-    frame.addEventListener('load',()=>{
-      if(token!==this.generation)return;
-      clearTimeout(this.timer);
-      // The containing page cannot inspect a cross-origin app's first WebGL frame.
-      // Two paint opportunities avoid exposing the iframe's initial blank surface.
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        if(token!==this.generation)return;
-        frame.dataset.loaded='true';
-        this.loading.hidden=true; this.fallback.hidden=true;
-        this.panel.setAttribute('aria-busy','false');
+
+  function showPoster() {
+    clearTimeout(loadTimer);
+    frame?.remove();
+    frame = null;
+    setMode('preview');
+  }
+
+  function start(focusWhenReady = false) {
+    if (frame) {
+      if (focusWhenReady && !mount.inert) frame.focus({preventScroll:true});
+      return;
+    }
+    const next = document.createElement('iframe');
+    frame = next;
+    next.title = selected.title + ' — esperienza interattiva';
+    next.dataset.experience = selected.id;
+    next.referrerPolicy = 'strict-origin-when-cross-origin';
+    next.allow = 'fullscreen; autoplay; xr-spatial-tracking';
+    next.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock allow-downloads');
+    loading.textContent = t('Caricamento') + ' ' + selected.title + '…';
+    setMode('loading');
+
+    const delayed = () => {
+      if (frame !== next) return;
+      clearTimeout(loadTimer);
+      setMode('slow');
+    };
+    next.addEventListener('error',delayed,{once:true});
+    next.addEventListener('load',() => {
+      if (frame !== next) return;
+      clearTimeout(loadTimer);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (frame !== next) return;
+        setMode('live');
+        if (focusWhenReady && document.activeElement === stop) next.focus({preventScroll:true});
       }));
     },{once:true});
-    const fail=()=>{
-      if(token!==this.generation)return;
-      clearTimeout(this.timer);
-      this.loading.hidden=true; this.fallback.hidden=false;
-      this.panel.setAttribute('aria-busy','false');
-    };
-    frame.addEventListener('error',fail,{once:true});
-    frame.src=item.url;
-    this.mount.textContent = ''; this.mount.append(frame); this.frame=frame;
-    this.timer=setTimeout(fail,20000);
+    loadTimer = setTimeout(delayed,12000);
+    // Initial navigation on a new context avoids adding a parent Back step for each selection.
+    next.src = selected.url;
+    mount.append(next);
+    if (focusWhenReady) stop.focus({preventScroll:true});
   }
+
+  function select(index) {
+    const item = items[index];
+    if (item === selected) return;
+    const wasPlaying = !!frame;
+    showPoster();
+    selected = item;
+    title.textContent = item.title;
+    play.setAttribute('aria-label',t('Avvia') + ' ' + item.title);
+    const art = experienceArt(item.id);
+    poster.srcset = art.srcset;
+    poster.src = art.source;
+    open.href = item.url;
+    open.setAttribute('aria-label',isEnglish ? 'Open ' + item.title + ' in a new tab' : 'Apri ' + item.title + ' in una nuova scheda');
+    onChoose(item);
+    if (wasPlaying) start();
+  }
+
+  mountExperienceStrip(root.querySelector('.demo-picker'),items,select,fromKeyboard => {
+    onChoose(selected);
+    start(fromKeyboard);
+  });
+  play.firstElementChild.innerHTML = icon('play');
+  stop.innerHTML = icon('close');
+  open.innerHTML = '<span class="demo-launch mm-ink-mark" aria-hidden="true"></span>';
+  open.addEventListener('click',() => onChoose(selected));
+  play.addEventListener('click',event => { onChoose(selected); start(event.detail === 0); });
+  stop.addEventListener('click',() => { showPoster(); play.focus({preventScroll:true}); });
+  reveal.addEventListener('click',() => {
+    // A cross-origin app can already be interactive while its remaining media load.
+    setMode('live');
+    frame?.focus({preventScroll:true});
+  });
+  retry.addEventListener('click',event => { showPoster(); start(event.detail === 0); });
+
+  function syncExpansion() {
+    const next = dialog.open || document.fullscreenElement === panel;
+    expand.innerHTML = icon(next ? 'collapse' : 'expand');
+    expand.title = next ? t('Riduci esperienza') : t('Espandi esperienza');
+    expand.setAttribute('aria-label',expand.title);
+    expand.setAttribute('aria-expanded',String(next));
+    if (next === expanded) return;
+    expanded = next;
+    dialog.setAttribute('role',dialog.open ? 'dialog' : 'group');
+    document.documentElement.dataset.demoExpanded = String(next);
+    document.dispatchEvent(new Event('memento:overlay-change'));
+    expand.focus({preventScroll:true});
+  }
+  expand.addEventListener('click',async () => {
+    if (expanding) return;
+    expanding = true;
+    try {
+      if (dialog.open) { dialog.close(); return; }
+      if (document.fullscreenElement === panel) { await document.exitFullscreen(); return; }
+      onChoose(selected);
+      start();
+      if (document.fullscreenEnabled && panel.requestFullscreen) {
+        try { await panel.requestFullscreen(); return; }
+        catch { /* Continue in the browser's modal top layer. */ }
+      }
+      dialog.setAttribute('role','dialog');
+      dialog.showModal();
+    } finally {
+      expanding = false;
+      syncExpansion();
+    }
+  });
+  document.addEventListener('fullscreenchange',syncExpansion);
+  dialog.addEventListener('close',syncExpansion);
+  syncExpansion();
+
+  // Release a WebGL app well outside the viewport. A small scroll keeps its session alive.
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      clearTimeout(releaseTimer);
+      if (!entry.isIntersecting && frame && !expanded) {
+        releaseTimer = setTimeout(() => { if (!expanded) showPoster(); },750);
+      }
+    },{rootMargin:'100% 0px'}).observe(slot);
+  }
+  window.addEventListener('pagehide',() => {
+    clearTimeout(releaseTimer);
+    showPoster();
+  });
 }

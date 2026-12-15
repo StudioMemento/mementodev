@@ -1,0 +1,93 @@
+{
+  "id": "memento-fashion",
+  "order": 9,
+  "title": "Memento Fashion",
+  "domains": [
+    "web",
+    "design"
+  ],
+  "format": "Negozio e lookbook interattivo",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/memento-fashion/cover.webp",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/memento-fashion/cover-small.webp",
+    "smallWidth": 352,
+    "wide": {
+      "src": "/projects/assets/memento-fashion/cover-wide.webp",
+      "width": 1152,
+      "height": 564,
+      "small": "/projects/assets/memento-fashion/cover-wide-small.webp",
+      "smallWidth": 560
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/memento-fashion/home.webp",
+      "width": 1585,
+      "height": 892,
+      "small": "/projects/assets/memento-fashion/home-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Fashion · Campagna in città sulla home dello shop"
+    },
+    {
+      "src": "/projects/assets/memento-fashion/lookbook.webp",
+      "width": 1585,
+      "height": 892,
+      "small": "/projects/assets/memento-fashion/lookbook-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Fashion · Lookbook della collezione donna"
+    },
+    {
+      "src": "/projects/assets/memento-fashion/denim.webp",
+      "width": 1585,
+      "height": 892,
+      "small": "/projects/assets/memento-fashion/denim-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Fashion · Campagna dedicata al denim"
+    },
+    {
+      "src": "/projects/assets/memento-fashion/catalogo.webp",
+      "width": 1585,
+      "height": 892,
+      "small": "/projects/assets/memento-fashion/catalogo-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Fashion · Catalogo donna con filtri"
+    },
+    {
+      "src": "/projects/assets/memento-fashion/taglie.webp",
+      "width": 1585,
+      "height": 892,
+      "small": "/projects/assets/memento-fashion/taglie-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Fashion · Scheda dei jeans e scelta della taglia"
+    },
+    {
+      "src": "/projects/assets/memento-fashion/negozio.webp",
+      "width": 1536,
+      "height": 1024,
+      "small": "/projects/assets/memento-fashion/negozio-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Fashion · Vetrina digitale su schermo"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://mementofashion.vercel.app/",
+      "embed": "https://mementofashion.vercel.app/",
+      "posterIndex": 5,
+      "focusX": 50
+    }
+  ],
+  "vision": {
+    "index": 2,
+    "copy": "Ogni look rimanda alle schede dei capi.\nChi acquista trova taglie e abbinamenti.",
+    "useWideCover": true
+  },
+  "experienceProject": true,
+  "sharingIndex": 1
+}

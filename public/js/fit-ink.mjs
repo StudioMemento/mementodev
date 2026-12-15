@@ -1,46 +1,74 @@
-// Canvas measures the visible strokes as well as the advance (which includes side bearings).
-const pen = document.createElement('canvas').getContext('2d');
-export function measureInk(text, size, weight, family, tracking=0, rendering='auto') {
-  if (!pen) return null;
-  pen.font = weight+' '+size+'px '+family;
-  if ('textRendering' in pen) pen.textRendering = rendering;
-  const hasTracking = 'letterSpacing' in pen;
-  if(hasTracking)pen.letterSpacing = tracking+'px';
-  const m=pen.measureText(text);
-  const extra=hasTracking ? 0 : Math.max(0,[...text].length-1)*tracking;
-  const left=m.actualBoundingBoxLeft??0, right=(m.actualBoundingBoxRight??m.width)+extra;
-  return {left,right,width:left+right,advance:m.width+extra};
+// Measure the same Inter face as the DOM. Canvas chooses different optical
+// sizes in WebKit and Chromium and can include tracking in the last bearing.
+const advances = new Map();
+let probe;
+document.fonts?.addEventListener('loadingdone', () => advances.clear());
+document.fonts?.addEventListener('loadingerror', () => advances.clear());
+
+function emWidth(text, weight, family) {
+  const key = [weight,family,text].join('/');
+  if (advances.has(key)) return advances.get(key);
+  if (!probe) {
+    probe = document.createElement('span');
+    probe.setAttribute('aria-hidden','true');
+    probe.style.cssText = 'position:fixed;inset:0 auto auto 0;width:max-content;height:0;overflow:hidden;visibility:hidden;pointer-events:none;white-space:pre;letter-spacing:0;font-size:128px;font-optical-sizing:none;font-kerning:normal;text-rendering:geometricPrecision;';
+    document.body.append(probe);
+  }
+  probe.style.fontWeight = weight;
+  probe.style.fontFamily = family;
+  probe.textContent = text;
+  const advance = probe.getBoundingClientRect().width / 128;
+  if (advance > 0) advances.set(key,advance);
+  return advance;
+}
+
+// Outer bearings in em for the bundled Inter at opsz 14. Use the complete
+// advance as a conservative fallback for new letters and fallback fonts.
+const caps = {
+  A:[.031,.031],B:[.107,.072],C:[.069,.067],D:[.107,.069],E:[.107,.071],
+  F:[.107,.077],G:[.069,.077],H:[.107,.107],I:[.107,.107],J:[.071,.095],
+  K:[.107,.031],L:[.107,.059],M:[.107,.107],N:[.107,.107],O:[.069,.069],
+  P:[.107,.067],Q:[.069,.069],R:[.107,.043],S:[.072,.072],T:[.059,.059],
+  U:[.095,.095],V:[.031,.031],W:[.031,.031],X:[.031,.031],Y:[.031,.031],
+  Z:[.072,.071],'3':[.074,.069]
+};
+const display = {
+  A:[.026,.027],C:[.061,.057],E:[.092,.066],G:[.061,.065],I:[.092,.092],
+  L:[.092,.050],N:[.092,.092],O:[.061,.061],P:[.092,.057],R:[.092,.033],
+  T:[.050,.050],W:[.026,.027],Y:[.026,.026],e:[.053,.050],s:[.055,.052],
+  u:[.081,.080],'?':[.041,.051]
+};
+export function measureInk(text,size,weight,family,tracking=0) {
+  const advance=emWidth(text,weight,family)*size + [...text].length*tracking;
+  const edges=Number(weight)<250 ? caps : display;
+  const left=-(edges[text[0]]?.[0] || 0)*size;
+  const right=advance-tracking-(edges[text.at(-1)]?.[1] || 0)*size;
+  return {advance,left,right,width:left+right};
 }
 
 export function fitInk(line,width) {
   const text=line.textContent.trim();
-  if(!pen || width<2 || !text)return;
-  const css=getComputedStyle(line),weight=css.fontWeight,family=css.fontFamily;
-  const tracking=parseFloat(css.getPropertyValue('--fit-tracking'))||0;
-  const glyphs=[...text], target=width-1, range=document.createRange();
+  if (!text || width<2 || line.clientWidth<2) return;
+  const css=getComputedStyle(line), tracking=parseFloat(css.getPropertyValue('--fit-tracking')) || 0;
+  const ink=measureInk(text,1,css.fontWeight,css.fontFamily,tracking);
+  if (!Number.isFinite(ink.width) || ink.width<.2) return;
+  // Leave paint room on both edges even at fractional DPR and Safari page zoom.
+  const pad=Math.max(2,width*.004), target=width-2*pad;
+  let size=Math.min(width,target/ink.width);
+  if (!(size>0)) return;
+  line.style.letterSpacing=tracking+'em';
+  line.style.textIndent='0px';
+  line.style.fontSize=size.toFixed(3)+'px';
+  const range=document.createRange();
   range.selectNodeContents(line);
-  function setType(size,spacing) {
-    line.style.fontSize=size.toFixed(4)+'px';
-    line.style.letterSpacing=spacing.toFixed(4)+'px';
-    const first=measureInk(glyphs[0],size,weight,family,spacing);
-    const last=measureInk(glyphs.at(-1),size,weight,family,spacing);
-    // The DOM range uses the same font shaping and optical axis as the painted headline.
-    const ink=range.getBoundingClientRect().width+first.left+last.right-last.advance;
-    return {ink,left:first.left};
+  const actual=range.getBoundingClientRect().width;
+  // Ranges can be empty in hidden headings. Never upscale on a partial or stale range.
+  const painted=actual+(ink.width-ink.advance)*size;
+  if (Number.isFinite(painted) && painted>target+.25) {
+    size*=target/painted;
+    line.style.fontSize=size.toFixed(3)+'px';
   }
-  const nominal=measureInk(text,100,weight,family,100*tracking);
-  let size=100*target/nominal.width;
-  let result=setType(size,size*tracking);
-  if(result.ink<=0)return;
-  size*=target/result.ink;
-  let spacing=size*tracking;
-  result=setType(size,spacing);
-  // Distribute the fractional-pixel remainder over the natural gaps between letters.
-  if(glyphs.length>1 && Math.abs(target-result.ink)>.35) {
-    spacing+=(target-result.ink)/(glyphs.length-1);
-    result=setType(size,spacing);
-  }
-  line.style.textIndent=(result.left+.5).toFixed(3)+'px';
+  line.style.textIndent=(pad+ink.left*size).toFixed(3)+'px';
 }
 
 export function fitOnResize(containers,update) {
@@ -49,17 +77,22 @@ export function fitOnResize(containers,update) {
   const size=el=>el.getBoundingClientRect().width;
   const refresh=()=>{for(const el of elements){const w=size(el);widths.set(el,w);update(el,w);}};
   if('ResizeObserver' in window){
-    const pending = new Map();
+    const pending = new Set();
     let frame = 0;
     const observer = new ResizeObserver(entries => {
       for (const {target} of entries) {
         const width = size(target);
-        if (width !== widths.get(target)) pending.set(target, width);
+        if (width !== widths.get(target)) pending.add(target);
       }
       if (!pending.size || frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        for (const [element, width] of pending) {widths.set(element,width);update(element,width);}
+        for (const element of pending) {
+          const width=size(element);
+          if (width===widths.get(element)) continue;
+          widths.set(element,width);
+          update(element,width);
+        }
         pending.clear();
       });
     });

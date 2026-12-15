@@ -1,29 +1,132 @@
-# Memento Design Studio · R53
+# Memento Design Studio · DEF18
 
-Sito statico completo per mementostudio.it. La R53 aggiorna la Home della R52. Le cinque tab usano composizioni in ossidiana e ambra. I frammenti riprendono i tracciati del logotipo e i titoli HTML condividono la stessa dimensione per viewport. Il fondo #090909 usa onde lente di glifi e porta la luce del click o del tap attraverso la scena.
+Il progetto contiene il sito statico per Vercel. La build parte da `public/` e genera la cartella di pubblicazione `dist/`.
 
+## LevelUp · DEF18
 
-## Avvio e deploy
+Apri `/levelup/#lu-shorts` oppure `/en/levelup/#lu-shorts`. Dopo il player delle esperienze trovi gli otto moduli interattivi. La pagina mantiene navigazione, griglia, titoli e sezioni del sito. La fotocamera applica lo scatto ai tre supporti e porta direttamente alla composizione. Scorrendo normalmente, il montaggio è il primo modulo sotto la R8.
 
-1. Estrai lo ZIP. Apri la directory che contiene questo file e `vercel.json`.
-2. Con Node.js 22 o 24 esegui `npm run dev`. Il sito risponde su `http://localhost:5173/`.
-3. Esegui `npm run build` dopo aver modificato testi, immagini o dati fiscali. `npm run preview` serve il risultato. La configurazione Vercel esegue la stessa build e distribuisce `public/`.
+- `templates/levelup.html` contiene testi, titoli e ordine delle sezioni. Le traduzioni sono in `i18n/en/pages.json`. Le etichette dei controlli sono nei componenti.
+- In `levelup-lab/` trovi i sorgenti React e i fogli di stile. Modifica questi file prima di eseguire la build. `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`. Le risorse di progetto sono in `public/levelup/assets/lab/`.
+- La R8 viene caricata vicino al modello. Se WebGL 2 è assente, o se il browser richiede il risparmio dati, restano disponibili 24 viste ruotabili e lo scatto. La cattura rimane nella sessione della pagina. L’editor permette di spostare le clip, cambiare ordine e riprodurre le due anteprime sincronizzate.
+- La confezione Auren ha una base fissa, due pareti, un lembo di incollaggio, una faccia di chiusura, quattro alette antipolvere, due fondi e due linguette di rientro. Il flacone entra in scena solo a fine corsa. La build esegue `scripts/check-levelup.mjs` su 1.001 posizioni. Le misure in `carton.js` descrivono la simulazione grafica. Una fustella per la produzione richiede la validazione del cartotecnico sul materiale scelto.
+- Il menù usa il catalogo di Memento Food. Il QR rimanda a `https://mementofood.vercel.app/`. I sei colori, le cinque grafiche e le quattro finiture del coordinato si trasferiscono al negozio di esempio. Prova il cursore prima/dopo, le maniglie laterali e i cinque formati da smartphone a ultrawide.
 
-## Prima della pubblicazione
+### Aggiornare i video e passare alla scarpa
 
-- I dati fiscali e le informative di Servizi sono in `templates/services-legal.mjs`. La Home e le altre pagine usano ancora la configurazione R48 in `templates/dati-legali.json`. Gli adempimenti per il sito pubblico sono in [DATI_LEGALI.md](DATI_LEGALI.md).
-- Otto cinematiche hanno il collegamento esterno già presente nella R47. Per HyperKnife Aurora, HyperKnife Cloudy, HyperKnife Studio e Motion Logo aggiungi il campo `filmLink` con l’URL definitivo nella rispettiva scheda di `public/projects/projects.json`. Le quattro schede presentano già i materiali disponibili.
-- Le composizioni dei sei bundle provengono dagli ID dei servizi collegati nel catalogo. Aggiorna questi riferimenti quando cambia l’offerta commerciale.
+1. Per i telefoni sostituisci i tre MP4 e i WebP in `films/`. In `levelup-lab/media.js` aggiorna `reels` con titolo, tipo, durata e nome file. Il primo tocco su un dispositivo laterale lo seleziona. Il tasto play riproduce il filmato al centro.
+2. In `model` indica il file GLB con scarpa e scatola, il nome breve, la variante e l’angolo iniziale. Usa `profile: 'default'` per mantenere i materiali originali della scarpa. Il visualizzatore centra l’insieme con asse Y verticale. Regola il testo della sezione e l’etichetta di rotazione in `product.jsx`.
+3. Sostituisci le 24 immagini trasparenti `view-0.webp` … `view-23.webp` con viste dello stesso gruppo ogni 15°, in rapporto 2∶1, partendo dall’angolo impostato. Aggiorna i crediti in `levelup-lab/credits.txt`.
+4. Prepara i filmati orizzontale e verticale con durata e tagli identici. Usa `film` e `portrait` per i percorsi. Aggiorna `poster`, i WebP `cut0` … `cut4` e l’elenco `cuts` con titoli e intervalli in secondi. Attualmente le cinque riprese della R8 durano due secondi ciascuna e sono sincronizzate a 24 fotogrammi al secondo.
+5. Rimuovi i file sostituiti rimasti senza riferimenti e lancia `npm run build` per controllare percorsi, sequenze e risorse in entrambe le lingue.
 
-## Contenuti e componenti
+## Portfolio · DEF17
 
-| Area | Dove intervenire |
+- Le 73 schede hanno una Vision in italiano e inglese. La prima frase descrive il lavoro tecnico, la seconda il suo valore per il cliente. La build controlla il punto finale e la separazione con un solo `\n`.
+- Le prime undici esperienze hanno tra sei e nove immagini ciascuna. In una scheda, `vision.index` indica la foto dietro il testo, `players[].posterIndex` seleziona il poster del player e `sharingIndex` controlla la foto di condivisione. Gli indici partono da zero. Con `vision.useWideCover` la Vision usa la copertina orizzontale per evitare scritte sovrapposte.
+- I nomi cambiano senza modificare gli indirizzi delle schede esistenti. `pairNext` accosta le fotografie dello studio. `mobileWide` assegna due colonne anche su telefono alle schede Coricama Dark e HyperKnife Chaos.
+- Nella galleria il lato della scheda intermedia a contatto con quella esterna rimane libero da ombre interne.
+
+## Navigazione e interazioni · DEF16
+
+- In Servizi i sei domini hanno altezza minima di una schermata stabile (`100svh`). La distanza interna tra titolo, immagine e indicatori resta indipendente da quella fra le sezioni. Su telefono i due titoli del catalogo sono sempre su due righe.
+- Le misure dei titoli usano il font Inter del sito e tengono conto dello spazio necessario a dipingere anche l’ultima lettera. Il calcolo si aggiorna al caricamento del font e al cambio di larghezza.
+- In Home la foto e il titolo condividono la stessa maschera. Sui telefoni il movimento viene calcolato una volta per fotogramma, con la stessa geometria di piega su WebKit e Chromium. Dopo il caricamento delle foto visibili, le altre due vengono preparate a bassa priorità se il risparmio dati è disattivato.
+- Sui dispositivi touch la luce diffusa del bordo viene disegnata una volta per sagoma. Durante lo scorrimento variano la posizione della maschera e l’intensità.
+- La X dei Servizi mantiene un tratto neutro, anche al focus. La X nel dettaglio Portfolio si trova sopra il titolo, sul margine destro del contenuto. Scorrendo resta sotto il marchio.
+- Il passaggio luminoso di Ready to Start attraversa una griglia fissa. Il ciclo automatico dura 7,8 secondi inclusa la pausa. A riposo il puntatore e il focus da tastiera avviano un passaggio più rapido. L’effetto si ferma fuori campo e con la preferenza di movimento ridotto.
+
+## Funzioni conservate dalla DEF15
+
+- Durante lo swipe in Home, la parete di glifi conserva l’ultimo fotogramma. Il colore della foto, l’ombra e la luce seguono la stessa rotazione. Sui telefoni il bordo misura 1,12 px. Il focus raggiunge anche le righe adiacenti con circa un terzo dell’intensità.
+- La prossimità del puntatore tiene conto delle card laterali. Le etichette della barra restano visibili e l’ultima voce è START in entrambe le lingue.
+- Le distanze interne di Servizi usano `--catalogue-gap` per titoli, griglia e indicatori. Il popup divide l’altezza disponibile fra tre pannelli e quattro spazi uguali, oltre alle aree di sicurezza. Sui telefoni in orizzontale il testo si dispone su due colonne.
+- Il bordo di Ready to Start usa lo shader della DEF13 a velocità ridotta. La freccia esterna a destra fa parte dello stesso link.
+- Le variabili `--chevron-nav-size` e `--chevron-nav-gap` in `public/visuals.css` regolano le frecce. Lo spazio del selettore IT/EN dipende da `--memento-safe-top` in `public/site.css`.
+
+## Avvio locale
+
+Con Node.js 22.12 o successivo nella serie 22, oppure Node.js 24, esegui questi comandi dalla cartella che contiene `vercel.json`.
+
+```sh
+npm ci
+npm run dev
+```
+
+Apri `http://localhost:5173/levelup/#lu-shorts`. Con `npm run build` il generatore aggiorna le pagine e controlla i riferimenti alle risorse. `npm run preview` serve la build. Su Vercel la directory di output è `dist/` (generata dalla build, non va modificata a mano).
+
+Le destinazioni della navbar sono in `templates/home-config.mjs`, le cinque icone in `public/navigation/` e lo stile dei box in `public/visuals.css`.
+
+## Contenuti
+
+| Area | File e cartelle |
 | --- | --- |
-| Navigazione e caroselli | `templates/home-config.mjs`, `public/js/slider.mjs`, `public/js/effects/deck-pose.mjs` e `public/visuals.css`. I gesti del trackpad della Home sono in `public/js/home-wheel.mjs`, le onde in `public/js/effects/home-glyph-motion.mjs`. |
-| Icone Home | Le immagini WebP e i livelli di luce sono in `public/assets/home-r53/`. I cinque master SVG modificabili in `sources/home-r53/` incorporano la base fotografica e i frammenti vettoriali M, E, N, T e O. Lo sfondo usa gli stessi tracciati in `templates/glyphs.svg`. |
-| Servizi | `public/services/src/content.js` raccoglie le 46 voci, le consegne, gli inviti al contatto e le inclusioni dei 6 bundle. |
-| Portfolio | `public/projects/projects.json` raccoglie i 72 lavori. `public/projects/images.json` contiene dimensioni e varianti. La build genera un indice leggero e un file per ciascun progetto in `public/projects/dati/`. |
-| LevelUp e Start | Le immagini responsive sono nelle rispettive directory `assets/r48/`. I confronti di LevelUp usano due immagini registrate, in rapporto 21:9. I recapiti di Start sono in `templates/start.json`. |
-| Studio3D | La build V7 e le licenze sono in `public/studio/app/`. I controlli di locomozione sono in `public/studio/joystick.mjs`. In vista interna usa la levetta per spostarti e trascina la stanza per guardarti intorno. |
+| Cookie, Privacy e Note legali | Testi e struttura in `templates/legal.mjs`, anagrafiche in `templates/dati-legali.json`, recapiti in `templates/start.json`, stile in `public/legal.css`. |
+| Home e navigazione | Destinazioni in `templates/home-config.mjs`, fotografie in `public/assets/home/`, glifi e icone in `public/navigation/`. |
+| Ready to Start | Fotografia e varianti responsive in `public/assets/ready/`, componente in `templates/ready-card.mjs`, bordo elettrico in `public/js/effects/ready-electric-shaders.mjs`. |
+| Servizi | Catalogo in `public/services/src/content.js`. Ogni servizio o bundle ha una propria cartella in `public/services/assets/`, con le immagini delle schede, le miniature e le varianti per il carosello. |
+| Portfolio | Griglia e popup in `public/projects/`. Ogni scheda ha un file in `dati/` e una cartella in `assets/` per copertine responsive, galleria e documenti. |
+| LevelUp | Esperienze, confronti e percorsi in `public/levelup/src/content.js`. Le tre coppie di fotografie dei confronti sono in `public/levelup/assets/vision/`. Ogni coppia serve tutti i formati. |
+| Start | Recapiti e FAQ in `templates/start.json`. Le immagini sono in `public/start/assets/contatti/`, `faq/` e `ingresso/`. |
+| Studio 3D | Visore, modelli compressi e texture in `public/studio/app/`. |
 
-Il Portfolio si apre su `/portfolio`. I vecchi indirizzi `/projects/`, i link con `#progetto/` e i preferiti della Home continuano a portare al contenuto corretto. I film si aprono sulla piattaforma esterna. PDF, modelli e demo interattive si avviano su richiesta.
+Ogni servizio e ogni bundle ha una pagina indicizzabile in `/services/servizio/<id>/` e `/services/bundle/<id>/`, generata da `templates/service-page.mjs` con lo stesso contenuto del popup. Dal catalogo il clic normale apre ancora il popup, mentre il link diretto, la condivisione e i crawler ricevono la pagina completa. I dati strutturati schema.org sono in `templates/structured-data.mjs` e leggono recapiti e orari da `templates/start.json`.
+
+La pagina `/legal` raccoglie le informative e i dati fiscali. I footer di Servizi, Portfolio, LevelUp, Start e 404 collegano le singole sezioni. La build genera anche i reindirizzamenti delle schede Servizi, così i collegamenti diretti continuano ad aprire il dettaglio corretto.
+
+## Versione inglese (DEF2)
+
+Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con gli stessi file condivisi (immagini, script, stili).
+
+- `node scripts/build.mjs` genera i dizionari, costruisce prima l'italiano e poi l'inglese (`public/en/`), quindi scrive la sitemap bilingue (con `hreflang` it/en/x-default), `robots.txt` e controlla le risorse.
+- Le traduzioni stanno in `i18n/en/`:
+  - `services.json`, `levelup.json`, `projects.json`: contenuti di catalogo, Level Up e schede Portfolio (chiave = testo italiano, valore = testo inglese; i titoli su più righe usano `\n`).
+  - `ui.json`: testi dell'interfaccia usati dagli script (`t('…')`).
+  - `pages.json`: testi fissi delle pagine (template, note legali, contatti).
+  - `names.json`: nomi propri che restano uguali; `patterns.json`: etichette composte (es. "Apri progetto X").
+- Non modificare a mano i file `strings-en.js`: sono generati da `scripts/i18n.mjs`.
+- Se un testo italiano nuovo non ha traduzione, la build lo elenca alla fine ("Testi senza traduzione"): basta aggiungerlo al JSON giusto e rilanciare la build. La pagina inglese intanto mostra il testo italiano.
+- Il selettore IT/EN si trova sotto il logo e conserva il progetto o il servizio aperto al cambio di lingua.
+
+## Performance e mobile (DEF3, Sprint 2)
+
+- Intro: le superfici partono da opacità 0,01 (non 0), così l'LCP non aspetta l'animazione.
+- `scripts/module-preload.mjs`: la build aggiunge a ogni pagina i `<link rel="modulepreload">` di tutto il grafo degli import (in inglese anche i dizionari). `document-input.js` è in `defer`; il flag dell'intro è un piccolo script inline nell'`<head>`.
+- Studio: foto-poster durante il caricamento. Su telefoni, dispositivi con poca memoria e risparmio dati il modello (circa 5 MB) parte solo con il pulsante "Esplora lo studio in 3D", e le texture arrivano nelle copie `surface-…-2048.webp` (circa 1 MB in tutto invece di 22 MB). Il preload del modello vale solo per desktop.
+- Cache (`vercel.json`): un anno `immutable` per i file con hash nel nome (texture dello Studio, chunk, font); un giorno + stale-while-revalidate per `.glb`, `.gz`, `.bin`, `.wasm`, video, PDF e immagini.
+- Font: `InterVariable-<hash>.woff2` è un subset (stessi caratteri e assi, solo le funzioni tipografiche usate): da 98 a 62 KB. Se cambiate font, rigenerate il nome con l'hash.
+- Carosello Home e slider: subito solo la slide in primo piano; le vicine dopo il caricamento della pagina.
+- Le etichette della barra sono sempre leggibili. Le frecce hanno un’area di tocco larga almeno 44 px.
+
+## Sprint 3 (DEF4)
+
+- **Indirizzi**: tutte le pagine finiscono con lo slash (`/portfolio/`, `/legal/`); `vercel.json` ha `trailingSlash: true` e i redirect permanenti dai vecchi indirizzi (`/projects`, `/memento`, `/portfolio/progetto/<id>`), anche per `/en/`.
+- **Casi studio**: ogni progetto ha una pagina `/portfolio/<id>/` (e `/en/portfolio/<id>/`) generata da `templates/project-page.mjs`, con JSON-LD CreativeWork e breadcrumb. Testo e immagini vengono da `public/projects/dati/<id>.json`; per un racconto più lungo si possono aggiungere i campi facoltativi `need`, `work` e `delivered` (testo in italiano; la traduzione va in `i18n/en/projects.json`).
+- **Immagini di condivisione**: JPEG 1200×630 in `public/assets/og/` per ogni pagina, servizio, bundle e progetto, con meta og/twitter da `templates/sharing.mjs`. Dopo aver cambiato copertine o titoli: `node scripts/og-sources.mjs > .build/og-sources.json && python3 scripts/og-images.py` (serve Python con Pillow).
+- **Design token**: colori, font, angolo tagliato, curve, durate e scala z-index sono in `:root` di `public/site.css` (`--color-*`, `--font-sans`, `--radius-cut`, `--ease-out`, `--dur-*`, `--z-*`). I fogli delle singole sezioni usano alias di questi valori.
+- **Un solo H1**: Legal, LevelUp e Start hanno un H1 con il testo una sola volta; le versioni a due righe per telefono sono copie decorative `aria-hidden`.
+- **Nomi con hash**: `scripts/fingerprint.mjs` copia `public/` in `dist/` e rinomina ogni `.js/.mjs/.css` in `nome.<hash>.ext` aggiornando import, worker, `<script>` e `<link>`. Questi file hanno cache di un anno (`immutable`); le pagine HTML restano sempre fresche.
+- **Sicurezza**: `vercel.json` imposta una Content-Security-Policy con `script-src` (solo file del sito, lo script inline dell'intro tramite hash e WebAssembly), `frame-ancestors 'self'`, `frame-src` limitato agli host usati (sito, *.vercel.app, Sketchfab, YouTube nocookie) e `Permissions-Policy`. Se cambi lo script inline nei template, la build si ferma e indica l'hash da aggiungere a `script-src`. Il visore 3D (`/projects/viewer/`) non ha `script-src` perché carica model-viewer da mementodev.vercel.app.
+- La preferenza di movimento ridotto disattiva animazioni e transizioni automatiche.
+- `npm run preview` serve `dist/` con gli stessi header di `vercel.json`, così CSP e cache si provano in locale.
+
+## Sistema unico (DEF5)
+
+- **Token** in `:root` di `public/site.css`: palette (`--color-*`, ogni colore piatto del sito è uno di questi), pesi e tracking (`--weight-*`, `--tracking-*`), dimensioni del testo di interfaccia (`--text-xs` … `--text-lg`), durate (`--dur-fast/base/slow`), curva `--ease-out` e livelli (`--z-*`). I colori dentro i gradienti dei materiali (vetro, metallo) restano scritti a mano.
+- **Breakpoint**: definiti una volta come `@custom-media` in cima a `site.css` (`--phone`, `--small-phone`, `--desktop`, `--reduced-motion`, `--forced-colors`, `--fine-hover`, `--touch`, …) e usati come `@media (--phone)`. La build li espande in `dist/`. Gli script usano gli stessi valori da `public/js/media.mjs` (`matchMedia(MEDIA.phone)`).
+- **Titoli di sezione**: classe `.mm-section-title` dentro `.mm-section-heading`, testo normale nel template (si traduce come gli altri testi). `public/js/section-title.mjs` lo dispone in maiuscolo sottile spaziato su tutta la larghezza e lo spezza su due righe sul telefono quando le lettere diventerebbero troppo piccole. Usato da Servizi, LevelUp e Contatti.
+- **Componenti**: `.mm-button` (e `.mm-button.is-quiet`) per le call to action, `.mm-eyebrow` per le etichette sopra i titoli, `.skip-link` unico in `site.css`.
+- Le schede statiche prendono colore sotto il puntatore e al centro della finestra touch. La classe `mm-true-colour` mantiene il colore originale.
+- **Niente `<base href>`**: Servizi, Start e LevelUp sono scritti con indirizzi relativi alla loro cartella; la build li riscrive per intero (`scripts/absolute-urls.mjs`). Gli script di Servizi usano indirizzi completi (`/services/assets/…`).
+- **Slot dei template**: `<!--nome-->` riempiti con `fill()` e inserimenti con `insert()` in `scripts/build-site.mjs`; se un template perde uno slot la build si ferma con il nome mancante.
+
+## Palette ambra (DEF7)
+
+- **Una sola rampa** in `public/site.css`: `--amber-50` … `--amber-950` (OKLCH, tinta 48–58°, croma massima; base `--amber-500 #ff8210`). Niente salmone (sotto 45°), niente giallo (sopra 62°), niente arancio spento.
+- **Ruoli**: `--accent` (500, glow e VFX), `--accent-strong` (600), `--accent-text` (400, eyebrow e link), `--accent-hover` (300, unico hover), `--accent-active` (200, voce attiva), `--accent-quiet-bg`/`--accent-quiet-ink` (800/50, chip attivi), `--accent-focus` (400). Usa i ruoli, non i gradini.
+- Gli effetti (edge glow, glyph, filamento Ready, shader) usano gli stessi valori della rampa; lo shader del Ready legge `--memento-orange`.
+- Restano fuori: carta e inchiostro della FAQ di Start e i materiali delle scene dello Studio 3D.
+
+## Sfondo · DEF12
+
+- Il sito usa una sola combinazione di glifi su un'unica griglia, un solo canvas e un solo orologio. Il muro (`glyph-field.mjs`) è lo strato 0; i posti vuoti della stessa griglia appartengono a due strati più profondi (`STRATA` in `glyph-cells.mjs`: disegnati più piccoli e più tenui nella propria cella, nessuna sovrapposizione). Ogni glifo acceso, su qualsiasi strato, è una cella dello stesso campo: decodifica, colore, luce e dissolvenza hanno le stesse proprietà ovunque. `neon-depth.mjs` contiene solo le reazioni (hover irregolare, reazione a catena a click/tocco e impulsi, eco negli strati profondi, easter egg "memento"/5 tocchi) ed è eseguito nel tick del muro (`handle.tick`). Uguale su tutte le pagine, Home compresa; sfuma verso il contenuto con la maschera del margine; niente parallasse. Corretto in DEF12: in DEF10–11 il muro finiva per disegnare sul canvas degli strati, che lo cancellava a ogni frame (artefatti e scatti).

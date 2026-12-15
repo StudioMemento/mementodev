@@ -1,6 +1,10 @@
-// Recessed or moving slides do not receive foreground highlights.
+// Keep a stable coordinate system while each photograph folds around its hinge.
+// deckFrames is updated by the slider itself, so no frame needs a layout read during a swipe.
+const deckFrames = new WeakMap();
+export function setDeckFrame(deck,width,height,slides,visible) {
+  deckFrames.set(deck,{width,height,slides,visible});
+}
 const SLIDE = '.home-card,.gallery-slide,.showcase-card[data-slide]';
-export const MOVING = '[data-mm-slider].is-moving';
 export const slideOf = element => element?.closest(SLIDE);
 
 export function setDeckMoving(deck, moving) {
@@ -14,12 +18,41 @@ export function available(element) {
 }
 
 export function acceptsLight(element) {
-  if (!available(element) || element.closest(MOVING)) return false;
+  if (!available(element)) return false;
   const slide = slideOf(element);
-  return !slide || (slide.dataset.active === 'true' && slide.getAttribute('aria-hidden') !== 'true');
+  return !slide || slide.dataset.active === 'true' || slide.hasAttribute('data-slide-visible');
 }
 
-const faceSelector = ':scope > :is(.mm-slide-face,.flow-face,.tile-frame,.answer-face,.mm-ready-face)';
+// Observe one face per deck. The SVG is shared as a design, never as a fixed
+// overlay. Each adjacent slide has its own copy in its own local coordinates.
+export function* surfaceGroups(cards,scope,primary=null,proximity=false) {
+  const decks = new Set();
+  for(const candidate of cards) {
+    if(!acceptsLight(candidate) || (scope && !scope.contains(candidate))) continue;
+    const deck=slideOf(candidate)?.closest('[data-mm-slider]');
+    const frame=deck && deckFrames.get(deck);
+    if(frame) {
+      if(decks.has(deck) || !frame.slides.length) continue;
+      decks.add(deck);
+      const {width,height}=frame;
+      let slides=frame.slides;
+      if (proximity && frame.visible.size>slides.length && !deck.classList.contains('is-moving')) {
+        slides=slides.concat([...frame.visible].map(item=>item.card).filter(card=>!slides.includes(card)));
+      }
+      const rect=deck.getBoundingClientRect();
+      if(!rect.width || !rect.height) continue;
+      const left=rect.left+(rect.width-width)/2, top=rect.top+(rect.height-height)/2;
+      const box={left,top,width,height,right:left+width,bottom:top+height};
+      const card=slides.includes(primary) ? primary : slides[0];
+      yield {card,box,slides,owner:deck};
+    } else if(!slideOf(candidate) && !candidate.matches('.mm-ready-section .mm-ready')) {
+      const box=faceOf(candidate).getBoundingClientRect();
+      if(box.width && box.height) yield {card:candidate,box,slides:[candidate],owner:candidate};
+    }
+  }
+}
+
+const faceSelector = ':scope > :is(.mm-slide-face,.flow-face,.tile-frame,.answer-face,.mm-ready-face,.faq-paper)';
 export const faceOf = card => card.querySelector(faceSelector) || card;
 
 // Resolve the polygons already used by the stylesheets, in the face's own CSS pixels.
@@ -67,8 +100,9 @@ export function surfaceIndex(onChange) {
   }, {rootMargin:'210px'}) : null;
   function visit(node, add) {
     if (node.nodeType !== 1 || node.matches('.mm-edge,.mm-static-edge')) return false;
-    const targets = [...node.querySelectorAll('.mm-tab,.mm-type')];
-    if (node.matches('.mm-tab,.mm-type')) targets.push(node);
+    const selector = '.mm-tab,.mm-type,.mm-ink-mark';
+    const targets = [...node.querySelectorAll(selector)];
+    if (node.matches(selector)) targets.push(node);
     for (const el of targets) {
       if (add) {
         if (observer) observer.observe(el); else group(el).add(el);

@@ -1,1 +1,117 @@
-{"project":{"id":"food","title":"Food","cover":"/portfolio/assets/cover-r48/food.webp","thumbnail":"/portfolio/assets/cover-r48/food-480.webp","hero":"/portfolio/assets/food-01.webp","layout":"square","domains":["web","design"],"modules":[{"id":"visual","title":"Visual","items":[{"type":"image","src":"/portfolio/assets/food-01.webp","thumb":"/portfolio/assets/food-01-thumb.webp","alt":"Affumicato"},{"type":"image","src":"/portfolio/assets/food-02.webp","thumb":"/portfolio/assets/food-02-thumb.webp","alt":"Gli ingredienti"},{"type":"image","src":"/portfolio/assets/food-03.webp","thumb":"/portfolio/assets/food-03-thumb.webp","alt":"La cucina"}]}],"experience":{"type":"web","url":"https://mementofood.vercel.app/"},"overview":[{"type":"image","src":"/portfolio/assets/covers-landscape/food.webp","thumb":"/portfolio/assets/covers-landscape/food-thumb.webp","alt":"Food"},{"type":"image","src":"/portfolio/assets/food-01.webp","thumb":"/portfolio/assets/food-01-thumb.webp","alt":"Affumicato"}],"vision":{"copy":"Nel menù puoi confrontare le proposte e vedere cosa contiene il panino. La vista degli ingredienti accompagna la scelta dallo schermo.","image":"/portfolio/assets/food-02.webp"},"category":"esperienze","format":"Demo interattiva","galleryCover":"/portfolio/assets/covers-landscape/food.webp"},"manifest":{"images":{"/portfolio/assets/cover-r48/food.webp":{"width":1400,"height":850,"variants":[{"width":240,"src":"/portfolio/assets/cover-r48/food-240.webp"},{"width":480,"src":"/portfolio/assets/cover-r48/food-480.webp"},{"width":800,"src":"/portfolio/assets/cover-r48/food-800.webp"},{"width":1400,"src":"/portfolio/assets/cover-r48/food.webp"}]},"/portfolio/assets/food-01.webp":{"width":1254,"height":1254,"variants":[{"src":"/portfolio/assets/responsive/c68fbdf60e78b1-160.webp","width":160,"height":160},{"src":"/portfolio/assets/responsive/c68fbdf60e78b1-480.webp","width":480,"height":480},{"src":"/portfolio/assets/responsive/c68fbdf60e78b1-960.webp","width":960,"height":960},{"src":"/portfolio/assets/food-01.webp","width":1254,"height":1254}]},"/portfolio/assets/food-02.webp":{"width":1254,"height":1254,"variants":[{"src":"/portfolio/assets/responsive/378bf7c888881c-160.webp","width":160,"height":160},{"src":"/portfolio/assets/responsive/378bf7c888881c-480.webp","width":480,"height":480},{"src":"/portfolio/assets/responsive/378bf7c888881c-960.webp","width":960,"height":960},{"src":"/portfolio/assets/food-02.webp","width":1254,"height":1254}]},"/portfolio/assets/food-03.webp":{"width":1254,"height":1254,"variants":[{"src":"/portfolio/assets/responsive/30530b9a249677-160.webp","width":160,"height":160},{"src":"/portfolio/assets/responsive/30530b9a249677-480.webp","width":480,"height":480},{"src":"/portfolio/assets/responsive/30530b9a249677-960.webp","width":960,"height":960},{"src":"/portfolio/assets/food-03.webp","width":1254,"height":1254}]},"/portfolio/assets/covers-landscape/food.webp":{"width":1600,"height":900,"variants":[{"src":"/portfolio/assets/responsive/926a3ca144f7a0-160.webp","width":160,"height":90},{"src":"/portfolio/assets/responsive/926a3ca144f7a0-480.webp","width":480,"height":270},{"src":"/portfolio/assets/responsive/926a3ca144f7a0-960.webp","width":960,"height":540},{"src":"/portfolio/assets/covers-landscape/food.webp","width":1600,"height":900}]}},"aliases":{"/portfolio/assets/food-01-thumb.webp":"/portfolio/assets/food-01.webp","/portfolio/assets/food-02-thumb.webp":"/portfolio/assets/food-02.webp","/portfolio/assets/food-03-thumb.webp":"/portfolio/assets/food-03.webp","/portfolio/assets/covers-landscape/food-thumb.webp":"/portfolio/assets/covers-landscape/food.webp"}}}
+{
+  "id": "food",
+  "order": 1,
+  "title": "Memento Food",
+  "domains": [
+    "web",
+    "3d",
+    "design"
+  ],
+  "format": "Menù digitale interattivo",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/food/cover.webp",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/food/cover-small.webp",
+    "smallWidth": 352,
+    "wide": {
+      "src": "/projects/assets/food/cover-wide.webp",
+      "width": 1152,
+      "height": 564,
+      "small": "/projects/assets/food/cover-wide-small.webp",
+      "smallWidth": 560
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/food/intro.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/food/intro-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Apertura del menù digitale"
+    },
+    {
+      "src": "/projects/assets/food/panini.webp",
+      "width": 1536,
+      "height": 1024,
+      "small": "/projects/assets/food/panini-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Panino e patate al bancone"
+    },
+    {
+      "src": "/projects/assets/food/scelta.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/food/scelta-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Selezione dei panini"
+    },
+    {
+      "src": "/projects/assets/food/brace.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/food/brace-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Scheda del panino Brace"
+    },
+    {
+      "src": "/projects/assets/food/ingredienti.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/food/ingredienti-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Ingredienti di Brace in vista esplosa"
+    },
+    {
+      "src": "/projects/assets/food/allergeni.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/food/allergeni-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Pannello degli allergeni"
+    },
+    {
+      "src": "/projects/assets/food/drink.webp",
+      "width": 1536,
+      "height": 1024,
+      "small": "/projects/assets/food/drink-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Cocktail e bevande"
+    },
+    {
+      "src": "/projects/assets/food/dolci.webp",
+      "width": 1536,
+      "height": 1024,
+      "small": "/projects/assets/food/dolci-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Tiramisù della casa"
+    },
+    {
+      "src": "/projects/assets/food/ingresso.webp",
+      "width": 1672,
+      "height": 941,
+      "small": "/projects/assets/food/ingresso-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Ingresso del locale di sera"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://mementofood.vercel.app/",
+      "embed": "https://mementofood.vercel.app/",
+      "posterIndex": 1,
+      "focusX": 77
+    }
+  ],
+  "vision": {
+    "index": 6,
+    "copy": "Un tocco separa gli strati del panino.\nChi ordina verifica ingredienti e allergeni."
+  },
+  "experienceProject": true,
+  "sharingIndex": 1
+}

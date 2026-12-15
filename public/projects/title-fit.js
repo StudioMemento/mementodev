@@ -1,3 +1,5 @@
+import {measureInk} from '../js/fit-ink.mjs';
+
 // Prefer the common type size. Only unusually long names need a smaller size.
 export function titleLayout(value, width, maximum, measure) {
   const text = String(value || '').trim(), words = text.split(/\s+/);
@@ -20,15 +22,12 @@ export function fitProjectTitle(title, value) {
   const range = document.createRange();
   range.selectNodeContents(title);
   const box = title.getBoundingClientRect(), lines = [...range.getClientRects()];
-  if (lines.length <= 2 && lines.every(line => line.left >= box.left-1 && line.right <= box.right+1)) return;
+  if (lines.length <= 2 && lines.every(line => line.left >= box.left-.5 && line.right <= box.right-2)) return;
 
   const style = getComputedStyle(title), size = parseFloat(style.fontSize);
-  const pen = document.createElement('canvas').getContext('2d');
-  if (!pen) return;
-  pen.font = style.fontWeight+' '+size+'px '+style.fontFamily;
-  const tracking = parseFloat(style.letterSpacing) || 0;
-  const measure = line => (pen.measureText(line).width + [...line].length * tracking) / size;
-  const result = titleLayout(text, title.clientWidth-3, size, measure);
+  const tracking = (parseFloat(style.letterSpacing) || 0) / size;
+  const measure = line => measureInk(line, 1, style.fontWeight, style.fontFamily, tracking).advance - Math.min(0, tracking);
+  const result = titleLayout(text, box.width-4, size, measure);
   title.style.fontSize = Math.max(1, result.size * .99)+'px';
   title.replaceChildren(...result.lines.map(line => {
     const span = document.createElement('span');

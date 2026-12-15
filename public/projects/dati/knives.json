@@ -1,1 +1,102 @@
-{"project":{"id":"knives","title":"Knives","cover":"/portfolio/assets/cover-r48/knives.webp","thumbnail":"/portfolio/assets/cover-r48/knives-480.webp","hero":"/portfolio/assets/knives-01.webp","layout":"square","domains":["web","3d"],"modules":[{"id":"render","title":"Render","items":[{"type":"image","src":"/portfolio/assets/knives-01.webp","thumb":"/portfolio/assets/knives-01-thumb.webp","alt":"Lo showroom"},{"type":"image","src":"/portfolio/assets/knives-02.webp","thumb":"/portfolio/assets/knives-02-thumb.webp","alt":"La collezione"}]}],"experience":{"type":"web","url":"https://knives.vercel.app/"},"overview":[{"type":"image","src":"/portfolio/assets/covers-landscape/knives.webp","thumb":"/portfolio/assets/covers-landscape/knives-thumb.webp","alt":"Knives"},{"type":"image","src":"/portfolio/assets/knives-01.webp","thumb":"/portfolio/assets/knives-01-thumb.webp","alt":"Lo showroom"}],"vision":{"copy":"Il configuratore affianca le varianti dello stesso modello. Ruotando la vista puoi confrontare forma, materiali e finiture da più lati.","image":"/portfolio/assets/knives-02.webp"},"category":"esperienze","format":"Demo interattiva","galleryCover":"/portfolio/assets/covers-landscape/knives.webp"},"manifest":{"images":{"/portfolio/assets/cover-r48/knives.webp":{"width":1400,"height":850,"variants":[{"width":240,"src":"/portfolio/assets/cover-r48/knives-240.webp"},{"width":480,"src":"/portfolio/assets/cover-r48/knives-480.webp"},{"width":800,"src":"/portfolio/assets/cover-r48/knives-800.webp"},{"width":1400,"src":"/portfolio/assets/cover-r48/knives.webp"}]},"/portfolio/assets/knives-01.webp":{"width":1600,"height":900,"variants":[{"src":"/portfolio/assets/responsive/dd4ac7b4505e0b-160.webp","width":160,"height":90},{"src":"/portfolio/assets/responsive/dd4ac7b4505e0b-480.webp","width":480,"height":270},{"src":"/portfolio/assets/responsive/dd4ac7b4505e0b-960.webp","width":960,"height":540},{"src":"/portfolio/assets/knives-01.webp","width":1600,"height":900}]},"/portfolio/assets/knives-02.webp":{"width":1600,"height":900,"variants":[{"src":"/portfolio/assets/responsive/80553024c38520-160.webp","width":160,"height":90},{"src":"/portfolio/assets/responsive/80553024c38520-480.webp","width":480,"height":270},{"src":"/portfolio/assets/responsive/80553024c38520-960.webp","width":960,"height":540},{"src":"/portfolio/assets/knives-02.webp","width":1600,"height":900}]},"/portfolio/assets/covers-landscape/knives.webp":{"width":1600,"height":900,"variants":[{"src":"/portfolio/assets/responsive/bab211875c81b1-160.webp","width":160,"height":90},{"src":"/portfolio/assets/responsive/bab211875c81b1-480.webp","width":480,"height":270},{"src":"/portfolio/assets/responsive/bab211875c81b1-960.webp","width":960,"height":540},{"src":"/portfolio/assets/covers-landscape/knives.webp","width":1600,"height":900}]}},"aliases":{"/portfolio/assets/knives-01-thumb.webp":"/portfolio/assets/knives-01.webp","/portfolio/assets/knives-02-thumb.webp":"/portfolio/assets/knives-02.webp","/portfolio/assets/covers-landscape/knives-thumb.webp":"/portfolio/assets/covers-landscape/knives.webp"}}}
+{
+  "id": "knives",
+  "order": 2,
+  "title": "Knives",
+  "domains": [
+    "web",
+    "3d",
+    "design"
+  ],
+  "format": "Configuratore di prodotto 3D",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/knives/cover.webp",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/knives/cover-small.webp",
+    "smallWidth": 352
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/knives/showroom.webp",
+      "width": 1152,
+      "height": 648,
+      "small": "/projects/assets/knives/showroom-small.webp",
+      "smallWidth": 680,
+      "alt": "Knives · Schermata iniziale dello showroom"
+    },
+    {
+      "src": "/projects/assets/knives/hyper.webp",
+      "width": 1600,
+      "height": 800,
+      "small": "/projects/assets/knives/hyper-small.webp",
+      "smallWidth": 680,
+      "alt": "Knives · Hyper su fondo grafite"
+    },
+    {
+      "src": "/projects/assets/knives/catalogo.webp",
+      "width": 1152,
+      "height": 648,
+      "small": "/projects/assets/knives/catalogo-small.webp",
+      "smallWidth": 680,
+      "alt": "Knives · Interfaccia della collezione Vertex"
+    },
+    {
+      "src": "/projects/assets/knives/vertex.webp",
+      "width": 1600,
+      "height": 800,
+      "small": "/projects/assets/knives/vertex-small.webp",
+      "smallWidth": 680,
+      "alt": "Knives · Vertex in luce iridescente"
+    },
+    {
+      "src": "/projects/assets/knives/edge.webp",
+      "width": 1600,
+      "height": 800,
+      "small": "/projects/assets/knives/edge-small.webp",
+      "smallWidth": 680,
+      "alt": "Knives · Edge in studio"
+    },
+    {
+      "src": "/projects/assets/knives/tris.webp",
+      "width": 1600,
+      "height": 800,
+      "small": "/projects/assets/knives/tris-small.webp",
+      "smallWidth": 680,
+      "alt": "Knives · Tris in luce radente"
+    },
+    {
+      "src": "/projects/assets/knives/quad.webp",
+      "width": 1600,
+      "height": 800,
+      "small": "/projects/assets/knives/quad-small.webp",
+      "smallWidth": 680,
+      "alt": "Knives · Quad in toni caldi"
+    },
+    {
+      "src": "/projects/assets/knives/ritratto.webp",
+      "width": 1024,
+      "height": 1024,
+      "small": "/projects/assets/knives/ritratto-small.webp",
+      "smallWidth": 680,
+      "alt": "Knives · Composizione verticale di Vertex"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://knives.vercel.app/",
+      "embed": "https://knives.vercel.app/",
+      "posterIndex": 1,
+      "focusX": 50
+    }
+  ],
+  "vision": {
+    "index": 5,
+    "copy": "Il configuratore simula le finiture in 3D.\nChi acquista confronta le varianti online."
+  },
+  "experienceProject": true,
+  "sharingIndex": 3
+}

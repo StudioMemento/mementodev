@@ -1,6 +1,7 @@
 // The 404: the number written by the wall itself. Each pixel of the three digits is a small block of glyphs of the
 // same grid as the background; at the opening they scramble and settle, left to right, on the letters of MΞMΞNTO.
 // The pointer scrambles them in amber and they settle again; a click sends a ripple through the number.
+import { MEDIA } from './media.mjs';
 const PITCH = 12, WORD = [0, 1, 0, 1, 2, 3, 4];
 const DIGITS = {
   4:['10010','10010','10010','11111','00010','00010','00010'],
@@ -10,7 +11,7 @@ const TONE = {warm:0, hot:1, grey:2, light:3};
 const range = (a, b) => a + Math.random() * (b - a);
 
 export function mountMissing(canvas) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = matchMedia(MEDIA.reducedMotion).matches;
   const ctx = canvas.getContext('2d');
   const atlas = new Image();
   let cells = [], cols = 0, rows = 0, block = 2, dpr = 1, sprites = null, slot = 12, frame = 0, previous = 0, time = 0;
@@ -119,7 +120,7 @@ export function mountMissing(canvas) {
     if (room !== width && atlas.complete && atlas.naturalWidth) {width = room; layout();}
   }).observe(canvas.parentElement);
   atlas.onload = () => {width = canvas.parentElement.clientWidth; layout(); start();};
-  atlas.src = '/navigation/glyph-atlas.svg?v=28';
+  atlas.src = '/navigation/glyph-atlas.svg';
 }
 
 const canvas = document.querySelector('.mm-missing-code');

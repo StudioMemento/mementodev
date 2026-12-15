@@ -1,3 +1,4 @@
+import { t } from '../js/lang.mjs';
 import { icon } from '../js/interface-icons.mjs';
 
 /** Photographs of the same model at even azimuths, for devices without a WebGL context. */
@@ -10,10 +11,10 @@ class ModelTurntable extends HTMLElement {
     this.cache = new Map();
     this.innerHTML = `
       <div class="turntable-stage"></div>
-      <div class="turntable-controls" role="group" aria-label="Rotazione del modello">
-        <button type="button" data-rotate="-1" aria-label="Ruota a sinistra">${icon('left')}</button>
-        <span>Vista a 360°</span>
-        <button type="button" data-rotate="1" aria-label="Ruota a destra">${icon('right')}</button>
+      <div class="turntable-controls" role="group" aria-label="${t('Rotazione del modello')}">
+        <button type="button" data-rotate="-1" aria-label="${t('Ruota a sinistra')}">${icon('left')}</button>
+        <span>${t('Vista a 360°')}</span>
+        <button type="button" data-rotate="1" aria-label="${t('Ruota a destra')}">${icon('right')}</button>
       </div>`;
     this.stage = this.querySelector('.turntable-stage');
     this.addEventListener('click', event => {
@@ -90,6 +91,6 @@ export function createTurntable(data) {
   view.modelName = data.name;
   view.tabIndex = 0;
   view.setAttribute('role','region');
-  view.setAttribute('aria-label', data.name + ' · Vista a 360°');
+  view.setAttribute('aria-label', data.name + ' · ' + t('Vista a 360°'));
   return view;
 }

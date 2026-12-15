@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import { fold } from '../levelup-lab/carton.js';
+import { model,reels } from '../levelup-lab/media.js';
+
+const epsilon=1e-6;
+const near=(a,b)=>assert.ok(Math.abs(a-b)<epsilon, String(a)+' ≠ '+String(b));
+const corner=(face,x,y)=>face.p.map((p,i)=>p+x*face.w*face.u[i]+y*face.h*face.v[i]);
+const connected=(a,b)=>a.forEach((v,i)=>near(v,b[i]));
+const flat=fold(0);
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const points=faces=>faces.flatMap(f=>f.points);
+
+assert.equal(flat.length,13);
+points(flat).forEach(p=>near(p[1],0));
+for(let t=0;t<=1000;t++){
+  const panels=fold(t/1000);
+  const [capA,tuckA,base,l,lA,lB,join,r,rA,rB,capB,tuckB,face]=panels;
+  connected(base.p,flat[2].p);
+  connected(corner(base,1,1),corner(flat[2],1,1));
+  for (const [k,panel] of panels.entries()){
+    near(dot(panel.u,panel.u),1);
+    near(dot(panel.v,panel.v),1);
+    near(dot(panel.u,panel.v),0);
+    near(panel.w,flat[k].w);
+    near(panel.h,flat[k].h);
+    for(const v of panel.points)assert.ok(v[1]>=-epsilon,'Below table');
+  }
+  for(const [a,b,x,y] of [[base,capA,0,0],[base,capB,0,1],[l,lA,0,0],[l,lB,0,1],[r,rA,0,0],
+   [r,rB,0,1],[l,join,1,0],[r,face,1,0],[capA,tuckA,0,1],[capB,tuckB,0,1]]){
+    connected(corner(a,x,y),b.p);
+  }
+  for(const flap of [tuckA,tuckB]){
+    // During insertion the return must clear both dust flaps and the overlap.
+    for(let i=0;i<=12;i++){
+      const [,y,z]=corner(flap,.1,i/12);
+      if(Math.abs(z)<r.h/2-epsilon){
+        assert.ok(y>r.w*.958 && y<l.w, 'Tongue outside slot at '+t);
+      }
+    }
+  }
+  if(t===1000){
+    near(corner(face,1,1)[0],l.p[0]);
+    near(corner(face,1,1)[1],r.w);
+    near(tuckA.v[2],1); near(tuckB.v[2],-1);
+    assert.ok(lA.h+rA.h<base.w);
+    assert.ok(lB.h+rB.h<base.w);
+  }
+}
+assert.equal(reels.length,3);
+assert.equal(model.views.length,24);
+let end=0;
+for(const [i,clip] of model.cuts.entries()){
+  assert.equal(clip.id,i);
+  near(clip.start,end);
+  assert.ok(clip.end>clip.start);
+  end=clip.end;
+}
+console.log('LevelUp · 1001 posizioni della fustella · '+model.cuts.length+' clip · '+end+' s');

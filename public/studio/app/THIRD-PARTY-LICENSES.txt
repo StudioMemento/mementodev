@@ -118,3 +118,19 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Memento Design Studio · Falesia di basalto / V10
+
+Dark Rock — Amal Kumar, Poly Haven.
+https://polyhaven.com/a/dark_rock
+Photographed PBR diffuse, OpenGL normal, displacement and roughness maps. The stone material is graded in linear space and the four source maps are embedded in the editable master.
+
+Namaqualand Cliff 02 — Dario Barresi (photography), Rico Cilliers (modeling), Poly Haven.
+https://polyhaven.com/a/namaqualand_cliff_02
+The scanned relief was sampled from the original mesh, refitted to the actual studio slab, and supplemented with individually sculpted, embedded outcrops. The runtime geometry and all lighting maps are derived scene assets.
+
+Both Poly Haven assets are released under Creative Commons CC0 1.0 Universal.
+https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The existing floor outline and room, design and compositional reference belong to Memento Design Studio.

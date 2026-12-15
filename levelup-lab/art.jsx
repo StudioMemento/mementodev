@@ -1,0 +1,98 @@
+// Le grafiche restano separate dal mockup neutro. Un solo motivo condiviso alimenta stampa, merchandising, web e manifesto.
+import { useRef, useLayoutEffect } from "react";
+import { Word, Mark, themes, useKit } from "./common";
+const rnd = (n) => Math.round(n * 10) / 10;
+const tau = Math.PI * 2;
+export const seeds = [{ t: 0, x: 0.32, y: 0.68 }, { t: 1, x: 0.65, y: 0.66 }, { t: 2, x: 0.18, y: 0.63 }];
+export function rosette({ x, y, t }, fine = false) {
+  const n = fine ? 44 : 32, step = fine ? 156 : 108;
+  let parts = [];
+  for (let j = 0; j < n; j++) {
+    const q = j / (n - 1), angle = tau * x * 0.28 + q * (t === 0 ? 0.85 + y * 1.5 : t === 1 ? 0.7 + x * 0.8 : 1.75 - y * 0.5);
+    const c = Math.cos(angle), s = Math.sin(angle);
+    let path = "";
+    for (let i = 0; i < step; i++) {
+      const a = tau * i / step;
+      const radius = t === 0 ? 36 + Math.sin(3 * a + q * 2.7) * (5.2 + x * 9.5) + Math.cos(a * 6 + y * 5) * 1.6 : t === 1 ? 35 + Math.cos(a * (4 + Math.round(y * 5)) + q * 1.8) * (6 + 9 * x) + 2 * Math.cos(a * 2) : 38 + Math.sin(a * 2 + q * 1.6) * 10 + Math.cos(5 * a + q) * 2;
+      let A = radius * Math.cos(a), D = radius * Math.sin(a);
+      if (t === 0) {
+        A *= 0.77 + q * 0.26;
+        D *= 1 - y * 0.51 + q * 0.22;
+      } else if (t === 1) {
+        A *= 0.72 + 0.29 * q;
+        D *= 0.72 + 0.29 * q;
+      } else {
+        A *= 0.86 + q * 0.18;
+        D *= 0.36 + 0.56 * x + q * 0.27;
+      }
+      path += (i ? "L" : "M") + rnd(56 + A * c - D * s) + " " + rnd(56 + A * s + D * c);
+    }
+    parts.push(path + "Z");
+  }
+  return parts.join("");
+}
+export function ArtDefs() {
+  const { theme, prefix } = useKit(), f = themes[theme];
+  return <svg className="defs" aria-hidden="true"><defs>
+ <linearGradient id={prefix+"-foil"} x1="0%" y1="0%" x2="95%" y2="100%">{[f.mid, f.hi, f.ink, f.hi, f.mid, f.ink, f.hi, f.ink, f.mid].map((k, i) => <stop key={i} stopColor={k} offset={[0, 0.13, 0.245, 0.37, 0.49, 0.59, 0.79, 0.87, 1][i]} />)}</linearGradient>
+ <linearGradient id={prefix+"-relief"} x1="0%" y1="100%" x2="100%" y2="0%"><stop stopColor="#0d0a08" /><stop offset=".5" stopColor={f.mid} /><stop offset=".51" stopColor="#120e0c" /><stop offset="1" stopColor={f.ink} /></linearGradient>
+ 
+ </defs></svg>;
+}
+function lineArt(el, d, color) {
+  const c = el.getContext("2d"), n = el.width / 112;
+  c.setTransform(n, 0, 0, n, 0, 0);
+  c.clearRect(0, 0, 112, 112);
+  c.strokeStyle = color;
+  c.lineWidth = 0.42;
+  c.lineJoin = "round";
+  c.stroke(new Path2D(d));
+}
+export function bakeMotif(theme, design, size=672) {
+  const el = document.createElement("canvas");
+  el.width = el.height = size;
+  lineArt(el, rosette(design || seeds[theme], true), "#fff");
+  return "url(" + el.toDataURL() + ")";
+}
+export function makeGrain() {
+  const e = document.createElement("canvas");
+  e.width = e.height = 144;
+  const c = e.getContext("2d"), rgba = c.createImageData(144, 144);
+  for (let i = 0; i < rgba.data.length; i += 4) {
+    const g = Math.random() * 255;
+    rgba.data[i] = rgba.data[i + 1] = rgba.data[i + 2] = g;
+    rgba.data[i + 3] = 255;
+  }
+  c.putImageData(rgba, 0, 0);
+  return "url(" + e.toDataURL() + ")";
+}
+export function Motif({ cls = "", d }) {
+  const ref = useRef(null);
+  const { colors } = useKit();
+  useLayoutEffect(() => {
+    if (d && ref.current) lineArt(ref.current, d, colors.ink);
+  }, [d, colors]);
+  return d ? <canvas className={"motif " + cls} aria-hidden="true" ref={ref} width="790" height="790" /> : <span className={"motif static " + cls} aria-hidden="true" />;
+}
+export function Relief() {
+  return <svg className="relief" viewBox="-4 -4 131 154" aria-hidden="true">{[5, 4, 3, 2, 1, 0].map((v) => <use key={v} href="#lu-s-mmt" x={v * 0.53} y={v} width="121" height="142" stroke={v ? "none" : "#ffffff98"} strokeWidth=".7" fill={v ? "url(#lu-relief)" : "url(#lu-foil)"} />)}</svg>;
+}
+export function Print({ d, cls = "" }) {
+  return <span className={"screenprint " + cls}><Motif d={d} /><Mark /><Word /><i /><i /></span>;
+}
+export function Product({ id, cls = "", d }) {
+  const { prefix } = useKit();
+  return <span className={`product product${id} ${cls}`}><span className="photo" /><span className="applied">{id === 2 ? <Mark fill={"url(#"+prefix+"-foil)"} /> : id === 3 ? <><Motif d={d} /><Mark /><Word /></> : <Print d={d} />}</span></span>;
+}
+const strip = <span className="braid"><i /><i /><i /><i /></span>;
+export function Paper({ id }) {
+  const { theme } = useKit();
+  if (id === 0) return <span className="cover stock"><span className="rulings" /><span className="foilblock"><Relief /></span><Word /><span className="hair" /><i className="spine" /></span>;
+  if (id === 1) return <span className="letter stock"><span className="station"><Mark /><Word /></span><span className="token">M•0{theme + 1}</span><span className="indent"><Mark /></span><span className="lines" /><span className="contact">mementostudio.it</span>{strip}</span>;
+  if (id === 2) return <span className="bill stock"><Word /><Motif /><Mark /><b>0{theme + 1}</b><span className="crosses">+ &nbsp; + &nbsp; +</span></span>;
+  if (id === 3) return <span className="card stock"><Mark fill="url(#lu-foil)" /><span className="cardData"><Word /><b>info@mementostudio.it</b><i>mementostudio.it</i></span></span>;
+  if (id === 4) return <span className="env stock"><i /><b /><span className="stamp"><Mark /></span></span>;
+  if (id === 5) return <span className="swatchPack">{[0, 1, 2, 3].map((v) => <span className={"swatch s" + v} key={v}><span>{["#101010", themes[theme].paper, themes[theme].mid, themes[theme].ink][v].toUpperCase()}</span><i /></span>)}</span>;
+  if (id === 6) return <span className="label stock"><b /><Mark /><Word /><span className="code" /></span>;
+  if (id === 7) return <span className="badge"><span className="sealring" /><Mark /></span>;
+}

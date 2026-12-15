@@ -41,7 +41,7 @@ export function deckPose(distance, geometry) {
     sign, hinge:sign * outer * geometry.size, tilt:sign * angle * 180 / Math.PI,
     focus:1 - smooth(d),
     // At a half step both inner edges carry some contact shadow.
-    shadow:smooth(d) * (1 - .22 * smooth(d - 1))
+    shadow:smooth(d)
   };
 }
 export function deckTransform(pose, geometry, vertical) {

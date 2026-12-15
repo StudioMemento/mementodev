@@ -1,58 +1,59 @@
-import { filtersMarkup, tileMarkup } from './catalogue-markup.js';
-import { aliases, domains, projectName, filterProjects, validateProjects } from './catalogue.js';
-import { detailMarkup } from './project-layout.js';
-import { setManifest, addManifest, hydrate } from './media.js';
-import { Slider } from '/js/slider.mjs';
-import { fitProjectTitle } from './title-fit.js';
-import { ExperiencePlayer } from './experience.js';
+import {aliases, domains, projectName} from './catalogue.js';
+import {t, isEnglish, translator} from '../js/lang.mjs';
+const {localize} = translator(isEnglish ? (await import('./strings-en.js')).dictionary : null);
+import {detailMarkup, playerMarkup} from './project-layout.js';
+import {Slider} from '../js/slider.mjs';
+import {fitProjectTitle} from './title-fit.js';
+import {ExperiencePlayer} from './experience.js';
+import { MEDIA } from '../js/media.mjs';
+import { fitInk, fitOnResize } from '../js/fit-ink.mjs';
 
 const view = document.querySelector('#project-view'), stack = view.querySelector('.project-stack');
 const siteChrome = document.querySelector('.mm-site-chrome');
+const pageTitle = document.title;
 const chromeAnchor = document.createComment('Navigazione del sito');
 siteChrome.before(chromeAnchor);
 const filters = document.querySelector('#filters'), grid = document.querySelector('#project-grid');
 const announce = text => { document.querySelector('#announcement').textContent = text; };
-const player = new ExperiencePlayer({announce});
+const player = new ExperiencePlayer();
 const galleryPositions = new Map();
-let projects = [], domain = 'all', active = null, gallery = null, returnFocus = null, returnY = 0, closing = false;
-const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-  for (const entry of entries) if (entry.isIntersecting) { hydrate(entry.target); observer.unobserve(entry.target); }
-}, {rootMargin:navigator.connection?.saveData ? '120px' : '550px'}) : null;
-
-function images(scope, remove = false) {
-  for (const img of scope.querySelectorAll('img[data-src]')) {
-    if (remove) observer?.unobserve(img);
-    else if (!img.closest('.gallery-carousel')) observer ? observer.observe(img) : hydrate(img);
-  }
-}
+const tiles = new Map([...grid.querySelectorAll('[data-id]')].map(tile => [tile.dataset.id,tile]));
+let domain = 'all', active = null, gallery = null, returnFocus = null, returnY = 0, closing = false;
 function updateCatalogue(next) {
-  domain = domains[next] ? next : 'all';
-  filters.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.domain === domain)));
-  if (!projects.length) {
-    grid.setAttribute('aria-busy', 'true');
-    return;
+  domain = Object.hasOwn(domains,next) ? next : 'all';
+  for (const button of filters.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed',String(button.dataset.domain === domain));
   }
-  grid.removeAttribute('aria-busy');
-  const shown = filterProjects(projects, domain);
-  images(grid, true);
-  grid.innerHTML = shown.map((p, i) => tileMarkup(p, i < 4)).join('');
-  images(grid);
-  document.querySelector('#empty-state').hidden = !!shown.length;
-  announce(shown.length + (shown.length === 1 ? ' progetto' : ' progetti'));
+  let visible = 0;
+  for (const tile of tiles.values()) {
+    tile.hidden = domain !== 'all' && !tile.dataset.domains.split(' ').includes(domain);
+    if (!tile.hidden) visible++;
+  }
+  document.querySelector('#empty-state').hidden = visible !== 0;
+  announce(visible + (visible === 1 ? t(' progetto') : t(' progetti')));
+  document.dispatchEvent(new Event('memento:view-change'));
 }
-let headingWidth = 0;
+let headingWidth = 0, headingFrame = 0;
 function checkTitle() {
   if (active && view.open) fitProjectTitle(stack.querySelector('#selected-title'), projectName(active));
 }
 const titleObserver = new ResizeObserver(entries => {
   const width = entries.at(-1).contentRect.width;
-  if (width !== headingWidth) {headingWidth = width; checkTitle();}
+  if (width === headingWidth) return;
+  headingWidth = width;
+  // Fitting the title can change the observed heading's height. Defer that
+  // write until layout has finished and coalesce orientation changes.
+  if (!headingFrame) headingFrame = requestAnimationFrame(() => {
+    headingFrame = 0;
+    checkTitle();
+  });
 });
 function clearProject() {
-  titleObserver.disconnect(); headingWidth = 0;
+  titleObserver.disconnect();
+  cancelAnimationFrame(headingFrame);
+  headingFrame = headingWidth = 0;
   gallery?.destroy(); gallery = null;
   player.detach();
-  images(stack, true);
 }
 function openProject(project) {
   if (active?.id === project.id && view.open) return;
@@ -69,40 +70,39 @@ function openProject(project) {
   view.querySelector('.project-close').focus({preventScroll:true});
   titleObserver.observe(stack.querySelector('.project-heading'));
   checkTitle();
-  const strip = stack.querySelector('.gallery-carousel'), dots = stack.querySelector('.gallery-dots');
+  const strip = stack.querySelector('.gallery-carousel');
   if (strip) {
     const selected = galleryPositions.get(project.id) || 0;
-    const count = strip.querySelectorAll('.gallery-slide').length;
-    const controls = dots ? [...dots.children] : [];
-    function sync(index) {
-      galleryPositions.set(project.id,index);
-      const first = Math.max(0, Math.min(index - Math.floor(controls.length / 2), count - controls.length));
-      const hadFocus = dots?.contains(document.activeElement);
-      for (const [slot,button] of controls.entries()) {
-        const target = first + slot;
-        button.dataset.dot = target;
-        button.tabIndex = target === index ? 0 : -1;
-        button.setAttribute('aria-pressed',String(target === index));
-        button.setAttribute('aria-label',`Immagine ${target+1} di ${count}`);
-        button.toggleAttribute('data-more',(slot===0 && first>0) || (slot===controls.length-1 && target<count-1));
-        if (hadFocus && target === index) button.focus({preventScroll:true});
-      }
+    const status = stack.querySelector('[data-gallery-status]');
+    const photos = strip.querySelectorAll('.gallery-slide');
+    function announce(index) {
+      status.textContent = photos[index].getAttribute('aria-label');
     }
-    gallery = new Slider(strip,{active:selected,onSettle:sync,onOpen:()=>gallery.step(1)});
-    dots?.addEventListener('click',event => {
-      const button = event.target.closest('[data-dot]');
-      if (button) gallery.select(Number(button.dataset.dot));
+    gallery = new Slider(strip,{
+      active:selected, onSettle:index=>galleryPositions.set(project.id,index),
+      onCommit:announce, onOpen:()=>gallery.step(1)
     });
-    dots?.addEventListener('keydown',event => {
-      const index = galleryPositions.get(project.id) ?? 0;
-      const to = {Home:0,End:count-1,ArrowRight:(index+1)%count,ArrowLeft:(index-1+count)%count}[event.key];
-      if (to !== undefined) {event.preventDefault();gallery.select(to);}
-    });
-    sync(selected);
+    for (const arrow of strip.parentElement.querySelectorAll('.gallery-arrow')) {
+      arrow.addEventListener('click',()=>gallery.step(Number(arrow.dataset.step)));
+    }
+    announce(selected);
   }
-  player.attach(stack.querySelector('.experience-section'), project);
-  images(stack);
-  document.title = projectName(project) + ' — Portfolio Memento';
+  const section = stack.querySelector('.experience-section');
+  if (section) {
+    section.dataset.title = project.title;
+    player.attach(section,project.players[0]);
+    section.addEventListener('click', event => {
+      const button = event.target.closest('[data-player-index]');
+      if (!button || button.getAttribute('aria-pressed') === 'true') return;
+      event.stopPropagation();
+      const index = Number(button.dataset.playerIndex);
+      player.detach();
+      section.innerHTML = playerMarkup(project,index);
+      player.attach(section,project.players[index]);
+      section.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+    });
+  }
+  document.title = projectName(project) + ' · Portfolio · Memento Design Studio';
   document.dispatchEvent(new CustomEvent('memento:overlay-change'));
   document.dispatchEvent(new CustomEvent('memento:view-change'));
 }
@@ -115,7 +115,7 @@ function hideProject() {
   chromeAnchor.after(siteChrome);
   stack.replaceChildren();
   document.documentElement.removeAttribute('data-project-open');
-  document.title = 'Portfolio — Memento';
+  document.title = pageTitle;
   const tile = returnFocus?.isConnected ? returnFocus : document.getElementById('tile-' + lastId);
   window.scrollTo({top:returnY, behavior:'instant'});
   (tile || document.querySelector('#catalogue-title')).focus({preventScroll:true});
@@ -127,10 +127,9 @@ const detailCache = new Map();
 let routeVersion = 0;
 async function projectDetail(id) {
   if (!detailCache.has(id)) {
-    const pending = fetch('/portfolio/dati/'+id+'.json').then(async response => {
+    const pending = fetch('/projects/dati/'+id+'.json').then(async response => {
       if (!response.ok) throw Error('Scheda non disponibile');
-      const {project,manifest} = await response.json();
-      validateProjects([project]);addManifest(manifest);return project;
+      return localize(await response.json());
     }).catch(error => {detailCache.delete(id);throw error;});
     detailCache.set(id,pending);
   }
@@ -138,12 +137,17 @@ async function projectDetail(id) {
 }
 async function route() {
   const version = ++routeVersion;
-  if (!projects.length) return;
   closing = false;
+  document.querySelector('#project-error').hidden = true;
   const match = /^#(?:slideshow|progetto)\/([^/?#]+)/i.exec(location.hash);
   const id = match && (aliases[match[1]] || match[1]);
-  const selected = id && projects.find(p => p.id === id);
-  if (!selected) {hideProject();return;}
+  const selected = id && tiles.get(id);
+  if (!selected) {
+    hideProject();
+    const savedDomain = history.state?.mementoCatalogue?.domain;
+    if (savedDomain && savedDomain !== domain) updateCatalogue(savedDomain);
+    return;
+  }
   if (location.hash !== '#progetto/' + id) history.replaceState(history.state, '', '#progetto/' + id);
   if (!active) {
     const saved = history.state?.mementoCatalogue;
@@ -159,7 +163,9 @@ async function route() {
   } catch {
     if (version !== routeVersion) return;
     hideProject();
-    announce('La scheda non si è caricata. Apri di nuovo il progetto per riprovare.');
+    const note = document.querySelector('#project-error');
+    note.hidden = false;
+    note.querySelector('a').href = '#progetto/' + id;
     history.replaceState(history.state,'','#catalogo');
   }
 }
@@ -175,24 +181,24 @@ function dismiss() {
 }
 grid.addEventListener('click', event => {
   const link = event.target.closest('[data-action="open-project"]');
-  if (!link || !projects.length || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   const saved = {domain, y:window.scrollY};
   history.replaceState({...history.state, mementoCatalogue:saved}, '');
-  history.pushState({mementoProjectEntry:true, mementoCatalogue:saved}, '', link.hash);
+  history.pushState({mementoProjectEntry:true, mementoCatalogue:saved}, '', '#progetto/' + link.dataset.id);
   route();
 });
 const rail = filters.parentElement;
 const prev = rail.querySelector('.rail-prev'), next = rail.querySelector('.rail-next');
 function syncRail() {
   const end = filters.scrollWidth - filters.clientWidth;
-  prev.hidden = filters.scrollLeft < 2;
-  next.hidden = filters.scrollLeft >= end - 2;
+  prev.hidden = end <= 2 || filters.scrollLeft < 2;
+  next.hidden = end <= 2 || filters.scrollLeft >= end - 2;
   rail.toggleAttribute('data-prev',!prev.hidden);
   rail.toggleAttribute('data-next',!next.hidden);
 }
 for (const [button,sign] of [[prev,-1],[next,1]]) {
-  button.addEventListener('click',()=>filters.scrollBy({left:sign*filters.clientWidth*.68,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
+  button.addEventListener('click',()=>filters.scrollBy({left:sign*filters.clientWidth*.68,behavior:matchMedia(MEDIA.reducedMotion).matches?'instant':'smooth'}));
 }
 filters.addEventListener('scroll',syncRail,{passive:true});
 new ResizeObserver(syncRail).observe(filters);
@@ -204,7 +210,6 @@ filters.addEventListener('click', event => {
   history.replaceState({...history.state, mementoCatalogue:{domain,y:window.scrollY}}, '');
 });
 document.querySelector('#empty-state button').addEventListener('click', () => filters.querySelector('[data-domain="all"]').click());
-grid.addEventListener('click', e => {if (e.target.closest('[data-action="reload"]')) location.reload();});
 view.addEventListener('cancel', event => {
   if (event.target !== view) return;
   event.preventDefault();
@@ -229,29 +234,17 @@ view.addEventListener('click', event => {
   if (action === 'experience-start') {player.start();return;}
   if (action === 'experience-expand') {player.expand();return;}
   if (action === 'experience-collapse') {player.collapse();return;}
-  if (el.closest('.project-gallery,.project-film,.experience-stage,.experience-status,.experience-dialog[open],.mm-scrollbar,a')) return;
+  if (el.closest('.project-heading,.project-gallery,.experience-section,.vision-section,.experience-dialog[open],.mm-scrollbar,a')) return;
   dismiss();
 });
 window.addEventListener('popstate', route);
 window.addEventListener('hashchange', route);
 window.addEventListener('pageshow', route);
-async function init() {
-  try {
-    const response = await fetch('/portfolio/dati/catalogo.json');
-    if (!response.ok) throw Error('Portfolio non disponibile');
-    const data = await response.json();
-    setManifest(data.manifest);
-    projects = data.projects;
-    if (!filters.firstElementChild) filters.innerHTML = filtersMarkup();
-    const saved = history.state?.mementoCatalogue;
-    if (saved?.domain || !grid.hasAttribute('data-initial-catalogue')) updateCatalogue(saved?.domain);
-    else images(grid);
-    route();
-    document.fonts?.ready.then(checkTitle);
-  } catch (error) {
-    grid.removeAttribute('aria-busy');
-    grid.innerHTML = '<div class="empty-state">Portfolio non disponibile. <button type="button" data-action="reload">Riprova</button></div>';
-    console.error(error);
-  }
-}
-init();
+const saved = history.state?.mementoCatalogue;
+if (saved?.domain) updateCatalogue(saved.domain);
+route();
+document.fonts?.ready.then(checkTitle);
+
+// PORTFOLIO runs edge to edge across the content padding, at every width.
+const catalogueTitle = document.querySelector('#catalogue-title'), catalogueHeading = catalogueTitle?.parentElement;
+if (catalogueTitle) document.fonts.ready.then(() => fitOnResize([catalogueHeading], (_, width) => fitInk(catalogueTitle, width)));

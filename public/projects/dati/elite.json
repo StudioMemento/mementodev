@@ -1,1 +1,110 @@
-{"project":{"id":"elite","title":"Elite","cover":"/portfolio/assets/cover-r48/elite.webp","thumbnail":"/portfolio/assets/cover-r48/elite-480.webp","hero":"/portfolio/assets/elite-01.webp","layout":"square","domains":["web","design"],"modules":[{"id":"visual","title":"Visual","items":[{"type":"image","src":"/portfolio/assets/elite-01.webp","thumb":"/portfolio/assets/elite-01-thumb.webp","alt":"Il luogo"},{"type":"image","src":"/portfolio/assets/elite-02.webp","thumb":"/portfolio/assets/elite-02-thumb.webp","alt":"La cucina"},{"type":"image","src":"/portfolio/assets/elite-03.webp","thumb":"/portfolio/assets/elite-03-thumb.webp","alt":"La tavola"}]}],"experience":{"type":"web","url":"https://memento-elite.memento-studio.chatgpt.site"},"overview":[{"type":"image","src":"/portfolio/assets/covers-landscape/elite.webp","thumb":"/portfolio/assets/covers-landscape/elite-thumb.webp","alt":"Elite"},{"type":"image","src":"/portfolio/assets/elite-01.webp","thumb":"/portfolio/assets/elite-01-thumb.webp","alt":"Il luogo"}],"vision":{"copy":"La sequenza alterna sala e piatto. Chi deve scegliere dove cenare può farsi un’idea dell’atmosfera e della cucina prima della visita.","image":"/portfolio/assets/elite-02.webp"},"category":"esperienze","format":"Demo interattiva","galleryCover":"/portfolio/assets/covers-landscape/elite.webp"},"manifest":{"images":{"/portfolio/assets/cover-r48/elite.webp":{"width":1400,"height":850,"variants":[{"width":240,"src":"/portfolio/assets/cover-r48/elite-240.webp"},{"width":480,"src":"/portfolio/assets/cover-r48/elite-480.webp"},{"width":800,"src":"/portfolio/assets/cover-r48/elite-800.webp"},{"width":1400,"src":"/portfolio/assets/cover-r48/elite.webp"}]},"/portfolio/assets/elite-01.webp":{"width":1536,"height":1024,"variants":[{"src":"/portfolio/assets/responsive/760a6c143b59e3-160.webp","width":160,"height":107},{"src":"/portfolio/assets/responsive/760a6c143b59e3-480.webp","width":480,"height":320},{"src":"/portfolio/assets/responsive/760a6c143b59e3-960.webp","width":960,"height":640},{"src":"/portfolio/assets/elite-01.webp","width":1536,"height":1024}]},"/portfolio/assets/elite-02.webp":{"width":1536,"height":1024,"variants":[{"src":"/portfolio/assets/responsive/82aa53b5308f68-160.webp","width":160,"height":107},{"src":"/portfolio/assets/responsive/82aa53b5308f68-480.webp","width":480,"height":320},{"src":"/portfolio/assets/responsive/82aa53b5308f68-960.webp","width":960,"height":640},{"src":"/portfolio/assets/elite-02.webp","width":1536,"height":1024}]},"/portfolio/assets/elite-03.webp":{"width":1448,"height":1086,"variants":[{"src":"/portfolio/assets/responsive/bc302d4dbd4399-160.webp","width":160,"height":120},{"src":"/portfolio/assets/responsive/bc302d4dbd4399-480.webp","width":480,"height":360},{"src":"/portfolio/assets/responsive/bc302d4dbd4399-960.webp","width":960,"height":720},{"src":"/portfolio/assets/elite-03.webp","width":1448,"height":1086}]},"/portfolio/assets/covers-landscape/elite.webp":{"width":1600,"height":900,"variants":[{"src":"/portfolio/assets/responsive/cc1fa65b4ea282-160.webp","width":160,"height":90},{"src":"/portfolio/assets/responsive/cc1fa65b4ea282-480.webp","width":480,"height":270},{"src":"/portfolio/assets/responsive/cc1fa65b4ea282-960.webp","width":960,"height":540},{"src":"/portfolio/assets/covers-landscape/elite.webp","width":1600,"height":900}]}},"aliases":{"/portfolio/assets/elite-01-thumb.webp":"/portfolio/assets/elite-01.webp","/portfolio/assets/elite-02-thumb.webp":"/portfolio/assets/elite-02.webp","/portfolio/assets/elite-03-thumb.webp":"/portfolio/assets/elite-03.webp","/portfolio/assets/covers-landscape/elite-thumb.webp":"/portfolio/assets/covers-landscape/elite.webp"}}}
+{
+  "id": "elite",
+  "order": 5,
+  "title": "Memento Elite",
+  "domains": [
+    "web",
+    "design",
+    "branding"
+  ],
+  "format": "Sito per la ristorazione",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/elite/cover.webp",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/elite/cover-small.webp",
+    "smallWidth": 352
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/elite/villa.webp",
+      "width": 1728,
+      "height": 741,
+      "small": "/projects/assets/elite/villa-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Facciata della villa"
+    },
+    {
+      "src": "/projects/assets/elite/sala.webp",
+      "width": 1728,
+      "height": 741,
+      "small": "/projects/assets/elite/sala-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Sala e identità del ristorante"
+    },
+    {
+      "src": "/projects/assets/elite/apertura.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/elite/apertura-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Ingresso nel sito del ristorante"
+    },
+    {
+      "src": "/projects/assets/elite/brigata.webp",
+      "width": 1450,
+      "height": 967,
+      "small": "/projects/assets/elite/brigata-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Brigata al lavoro in cucina"
+    },
+    {
+      "src": "/projects/assets/elite/capesante.webp",
+      "width": 1300,
+      "height": 867,
+      "small": "/projects/assets/elite/capesante-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Capesante sul piatto verde"
+    },
+    {
+      "src": "/projects/assets/elite/piatto.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/elite/piatto-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Presentazione delle capesante alla piastra"
+    },
+    {
+      "src": "/projects/assets/elite/carta.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/elite/carta-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Carta illustrata e selezione delle portate"
+    },
+    {
+      "src": "/projects/assets/elite/cantina.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/elite/cantina-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Selezione della cantina"
+    },
+    {
+      "src": "/projects/assets/elite/eventi.webp",
+      "width": 1450,
+      "height": 623,
+      "small": "/projects/assets/elite/eventi-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Servizio al tavolo per eventi privati"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://mementoelite.vercel.app/",
+      "embed": "https://mementoelite.vercel.app/",
+      "posterIndex": 1,
+      "focusX": 59
+    }
+  ],
+  "vision": {
+    "index": 8,
+    "copy": "La carta illustrata abbina piatti e vini.\nL’ospite può scegliere e prenotare."
+  },
+  "experienceProject": true,
+  "sharingIndex": 0
+}

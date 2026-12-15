@@ -1,18 +1,19 @@
 import { edgeLight } from './edge-light.mjs';
-import { typeLight } from './type-light.mjs';
+import { typeLight, phoneLightBand } from './type-light.mjs';
 import { glyphSurfaces } from './glyph-surfaces.mjs';
-import { acceptsLight, faceOf, surfaceIndex } from './surface-targets.mjs';
+import { acceptsLight, surfaceGroups, surfaceIndex } from './surface-targets.mjs';
+import { MEDIA } from '../media.mjs';
 
 export function mountSurfaces(field) {
-  const forced = matchMedia('(forced-colors:active)');
-  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
-  const touch = matchMedia('(hover:none) and (pointer:coarse)');
+  const forced = matchMedia(MEDIA.forcedColors);
+  const reduced = matchMedia(MEDIA.reducedMotion);
+  const touch = matchMedia(MEDIA.touch);
   const {cards,titles} = surfaceIndex(changed);
   const edges = edgeLight(cards), ink = typeLight(titles);
   const glyphs = field && glyphSurfaces(field,{cards,feed:edges.feed});
   let frame = 0, pointer = null, keyboard = null, press = null, trail = null;
-  let hovered = new Set(), central = new Set(), lastScroll=scrollY, pulseAt=scrollY;
-  let contact=null,contactTimer=0,usingKeys=false,touchInput=touch.matches,lastScrollFlash=-Infinity;
+  let hovered = new Set(), tinted = new Set();
+  let contact=null,contactTimer=0,usingKeys=false,touchInput=touch.matches;
   function forgetContact() {clearTimeout(contactTimer);contact=null;}
 
   function hover(next) {
@@ -20,39 +21,45 @@ export function mountSurfaces(field) {
     for (const el of next) if (!hovered.has(el)) el.setAttribute('data-mm-hover','');
     hovered = next;
   }
+  function releaseTint() {
+    for(const owner of tinted)owner.style.removeProperty('--mm-focus-saturation');
+    tinted.clear();
+  }
   function clear() {
+    releaseTint();
     hover(new Set());
     edges.clear(); ink.clear(); glyphs?.release();
   }
   function phoneFocus(scope) {
-    const view=window===window.top ? window.visualViewport : null;
-    const cx=view ? view.offsetLeft+view.width/2 : innerWidth/2, cy=view ? view.offsetTop+view.height/2 : innerHeight/2;
-    const half=Math.max(66,Math.min(innerWidth*.46,(view?.height || innerHeight)*.19));
-    const point={x:cx,y:cy}, matches=[], middle=new Set();
-    for(const card of cards) {
-      if(!acceptsLight(card) || (scope && !scope.contains(card)))continue;
-      const box=faceOf(card).getBoundingClientRect();
-      if(!box.width || !box.height || box.right<=0 || box.left>=innerWidth)continue;
-      const gap=Math.max(box.top-cy,cy-box.bottom,0), t=Math.max(0,1-gap/half);
-      if(t<.07)continue;
-      matches.push({card,box,y:cy,strength:.76*t*t*(3-2*t)});
-      if(!gap)middle.add(card);
+    const {point,half}=phoneLightBand(),cy=point.y,matches=[],exposures=[];
+    // All layout reads precede the colour and light writes. Work once per
+    // slider, even on a long project with dozens of photographs.
+    const gaps=new Map();
+    for(const group of surfaceGroups(cards,scope)) {
+      const {box,owner}=group;
+      if(box.right<=0 || box.left>=innerWidth)continue;
+      // Measure in rows. One row away from the centre retains a third of
+      // the exposure. Very tall panels stay lit while the centre is inside.
+      const distance=Math.abs(box.top+box.height/2-cy);
+      const parent=owner.parentElement;
+      if (!gaps.has(parent)) gaps.set(parent,parseFloat(getComputedStyle(parent).rowGap) || 14);
+      const pitch=Math.max(102,Math.min(box.height+gaps.get(parent),innerHeight*.5));
+      const inset=Math.max(0,(box.height-pitch)*.5);
+      const t=Math.max(0,Math.min(1,1-((distance-inset)/pitch-.12)/1.44));
+      const exposure=t*t*(3-2*t);
+      exposures.push([owner,exposure.toFixed(3)]);
+      if(exposure>.012)matches.push({...group,y:Math.max(box.top,Math.min(box.bottom,cy)),strength:.78*exposure});
+    }
+    const visible=new Set(exposures.map(([owner])=>owner));
+    for(const owner of tinted)if(!visible.has(owner))owner.style.removeProperty('--mm-focus-saturation');
+    tinted=visible;
+    for(const [owner,value] of exposures) {
+      if(owner.style.getPropertyValue('--mm-focus-saturation')!==value)
+        owner.style.setProperty('--mm-focus-saturation',value);
     }
     hover(new Set(matches.map(m=>m.card)));
     edges.band(matches);
     ink.target(point,{scope,band:half,contact:press && !press.drag ? press : contact});
-    const y=scrollY;
-    if(!scope && !reduced.matches && y!==lastScroll && Math.abs(y-pulseAt)>=Math.max(72,half*.65) && performance.now()-lastScrollFlash>160) {
-      const entering=matches.filter(m=>middle.has(m.card) && !central.has(m.card));
-      if(entering.length) {
-        for(const m of entering) edges.accent(m.card);
-        const first=entering[0].box;
-        const x=first.left>12 ? first.left-10 : Math.min(innerWidth-8,first.right+10);
-        field?.impulse(x,cy,{power:.34,reach:Math.min(240,innerWidth*.58),speed:475,feed:false});
-        pulseAt=y;lastScrollFlash=performance.now();
-      }
-    }
-    central=middle;lastScroll=y;
   }
   function paint() {
     frame = 0;
@@ -61,27 +68,26 @@ export function mountSurfaces(field) {
     const scope = modal ? (document.fullscreenElement || document.webkitFullscreenElement || [...document.querySelectorAll('dialog[open]')].at(-1)) : null;
     if (modal && !scope) {clear();return;}
     if (touchInput && !keyboard) {phoneFocus(scope);return;}
-    const target = keyboard || (pointer && document.elementFromPoint(pointer.x,pointer.y));
-    if (!target || press?.drag || target.closest('.mm-header,.mm-dock,.mm-scrollbar') || (scope && !scope.contains(target))) {
+    if(tinted.size)releaseTint();
+    const held = press?.drag && press.deck?.classList.contains('is-moving') ? press.deck : null;
+    const target = keyboard || held || (pointer && document.elementFromPoint(pointer.x,pointer.y));
+    if (!target || (press?.drag && !held) || target.closest('.mm-header,.mm-lang,.mm-dock,.mm-scrollbar') || (scope && !scope.contains(target))) {
       hover(new Set()); edges.target(null); ink.target(null); trail = null;
       return;
     }
-    if (target.closest('[data-mm-slider].is-moving')) {
-      hover(new Set()); edges.target(null); ink.target(null); trail = null;
-      return;
-    }
-    const card = target.closest('.mm-tab');
+    const moving = held || target.closest('[data-mm-slider].is-moving');
+    const card = moving?.querySelector('[data-active=true]') || target.closest('.mm-tab');
     const primary = card && acceptsLight(card) ? card : null;
     hover(new Set(primary ? [primary] : []));
-    let point = pointer;
+    let point = held ? press : pointer;
     if (keyboard) {
       const box = target.getBoundingClientRect();
       point = {x:box.left+box.width*.4,y:box.bottom-1};
     }
-    edges.target(point,{primary,hints:!keyboard,scope});
-    const focus = keyboard && (target.closest('.mm-type') || target.querySelector('.mm-type') || primary?.querySelector('.mm-type'));
+    edges.target(point,{primary,hints:!keyboard && !held,scope});
+    const focus = keyboard && (target.closest('.mm-ink-mark,.mm-type') || target.querySelector('.mm-ink-mark,.mm-type') || primary?.querySelector('.mm-type'));
     ink.target(keyboard ? null : pointer,{focus,scope});
-    if (glyphs && pointer && !keyboard && !scope && !reduced.matches && trail) {
+    if (!moving && glyphs && pointer && !keyboard && !scope && !reduced.matches && trail) {
       glyphs.move(primary,pointer.x,pointer.y,trail.distance);
     }
     trail = null;
@@ -95,7 +101,7 @@ export function mountSurfaces(field) {
   }
   function reset() {
     cancelAnimationFrame(frame); frame = 0;
-    pointer = keyboard = press = trail = null;usingKeys=false;forgetContact();central.clear();lastScroll=pulseAt=scrollY;
+    pointer = keyboard = press = trail = null;usingKeys=false;forgetContact();
     clear();
   }
   function move(event) {
@@ -117,7 +123,7 @@ export function mountSurfaces(field) {
     }
     if (event.button !== 0) return;
     keyboard = null;usingKeys=false;forgetContact();
-    press = {id:event.pointerId,x:event.clientX,y:event.clientY,target:event.target,drag:false};
+    press = {id:event.pointerId,x:event.clientX,y:event.clientY,target:event.target,deck:event.target.closest('[data-mm-slider]'),drag:false};
     touchInput=event.pointerType==='touch' || (event.pointerType==='pen' && touch.matches);
     if (touchInput) {
       pointer = null;
@@ -154,11 +160,9 @@ export function mountSurfaces(field) {
     if (!pointer && (!touchInput || usingKeys) && event.target.matches(':focus-visible')) {keyboard = event.target; schedule();}
   });
   document.addEventListener('focusout',() => {keyboard = null;schedule();});
-  document.addEventListener('memento:slide-active', event => {
-    if (!event.target.classList.contains('is-moving')) changed();
-  });
+  document.addEventListener('memento:slide-active',schedule);
   document.addEventListener('memento:deck-motion',event => {
-    if (event.detail.moving) {edges.stopMotion(event.target);glyphs?.release();trail = null;}
+    if (event.detail.moving) {glyphs?.release();trail = null;}
     else if (field && field.cells.time < field.cells.viewportUntil) glyphs?.realign();
     changed();
   });
@@ -167,13 +171,15 @@ export function mountSurfaces(field) {
     schedule();
   },{capture:true,passive:true});
   document.addEventListener('memento:view-change',()=>{
-    clear();forgetContact();central.clear();lastScroll=pulseAt=scrollY;
+    clear();forgetContact();
     if(!usingKeys) keyboard=null;
     changed();
   });
   document.addEventListener('toggle',changed,true);
   document.addEventListener('memento:modal-visibility',() => {clear();changed();});
-  window.addEventListener('resize',() => {glyphs?.release();changed();},{passive:true});
+  window.addEventListener('resize',() => {glyphs?.release();edges.invalidate();changed();},{passive:true});
+  window.visualViewport?.addEventListener('resize',schedule,{passive:true});
+  window.visualViewport?.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('blur',reset);
   window.addEventListener('pagehide',reset);
   window.addEventListener('pageshow',changed);

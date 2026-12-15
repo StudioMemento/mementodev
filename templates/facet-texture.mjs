@@ -15,7 +15,7 @@ export function facetTexture() {
     const [dx, dy] = jitter[row * cells + col];
     return [(x * step + dx).toFixed(1), (y * step + dy).toFixed(1)].join(' ');
   }
-  const tints = ['#fff3d4','#fff4dc','#fae6c6','#ffe9b7','#c49264','#bb8758','#dfa56a'];
+  const tints = ['#fff3d4','#fff4dc','#fae6c6','#ffe9b7','#e66f03','#e66f03','#ffa05f'];
   for (let y = -1; y <= cells; y++) {
     for (let x = -1; x <= cells; x++) {
       const a=vertex(x,y), b=vertex(x+1,y), c=vertex(x+1,y+1), d=vertex(x,y+1);

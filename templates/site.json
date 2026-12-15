@@ -1,10 +1,9 @@
 {
   "origin": "https://mementostudio.it",
-  "sharingImage": "https://framerusercontent.com/images/tlqYX1LPvQTSm1PZk8Qx0KJUneM.jpeg",
   "home": {
-    "title": "Memento — Studio di design & esperienze digitali",
-    "heading": "Memento — Studio di design & esperienze digitali",
-    "description": "Studio di design & esperienze digitali. Esplora Memento."
+    "title": "Memento Design Studio a Maniago · Identità visive, siti web e 3D",
+    "heading": "Memento Design Studio a Maniago: identità visive, siti web ed esperienze 3D",
+    "description": "A Maniago, in Friuli Venezia Giulia, progettiamo identità visive, siti web ed esperienze 3D. Entra nello studio e scopri come lavoriamo."
   },
   "sections": [
     {
@@ -12,17 +11,17 @@
       "label": "Studio",
       "name": "STUDIO",
       "alt": "Monogramma Memento in ossidiana e ambra che si scompone nei glifi del logotipo.",
-      "title": "Memento / Studio",
-      "description": "Studio Memento. Un'esperienza di materia, luce e movimento.",
-      "heading": "Studio"
+      "title": "Lo studio Memento in 3D · Memento Design Studio, Maniago",
+      "description": "Ruota il modello dello studio di Maniago, passa dalla vista esterna a quella interna e avvicinati alle postazioni di lavoro di Memento.",
+      "heading": "Lo studio Memento a Maniago"
     },
     {
       "slug": "services",
       "label": "Services",
       "name": "SERVICES",
       "alt": "Un nodo di nastri sfaccettati emerge da una trama di glifi ambra.",
-      "title": "Servizi — Memento Design Studio",
-      "description": "Servizi fisici e digitali. Bundle, web, 3D, video, visual, design e branding. Esplora i servizi e i percorsi Memento per il tuo prossimo progetto.",
+      "title": "Servizi di design, web, 3D, foto e video · Memento Design Studio",
+      "description": "Sfoglia i servizi Memento per identità visiva, siti web, 3D, foto, video e stampa. Ogni scheda spiega cosa realizziamo e cosa ricevi.",
       "heading": "Servizi e percorsi Memento Design Studio"
     },
     {
@@ -30,8 +29,8 @@
       "label": "Portfolio",
       "name": "PORTFOLIO",
       "alt": "Una cartella dalle pieghe angolari si dissolve in glifi Memento.",
-      "title": "Portfolio — Memento",
-      "description": "Esplora esperienze interattive, cinematiche, 3D, grafica, clothing e sketch di Memento Design Studio.",
+      "title": "Portfolio · Memento Design Studio",
+      "description": "Siti web, progetti 3D, video, fotografia, design e identità visive nel portfolio di Memento Design Studio.",
       "heading": "PORTFOLIO"
     },
     {
@@ -39,8 +38,8 @@
       "label": "LevelUp",
       "name": "LEVELUP",
       "alt": "Una croce scolpita nell’ambra prende forma da frammenti del logotipo.",
-      "title": "LevelUp — Memento Design Studio",
-      "description": "Diamo forma a ciò che rende unico il tuo brand. Esplora le esperienze Memento e immagina il tuo prossimo progetto.",
+      "title": "LevelUp, le esperienze da provare · Memento Design Studio",
+      "description": "Dal menù di Pizzeria Via Roma alla sneaker MMT, esplora le demo interattive di Memento e scopri come presentare un prodotto online.",
       "heading": "Cosa ti rende speciale?"
     },
     {
@@ -48,9 +47,14 @@
       "label": "Start",
       "name": "START",
       "alt": "Due stelle a quattro punte emergono da una scia di glifi ambra.",
-      "title": "Start — Memento Design Studio",
-      "description": "Raccontaci la tua idea. Contatta Memento Design Studio: web, branding, 3D ed esperienze digitali. Ci trovi a Maniago.",
+      "title": "Contatti · Memento Design Studio a Maniago",
+      "description": "Scrivici per un preventivo o vieni in Piazza Trento 12 a Maniago (PN). Trovi i contatti diretti e gli orari dello studio, dal lunedì al venerdì, 14–18.",
       "heading": "LET’S WORK TOGETHER"
+    },
+    {
+      "slug": "legal",
+      "title": "Privacy e informazioni legali · Memento Design Studio",
+      "description": "Informative su privacy e cookie, recapiti e dati professionali di Gianluigi Rizzo e Nuruddin Bahar, i due professionisti di Memento Design Studio."
     }
   ],
   "domains": {

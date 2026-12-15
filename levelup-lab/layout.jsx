@@ -1,0 +1,199 @@
+import {tr} from "./ui";
+// Le viste finita e wireframe hanno la stessa geometria. Le dimensioni sono quelle di un viewport simulato, in pixel CSS.
+import { useEffect, useState, useRef, memo } from "react";
+import { useKit, Word, B, Mark, I, items, local, tx, clamp, loop, reduced, useSize } from "./common";
+import { Product, Motif } from "./art";
+const sizes = [[320, 700], [390, 844], [768, 1024], [1280, 800], [1600, 920], [2560, 1080], [2880, 1200]];
+const devices = [["mobile", "Smartphone"], ["tablet", "Tablet"], ["laptop", "Portatile"], ["web", "Desktop"], ["wide", "Ultrawide"]];
+const layouts = [["wire", "Wireframe"], ["split", "Confronta wireframe e grafica"], ["pic", "Grafica finale"]];
+function heightAt(w) {
+  const i = sizes.findIndex(([k]) => k >= w);
+  if (i <= 0) return 700;
+  const [w0, h0] = sizes[i - 1], [w1, h1] = sizes[i];
+  return Math.round(h0 + (h1 - h0) * (w - w0) / (w1 - w0));
+}
+const Store = memo(function Store2({ wire = false, id, setId, night, setNight }) {
+  const { theme } = useKit();
+  const pick = (v) => {
+    setId(v);
+  };
+  return <div className={"shop" + (wire ? " bones" : "") + (night ? " night" : "")}>
+ <div className="storebar"><Mark /><Word /><button className="sun" onClick={() => {
+    setNight(!night);
+  }} aria-label={night ? tr("Tema chiaro","Light mode") : tr("Tema scuro","Dark mode")} aria-pressed={night} tabIndex={wire ? -1 : 0}><i /></button></div>
+ <div className="campaign">
+ <div className="season"><Word /><b>DROP<br /><span>0{theme + 1}</span></b><span className="ticks">{items.map((_, k) => <i key={k} className={k === id ? "on" : ""} />)}</span></div>
+ <div className="horizon">{!wire && <Motif />}</div>
+ <button className="primary" aria-label={tr("Cambia il prodotto in copertina","Change hero product")} tabIndex={wire ? -1 : 0} onClick={() => pick(loop(id + 1, 4))}>
+ {wire ? <i className="placeholder" /> : <Product key={id} id={id} />}
+ </button>
+ <button className="rightArrow" aria-label={tr("Prodotto successivo","Next product")} tabIndex={wire ? -1 : 0} onClick={() => pick(loop(id + 1, 4))}><I id="r" /></button>
+ </div>
+ <div className="collection">{items.map((name, i) => <button key={i} className={i === id ? "current" : ""} aria-label={tr("Mostra ","Show ") + tx(name)} aria-pressed={i === id} tabIndex={wire ? -1 : 0} onClick={() => pick(i)}>
+ {wire ? <i className="placeholder" /> : <Product id={i} />}<span className="itemCode"><b>0{i + 1}</b><I id={id === i ? "ok" : "ar"} /></span>
+ </button>)}</div>
+ </div>;
+});
+export function Layout() {
+  const { active } = useKit(), board = useRef(null), view = useRef(null), frame = useRef(), drag = useRef(null), resize = useRef(null), tip = useRef(false);
+  const { w, h } = useSize(board), [width, setWidth] = useState(innerWidth <= 680 ? 390 : 1600), [split, setSplit] = useState(46), [id, setId] = useState(0), [night, setNight] = useState(false), [touch, setTouch] = useState(false);
+  const height = heightAt(width), small = w < 560;
+  const shape = (p) => {
+    const H2 = heightAt(p);
+    const cap = small ? w : Math.min(w, h * 0.55 + (p - 320) / 2560 * w * 0.95 + 35);
+    return Math.min(w, cap, h * p / H2);
+  };
+  let W = Math.max(1, shape(width)), H = W * height / width;
+  const props = { id, setId, night, setNight };
+  const stop = () => {
+    cancelAnimationFrame(frame.current);
+    frame.current = null;
+  };
+  const tween = (from, to, change, duration = 630) => {
+    stop();
+    if (reduced.matches) return change(to);
+    const start = performance.now();
+    const tick = (t) => {
+      const n = clamp((t - start) / duration);
+      change(Math.round(from + (to - from) * (n * n * (3 - 2 * n))));
+      if (n < 1) frame.current = requestAnimationFrame(tick);
+    };
+    frame.current = requestAnimationFrame(tick);
+  };
+  useEffect(() => {
+    if (!active) {
+      stop();
+      return;
+    }
+    if (!tip.current && !reduced.matches) {
+      tip.current = true;
+      setSplit(100);
+      tween(100, 46, setSplit, 1220);
+    }
+    return stop;
+  }, [active]);
+  function preset(i) {
+    tween(width, sizes[i + 1][0], setWidth);
+  }
+  function compare(i) {
+    tween(split, [100, 46, 0][i], setSplit, 480);
+  }
+  function sizing(side) {
+    return {
+      onPointerDown: (e) => {
+        if (e.button || !e.isPrimary) return;
+        stop();
+        setTouch(true);
+        e.currentTarget.setPointerCapture(e.pointerId);
+        resize.current = { x: e.clientX, o: width, side };
+      },
+      onPointerMove: (e) => {
+        const a = resize.current;
+        if (!a || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+        const delta = (e.clientX - a.x) * a.side;
+        if (Math.abs(delta) > 2) a.moved = true;
+        const dest = a.o + delta * (small ? 5.5 : 3.32) * Math.max(1, 1e3 / w);
+        setWidth(Math.round(clamp(dest, 320, 2880)));
+      },
+      onLostPointerCapture: (e) => {
+        setTouch(false);
+        resize.current = null;
+      },
+      onPointerUp: (e) => {
+        const a = resize.current;
+        if (a && !a.moved) {
+          const dest = side > 0 ? sizes.find((t) => t[0] > width) : [...sizes].reverse().find((t) => t[0] < width);
+          if (dest) tween(width, dest[0], setWidth);
+        }
+        resize.current = null;
+        setTouch(false);
+      },
+      onKeyDown: (e) => {
+        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (d) {
+          e.preventDefault();
+          stop();
+          setWidth(clamp(width + d * side * (e.shiftKey ? 160 : 32), 320, 2880));
+        }
+      }
+    };
+  }
+  const sideStart = (e) => {
+    if (e.button || !e.isPrimary) return;
+    stop();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { x: e.clientX, start: split };
+  };
+  const sideMove = (e) => {
+    const a = drag.current;
+    if (!a || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    if (Math.abs(e.clientX - a.x) > 3) a.moved = true;
+    if (a.moved) setSplit(clamp(a.start + 100 * (e.clientX - a.x) / W, 0, 100));
+  };
+  function sideEnd(e) {
+    const a = drag.current;
+    drag.current = null;
+    if (!a) return;
+    if (!a.moved) compare(split < 50 ? 0 : 2);
+    else if (split < 3 || split > 97) setSplit(split < 3 ? 0 : 100);
+  }
+  const activeSize = [565, 999, 1440, 1980, 3e3].findIndex((x) => width < x);
+  return <div className={"layout fill" + (touch ? " resizing" : "")}>
+ <div className="halo" />
+ <div className="board" ref={board}>
+ <div className="device" style={{ width: W, height: H, "--split": split + "%", "--unit": W / width }} ref={view}>
+ <div className="measure" onPointerDown={(e) => {
+    if (e.button || !e.isPrimary) return;
+    stop();
+    setTouch(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { x: e.clientX, from: width };
+  }} onPointerMove={(e) => {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId) || !drag.current) return;
+    setWidth(Math.round(clamp(drag.current.from + (e.clientX - drag.current.x) * 3200 / Math.min(880, w), 320, 2880)));
+  }} onLostPointerCapture={() => {
+    drag.current = null;
+    setTouch(false);
+  }}><span>{width} × {height}</span></div>
+ <div className="clips">
+ <div className="sizer" style={{ width, height, transform: `scale(${W / width})` }}>
+ <Store {...props} />
+ <div className="before" aria-hidden="true"><Store wire {...props} /></div>
+ </div>
+ </div>
+ {[-1, 1].map((s) => <button key={s} className={"resize " + (s < 0 ? "left" : "right")} aria-label={s < 0 ? tr("Ridimensiona da sinistra","Resize from left") : tr("Ridimensiona da destra","Resize from right")} role="slider" aria-valuenow={width} aria-valuemin={320} aria-valuemax={2880} aria-valuetext={width + " pixel"} {...sizing(s)}><i /></button>)}
+ <div className="splitrail" style={{ opacity: split <= 0 || split >= 100 ? 0 : 1, pointerEvents: split <= 0 || split >= 100 ? "none" : "auto" }}>
+ <button
+    aria-label={tr("Trascina per rivelare la grafica","Drag to reveal the design")}
+    tabIndex={split > 0 && split < 100 ? 0 : -1}
+    className="splitdrag"
+    role="slider"
+    aria-valuemin={0}
+    aria-valuemax={100}
+    aria-valuenow={Math.round(split)}
+    aria-valuetext={Math.round(100 - split) + tr("% grafica finita","% finished design")}
+    onPointerDown={sideStart}
+    onPointerMove={sideMove}
+    onPointerUp={sideEnd}
+    onPointerCancel={() => drag.current = null}
+    onKeyDown={(e) => {
+      if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+        e.preventDefault();
+        stop();
+        setSplit(clamp(split + (e.key === "ArrowLeft" ? -4 : 4), 0, 100));
+      }
+      if (e.key === "Home") compare(2);
+      if (e.key === "End") compare(0);
+      if (e.key === "Enter" || e.key === " ") compare(split < 50 ? 0 : 2);
+    }}
+  >
+ <span><I id="handle" /></span></button>
+ </div>
+ </div>
+ </div>
+ <div className="workbar">
+ <div className="controlset" role="group" aria-label={tr("Larghezza dello schermo","Screen width")}>{devices.map(([icon, name], i) => <B key={i} id={icon} label={name} on={() => preset(i)} active={i === activeSize} />)}</div>
+ <div className="controlset" role="group" aria-label={tr("Stato del progetto","Design stage")}>{layouts.map(([icon, name], i) => <B key={i} id={icon} label={name} on={() => compare(i)} active={i === (split === 100 ? 0 : split === 0 ? 2 : 1)} />)}</div>
+ </div>
+ </div>;
+}
