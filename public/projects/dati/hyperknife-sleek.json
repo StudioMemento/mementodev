@@ -1,0 +1,80 @@
+{
+  "id": "hyperknife-sleek",
+  "order": 28,
+  "title": "HyperKnife Sleek",
+  "domains": [
+    "3d",
+    "video",
+    "visual"
+  ],
+  "format": "Film di prodotto",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/hyperknife-sleek/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/hyperknife-sleek/cover-small.webp",
+    "smallWidth": 320,
+    "wide": {
+      "src": "/projects/assets/hyperknife-sleek/cover-wide.webp",
+      "width": 960,
+      "height": 472,
+      "small": "/projects/assets/hyperknife-sleek/cover-wide-small.webp",
+      "smallWidth": 480
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/hyperknife-sleek/03.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-sleek/03-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Sleek · Fotogramma 3"
+    },
+    {
+      "src": "/projects/assets/hyperknife-sleek/01.webp",
+      "width": 1536,
+      "height": 1080,
+      "small": "/projects/assets/hyperknife-sleek/01-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Sleek · Moodboard 1"
+    },
+    {
+      "src": "/projects/assets/hyperknife-sleek/02.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-sleek/02-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Sleek · Fotogramma 2"
+    },
+    {
+      "src": "/projects/assets/hyperknife-sleek/04.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-sleek/04-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Sleek · Fotogramma 4"
+    },
+    {
+      "src": "/projects/assets/hyperknife-sleek/05.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-sleek/05-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Sleek · Fotogramma 5"
+    }
+  ],
+  "players": [
+    {
+      "type": "video",
+      "label": "Film",
+      "url": "https://www.youtube.com/watch?v=iEElyrH-6Zs",
+      "embed": "https://www.youtube-nocookie.com/embed/iEElyrH-6Zs?autoplay=1&playsinline=1&rel=0"
+    }
+  ],
+  "vision": {
+    "copy": "Un fascio di luce traccia il profilo in 3D.\nLo spot distingue la linea Sleek.",
+    "index": 2
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "id": "coricama-light",
+  "order": 23,
+  "title": "Coricama Light",
+  "domains": [
+    "3d",
+    "video"
+  ],
+  "format": "Film di prodotto",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/coricama-light/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/coricama-light/cover-small.webp",
+    "smallWidth": 320,
+    "wide": {
+      "src": "/projects/assets/coricama-light/cover-wide.webp",
+      "width": 960,
+      "height": 472,
+      "small": "/projects/assets/coricama-light/cover-wide-small.webp",
+      "smallWidth": 480
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/coricama-light/05.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/05-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 5"
+    },
+    {
+      "src": "/projects/assets/coricama-light/01.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/01-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 1"
+    },
+    {
+      "src": "/projects/assets/coricama-light/02.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/02-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 2"
+    },
+    {
+      "src": "/projects/assets/coricama-light/03.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/03-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 3"
+    },
+    {
+      "src": "/projects/assets/coricama-light/04.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/04-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 4"
+    },
+    {
+      "src": "/projects/assets/coricama-light/07.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/07-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 7"
+    },
+    {
+      "src": "/projects/assets/coricama-light/08.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/08-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 8"
+    },
+    {
+      "src": "/projects/assets/coricama-light/09.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/09-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 9"
+    },
+    {
+      "src": "/projects/assets/coricama-light/10.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/10-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 10"
+    },
+    {
+      "src": "/projects/assets/coricama-light/11.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/11-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 11"
+    },
+    {
+      "src": "/projects/assets/coricama-light/12.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/12-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 12"
+    },
+    {
+      "src": "/projects/assets/coricama-light/13.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/13-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 13"
+    },
+    {
+      "src": "/projects/assets/coricama-light/15.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/15-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 15"
+    },
+    {
+      "src": "/projects/assets/coricama-light/16.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/16-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 16"
+    },
+    {
+      "src": "/projects/assets/coricama-light/17.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/17-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 17"
+    },
+    {
+      "src": "/projects/assets/coricama-light/18.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/18-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 18"
+    },
+    {
+      "src": "/projects/assets/coricama-light/19.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/coricama-light/19-small.webp",
+      "smallWidth": 680,
+      "alt": "Coricama Light · Fotogramma 19"
+    }
+  ],
+  "players": [
+    {
+      "type": "video",
+      "label": "Film",
+      "url": "https://www.youtube.com/watch?v=7KTTo1QVCF8",
+      "embed": "https://www.youtube-nocookie.com/embed/7KTTo1QVCF8?autoplay=1&playsinline=1&rel=0"
+    }
+  ],
+  "vision": {
+    "copy": "Il render accosta acciaio e toni pastello.\nLa palette identifica la gamma Light.",
+    "index": 8
+  }
+}

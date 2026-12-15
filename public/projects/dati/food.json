@@ -1,0 +1,117 @@
+{
+  "id": "food",
+  "order": 1,
+  "title": "Memento Food",
+  "domains": [
+    "web",
+    "3d",
+    "design"
+  ],
+  "format": "Menù digitale interattivo",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/food/cover.webp",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/food/cover-small.webp",
+    "smallWidth": 352,
+    "wide": {
+      "src": "/projects/assets/food/cover-wide.webp",
+      "width": 1152,
+      "height": 564,
+      "small": "/projects/assets/food/cover-wide-small.webp",
+      "smallWidth": 560
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/food/intro.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/food/intro-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Apertura del menù digitale"
+    },
+    {
+      "src": "/projects/assets/food/panini.webp",
+      "width": 1536,
+      "height": 1024,
+      "small": "/projects/assets/food/panini-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Panino e patate al bancone"
+    },
+    {
+      "src": "/projects/assets/food/scelta.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/food/scelta-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Selezione dei panini"
+    },
+    {
+      "src": "/projects/assets/food/brace.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/food/brace-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Scheda del panino Brace"
+    },
+    {
+      "src": "/projects/assets/food/ingredienti.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/food/ingredienti-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Ingredienti di Brace in vista esplosa"
+    },
+    {
+      "src": "/projects/assets/food/allergeni.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/food/allergeni-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Pannello degli allergeni"
+    },
+    {
+      "src": "/projects/assets/food/drink.webp",
+      "width": 1536,
+      "height": 1024,
+      "small": "/projects/assets/food/drink-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Cocktail e bevande"
+    },
+    {
+      "src": "/projects/assets/food/dolci.webp",
+      "width": 1536,
+      "height": 1024,
+      "small": "/projects/assets/food/dolci-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Tiramisù della casa"
+    },
+    {
+      "src": "/projects/assets/food/ingresso.webp",
+      "width": 1672,
+      "height": 941,
+      "small": "/projects/assets/food/ingresso-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Food · Ingresso del locale di sera"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://mementofood.vercel.app/",
+      "embed": "https://mementofood.vercel.app/",
+      "posterIndex": 1,
+      "focusX": 77
+    }
+  ],
+  "vision": {
+    "index": 6,
+    "copy": "Un tocco separa gli strati del panino.\nChi ordina verifica ingredienti e allergeni."
+  },
+  "experienceProject": true,
+  "sharingIndex": 1
+}

@@ -1,0 +1,236 @@
+{
+  "id": "via-roma",
+  "order": 6,
+  "title": "Via Roma",
+  "domains": [
+    "web",
+    "design",
+    "visual"
+  ],
+  "format": "Sito e menù della pizzeria",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/via-roma/cover.webp",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/via-roma/cover-small.webp",
+    "smallWidth": 352
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/via-roma/ingresso.webp",
+      "width": 1700,
+      "height": 1080,
+      "small": "/projects/assets/via-roma/ingresso-small.webp",
+      "smallWidth": 680,
+      "alt": "Via Roma · Ingresso della Pizzeria Via Roma"
+    },
+    {
+      "src": "/projects/assets/via-roma/intro.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/via-roma/intro-small.webp",
+      "smallWidth": 680,
+      "alt": "Via Roma · Apertura del sito della pizzeria"
+    },
+    {
+      "src": "/projects/assets/via-roma/classiche.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/via-roma/classiche-small.webp",
+      "smallWidth": 680,
+      "alt": "Via Roma · Capitolo delle pizze classiche"
+    },
+    {
+      "src": "/projects/assets/via-roma/margherita.webp",
+      "width": 1100,
+      "height": 1100,
+      "small": "/projects/assets/via-roma/margherita-small.webp",
+      "smallWidth": 680,
+      "alt": "Via Roma · Margherita vista dall’alto"
+    },
+    {
+      "src": "/projects/assets/via-roma/forno.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/via-roma/forno-small.webp",
+      "smallWidth": 680,
+      "alt": "Via Roma · Scorrimento delle pizze del forno"
+    },
+    {
+      "src": "/projects/assets/via-roma/asporto.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/via-roma/asporto-small.webp",
+      "smallWidth": 680,
+      "alt": "Via Roma · Sezione dedicata all’asporto"
+    },
+    {
+      "src": "/projects/assets/via-roma/sala.webp",
+      "width": 1700,
+      "height": 1080,
+      "small": "/projects/assets/via-roma/sala-small.webp",
+      "smallWidth": 680,
+      "alt": "Via Roma · Tavoli e luci della sala"
+    },
+    {
+      "src": "/projects/assets/via-roma/galleria.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/via-roma/galleria-small.webp",
+      "smallWidth": 680,
+      "alt": "Via Roma · Galleria fotografica degli interni"
+    },
+    {
+      "src": "/projects/assets/via-roma/bancone.webp",
+      "width": 1700,
+      "height": 1080,
+      "small": "/projects/assets/via-roma/bancone-small.webp",
+      "smallWidth": 680,
+      "alt": "Via Roma · Bancone e ingresso della sala"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Sito web",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://pizzeriaviaroma.vercel.app/",
+      "embed": "https://pizzeriaviaroma.vercel.app/",
+      "posterIndex": 3,
+      "focusX": 50
+    },
+    {
+      "type": "pdf",
+      "label": "Menù",
+      "url": "/projects/assets/via-roma/menu.pdf",
+      "pages": [
+        {
+          "src": "/projects/assets/via-roma/menu-01.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/via-roma/menu-01-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/via-roma/menu-02.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/via-roma/menu-02-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/via-roma/menu-03.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/via-roma/menu-03-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/via-roma/menu-04.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/via-roma/menu-04-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/via-roma/menu-05.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/via-roma/menu-05-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/via-roma/menu-06.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/via-roma/menu-06-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/via-roma/menu-07.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/via-roma/menu-07-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/via-roma/menu-08.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/via-roma/menu-08-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/via-roma/menu-09.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/via-roma/menu-09-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/via-roma/menu-10.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/via-roma/menu-10-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/via-roma/menu-11.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/via-roma/menu-11-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/via-roma/menu-12.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/via-roma/menu-12-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/via-roma/menu-13.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/via-roma/menu-13-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/via-roma/menu-14.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/via-roma/menu-14-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/via-roma/menu-15.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/via-roma/menu-15-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/via-roma/menu-16.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/via-roma/menu-16-small.webp",
+          "smallWidth": 680
+        }
+      ],
+      "poster": {
+        "src": "/projects/assets/via-roma/menu-01.webp",
+        "width": 1700,
+        "height": 1700,
+        "small": "/projects/assets/via-roma/menu-01-small.webp",
+        "smallWidth": 680
+      }
+    }
+  ],
+  "vision": {
+    "index": 6,
+    "copy": "Le foto affiancano il menù multilingue.\nSi sceglie la pizza prima di chiamare."
+  },
+  "experienceProject": true,
+  "sharingIndex": 6
+}

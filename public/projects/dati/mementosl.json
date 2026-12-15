@@ -1,0 +1,117 @@
+{
+  "id": "mementosl",
+  "order": 4,
+  "title": "Metaverse",
+  "domains": [
+    "web",
+    "3d",
+    "design"
+  ],
+  "format": "Showroom di moda digitale",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/mementosl/cover.webp",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/mementosl/cover-small.webp",
+    "smallWidth": 352,
+    "wide": {
+      "src": "/projects/assets/mementosl/cover-wide.webp",
+      "width": 1152,
+      "height": 564,
+      "small": "/projects/assets/mementosl/cover-wide-small.webp",
+      "smallWidth": 560
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/mementosl/gamma.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/mementosl/gamma-small.webp",
+      "smallWidth": 680,
+      "alt": "Metaverse · Gamma nello showroom virtuale"
+    },
+    {
+      "src": "/projects/assets/mementosl/wireframe.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/mementosl/wireframe-small.webp",
+      "smallWidth": 680,
+      "alt": "Metaverse · Struttura poligonale di Gamma"
+    },
+    {
+      "src": "/projects/assets/mementosl/dyson.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/mementosl/dyson-small.webp",
+      "smallWidth": 680,
+      "alt": "Metaverse · Piumino Dyson sul manichino"
+    },
+    {
+      "src": "/projects/assets/mementosl/den.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/mementosl/den-small.webp",
+      "smallWidth": 680,
+      "alt": "Metaverse · Look in denim della serie Den"
+    },
+    {
+      "src": "/projects/assets/mementosl/lvx.webp",
+      "width": 1421,
+      "height": 905,
+      "small": "/projects/assets/mementosl/lvx-small.webp",
+      "smallWidth": 680,
+      "alt": "Metaverse · Grafica a fiamme della sneaker LVX"
+    },
+    {
+      "src": "/projects/assets/mementosl/scarpe.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/mementosl/scarpe-small.webp",
+      "smallWidth": 680,
+      "alt": "Metaverse · Sezione calzature con LVX"
+    },
+    {
+      "src": "/projects/assets/mementosl/special.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/mementosl/special-small.webp",
+      "smallWidth": 680,
+      "alt": "Metaverse · Rotazione di LVX Special"
+    },
+    {
+      "src": "/projects/assets/mementosl/jordan.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/mementosl/jordan-small.webp",
+      "smallWidth": 680,
+      "alt": "Metaverse · Jordan con texture illustrata"
+    },
+    {
+      "src": "/projects/assets/mementosl/volumi.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/mementosl/volumi-small.webp",
+      "smallWidth": 680,
+      "alt": "Metaverse · Studio in grigio dei volumi di Jordan"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://mementosl.vercel.app/",
+      "embed": "https://mementosl.vercel.app/",
+      "posterIndex": 4,
+      "focusX": 50
+    }
+  ],
+  "vision": {
+    "index": 5,
+    "copy": "La scena alterna render e wireframe.\nIl cliente valuta il look per l’avatar."
+  },
+  "experienceProject": true,
+  "sharingIndex": 5
+}

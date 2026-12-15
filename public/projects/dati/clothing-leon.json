@@ -1,0 +1,81 @@
+{
+  "id": "clothing-leon",
+  "order": 55,
+  "title": "LEON",
+  "domains": [
+    "3d",
+    "design"
+  ],
+  "format": "Abbigliamento digitale",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/clothing-leon/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/clothing-leon/cover-small.webp",
+    "smallWidth": 320
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/clothing-leon/01.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-leon/01-small.webp",
+      "smallWidth": 680,
+      "alt": "LEON · Vista hero"
+    },
+    {
+      "src": "/projects/assets/clothing-leon/02.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-leon/02-small.webp",
+      "smallWidth": 680,
+      "alt": "LEON · Vista frontale"
+    },
+    {
+      "src": "/projects/assets/clothing-leon/03.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-leon/03-small.webp",
+      "smallWidth": 680,
+      "alt": "LEON · Vista di profilo"
+    },
+    {
+      "src": "/projects/assets/clothing-leon/04.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-leon/04-small.webp",
+      "smallWidth": 680,
+      "alt": "LEON · Vista posteriore"
+    },
+    {
+      "src": "/projects/assets/clothing-leon/05.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-leon/05-small.webp",
+      "smallWidth": 680,
+      "alt": "LEON · Vista a tre quarti"
+    },
+    {
+      "src": "/projects/assets/clothing-leon/06.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-leon/06-small.webp",
+      "smallWidth": 680,
+      "alt": "LEON · Studio del volume in matcap"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Showroom MementoSL",
+      "actionLabel": "Entra nello showroom",
+      "url": "https://mementosl.vercel.app/#clothing/leon",
+      "embed": "https://mementosl.vercel.app/#clothing/leon"
+    }
+  ],
+  "vision": {
+    "copy": "Il 3D mostra il taglio dei pantaloni.\nLa scheda aiuta a scegliere la vestibilità.",
+    "index": 4
+  }
+}

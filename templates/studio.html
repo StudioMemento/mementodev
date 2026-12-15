@@ -1,0 +1,31 @@
+<main id="experience" data-phase="loading">
+  <header class="studio-intro">
+    <h1 class="studio-intro-title">Lo studio Memento a Maniago</h1>
+    <p class="studio-intro-copy">Siamo Gianluigi Rizzo e Nuruddin Bahar, uno studio di design in Piazza Trento 12 a Maniago (PN). Qui progettiamo identità visive, siti web, esperienze 3D, fotografia e video per brand e attività.</p>
+    <p class="studio-intro-more">Ruota il modello, entra e avvicinati alle postazioni di lavoro. Preferisci vederlo dal vivo? Siamo in studio dal lunedì al venerdì, 14–18. <a href="/start/">Contatti e orari</a></p>
+  </header>
+  <div id="studio" role="group" aria-busy="true" aria-label="Studio Memento in 3D" aria-describedby="help" tabindex="0">
+    <canvas class="surface" aria-hidden="true"></canvas>
+  </div>
+  <div id="studio-boot" role="status" aria-live="polite">
+    <!--studio-poster-->
+    <span class="studio-mark" aria-hidden="true"><i></i></span>
+    <button id="studio-start" type="button" hidden>Esplora lo studio in 3D</button>
+    <span class="sr-only" id="arrivo-label">Caricamento studio</span>
+    <button id="studio-retry" type="button">Riprova</button>
+  </div>
+  <p class="sr-only" id="help">In vista esterna trascina per ruotare di 90° attorno allo studio. Usa la rotella, il gesto a due dita o i tasti più e meno per lo zoom. All’interno usa la levetta o W, A, S e D per camminare. Trascina lo spazio libero o usa i tasti freccia per guardarti attorno. Seleziona di nuovo la vista per tornare alla posizione iniziale.</p>
+  <div class="studio-controls">
+    <button id="walk-stick" class="mm-tile" type="button" aria-label="Levetta per camminare. Trascina o usa i tasti freccia." aria-controls="studio" hidden>
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="m28 10 4-4 4 4M54 28l4 4-4 4M36 54l-4 4-4-4M10 36l-4-4 4-4"/></svg>
+      <span class="stick-thumb" aria-hidden="true"></span>
+    </button>
+    <div class="switch" role="group" aria-label="Vista dello studio">
+      <button class="mm-tile" type="button" data-view="outside" aria-controls="studio" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.8 8.3 4.8v9.1L12 21.3l-8.3-4.6V7.6Zm0 9.5 8.3-4.7M12 12.3 3.7 7.6M12 12.3v9"/></svg><span>Esterno</span></button>
+      <button class="mm-tile" type="button" data-view="inside" aria-controls="studio" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19.8V4.2h18v15.6ZM3 4.2l5 4.4h8L21 4.2M3 19.8l5-4.4h8l5 4.4M8 8.6v6.8m8-6.8v6.8"/></svg><span>Interno</span></button>
+    </div>
+  </div>
+  <output class="sr-only" id="status" aria-live="polite"></output>
+  <script src="<!--studio-assets-->/studio-input.js"></script>
+  <noscript><style>#studio-boot{display:none}</style><p class="studio-noscript">Per esplorare lo studio, abilita JavaScript.</p></noscript>
+</main>

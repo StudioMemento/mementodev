@@ -1,0 +1,110 @@
+{
+  "id": "elite",
+  "order": 5,
+  "title": "Memento Elite",
+  "domains": [
+    "web",
+    "design",
+    "branding"
+  ],
+  "format": "Sito per la ristorazione",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/elite/cover.webp",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/elite/cover-small.webp",
+    "smallWidth": 352
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/elite/villa.webp",
+      "width": 1728,
+      "height": 741,
+      "small": "/projects/assets/elite/villa-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Facciata della villa"
+    },
+    {
+      "src": "/projects/assets/elite/sala.webp",
+      "width": 1728,
+      "height": 741,
+      "small": "/projects/assets/elite/sala-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Sala e identità del ristorante"
+    },
+    {
+      "src": "/projects/assets/elite/apertura.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/elite/apertura-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Ingresso nel sito del ristorante"
+    },
+    {
+      "src": "/projects/assets/elite/brigata.webp",
+      "width": 1450,
+      "height": 967,
+      "small": "/projects/assets/elite/brigata-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Brigata al lavoro in cucina"
+    },
+    {
+      "src": "/projects/assets/elite/capesante.webp",
+      "width": 1300,
+      "height": 867,
+      "small": "/projects/assets/elite/capesante-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Capesante sul piatto verde"
+    },
+    {
+      "src": "/projects/assets/elite/piatto.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/elite/piatto-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Presentazione delle capesante alla piastra"
+    },
+    {
+      "src": "/projects/assets/elite/carta.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/elite/carta-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Carta illustrata e selezione delle portate"
+    },
+    {
+      "src": "/projects/assets/elite/cantina.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/elite/cantina-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Selezione della cantina"
+    },
+    {
+      "src": "/projects/assets/elite/eventi.webp",
+      "width": 1450,
+      "height": 623,
+      "small": "/projects/assets/elite/eventi-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Servizio al tavolo per eventi privati"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://mementoelite.vercel.app/",
+      "embed": "https://mementoelite.vercel.app/",
+      "posterIndex": 1,
+      "focusX": 59
+    }
+  ],
+  "vision": {
+    "index": 8,
+    "copy": "La carta illustrata abbina piatti e vini.\nL’ospite può scegliere e prenotare."
+  },
+  "experienceProject": true,
+  "sharingIndex": 0
+}

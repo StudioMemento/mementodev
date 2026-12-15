@@ -1,0 +1,81 @@
+{
+  "id": "footwear-kimbo",
+  "order": 44,
+  "title": "KIMBO",
+  "domains": [
+    "3d",
+    "design"
+  ],
+  "format": "Calzatura digitale",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/footwear-kimbo/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/footwear-kimbo/cover-small.webp",
+    "smallWidth": 320
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/footwear-kimbo/01.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/footwear-kimbo/01-small.webp",
+      "smallWidth": 680,
+      "alt": "KIMBO · Vista hero"
+    },
+    {
+      "src": "/projects/assets/footwear-kimbo/02.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/footwear-kimbo/02-small.webp",
+      "smallWidth": 680,
+      "alt": "KIMBO · Vista frontale"
+    },
+    {
+      "src": "/projects/assets/footwear-kimbo/03.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/footwear-kimbo/03-small.webp",
+      "smallWidth": 680,
+      "alt": "KIMBO · Vista di profilo"
+    },
+    {
+      "src": "/projects/assets/footwear-kimbo/04.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/footwear-kimbo/04-small.webp",
+      "smallWidth": 680,
+      "alt": "KIMBO · Vista posteriore"
+    },
+    {
+      "src": "/projects/assets/footwear-kimbo/05.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/footwear-kimbo/05-small.webp",
+      "smallWidth": 680,
+      "alt": "KIMBO · Vista a tre quarti"
+    },
+    {
+      "src": "/projects/assets/footwear-kimbo/06.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/footwear-kimbo/06-small.webp",
+      "smallWidth": 680,
+      "alt": "KIMBO · Studio del volume in matcap"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Showroom MementoSL",
+      "actionLabel": "Entra nello showroom",
+      "url": "https://mementosl.vercel.app/#footwear/kimbo",
+      "embed": "https://mementosl.vercel.app/#footwear/kimbo"
+    }
+  ],
+  "vision": {
+    "copy": "La luce radente separa le superfici nere.\nLa suola alta caratterizza il modello.",
+    "index": 4
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "id": "auren",
+  "order": 3,
+  "title": "Auren",
+  "domains": [
+    "web",
+    "visual",
+    "branding"
+  ],
+  "format": "Racconto olfattivo a scorrimento",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/auren/cover.webp",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/auren/cover-small.webp",
+    "smallWidth": 352
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/auren/apertura.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/auren/apertura-small.webp",
+      "smallWidth": 680,
+      "alt": "Auren · Apertura del sito della fragranza"
+    },
+    {
+      "src": "/projects/assets/auren/flacone.webp",
+      "width": 1728,
+      "height": 1121,
+      "small": "/projects/assets/auren/flacone-small.webp",
+      "smallWidth": 680,
+      "alt": "Auren · Flacone nel canyon al tramonto"
+    },
+    {
+      "src": "/projects/assets/auren/passaggio.webp",
+      "width": 1728,
+      "height": 1121,
+      "small": "/projects/assets/auren/passaggio-small.webp",
+      "smallWidth": 680,
+      "alt": "Auren · Transizione attraverso il vetro"
+    },
+    {
+      "src": "/projects/assets/auren/bergamotto.webp",
+      "width": 1728,
+      "height": 1121,
+      "small": "/projects/assets/auren/bergamotto-small.webp",
+      "smallWidth": 680,
+      "alt": "Auren · Paesaggio del bergamotto"
+    },
+    {
+      "src": "/projects/assets/auren/iris.webp",
+      "width": 1728,
+      "height": 1121,
+      "small": "/projects/assets/auren/iris-small.webp",
+      "smallWidth": 680,
+      "alt": "Auren · Paesaggio dell’iris"
+    },
+    {
+      "src": "/projects/assets/auren/ambra.webp",
+      "width": 1728,
+      "height": 1121,
+      "small": "/projects/assets/auren/ambra-small.webp",
+      "smallWidth": 680,
+      "alt": "Auren · Paesaggio dell’ambra"
+    },
+    {
+      "src": "/projects/assets/auren/note.webp",
+      "width": 1728,
+      "height": 1121,
+      "small": "/projects/assets/auren/note-small.webp",
+      "smallWidth": 680,
+      "alt": "Auren · Le tre note della fragranza"
+    },
+    {
+      "src": "/projects/assets/auren/essenza.webp",
+      "width": 1728,
+      "height": 1121,
+      "small": "/projects/assets/auren/essenza-small.webp",
+      "smallWidth": 680,
+      "alt": "Auren · Dettaglio dell’essenza in movimento"
+    },
+    {
+      "src": "/projects/assets/auren/acquisto.webp",
+      "width": 1728,
+      "height": 1121,
+      "small": "/projects/assets/auren/acquisto-small.webp",
+      "smallWidth": 680,
+      "alt": "Auren · Presentazione finale e acquisto"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://mementoauren.vercel.app/",
+      "embed": "https://mementoauren.vercel.app/",
+      "posterIndex": 1,
+      "focusX": 50
+    }
+  ],
+  "vision": {
+    "index": 6,
+    "copy": "Lo scroll attraversa tre paesaggi.\nOgni scena evoca una nota del profumo."
+  },
+  "experienceProject": true,
+  "sharingIndex": 1
+}
