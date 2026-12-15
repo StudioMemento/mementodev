@@ -1,0 +1,14 @@
+// Builds the Italian site, then its English twin under /en/, then checks both.
+import { execFileSync } from 'node:child_process';
+import { rm } from 'node:fs/promises';
+import { writeDictionaries } from './i18n.mjs';
+
+const root = new URL('../', import.meta.url);
+const run = (script, lang) => execFileSync(process.execPath, [script], {cwd: root, stdio: 'inherit', env: {...process.env, MEMENTO_LANG: lang}});
+await import('./check-levelup.mjs');
+await writeDictionaries();
+await import('./levelup-lab.mjs');
+await rm(new URL('public/en/', root), {recursive: true, force: true});
+run('scripts/build-site.mjs', 'it');
+run('scripts/build-site.mjs', 'en');
+run('scripts/finish.mjs', 'it');

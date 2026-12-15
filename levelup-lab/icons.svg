@@ -1,0 +1,69 @@
+<symbol id="lu-s-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="lu-s-cube" viewBox="0 0 24 24"><path d="M12 1.8 21 7v10l-9 5.2L3 17V7zm0 20V12l9-5M3 7l9 5M7.5 4.4l9 5.2"/></symbol>
+
+
+<symbol id="lu-s-film" viewBox="0 0 24 24"><path d="M3 10h18v10H3zM3 10 2 5l17.8-3 1 4.8zM6 4.5l3.3 4m3-5.3L15.5 7m-6.3 6.2 5 2-5 2.4z"/></symbol>
+<symbol id="lu-s-ar" viewBox="0 0 24 24"><path d="m5 5h14v14M19 5 4 20"/></symbol>
+
+
+
+<symbol id="lu-s-play" viewBox="0 0 24 24"><path d="M6 3.5 20 12 6 20.5Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="lu-s-pause" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16" stroke-width="3.25"/></symbol>
+<symbol id="lu-s-camera" viewBox="0 0 24 24"><path d="M2 8a1.5 1.5 0 0 1 1.5-1.5H7l1.5-2.8h7L17 6.5h3.5A1.5 1.5 0 0 1 22 8v10.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5Z"/><circle cx="12" cy="12.8" r="4.25"/><path d="M18 9h1"/></symbol>
+
+<symbol id="lu-s-scan" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M2 12h20m-15 3v2m3-2v2m4-2v2m3-2v2M7 7h3m4 0h3"/></symbol>
+<symbol id="lu-s-flat" viewBox="0 0 24 24"><path d="M2 7h20v10H2zM9 7V2h6v5m0 10v5H9v-5M9 7v10m6-10v10"/></symbol>
+<symbol id="lu-s-bag" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7zM8 10V6a4 4 0 1 1 8 0v4"/></symbol>
+<symbol id="lu-s-heart" viewBox="0 0 24 24"><path d="M12 21 3.5 12C-2 5 7 0 12 7c5-7 14-2 8.5 5Z"/></symbol>
+<symbol id="lu-s-share" viewBox="0 0 24 24"><path d="M3 10 22 2l-8 20-3-9zm8 3L22 2"/></symbol>
+<symbol id="lu-s-shuffle" viewBox="0 0 24 24"><path d="M2 6h2c5 0 9 12 14 12h4m-3-3 3 3-3 3M2 18h2c2 0 4-2 5.2-3.5M14.4 8C16 6.2 17 6 18 6h4m-3-3 3 3-3 3"/></symbol>
+
+<symbol id="lu-s-web" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="1"/><path d="M9 17v4m6-4v4M7 21h10"/></symbol>
+<symbol id="lu-s-mobile" viewBox="0 0 24 24"><rect x="6" y="1" width="12" height="22" rx="2.5"/><path d="M10 19.5h4"/></symbol>
+<symbol id="lu-s-print" viewBox="0 0 24 24"><path d="M12 5Q7 2 2 4v15q5-2 10 1 5-3 10-1V4Q17 2 12 5v15"/></symbol>
+<symbol id="lu-s-loop" viewBox="0 0 24 24"><path d="M5 10c-6 3-3 7 5 7h4m-3-3 3 3-3 3M18 14c7-3 4-7-4-7h-4m3-3-3 3 3 3"/></symbol>
+<symbol id="lu-s-papers" viewBox="0 0 24 24"><path d="M4.6 16.7 2 6.4l9.8-2.6.8 2.4M8 3.8 18 2l.8 4.2M8 7.7l11.6-.9 1.2 14-11.6.9zM11.5 12l5.5-.5m-5.3 4 3.6-.3"/></symbol>
+<symbol id="lu-s-stack" viewBox="0 0 24 24"><path d="M12 2 1.7 7.7 12 13.2 22.3 7.7 12 2zm-10.3 10.1L12 17.6l10.3-5.5M1.7 16.5 12 22l10.3-5.5"/></symbol>
+<symbol id="lu-s-tee" viewBox="0 0 24 24"><path d="M8.8 3a3.2 3.2 0 0 0 6.4 0l4.6 1.5 3.1 6-4.1 2-1-2V21H6.2V10.5l-1 2-4.1-2 3.1-6z"/></symbol>
+
+<symbol id="lu-s-tablet" viewBox="0 0 24 24"><rect x="4" y="1.75" width="16" height="20.5" rx="2"/><path d="M10 19.4h4"/></symbol>
+<symbol id="lu-s-laptop" viewBox="0 0 24 24"><path d="M3.3 4h17.4v12.5H3.3zM1 19.4h22"/></symbol>
+<symbol id="lu-s-wide" viewBox="0 0 24 24"><path d="M1 4.7q11 1.5 22 0v12q-11-1.6-22 0zM12 16v4m-5 0h10"/></symbol>
+<symbol id="lu-s-wire" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="1"/><path d="M2 7h20M6 11l6 6m-6 0 6-6m3.7 1h3m-3 3h2"/></symbol>
+<symbol id="lu-s-split" viewBox="0 0 24 24"><path d="M9 4H2v16h7M12 1v22"/><path fill="currentColor" stroke="none" d="M15 4h7v16h-7z"/></symbol>
+<symbol id="lu-s-pic" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="1.8"/><circle cx="7.8" cy="8.7" r="1.8"/><path d="m2 18 5-4 3 2 6-7 6 6"/></symbol>
+<symbol id="lu-s-led" viewBox="0 0 24 24"><path d="M4.5 9v6m4-10v14m4-11v8m4-13v18m4-13v8"/></symbol>
+<symbol id="lu-s-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 1 5 5m0-5-5 5"/></symbol>
+
+<symbol id="lu-s-ink" viewBox="0 0 24 24"><path d="M20 3C14-2-2 14 3 20S26 9 20 3ZM4 3c6-5 22 11 17 17S-2 9 4 3Z"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+<symbol id="lu-s-star" viewBox="0 0 24 24"><path d="M12 1q0 11 11 11-11 0-11 11Q12 12 1 12 12 12 12 1Z"/></symbol>
+<symbol id="lu-s-tap" viewBox="0 0 24 24"><path d="M8.5 12V5a1.6 1.6 0 0 1 3.2 0v6-2a1.55 1.55 0 0 1 3.1 0v2.5-1.4a1.5 1.5 0 0 1 3 0v2.5-1.3a1.48 1.48 0 0 1 2.96 0v4.3q0 5.8-4.6 6.1H12c-2.5 0-3.1-1.2-4.7-3l-4.1-5a1.7 1.7 0 0 1 2.3-2.4l3 2.4z" fill="#12110f"/><path d="M5.2 7.5a5 5 0 1 1 9.7-1.7"/></symbol>
+<symbol id="lu-s-x" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="lu-s-r" viewBox="0 0 24 24"><path d="m8 3 9 9-9 9"/></symbol>
+<symbol id="lu-s-l" viewBox="0 0 24 24"><path d="m16 3-9 9 9 9"/></symbol>
+<symbol id="lu-s-ok" viewBox="0 0 24 24"><path d="m3 13 6 6L21 5"/></symbol>
+<symbol id="lu-s-again" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7.8M3 4v7h7"/></symbol>
+<symbol id="lu-s-handle" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></symbol>
+
+<symbol id="lu-s-dots" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></symbol>
+
+<symbol id="lu-s-mmt" viewBox="49.5 49.5 120.68 141.94">
+  <path d="M109.84,109.84l-46.06,46.07-14.17,14.17v21.26l120.47-120.47v-21.26l-60.24,60.24ZM63.78,85.04l31.89,31.89,10.63-10.63-56.69-56.7v113.39l14.17-14.17v-63.78Z"/>
+  <polygon points="170.08 77.95 170.08 191.34 162.16 183.42 162.16 183.42 155.91 177.16 113.39 134.64 124.02 124.01 155.91 155.91 155.91 92.12 170.08 77.95"/>
+</symbol><symbol id="lu-s-word" viewBox="113.2 113.2 1417.7 57.1">
+  <polygon points="170.08 113.39 170.08 170.08 164.41 164.41 164.41 126.62 141.73 149.29 119.05 126.62 119.05 164.41 113.39 170.08 113.39 113.39 141.73 141.73 170.08 113.39"/>
+  <polygon points="1073.64 113.39 1073.64 170.08 1030.17 126.62 1030.17 164.41 1024.5 170.08 1024.5 113.39 1067.97 156.85 1067.97 119.06 1073.64 113.39"/>
+  <g>
+    <polygon points="391.18 164.41 396.85 170.08 340.16 170.08 345.83 164.41 391.18 164.41"/>
+    <rect x="357.17" y="138.9" width="22.68" height="5.67"/>
+    <polygon points="396.85 113.39 391.18 119.06 345.83 119.06 340.16 113.39 396.85 113.39"/>
+  </g>
+  <polygon points="623.62 113.39 623.62 170.08 617.96 164.41 617.96 126.62 595.28 149.29 572.6 126.62 572.6 164.41 566.93 170.08 566.93 113.39 595.28 141.73 623.62 113.39"/>
+  <g>
+    <polygon points="844.72 164.41 850.39 170.08 793.7 170.08 799.37 164.41 844.72 164.41"/>
+    <rect x="810.71" y="138.9" width="22.68" height="5.67"/>
+    <polygon points="850.39 113.39 844.72 119.06 799.37 119.06 793.7 113.39 850.39 113.39"/>
+  </g>
+  <polygon points="1247.24 113.39 1303.94 113.39 1298.27 119.06 1278.42 119.06 1278.42 170.08 1272.76 164.41 1272.76 119.06 1252.91 119.06 1247.24 113.39"/>
+  <path d="M1502.37,113.39h0c-15.65,0-28.35,12.69-28.35,28.35s12.69,28.35,28.35,28.35h0c15.66,0,28.34-12.69,28.34-28.35s-12.68-28.34-28.34-28.35ZM1502.37,164.41h0c-12.52,0-22.67-10.15-22.67-22.68s10.15-22.67,22.67-22.67h0c12.53,0,22.68,10.15,22.68,22.67s-10.15,22.68-22.68,22.68Z"/>
+</symbol><symbol id="lu-s-aurenlogo" viewBox="0 0 290 44"><g fill="none" stroke="currentColor" stroke-width="3.9"><path d="M2 41V23L23 3l21 20v18M69 3v19a19 19 0 0 0 38 0V3M130 4h27a10 10 0 1 1 0 20h-10l20 17M132 31v10M190 4h35m-35 18h22m-22 18h35M248 41V4l38 36V3"/><circle cx="23" cy="27" r="1.5"/></g></symbol>

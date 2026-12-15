@@ -1,0 +1,102 @@
+{
+  "id": "knives",
+  "order": 2,
+  "title": "Knives",
+  "domains": [
+    "web",
+    "3d",
+    "design"
+  ],
+  "format": "Configuratore di prodotto 3D",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/knives/cover.webp",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/knives/cover-small.webp",
+    "smallWidth": 352
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/knives/showroom.webp",
+      "width": 1152,
+      "height": 648,
+      "small": "/projects/assets/knives/showroom-small.webp",
+      "smallWidth": 680,
+      "alt": "Knives · Schermata iniziale dello showroom"
+    },
+    {
+      "src": "/projects/assets/knives/hyper.webp",
+      "width": 1600,
+      "height": 800,
+      "small": "/projects/assets/knives/hyper-small.webp",
+      "smallWidth": 680,
+      "alt": "Knives · Hyper su fondo grafite"
+    },
+    {
+      "src": "/projects/assets/knives/catalogo.webp",
+      "width": 1152,
+      "height": 648,
+      "small": "/projects/assets/knives/catalogo-small.webp",
+      "smallWidth": 680,
+      "alt": "Knives · Interfaccia della collezione Vertex"
+    },
+    {
+      "src": "/projects/assets/knives/vertex.webp",
+      "width": 1600,
+      "height": 800,
+      "small": "/projects/assets/knives/vertex-small.webp",
+      "smallWidth": 680,
+      "alt": "Knives · Vertex in luce iridescente"
+    },
+    {
+      "src": "/projects/assets/knives/edge.webp",
+      "width": 1600,
+      "height": 800,
+      "small": "/projects/assets/knives/edge-small.webp",
+      "smallWidth": 680,
+      "alt": "Knives · Edge in studio"
+    },
+    {
+      "src": "/projects/assets/knives/tris.webp",
+      "width": 1600,
+      "height": 800,
+      "small": "/projects/assets/knives/tris-small.webp",
+      "smallWidth": 680,
+      "alt": "Knives · Tris in luce radente"
+    },
+    {
+      "src": "/projects/assets/knives/quad.webp",
+      "width": 1600,
+      "height": 800,
+      "small": "/projects/assets/knives/quad-small.webp",
+      "smallWidth": 680,
+      "alt": "Knives · Quad in toni caldi"
+    },
+    {
+      "src": "/projects/assets/knives/ritratto.webp",
+      "width": 1024,
+      "height": 1024,
+      "small": "/projects/assets/knives/ritratto-small.webp",
+      "smallWidth": 680,
+      "alt": "Knives · Composizione verticale di Vertex"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://knives.vercel.app/",
+      "embed": "https://knives.vercel.app/",
+      "posterIndex": 1,
+      "focusX": 50
+    }
+  ],
+  "vision": {
+    "index": 5,
+    "copy": "Il configuratore simula le finiture in 3D.\nChi acquista confronta le varianti online."
+  },
+  "experienceProject": true,
+  "sharingIndex": 3
+}

@@ -1,0 +1,565 @@
+/* Shared visual layer. All navigation remains ordinary document links. */
+@property --mm-warm {syntax:'<number>';inherits:false;initial-value:0;}
+html[data-memento-native] {
+  --carousel-bleed:56px;--carousel-bleed-inline:var(--carousel-bleed);
+  /* Distances are measured from the front face to the centre of the button. */
+  --chevron-nav-size:clamp(23px,2.7vw,41px);
+  --chevron-nav-gap:min(clamp(22px,2.5vw,36px),calc((100vw - var(--content-width)) / 4));
+  --chevron-nav-hit:clamp(44px,4.2vw,56px);
+  --chevron-inset:max(0px,calc(var(--chevron-nav-hit) / 2 - var(--chevron-nav-gap)));
+  --chevron-nav-cross:clamp(48px,5vw,68px);
+  --chevron-corner-size:clamp(16px,1.45vw,26px);
+  --mm-rail:min(320px,calc(100vw - 40px));
+  --mm-nav-plate:40px;
+  --mm-nav-gap:calc((var(--mm-rail) - 5 * var(--mm-nav-plate)) / 4);
+  --mm-amber:var(--accent);
+  /* At rest the site is monochrome; amber lives only where the pointer is. */
+  --mm-mark:var(--color-ink-1);
+  --mm-mark-soft:color-mix(in srgb,var(--color-ink-1) 20%,transparent);
+  --mm-facets:url("/navigation/type-facets.svg");
+  --mm-title-ink:linear-gradient(to top,#6f6b66 0%,#8c8781 14%,#b9b4ad 30%,#ddd9d3 46%,#f0ede8 62%,#f0ede8 100%);
+  --mm-title-lit:linear-gradient(to top,var(--amber-700) 0%,var(--amber-500) 14%,var(--amber-400) 30%,var(--amber-200) 46%,var(--amber-100) 62%,var(--amber-100) 100%);
+  /* Every cut frame is neutral at rest and takes its amber corner under the pointer. */
+  --frame-gradient:linear-gradient(142deg,#959595 0%,#666 9%,#3c3c3c 27%,#262626 45%,#151515 60%,#323232 80%,#6c6c6c 96%,#858585 100%);
+  --title-gradient:var(--mm-title-ink);
+  --title-gradient-warm:var(--mm-title-lit);
+  --category-gradient:var(--mm-title-ink);
+}
+@media (--phone) { html[data-memento-native] {--mm-rail:80vw;--mm-nav-plate:min(37px,12.5vw);} }
+/* Clip only at the two viewport edges. A transformed halo must never
+   inflate the mobile layout viewport, which would shift fixed navigation. */
+html:where([data-memento-native]),html[data-memento-native] body {overflow-x:clip;}
+html[data-memento-native] body { isolation:isolate; position:relative; min-height:100vh; }
+
+/* The static tile also serves reduced motion. The two live canvases separate the wall from travelling light. */
+.mm-glyph-field {
+  --gutter:calc((100vw - var(--content-width)) / 2);
+  --full:calc(var(--gutter) * .4);
+  --fade:max(calc(var(--gutter) * 1.3),calc(var(--gutter) + 20px));
+  --fade-mask:linear-gradient(to right,#000 var(--full),transparent var(--fade),transparent calc(100% - var(--fade)),#000 calc(100% - var(--full)));
+  position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+}
+.mm-glyph-field canvas {position:absolute;left:0;top:0;display:block;width:100%;}
+.mm-glyph-field .mm-word-light {position:absolute;pointer-events:none;width:auto;}
+.mm-glyph-field .mm-word-light[hidden] {display:none;}
+.mm-glyph-field:not([data-live]) canvas {visibility:hidden;}
+.mm-glyph-field::before {
+  content:"";position:absolute;top:0;right:0;bottom:0;left:0;
+  background:url("/navigation/glyph-field.svg") 0 0 repeat;
+  -webkit-mask-image:var(--fade-mask);mask-image:var(--fade-mask);
+}
+.mm-glyph-field[data-live]::before {opacity:0;animation:none;}
+@keyframes mm-wall-in {from {opacity:0;}}
+@media (prefers-reduced-motion:no-preference) { .mm-glyph-field::before {animation:mm-wall-in .9s ease-out both;} }
+@media (--reduced-motion) { .mm-glyph-field canvas {visibility:hidden;} }
+
+/* The logotype and the dock share one rail, centred. */
+.mm-site-chrome {display:contents;}
+.mm-header,.mm-dock {position:fixed;left:50%;transform:translateX(-50%);z-index:var(--z-chrome);box-sizing:border-box;}
+.mm-header {top:var(--brand-top);width:var(--mm-rail);}
+/* Language switch: a small cut plate centred under the logotype, at the top of every page.
+   It is not sticky: site.mjs lifts it away with the first scroll of the page. */
+.mm-lang {
+  --c:6px;--lang-cut:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
+  position:fixed;z-index:var(--z-chrome-top);top:var(--lang-top);height:var(--lang-height);box-sizing:border-box;left:50%;
+  transform:translate(-50%,var(--lang-shift,0px));opacity:var(--lang-fade,1);
+  display:flex;align-items:center;gap:2px;margin:0;padding:0 6px;clip-path:var(--lang-cut);
+  background:color-mix(in srgb,var(--color-ground) 40%,transparent);
+}
+.mm-lang::before {
+  content:'';position:absolute;inset:0;pointer-events:none;background:var(--frame-gradient);opacity:.45;
+  clip-path:polygon(evenodd,var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c),var(--c) 0,
+    calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),
+    calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) 1px,calc(var(--c) + .414px) 1px);
+}
+.mm-lang[data-away] {visibility:hidden;pointer-events:none;}
+.mm-lang-link {
+  --c:4px;position:relative;display:grid;place-items:center;min-width:40px;height:100%;padding:0 6px;box-sizing:border-box;
+  clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
+  font:var(--weight-medium) 12px/1 var(--font-sans);letter-spacing:.2em;text-indent:.2em;color:color-mix(in srgb,var(--color-ink) 68%,transparent);text-decoration:none;
+  transition:color var(--dur-fast) ease,background-color var(--dur-fast) ease;touch-action:manipulation;
+}
+.mm-lang-link:hover {color:var(--accent-hover);}
+/* The active language is lit like the current page of the dock: amber light, no fill. */
+.mm-lang-link[aria-current] {color:var(--amber-200);text-shadow:0 0 4px color-mix(in oklab,var(--amber-500) 90%,transparent),0 0 10px color-mix(in oklab,var(--amber-500) 55%,transparent);}
+.mm-lang-link:focus-visible {outline:1px solid var(--accent-focus);outline-offset:-1px;}
+.mm-lang-divider {display:none;}
+@media (--reduced-motion) { .mm-lang {transform:translateX(-50%);} }
+@media print {.mm-lang {display:none;}}
+.mm-brand {
+  display:flex;align-items:flex-start;box-sizing:border-box;min-height:var(--brand-height);width:100%;padding:3px 0 0;
+  color:var(--color-ink);text-decoration:none;background:transparent;touch-action:manipulation;
+}
+.mm-letter-row {display:flex;align-items:center;justify-content:space-between;width:100%;height:11px;}
+.mm-glyph {display:block;flex:none;height:11px;width:calc(11px * var(--glyph-aspect));fill:currentColor;overflow:visible;}
+/* The outer satin edges sit on the same two guides as the first and last logotype glyphs. */
+.mm-dock {
+  --plate-size:var(--mm-nav-plate);--hit-size:48px;
+  /* Room underneath for the names, which sit below the plates. */
+  bottom:calc(env(safe-area-inset-bottom,0px) + clamp(7px,1.25svh,15px) + 14px);
+  display:flex;align-items:center;justify-content:space-between;width:var(--mm-rail);
+  margin:0;padding:0;pointer-events:none;
+}
+.mm-dock .mm-link {
+  position:relative;display:grid;place-items:center;flex:none;width:var(--hit-size);height:var(--hit-size);margin-inline:calc((var(--plate-size) - var(--hit-size))/2);
+  padding:0;border:0;pointer-events:auto;background:transparent;color:var(--color-white);text-decoration:none;touch-action:manipulation;
+}
+.mm-tile {
+  --c:8px;--cut:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
+  --rim:var(--frame-gradient);
+  position:relative;isolation:isolate;display:grid;place-items:center;width:var(--plate-size);height:var(--plate-size);
+  clip-path:var(--cut);background:var(--color-surface-3);
+}
+.mm-tile::before {
+  content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--rim);
+  clip-path:polygon(evenodd,var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c),var(--c) 0,
+    calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),
+    calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) 1px,calc(var(--c) + .414px) 1px);
+}
+/* A cut metal rim surrounds each recessed face. The current page lights its own tile. */
+.mm-dock .mm-nav-tile {
+  --c:clamp(6px,17%,8px);
+  --rim:linear-gradient(138deg,#adadad 0%,#646464 12%,#363636 37%,#252525 58%,#5f5f5f 86%,#9c9c9c);
+  background:radial-gradient(ellipse at 32% -12%,#414141 0%,#292929 39%,transparent 72%),
+    linear-gradient(140deg,#222 0%,#141414 61%,#212121 100%);
+  box-shadow:inset 0 0 4px 2px #0909098a;
+}
+.mm-nav-symbol {
+  display:block;width:75%;height:75%;object-fit:contain;pointer-events:none;
+  filter:grayscale(1) contrast(.89) brightness(1.28) drop-shadow(0 1px 1px #000b);
+}
+.mm-dock .mm-link[aria-current] {
+  filter:drop-shadow(0 0 4px #ff82104d) drop-shadow(0 1px 7px #e66f031e);
+}
+.mm-link[aria-current] .mm-nav-tile {
+  --rim:linear-gradient(139deg,#ffe6d4 0%,#e66f03 18%,#682b01 43%,#3e1700 59%,#ff8210 87%,#ffb98a);
+  background:radial-gradient(ellipse at 44% 6%,#6a452d 0%,#382417 39%,transparent 72%),
+    linear-gradient(143deg,#302016 0%,#1d150f 66%,#682b01 100%);
+  box-shadow:inset 0 0 4px 1px #211209b8;
+}
+.mm-link[aria-current] .mm-nav-symbol {
+  filter:grayscale(1) contrast(1.05) brightness(1.32) drop-shadow(0 0 1px var(--amber-400)) drop-shadow(0 0 3px color-mix(in oklab,var(--amber-500) 50%,transparent));
+}
+/* The lit plate takes the hue of the ramp exactly: a colour blend keeps the metal's light and shade. */
+.mm-link[aria-current] .mm-nav-tile::after {
+  content:'';position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:color;
+  background:linear-gradient(150deg,var(--amber-300),var(--amber-500) 45%,var(--amber-700));
+}
+@media (hover:hover) {
+  .mm-link:hover:not([aria-current]) .mm-nav-symbol {filter:grayscale(1) contrast(.94) brightness(1.52) drop-shadow(0 1px 1px #000b);}
+}
+@media (--phone) {
+  .mm-dock {--hit-size:44px;}
+}
+/* The five section names stay readable between taps and pointer moves. */
+.mm-nav-label {
+  position:absolute;top:calc(50% + var(--plate-size) / 2 + 6px);left:50%;transform:translateX(-50%);
+  font:var(--weight-medium) clamp(7.5px,2.12vw,9px)/1.12 var(--font-sans);
+  letter-spacing:.11em;text-indent:.11em;text-transform:uppercase;white-space:nowrap;
+  color:var(--color-ink);text-shadow:0 1px 3px #000,0 0 7px #000;
+  opacity:.82;transition:opacity var(--dur-fast) ease,color var(--dur-fast) ease;
+}
+@media (max-width:355px) {.mm-nav-label {letter-spacing:.055em;text-indent:.055em;}}
+.mm-link[aria-current] .mm-nav-label {opacity:1;color:var(--accent-hover);}
+.mm-link:is(:hover,:focus-visible) .mm-nav-label {opacity:1;}
+.mm-brand:focus-visible,.mm-link:focus-visible {outline:1px solid var(--color-white);outline-offset:3px;border-radius:4px;}
+
+/* Overlapping ramps put most of the diffusion right at the viewport edge. */
+.mm-blur {position:fixed;left:0;right:0;z-index:var(--z-blur-top);pointer-events:none;height:var(--band);}
+.mm-blur i {
+  position:absolute;left:0;right:0;height:calc((var(--hi) - var(--lo)) * 100%);
+  --ramp:linear-gradient(var(--toward-edge),transparent,#000 44%,#000 72%,transparent);
+  -webkit-backdrop-filter:blur(var(--radius));backdrop-filter:blur(var(--radius));
+  -webkit-mask-image:var(--ramp);mask-image:var(--ramp);
+}
+.mm-blur i:nth-child(1) {--radius:1.75px;--lo:0;--hi:.86;}
+.mm-blur i:nth-child(2) {--radius:7.5px;--lo:.32;--hi:1;--ramp:linear-gradient(var(--toward-edge),transparent,#0004 27%,#000 85%);}
+.mm-blur::after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(var(--toward-edge),transparent 14%,rgb(9 9 9 / .16) 50%,rgb(9 9 9 / .56) 91%,rgb(9 9 9 / .64));
+}
+.mm-blur-top {top:-1px;--band:clamp(82px,15svh,151px);--toward-edge:to top;}
+.mm-blur-top i {top:calc((1 - var(--hi)) * 100%);}
+.mm-blur-bottom {bottom:-1px;--band:clamp(88px,16svh,160px);--toward-edge:to bottom;}
+.mm-blur-bottom i {bottom:calc((1 - var(--hi)) * 100%);}
+@media (--phone) {
+  .mm-blur-top {--band:clamp(74px,14svh,116px);}
+  .mm-blur-bottom {--band:clamp(78px,15svh,124px);}
+}
+@media (--coarse) {
+  /* One masked sample per edge on touch devices. */
+  .mm-blur i:first-child {--radius:4px;--lo:.06;--hi:1;--ramp:linear-gradient(var(--toward-edge),transparent,#0005 36%,#000 83%);}
+  .mm-blur i:nth-child(2) {display:none;}
+  .mm-blur::after {background:linear-gradient(var(--toward-edge),transparent 4%,rgb(9 9 9 / .42) 48%,rgb(9 9 9 / .74) 80%,rgb(9 9 9 / .86));}
+}
+@media (max-height:520px) { .mm-blur {--band:clamp(40px,13svh,67px);} }
+
+html[data-experiences-in-view] .mm-blur {--band:9dvh;}
+
+html[data-memento-native] dialog[open]::backdrop {background:color-mix(in srgb,var(--color-ground) 68%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);}
+/* Preserve the dark gaps between project sections on mobile renderers
+   that suspend backdrop blur while a dialog is scrolling. */
+html[data-memento-native=projects] #project-view[open]::backdrop {
+  background:rgb(9 9 9 / .93);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+}
+@media (--coarse) {
+  html[data-memento-native=projects] #project-view[open]::backdrop,
+  html[data-memento-native] dialog.mm-detail-dialog[open]::backdrop {
+    background:var(--ground);-webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+}
+html[data-memento-native=services] dialog[open]::backdrop {background:color-mix(in srgb,var(--color-ground) 82%,transparent);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  html[data-mm-modal] [data-mm-modal-behind] {filter:blur(18px);}
+  html[data-memento-native] dialog[open]::backdrop {background:color-mix(in srgb,var(--color-ground) 76%,transparent);}
+  html[data-memento-native=services] dialog[open]::backdrop {background:color-mix(in srgb,var(--color-ground) 88%,transparent);}
+}
+
+/* Text and chevrons sample the same pigment and pointer-driven facets. */
+:where(.mm-ink-mark) {--ink-x:50%;--ink-y:50%;--ink-tile:18px;}
+.mm-chevron {
+  display:inline-block;pointer-events:none;
+  background:var(--mm-title-ink);-webkit-mask:var(--chevron-shape) center/contain no-repeat;mask:var(--chevron-shape) center/contain no-repeat;
+}
+.mm-chevron[data-chevron=right] {--chevron-shape:url('/start/icons/chevron-destra.svg');aspect-ratio:1/2;}
+.mm-chevron[data-chevron=left] {--chevron-shape:url('/start/icons/chevron-sinistra.svg');aspect-ratio:1/2;}
+.mm-chevron[data-chevron=diagonal] {--chevron-shape:url('/start/icons/chevron-uscita.svg');aspect-ratio:1;}
+@media (--forced-colors) {html[data-memento-native] .mm-chevron {background:ButtonText;forced-color-adjust:none;}}
+/* Use the bundled optical master for both measurement and paint. */
+html[data-memento-native] .mm-type {
+  font-optical-sizing:none;font-kerning:normal;text-rendering:geometricPrecision;
+}
+.mm-type:is(h1,h2,h3,p),.mm-spread-line,.fit-line,.explore-line,.hero-line,.legal-line {min-width:0;}
+/* The actual glyphs carry the pigment and the light, including inside transformed slides. */
+.home-card h2,#catalogue-title {font-weight:var(--weight-light);letter-spacing:var(--tracking-display);line-height:1.04;}
+@supports ((background-clip:text) or (-webkit-background-clip:text)) {
+  html[data-memento-native] .mm-type {
+    background:var(--mm-title-ink) 0 0/100% 100% no-repeat;
+    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+    -webkit-box-decoration-break:slice;box-decoration-break:slice;pointer-events:auto;
+  }
+  .mm-type>span {-webkit-text-fill-color:inherit;}
+  html[data-memento-native] :is(.mm-type[data-lit],.mm-ink-mark) {
+    --veil:calc(1 - var(--mm-warm));
+    --ink-cover:linear-gradient(to top,
+      rgb(111 107 102 / var(--veil)) 0%,rgb(140 135 129 / var(--veil)) 14%,rgb(185 180 173 / var(--veil)) 30%,
+      rgb(221 217 211 / var(--veil)) 46%,rgb(240 237 232 / var(--veil)) 62%,rgb(240 237 232 / var(--veil)) 100%);
+    --lens:radial-gradient(ellipse 1.8em 1.1em at var(--ink-x) var(--ink-y),#fff2d578,transparent);
+    background-image:var(--ink-cover),var(--lens),var(--mm-facets),var(--mm-title-lit);
+    background-size:100% 100%,100% 100%,var(--ink-tile) var(--ink-tile),100% 100%;
+    background-repeat:no-repeat,no-repeat,repeat,no-repeat;
+    filter:drop-shadow(0 0 .026em rgb(255 130 16 / calc(var(--mm-warm) * .19)));
+    transition:--mm-warm 80ms ease-out;
+  }
+}
+
+/* Faces and their lights travel together through the fixed rail mask. */
+.mm-slide-face {position:absolute;inset:0;display:block;overflow:hidden;background:var(--ground);}
+/* The fade belongs to the stage. Its padding encloses the *entire* halo.
+   The arrows are siblings, so their light and hit areas never enter this mask. */
+.carousel {
+  --mm-visible-cards:3;
+  margin-block:calc(-1 * var(--carousel-bleed));
+}
+.carousel .carousel-stage {
+  box-sizing:content-box;padding-block:var(--carousel-bleed);
+}
+.gallery-carousel {padding-block:var(--carousel-bleed);margin-block:calc(-1 * var(--carousel-bleed));}
+.carousel .carousel-stage,.gallery-carousel {
+  --clear:var(--mm-fan-inset,0px);
+  --solid:calc(var(--clear) + var(--mm-fan-width,0px) * .32);
+  --rail-mask:linear-gradient(to right,transparent var(--clear),#000 var(--solid),
+    #000 calc(100% - var(--solid)),transparent calc(100% - var(--clear)));
+}
+.carousel[data-mm-slider=x] .carousel-stage,.gallery-carousel[data-mm-slider=x] {
+  -webkit-mask-image:var(--rail-mask);mask-image:var(--rail-mask);
+}
+/* One solid, continuous shadow in photograph space. It covers the inner
+   bevel on the recessed face, including on very bright gallery photos. */
+[data-mm-slider=x] [data-depth-side=before] {--contact-side:to left;}
+[data-mm-slider=x] [data-depth-side]>.mm-slide-face::after {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:9;
+  opacity:var(--mm-depth-alpha,0);
+  background:linear-gradient(var(--contact-side,to right),
+    #090909 0%,rgb(9 9 9 / .99) 4%,rgb(9 9 9 / .92) 12%,rgb(9 9 9 / .75) 25%,
+    rgb(9 9 9 / .5) 43%,rgb(9 9 9 / .28) 65%,rgb(9 9 9 / .14) 86%,rgb(9 9 9 / .1) 100%);
+}
+@media (--phone) {
+  [data-mm-slider=x] [data-depth-side]>.mm-slide-face::after {
+    background:linear-gradient(var(--contact-side,to right),#090909,rgb(9 9 9 / .97) 18%,
+      rgb(9 9 9 / .84) 41%,rgb(9 9 9 / .65) 64%,rgb(9 9 9 / .35) 88%,rgb(9 9 9 / .23));
+  }
+}
+@media (--forced-colors) {
+  .carousel[data-mm-slider=x] .carousel-stage,.gallery-carousel[data-mm-slider=x] {-webkit-mask:none;mask:none;}
+  [data-mm-slider=x] [data-depth-side]>.mm-slide-face::after {content:none;}
+}
+/* Two static, masked samples of the same photograph diffuse the lower band.
+   They travel with the opaque face. The player and the page behind it are never sampled. */
+.mm-slide-blur {
+  position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;
+  clip-path:inset(var(--blur-start,46%) 0 0);
+}
+.mm-slide-blur::before,.mm-slide-blur::after {
+  content:"";position:absolute;top:0;left:0;width:25%;height:25%;transform:scale(4);transform-origin:0 0;
+  background-image:var(--mm-blur-image,none);background-repeat:no-repeat;
+  background-size:var(--slide-fit,cover);background-position:var(--slide-position,center);
+  -webkit-mask-image:var(--blur-ramp);mask-image:var(--blur-ramp);
+}
+.mm-slide-blur::before {
+  --blur-ramp:linear-gradient(transparent var(--blur-start,46%),black 82%);
+  filter:blur(var(--blur-fine,.9px));
+}
+.mm-slide-blur::after {
+  --blur-ramp:linear-gradient(transparent var(--blur-deep,66%),black 100%);
+  filter:blur(var(--blur-soft,2.5px));
+}
+@media (--forced-colors) {.mm-slide-blur {display:none;}}
+.showcase-card[data-slide],.gallery-slide {pointer-events:none;}
+.showcase-card[data-slide]>.mm-slide-face,.gallery-slide>.mm-slide-face {pointer-events:auto;}
+.mm-static-edge {position:absolute;left:0;top:0;pointer-events:none;z-index:7;}
+/* A rear face never paints its idle hairline onto the front one. */
+[data-mm-slider=x] {
+  --free-rim:linear-gradient(90deg,transparent 0%,#000 9%,#000 91%,transparent 100%);
+}
+[data-mm-slider=y] {
+  --free-rim:linear-gradient(0deg,transparent 0%,#000 9%,#000 91%,transparent 100%);
+}
+[data-mm-slider] .showcase-card::before,.gallery-slide .mm-slide-face::before,.home-rim {
+  -webkit-mask-image:var(--free-rim);mask-image:var(--free-rim);
+}
+/* Give the SVG a real transparent margin on every side. The mask and
+   diffusion can then end at zero alpha even on WebKit's composited layers. */
+svg.mm-edge,span.mm-edge {
+  position:absolute;top:calc(-1 * var(--edge-bleed));left:calc(-1 * var(--edge-bleed));z-index:12;
+  display:block;box-sizing:border-box;width:calc(100% + 2 * var(--edge-bleed));height:calc(100% + 2 * var(--edge-bleed));
+  max-width:none;overflow:visible;pointer-events:none;fill:none;stroke:none;
+}
+.mm-edge-band > :is(canvas,svg) {display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;}
+.mm-edge-ambient {opacity:0;}
+.mm-edge-base {opacity:0;transition:opacity 85ms ease-out;}
+.mm-edge-band .mm-edge-base {transition:none;}
+/* No second line at a shared hinge. The incoming face is already painted
+   before its pose leaves zero, including through a reversal or a quick flick. */
+[data-slider-card] > .mm-edge {
+  --hinge-alpha:clamp(0,calc(2 * var(--slide-focus,0) - 1),1);
+  --hinge-start:calc(var(--edge-bleed) + 3px);
+  --hinge-end:calc(var(--edge-bleed) + 22%);
+  --edge-mask:linear-gradient(var(--contact-side,to right),rgb(0 0 0 / var(--hinge-alpha)) var(--hinge-start),
+    #000 var(--hinge-end));
+  opacity:var(--slide-focus,0);
+  -webkit-mask-image:var(--edge-mask);mask-image:var(--edge-mask);
+}
+/* Keep the band in the expanded viewport around the outer glow. The second layer masks just the recessed contact edge. */
+.mm-edge.mm-edge-band {
+  --band:linear-gradient(to bottom,
+    transparent var(--band-y),
+    rgb(0 0 0 / .05) calc(var(--band-y) + .11 * var(--band-size)),
+    rgb(0 0 0 / .32) calc(var(--band-y) + .24 * var(--band-size)),
+    rgb(0 0 0 / .74) calc(var(--band-y) + .36 * var(--band-size)),
+    #000 calc(var(--band-y) + .5 * var(--band-size)),
+    rgb(0 0 0 / .74) calc(var(--band-y) + .64 * var(--band-size)),
+    rgb(0 0 0 / .32) calc(var(--band-y) + .76 * var(--band-size)),
+    rgb(0 0 0 / .05) calc(var(--band-y) + .89 * var(--band-size)),
+    transparent calc(var(--band-y) + var(--band-size)));
+  --rims:var(--band),var(--edge-mask,linear-gradient(#000,#000));
+  -webkit-mask-image:var(--rims);mask-image:var(--rims);
+  -webkit-mask-composite:source-in;mask-composite:intersect;
+}
+[data-mm-slider=y] [data-depth-side=before] {--contact-side:to top;}
+[data-mm-slider=y] [data-depth-side=after] {--contact-side:to bottom;}
+@media (--fine-hover) {
+  [data-mm-slider]:not(.is-moving) [data-active=false]>.mm-edge {opacity:.74;}
+}
+[data-slider-card] > .mm-edge.mm-edge-band {opacity:calc(.30 + .70 * var(--slide-focus,0));}
+/* A translucent idle bevel cannot leave a black keyline on light artwork. */
+.mm-tab {--frame-gradient:linear-gradient(142deg,#fff6,#fff2 24%,#fff1 60%,#fff3 88%,#fff6);}
+.mm-glyph-surface {position:fixed;inset:0;z-index:var(--z-effects);pointer-events:none;overflow:hidden;}
+.mm-glyph-surface canvas {position:absolute;left:0;top:0;display:block;width:100%;}
+@media (--reduced-motion) {
+  .mm-glyph-surface {display:none;}
+  html[data-memento-native] :is(.mm-type[data-lit],.mm-ink-mark),.mm-edge-base {transition:none;}
+}
+
+/* Saturation is local to each photograph. A touch scroll never samples
+   the page through a moving backdrop-filter rectangle. */
+@media (--fine-hover) {
+  html[data-memento-native] .mm-tab:where(:not([data-slider-card])) :is(img,video):where(:not(.mm-true-colour)) {
+    filter:grayscale(1);transition:filter 140ms ease-out;
+  }
+  html[data-memento-native] .mm-tab:where(:not([data-slider-card]))[data-mm-hover] :is(img,video):where(:not(.mm-true-colour)) {filter:grayscale(0);}
+}
+@media (--touch) {
+  html[data-memento-native] .mm-tab:not([data-slider-card],.mm-ready,.contact-card) :is(img,video):where(:not(.mm-true-colour,.paper-sheet img)) {
+    filter:grayscale(calc(1 - var(--mm-focus-saturation,1)));
+    transition:none;
+  }
+}
+[data-mm-slider] [data-slider-card] :is(.slide-visual,.bundle-visual,.card-art,.caption-diffusion,.gallery-photo,.gallery-fill-img,.home-photo) {
+  filter:grayscale(calc(1 - var(--slide-focus,1) * var(--mm-focus-saturation,1)));
+}
+@media (--fine-hover) {
+  .carousel[data-mm-slider=x] {--mm-focus-saturation:0;}
+  .carousel[data-mm-slider=x]:is(:has([data-mm-hover]),:focus-within,.is-moving) {--mm-focus-saturation:1;}
+  .carousel[data-mm-slider=x]:not(.is-moving) :is(.slide-visual,.bundle-visual,.caption-diffusion,.card-art) {transition:filter var(--dur-fast) ease-out;}
+}
+/* The copy of a hovered surface takes a little of its warmth, as light, never as ink. */
+.mm-tab :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {transition:text-shadow var(--dur-slow) ease-out;}
+.mm-tab[data-mm-hover] :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {text-shadow:0 0 12px rgba(255,130,16,.3);}
+
+/* Opening a page: surfaces wait for the front of glyphs, only on the first page of a visit.
+   The gate opens by itself if the script never runs. */
+/* .01, not 0: the surfaces look hidden but count as painted, so LCP is not delayed. */
+@keyframes mm-intro-gate {from {opacity:.01;}}
+@media (prefers-reduced-motion:no-preference) and (scripting:enabled) {
+  html[data-mm-intro=""] .mm-tab:not(.mm-dock *,.mm-header *,dialog *) {animation:mm-intro-gate 1.2s step-end both;}
+}
+
+/* The document keeps native scrolling; the overlay exposes its position and accepts optional desktop input. */
+@media (forced-colors:none) {
+  html[data-mm-scroll-cue] {scrollbar-width:none;}
+  html[data-mm-scroll-cue]::-webkit-scrollbar {display:none;width:0;height:0;}
+}
+.mm-scrollbar {position:fixed;top:0;right:0;bottom:0;z-index:var(--z-scrollbar);width:12px;touch-action:none;}
+.mm-scrollbar[hidden] {display:none!important;}
+.mm-scrollbar-thumb {
+  position:absolute;top:0;right:0;width:2px;height:100%;pointer-events:none;transform:scaleY(0);transform-origin:top;
+  background:linear-gradient(to bottom,transparent,#bca58c32 42%,#e66f0388 82%,#ffb98a);
+}
+.mm-scrollbar:is(:hover,:focus-visible,.is-dragging) .mm-scrollbar-thumb {background:linear-gradient(to bottom,transparent,#ff821038 42%,#ffa05f93 82%,#ffd0b0);}
+/* Also paints a restored document position while the input module is loading. */
+@supports (animation-timeline:scroll(root block)) {
+  @keyframes mm-document-progress {from {transform:scaleY(0)} to {transform:scaleY(1)}}
+  body>.mm-scrollbar .mm-scrollbar-thumb {
+    animation:mm-document-progress 1s linear both;
+    animation-timeline:scroll(root block);
+  }
+}
+@media (scripting:none) {
+  html[data-mm-scroll-cue] {scrollbar-width:auto;}
+  html[data-mm-scroll-cue]::-webkit-scrollbar {display:revert;width:revert;height:revert;}
+  .mm-scrollbar {display:none;}
+}
+.mm-scrollbar:focus-visible {outline:1px solid #ffb98a;outline-offset:-2px;}
+@media (--coarse) { .mm-scrollbar {width:2px;pointer-events:none;} }
+@media (--forced-colors) {
+  .mm-glyph-field,.mm-blur,.mm-glyph-surface,.mm-edge,.mm-static-edge,.mm-scrollbar,.mm-tile::before {display:none;}
+  .mm-tile {background:Canvas;-webkit-backdrop-filter:none;backdrop-filter:none;}
+  .mm-dock .mm-link {color:LinkText;}
+  .mm-dock .mm-link[aria-current] {color:Highlight;}
+  .mm-link[aria-current] {outline:2px solid Highlight;}
+  html[data-memento-native] .mm-type,html[data-memento-native] .mm-type[data-lit],html[data-memento-native] .mm-type>span {background:none;color:CanvasText;-webkit-text-fill-color:CanvasText;-webkit-text-stroke:0;filter:none;}
+}
+@media print {.mm-glyph-field,.mm-blur,.mm-dock,.mm-header,.mm-glyph-surface,.mm-edge,.mm-static-edge,.mm-scrollbar {display:none;}}
+
+@media (any-hover:hover) and (any-pointer:fine) {
+  html[data-memento-native],html[data-memento-native] :is(a,button,summary,label,[role=button],[role=scrollbar],[tabindex],.carousel,.carousel-card,.showcase-card,.domain-link,.comparison input,.experience-media,canvas) {cursor:url('/navigation/cursor.svg') 3 3,auto;}
+  html[data-memento-native] :is(a[href],button:enabled,summary,label[for],label:has(input:enabled),[role=button],.gallery-slide,.home-card,.showcase-card,input[type=checkbox]):not([aria-disabled=true]) {cursor:url('/navigation/cursor-link.svg') 3 3,pointer;}
+  html[data-memento-native] :is(input:not([type=range]):not([type=checkbox]),textarea,[contenteditable=true]) {cursor:text;}
+}
+/* Each plate keeps an opaque free edge; its recessed hinge supplies the black relief. */
+[data-slider-card]>.mm-slide-face {isolation:isolate;}
+html[data-memento-native] [data-slider-card] .mm-slide-blur::before {filter:grayscale(.88) brightness(.69) blur(var(--blur-fine,.9px));}
+html[data-memento-native] [data-slider-card] .mm-slide-blur::after {filter:grayscale(.96) brightness(.62) blur(var(--blur-soft,2px));}
+@media (--reduced-motion) {.home-projection {display:none;}}
+
+/* Input modality is tracked before sliders or dialogs move DOM focus.
+   A single keyboard cue follows the focused control, including in the top layer. */
+html[data-memento-native] :focus {outline:none!important;}
+html[data-memento-native] :focus:not(.cut-frame) {outline-offset:0;}
+.mm-key-cue {
+  position:fixed;inset:0 auto auto 0;z-index:var(--z-top);
+  width:9px;height:9px;pointer-events:none;
+  background:var(--accent-hover);clip-path:polygon(0 0,100% 50%,0 100%);
+}
+.mm-key-cue[hidden] {display:none!important;}
+@media (--forced-colors) {.mm-key-cue {forced-color-adjust:none;background:Highlight;}}
+@media print {.mm-key-cue {display:none;}}
+
+/* Keep the small masked silhouettes on one paint layer during touch scrolling. */
+@media (forced-colors:none) and (hover:none), (forced-colors:none) and (pointer:coarse) {
+  html[data-memento-native] .mm-type[data-lit] {transition:none;filter:none;}
+  html[data-memento-native] .mm-ink-mark:not(svg) {
+    background-color:var(--color-ink-soft)!important;background-image:linear-gradient(155deg,#fff8ed 10%,#d1cbc3 62%,#8d8882 100%)!important;
+    background-size:100% 100%!important;background-repeat:no-repeat!important;
+    filter:none!important;backface-visibility:hidden;
+  }
+}
+@media (forced-colors:none) and (hover:none), (forced-colors:none) and (pointer:coarse) {
+  html[data-memento-native] :is(.mm-tab[data-mm-hover],.mm-ready:has([data-lit]),button:active,summary:active) .mm-ink-mark:not(svg) {
+    --veil:calc(1 - var(--mm-focus-saturation,1));
+    background-image:var(--ink-cover),var(--mm-facets),var(--mm-title-lit)!important;
+    background-size:100% 100%,18px 18px,100% 100%!important;background-repeat:no-repeat,repeat,no-repeat!important;
+  }
+  html[data-memento-native=start] .faq-panel .faq-chevron.mm-ink-mark:not(svg) {
+    background-color:var(--ink)!important;background-image:var(--mm-title-ink)!important;
+  }
+  /* Match the vectors used by the desktop masks without repainting a mask while the page scrolls. */
+  html[data-memento-native] :is(.mm-chevron[data-chevron],.open-chevron.mm-ink-mark,.faq-chevron.mm-ink-mark) {-webkit-mask:none;mask:none;clip-path:var(--touch-chevron);}
+  :is([data-chevron=diagonal],.open-chevron.mm-ink-mark) {--touch-chevron:polygon(0 0,100% 0,100% 100%,92.97% 75.78%,89.84% 10.16%,24.22% 7.03%);}
+  :is([data-chevron=right],.faq-chevron.mm-ink-mark) {--touch-chevron:polygon(0 0,100% 50%,0 100%,17.1875% 84.375%,79.6875% 50%,17.1875% 15.625%);}
+  [data-chevron=left] {--touch-chevron:polygon(100% 100%,0 50%,100% 0,82.8125% 15.625%,20.3125% 50%,82.8125% 84.375%);}
+  html[data-memento-native] .explore-link>.explore-chevron {inset:auto auto 0 50%;width:var(--arrow-size);height:calc(var(--arrow-size) * .5);transform:translateX(-50%);-webkit-mask:none;mask:none;clip-path:polygon(0 0,50% 100%,100% 0,84.375% 17.1875%,50% 79.6875%,15.625% 17.1875%);background:inherit;-webkit-background-clip:border-box;background-clip:border-box;}
+}
+
+/* Section title (DEF5): one style for every page section. Thin spaced capitals,
+   the same gradient as the page titles; js/section-title.mjs sets size and lines. */
+.mm-section-heading {width:var(--section-width,100%);margin-inline:auto;container-type:inline-size;}
+.mm-section-title {
+  display:block;width:100%;margin:0 0 calc(var(--section-title-gap,clamp(12px,1.2vw,24px)) - .336em);padding-block:.04em .12em;
+  font-size:min(var(--section-title-size,14.5cqw),calc(100cqw / var(--title-units,8)),190px);font-weight:var(--weight-thin);
+  letter-spacing:.12em;line-height:1.16;text-transform:uppercase;text-align:center;
+  background:var(--title-gradient);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+}
+.mm-section-title[data-spread-lines] {text-align:start;letter-spacing:normal;}
+.mm-spread-line {display:flex;justify-content:space-between;width:100%;}
+.mm-spread-line > span {flex:0 0 auto;}
+@media (--phone) {.mm-section-title {--spread-min:34px;}}
+@media (--forced-colors) {.mm-section-title {background:none;color:CanvasText;-webkit-text-fill-color:CanvasText;}}
+
+/* One navigation component, also used by the Portfolio filter row. */
+html[data-memento-native] :is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.home-arrow,.demo-direction) {
+  z-index:8;display:grid;place-items:center;box-sizing:border-box;touch-action:manipulation;
+  width:var(--chevron-nav-hit);height:var(--chevron-nav-cross);
+  border:0;background:transparent;padding:0;color:var(--color-ink-1);cursor:pointer;
+}
+html[data-memento-native] :is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.home-arrow,.demo-direction)[hidden] {display:none;}
+:is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.demo-direction)>.mm-chevron {
+  display:block;width:auto;height:var(--chevron-nav-size);pointer-events:none;
+}
+:is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next) {
+  position:absolute;top:50%;transform:translate(-50%,-50%);
+  --anchor:calc(var(--slide-width,var(--content-width)) / 2 + var(--chevron-nav-gap) - var(--chevron-inset));
+  left:calc(50% - var(--anchor));
+}
+:is(.rail-arrow,.gallery-arrow)[data-step="1"],.rail-next {left:calc(50% + var(--anchor));}
+/* Keep the whole tap area on screen even when the gutter is narrower than
+   44px. The visible mark stays at the same distance from the image. */
+html[data-memento-native] :is(.rail-arrow,.gallery-arrow)[data-step="-1"],html[data-memento-native] .rail-prev {padding-right:calc(2 * var(--chevron-inset));}
+html[data-memento-native] :is(.rail-arrow,.gallery-arrow)[data-step="1"],html[data-memento-native] .rail-next {padding-left:calc(2 * var(--chevron-inset));}
+.filters-slot {--slide-width:100%;}
+:is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.home-arrow,.demo-direction):focus-visible {
+  outline:1px solid var(--accent-focus);outline-offset:-4px;
+}
+/* Outer glow of the chevrons. Corner chevrons get an amber halo sibling (see chevronMark);
+   the arrow buttons glow as a whole, since they hold nothing but the chevron. */
+html[data-memento-native] .mm-chevron-glow {
+  pointer-events:none;aspect-ratio:1;background:none!important;-webkit-mask:none!important;mask:none!important;clip-path:none!important;
+  filter:blur(var(--chevron-glow-blur,5px));color:inherit;
+}
+.mm-chevron-glow>i {
+  display:block;width:100%;height:100%;background:var(--amber-500);opacity:.16;
+  -webkit-mask:url('/start/icons/chevron-uscita.svg') center/contain no-repeat;mask:url('/start/icons/chevron-uscita.svg') center/contain no-repeat;
+  transition:opacity var(--dur-base) var(--ease-out);
+}
+:is(a,button,summary,.mm-tab):is(:hover,:focus-visible,[data-mm-hover]) .mm-chevron-glow>i,
+[aria-current] .mm-chevron-glow>i {opacity:.9;}
+:is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.home-arrow,.demo-direction) {
+  filter:drop-shadow(0 1px 2px rgb(9 9 9 / .84)) drop-shadow(0 0 3px color-mix(in oklab,var(--amber-500) 18%,transparent));
+  transition:filter var(--dur-base) var(--ease-out);
+}
+:is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.home-arrow,.demo-direction):is(:hover,:focus-visible) {
+  filter:drop-shadow(0 1px 2px rgb(9 9 9 / .84)) drop-shadow(0 0 4px color-mix(in oklab,var(--amber-500) 75%,transparent)) drop-shadow(0 0 12px color-mix(in oklab,var(--amber-500) 35%,transparent));
+}
+@media (forced-colors:active) { .mm-chevron-glow {display:none;} :is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.home-arrow,.demo-direction) {filter:none;} }

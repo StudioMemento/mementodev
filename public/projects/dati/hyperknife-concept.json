@@ -1,0 +1,106 @@
+{
+  "id": "hyperknife-concept",
+  "order": 27,
+  "title": "HyperKnife Concept",
+  "domains": [
+    "design",
+    "visual"
+  ],
+  "format": "Disegno di prodotto",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/hyperknife-concept/cover.webp",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/hyperknife-concept/cover-small.webp",
+    "smallWidth": 352
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/hyperknife-concept/03.webp",
+      "width": 1700,
+      "height": 870,
+      "small": "/projects/assets/hyperknife-concept/03-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Concept · Tavola 3"
+    },
+    {
+      "src": "/projects/assets/hyperknife-concept/01.webp",
+      "width": 1700,
+      "height": 870,
+      "small": "/projects/assets/hyperknife-concept/01-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Concept · Tavola 1"
+    },
+    {
+      "src": "/projects/assets/hyperknife-concept/02.webp",
+      "width": 1700,
+      "height": 870,
+      "small": "/projects/assets/hyperknife-concept/02-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Concept · Tavola 2"
+    },
+    {
+      "src": "/projects/assets/hyperknife-concept/04.webp",
+      "width": 1700,
+      "height": 870,
+      "small": "/projects/assets/hyperknife-concept/04-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Concept · Tavola 4"
+    },
+    {
+      "src": "/projects/assets/hyperknife-concept/05.webp",
+      "width": 1700,
+      "height": 870,
+      "small": "/projects/assets/hyperknife-concept/05-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Concept · Tavola 5"
+    },
+    {
+      "src": "/projects/assets/hyperknife-concept/06.webp",
+      "width": 1700,
+      "height": 870,
+      "small": "/projects/assets/hyperknife-concept/06-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Concept · Tavola 6"
+    },
+    {
+      "src": "/projects/assets/hyperknife-concept/07.webp",
+      "width": 1700,
+      "height": 870,
+      "small": "/projects/assets/hyperknife-concept/07-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Concept · Tavola 7"
+    },
+    {
+      "src": "/projects/assets/hyperknife-concept/08.webp",
+      "width": 1700,
+      "height": 870,
+      "small": "/projects/assets/hyperknife-concept/08-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Concept · Tavola 8"
+    },
+    {
+      "src": "/projects/assets/hyperknife-concept/09.webp",
+      "width": 1700,
+      "height": 870,
+      "small": "/projects/assets/hyperknife-concept/09-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Concept · Tavola 9"
+    },
+    {
+      "src": "/projects/assets/hyperknife-concept/10.webp",
+      "width": 1700,
+      "height": 870,
+      "small": "/projects/assets/hyperknife-concept/10-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Concept · Tavola 10"
+    }
+  ],
+  "players": [],
+  "vision": {
+    "copy": "Tre viste ortogonali descrivono la forma.\nIl cliente valuta il concept prima del 3D.",
+    "index": 5
+  },
+  "sharingIndex": 5
+}

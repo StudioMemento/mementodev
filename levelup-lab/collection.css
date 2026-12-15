@@ -1,0 +1,1824 @@
+:where(.lu-kit) .defs,
+:where(.lu-kit) .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  margin: 0;
+}
+:where(.lu-kit) .i {
+  display: block;
+  width: 1.55em;
+  height: 1.55em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+:where(.lu-kit) img,
+:where(.lu-kit) canvas,
+:where(.lu-kit) video {
+  display: block;
+  max-width: 100%;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+:where(.lu-kit) a,
+:where(.lu-kit) button,
+:where(.lu-kit) input {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  outline-offset: 4px;
+}
+:where(.lu-kit) a,
+:where(.lu-kit) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  transition:
+    color .25s,
+    background .25s,
+    box-shadow .3s,
+    border-color .25s;
+}
+:where(.lu-kit) button:active > .i {
+  scale: .91;
+}
+:where(.lu-kit) :focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: 4px;
+}
+:where(.lu-kit) .round {
+  border-radius: 50%;
+  border: 1px solid #fff3;
+  background:
+    linear-gradient(
+      142deg,
+      #fff1,
+      transparent 67%),
+    #100e0c60;
+  color: #f9f7f3;
+}
+:where(.lu-kit) .round .i {
+  width: 22px;
+  height: 22px;
+}
+:where(.lu-kit) svg {
+  display: block;
+  overflow: visible;
+}
+:where(.lu-kit) svg.defs {
+  overflow: hidden;
+}
+:where(.lu-kit) .mark {
+  width: 24px;
+  aspect-ratio: 121/142;
+  display: block;
+}
+:where(.lu-kit) .word {
+  width: 100%;
+  aspect-ratio: 1418/57;
+}
+:where(.lu-kit) .defs,
+:where(.lu-kit) .field,
+:where(.lu-kit) .grain,
+:where(.lu-kit) .fill,
+:where(.lu-kit) .i,
+:where(.lu-kit) .mark,
+:where(.lu-kit) .word,
+:where(.lu-kit) .motif {
+  pointer-events: none;
+}
+:where(.lu-kit) .i {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.42;
+}
+:where(.lu-kit) .fill {
+  position: absolute;
+  inset: 0;
+}
+:where(.lu-kit) .btn {
+  outline-offset: 1px;
+}
+:where(.lu-kit) .btn {
+  width: 44px;
+  height: 44px;
+  position: relative;
+  flex: none;
+  color: #b4b1ac;
+}
+:where(.lu-kit) .btn[aria-pressed=true],
+:where(.lu-kit) .btn.current {
+  color: var(--a);
+}
+:where(.lu-kit) .btn[aria-pressed=true] > .i,
+:where(.lu-kit) .btn[aria-pressed=true] > .mark {
+  filter: drop-shadow(0 1px 9px #ff602588);
+}
+:where(.lu-kit) .btn > .mark {
+  width: 18px;
+}
+:where(.lu-kit) button * {
+  pointer-events: none;
+}
+:where(.lu-kit) .round {
+  color: #f9f8f6;
+}
+:where(.lu-kit) .btn .i,
+:where(.lu-kit) .btn .mark {
+  transition: filter .25s, transform .28s;
+}
+@media (hover: hover) {
+  :where(.lu-kit) .btn:hover,
+  :where(.lu-kit) .btn[aria-pressed=true]:hover {
+    color: #ffac83;
+  }
+  :where(.lu-kit) .btn:hover > .i,
+  :where(.lu-kit) .btn:hover > .mark {
+    transform: translateY(-2px);
+  }
+}
+:where(.lu-kit) .workbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: var(--dock);
+  pointer-events: auto;
+  gap: clamp(16px, 2.4vw, 47px);
+  height: 48px;
+  z-index: 10;
+}
+:where(.lu-kit) .workbar .btn > .i {
+  width: 23px;
+}
+:where(.lu-kit) .workbar .round {
+  height: 45px;
+  width: 45px;
+}
+:where(.lu-kit) .workbar .round > .i {
+  width: 21px;
+}
+:where(.lu-kit) .workbar .run.ready {
+  background: #ff986820;
+  color: #ffaf81;
+  border-color: #ff92667a;
+  box-shadow: 0 0 23px #ff6b2326;
+}
+:where(.lu-kit) .workbar .controlset,
+:where(.lu-kit) .steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+:where(.lu-kit) .spark {
+  position: absolute;
+  z-index: 50;
+  display: block;
+  pointer-events: none;
+  aspect-ratio: 1;
+  opacity: 0;
+}
+:where(.lu-kit) .cue {
+  width: 48px;
+  height: 48px;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: 13%;
+  bottom: 20%;
+  transform: rotate(5deg);
+  border-radius: 50%;
+  color: #fff;
+  isolation: isolate;
+  pointer-events: none;
+}
+:where(.lu-kit) .cue .i {
+  width: 29px;
+  height: 29px;
+  animation: tap 2.4s var(--ease) infinite;
+  filter: drop-shadow(0 1px 5px #000);
+}
+:where(.lu-kit) .cue:before,
+:where(.lu-kit) .cue:after {
+  position: absolute;
+  content: "";
+  height: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  box-shadow: inset 0 0 18px #ffa47550, 0 0 12px #fb743522;
+  z-index: -1;
+  left: 45%;
+  top: 38%;
+  translate: -50% -50%;
+  animation: ripple 2.4s .35s ease-out infinite both;
+}
+:where(.lu-kit) .cue:after {
+  animation-delay: .6s;
+}
+@keyframes tap {
+  0%, 100%, 56% {
+    transform: translate(1px, 4px) rotate(-12deg);
+  }
+  26% {
+    transform: translate(-1px, -1px) scale(.8) rotate(-14deg);
+  }
+}
+@keyframes ripple {
+  0% {
+    scale: .44;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  68%, 100% {
+    scale: 2.1;
+    opacity: 0;
+  }
+}
+:where(.lu-kit) .halo {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 42% 51% at 50% 45%,
+      color-mix(in srgb, var(--ink) 18%, transparent),
+      transparent 90%),
+    radial-gradient(
+      ellipse 48% 45% at 50% 45%,
+      #dfd0c312,
+      transparent);
+  pointer-events: none;
+}
+:where(.lu-kit) .motif.static {
+  display: block;
+  aspect-ratio: 1;
+  background: currentColor;
+  mask: var(--pattern) center center/contain no-repeat;
+  -webkit-mask: var(--pattern) center center/contain no-repeat;
+}
+:where(.lu-kit) .identity {
+  --d:1.68;
+  --crop:.595;
+}
+:where(.lu-kit) .desk {
+  position: absolute;
+  inset: var(--padBlock) 2vw calc(var(--dock) + 60px);
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  touch-action: pan-y;
+  container-type: size;
+}
+:where(.lu-kit) .spread {
+  position: absolute;
+  container-type: size;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(94cqw, 168cqh);
+  aspect-ratio: 1.68;
+  perspective: 1600px;
+  pointer-events: none;
+}
+:where(.lu-kit) .identity .halo {
+  transition: opacity 1s;
+}
+:where(.lu-kit) .identity.p0 .halo {
+  background:
+    radial-gradient(
+      ellipse 29% 42% at 53% 42%,
+      color-mix(in srgb, var(--ink) 23%, transparent),
+      transparent),
+    radial-gradient(
+      ellipse 38% 36% at 45% 45%,
+      #ded4cc1c,
+      transparent);
+}
+:where(.lu-kit) .thing {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--w);
+  transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) scale(var(--zoom));
+  display: block;
+  transition-property:
+    transform,
+    opacity,
+    filter;
+  transition-duration:
+    .91s,
+    .5s,
+    .42s;
+  transition-delay: var(--delay);
+  transition-timing-function: var(--spring);
+  z-index: var(--z);
+  pointer-events: auto;
+  touch-action: pan-y;
+  perspective: 950px;
+  isolation: isolate;
+}
+:where(.lu-kit) .thing:disabled {
+  pointer-events: none;
+}
+:where(.lu-kit) .thing.hidden {
+  transform: translate(-50%, -50%) rotate(-24deg) scale(.3);
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0ms;
+}
+:where(.lu-kit) .thing.faded {
+  pointer-events: none;
+  filter: blur(7px);
+  opacity: .11;
+}
+:where(.lu-kit) .thing .tilter {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform: rotateX(var(--tiltX,0deg)) rotateY(var(--tiltY,0deg));
+  transition:
+    transform .65s var(--spring),
+    scale .52s var(--spring),
+    filter .36s;
+  transform-style: preserve-3d;
+}
+:where(.lu-kit) .thing0 {
+  cursor: zoom-in;
+}
+:where(.lu-kit) .p0 .thing0 {
+  cursor: pointer;
+}
+:where(.lu-kit) .thing:not(.hidden):not(.focused):not(.faded) {
+  cursor: zoom-in;
+}
+:where(.lu-kit) .p0 .thing0:not(.hidden):not(.focused):not(.faded) {
+  cursor: pointer;
+}
+:where(.lu-kit) .inspected .thing.focused {
+  cursor: zoom-out;
+}
+:where(.lu-kit) .desk .side {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 40;
+  pointer-events: auto;
+  background: #0d0c0a99;
+  backdrop-filter: blur(12px);
+}
+:where(.lu-kit) .side.prev {
+  left: 6cqw;
+}
+:where(.lu-kit) .side.after {
+  right: 6cqw;
+}
+@media (hover: hover) {
+  :where(.lu-kit) .identity:not(.playing) .thing[style*="--tiltX"]:not(:disabled):hover {
+    z-index: 21;
+  }
+  :where(.lu-kit) .identity:not(.playing) .thing[style*="--tiltX"]:not(:disabled):hover .tilter {
+    scale: 1.055;
+    filter: brightness(1.13);
+  }
+  :where(.lu-kit) .thing.focused:hover .tilter,
+  :where(.lu-kit) .p0 .thing0:hover .tilter {
+    scale: 1.02;
+  }
+  :where(.lu-kit) .p0:has(.thing0:hover) .thing1 {
+    transform: translate(calc(-57% + var(--x)), calc(-54% + var(--y))) rotate(-23deg) scale(var(--zoom));
+  }
+  :where(.lu-kit) .p0:has(.thing0:hover) .thing2 {
+    transform: translate(calc(-40% + var(--x)), calc(-53% + var(--y))) rotate(18deg) scale(var(--zoom));
+  }
+  :where(.lu-kit) .thing:not(:disabled):hover .cue {
+    opacity: .55;
+  }
+}
+:where(.lu-kit) .steps {
+  gap: clamp(8px, 2vw, 31px);
+}
+:where(.lu-kit) .steps .btn:not(:last-child):after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 98%;
+  width: clamp(8px, 1.9vw, 31px);
+  height: 1px;
+  background: #ffffff30;
+}
+:where(.lu-kit) .identity .workbar > .palette,
+:where(.lu-kit) .identity .workbar > .run {
+  position: absolute;
+}
+:where(.lu-kit) .identity .workbar > .palette {
+  right: calc(100% + clamp(33px, 4vw, 86px));
+}
+:where(.lu-kit) .identity .workbar > .run {
+  left: calc(100% + clamp(33px, 4vw, 86px));
+}
+:where(.lu-kit) .stock,
+:where(.lu-kit) .swatch,
+:where(.lu-kit) .badge {
+  display: block;
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  isolation: isolate;
+  box-shadow:
+    0 .6px 0 #ffffff66 inset,
+    0 1px 0 #0c0a09,
+    0 2px 0 #21201e,
+    1px 5px 12px #0007,
+    4px 22px 27px #0007,
+    8px 45px 60px #0005;
+  background-color: #181818;
+  overflow: hidden;
+}
+:where(.lu-kit) .stock:after,
+:where(.lu-kit) .swatch:after,
+:where(.lu-kit) .badge:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 85% 91% at var(--shine,21%) var(--rise,2%),
+      #fff1dd26,
+      transparent 71%),
+    linear-gradient(
+      137deg,
+      #bcb3a11a,
+      transparent 44%,
+      #0002 100%);
+  box-shadow: inset 0 0 2px #fff3;
+  mix-blend-mode: screen;
+  z-index: 4;
+}
+:where(.lu-kit) .stock:before,
+:where(.lu-kit) .swatch:before,
+:where(.lu-kit) .badge:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: overlay;
+  z-index: 5;
+}
+:where(.lu-kit) .cover {
+  background:
+    linear-gradient(
+      130deg,
+      #393632 0%,
+      #1d1c1b 19%,
+      #141414 45%,
+      #0a0a0a 100%);
+  border-radius: .7% 1.2% 1.2% .7%;
+  box-shadow:
+    inset 0 0 1px 1px #ffffff38,
+    0 1px 1px #080809,
+    1px 3px 1px #575049,
+    1px 5px 0 #151413,
+    1px 6px 0 #3b3837,
+    0 7px 3px #000,
+    0 8px 14px #0008,
+    4px 26px 35px #000a,
+    12px 50px 84px #0007;
+}
+:where(.lu-kit) .cover:before {
+  opacity: .51;
+}
+:where(.lu-kit) .cover .spine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 8%;
+  background:
+    linear-gradient(
+      90deg,
+      #fffc,
+      .8%,
+      #fff2 10%,
+      #ffffff04 22%,
+      #0006 54%,
+      #000a 58%,
+      #0005 60%,
+      #fff1 65%,
+      transparent 100%);
+}
+:where(.lu-kit) .cover .foilblock {
+  position: absolute;
+  width: 37%;
+  left: 51.5%;
+  top: 45.8%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 1px 1px #0009) drop-shadow(1px 4px 5px #0008);
+}
+:where(.lu-kit) .cover .relief {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+:where(.lu-kit) .cover .word {
+  position: absolute;
+  left: 23.5%;
+  bottom: 18%;
+  width: 56%;
+  color: var(--paper);
+  opacity: .91;
+}
+:where(.lu-kit) .cover .hair {
+  position: absolute;
+  width: 4%;
+  height: 1px;
+  background: var(--ink);
+  left: 49.5%;
+  bottom: 9%;
+}
+:where(.lu-kit) .cover .rulings {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 49.8%,
+      #e0caba4a 50%,
+      transparent 50.2%) center/19% 100%,
+    linear-gradient(
+      transparent 49.85%,
+      #eedbd247 50%,
+      transparent 50.15%) 0 8% /100% 16%;
+  mask-image:
+    radial-gradient(
+      ellipse 50% 59% at 50% 43%,
+      #0003 20%,
+      #fff9,
+      transparent);
+  transform: translate(1.4%, -1.8%);
+}
+:where(.lu-kit) .cover .rulings:after {
+  content: "";
+  position: absolute;
+  inset: 26% 31% 34% 34%;
+  border: 1px solid #fff1;
+  background:
+    linear-gradient(
+      135deg,
+      transparent 49.8%,
+      #e9dfc64d 50%,
+      transparent 50.2%),
+    linear-gradient(
+      45deg,
+      transparent 49.8%,
+      #e9dfc64d 50%,
+      transparent 50.2%);
+}
+:where(.lu-kit) .p0 .cover .foilblock:before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(
+      ellipse at 42% 52%,
+      color-mix(in srgb, var(--ink) 12%, transparent),
+      transparent 72%);
+  z-index: -1;
+}
+:where(.lu-kit) .p0 .cover:after {
+  background:
+    linear-gradient(
+      115deg,
+      transparent 34%,
+      #ffffff0d 44%,
+      #ffe4c929 47%,
+      transparent 56%) 120% 50%/280% 100%,
+    radial-gradient(
+      ellipse 75% 64% at var(--shine,23%) var(--rise,1%),
+      #fff2e639,
+      transparent 90%);
+  animation: glow 6s ease infinite;
+}
+@keyframes glow {
+  0%, 63%, 100% {
+    background-position: 106% 0, center;
+  }
+  36%, 62.8% {
+    background-position: -38% 0, center;
+  }
+}
+:where(.lu-kit) .letter {
+  color: #141313;
+  background:
+    linear-gradient(
+      120deg,
+      #fff1,
+      transparent 40%,
+      #0002),
+    var(--paper);
+}
+:where(.lu-kit) .station {
+  position: absolute;
+  left: 8%;
+  top: 6%;
+  width: 48%;
+  display: flex;
+  align-items: center;
+  gap: 7%;
+}
+:where(.lu-kit) .station .mark {
+  width: 15%;
+}
+:where(.lu-kit) .station .word {
+  width: 77%;
+}
+:where(.lu-kit) .token,
+:where(.lu-kit) .contact {
+  position: absolute;
+  font-size: 3.1cqw;
+  font-weight: 600;
+  letter-spacing: -.03em;
+}
+:where(.lu-kit) .token {
+  right: 7%;
+  top: 7%;
+}
+:where(.lu-kit) .contact {
+  left: 8%;
+  bottom: 6%;
+}
+:where(.lu-kit) .indent .mark {
+  width: 45%;
+  position: absolute;
+  right: 13%;
+  top: 29%;
+  opacity: .055;
+}
+:where(.lu-kit) .letter .lines {
+  position: absolute;
+  top: 17%;
+  left: 8%;
+  width: 84%;
+  height: 72%;
+  border-block: 1px solid #19181838;
+}
+:where(.lu-kit) .braid {
+  position: absolute;
+  right: 8%;
+  display: flex;
+  justify-content: end;
+  bottom: 6%;
+  width: 21%;
+  height: 2.1%;
+  transform: skewX(-20deg);
+}
+:where(.lu-kit) .braid i {
+  width: 22%;
+  background: #121212;
+}
+:where(.lu-kit) .braid i + i {
+  background: #62605b;
+}
+:where(.lu-kit) .braid i + i + i {
+  background: var(--mid);
+}
+:where(.lu-kit) .braid i:last-child {
+  background: var(--ink);
+}
+:where(.lu-kit) .bill {
+  background:
+    linear-gradient(
+      128deg,
+      #fff2,
+      transparent 35%,
+      #0003),
+    var(--ink);
+  color: #110f0d;
+}
+:where(.lu-kit) .bill .word {
+  width: 83%;
+  left: 8.5%;
+  top: 6.5%;
+  position: absolute;
+}
+:where(.lu-kit) .bill .motif,
+:where(.lu-kit) .bill .mark {
+  position: absolute;
+  width: 111%;
+  top: 48%;
+  left: 50%;
+  translate: -50% -50%;
+}
+:where(.lu-kit) .bill .mark {
+  width: 19%;
+}
+:where(.lu-kit) .bill b {
+  font-size: 13cqw;
+  font-weight: 600;
+  position: absolute;
+  left: 8%;
+  bottom: 4%;
+  letter-spacing: -.09em;
+}
+:where(.lu-kit) .crosses {
+  position: absolute;
+  right: 8%;
+  bottom: 6%;
+  font-size: 5cqw;
+  font-weight: 500;
+  letter-spacing: .1em;
+}
+:where(.lu-kit) .card {
+  background: #141312;
+  display: flex;
+  align-items: center;
+  gap: 11%;
+  padding-inline: 9%;
+}
+:where(.lu-kit) .card .mark {
+  width: 22%;
+  flex: none;
+}
+:where(.lu-kit) .cardData {
+  width: 61%;
+  position: relative;
+  text-align: left;
+  overflow: hidden;
+}
+:where(.lu-kit) .cardData .word {
+  width: 95%;
+  margin: 2cqw 0 6cqw;
+}
+:where(.lu-kit) .cardData b,
+:where(.lu-kit) .cardData i {
+  display: block;
+  font-size: 3.1cqw;
+  letter-spacing: -.03em;
+  font-weight: 530;
+  font-style: normal;
+}
+:where(.lu-kit) .cardData i {
+  color: #c6c3be;
+  margin-top: .7cqw;
+}
+:where(.lu-kit) .env {
+  background:
+    linear-gradient(
+      145deg,
+      #282725,
+      #121211);
+  box-shadow:
+    inset 0 -2px 1px #000a,
+    1px 3px 7px #0009,
+    4px 18px 22px #0007;
+}
+:where(.lu-kit) .env i,
+:where(.lu-kit) .env b {
+  position: absolute;
+  inset: 0 0 16%;
+  background:
+    linear-gradient(
+      165deg,
+      #302e2b,
+      #1a1918);
+  clip-path: polygon(0 0, 100% 0, 100% 7%, 55% 78%, 45% 78%, 0 7%);
+}
+:where(.lu-kit) .env i {
+  top: 3%;
+  background: #000;
+}
+:where(.lu-kit) .env .stamp {
+  position: absolute;
+  left: 50%;
+  top: 61%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  width: 20%;
+  aspect-ratio: 1;
+  background:
+    linear-gradient(
+      130deg,
+      #fff5,
+      transparent 51%,
+      #0003),
+    var(--ink);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 4px #0008;
+}
+:where(.lu-kit) .stamp .mark {
+  width: 42%;
+  color: #0d0c0b;
+}
+:where(.lu-kit) .swatchPack,
+:where(.lu-kit) .label {
+  position: absolute;
+  inset: 0;
+}
+:where(.lu-kit) .swatch {
+  transform-origin: 50% 87%;
+  border-radius: 4%;
+  background: linear-gradient(transparent 72%, #ebe4d9 72%), var(--ink);
+  color: black;
+  box-shadow: 0 2px 4px #0008, 3px 5px 10px #0005;
+  transition: rotate .54s var(--spring);
+}
+:where(.lu-kit) .swatch.s0 {
+  rotate: -57deg;
+  background-color: #101010;
+}
+:where(.lu-kit) .swatch.s1 {
+  rotate: -36deg;
+  background-color: var(--paper);
+}
+:where(.lu-kit) .swatch.s2 {
+  rotate: -17deg;
+  background-color: var(--mid);
+}
+:where(.lu-kit) .thing5:is(:hover, .focused) .s0 {
+  rotate: -80deg;
+}
+:where(.lu-kit) .thing5:is(:hover, .focused) .s1 {
+  rotate: -55deg;
+}
+:where(.lu-kit) .thing5:is(:hover, .focused) .s2 {
+  rotate: -29deg;
+}
+:where(.lu-kit) .swatch span {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 19%;
+  font-size: 11cqw;
+  font-weight: 570;
+}
+:where(.lu-kit) .swatch i {
+  width: 19%;
+  aspect-ratio: 1;
+  position: absolute;
+  left: 41%;
+  bottom: 7%;
+  background:
+    linear-gradient(
+      130deg,
+      #d9d4c8,
+      #242320 61%,
+      #817767);
+  border-radius: 50%;
+  box-shadow: 0 1px 2px #0006;
+}
+:where(.lu-kit) .label {
+  background: var(--ink);
+  color: #131313;
+}
+:where(.lu-kit) .label b {
+  position: absolute;
+  width: 12%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #131313;
+  top: 6%;
+  left: 44%;
+  box-shadow: 0 1px white, inset 0 2px #000;
+}
+:where(.lu-kit) .label .mark {
+  position: absolute;
+  left: 32%;
+  top: 30%;
+  width: 36%;
+}
+:where(.lu-kit) .label .word {
+  position: absolute;
+  left: 10%;
+  width: 80%;
+  bottom: 38%;
+}
+:where(.lu-kit) .code {
+  position: absolute;
+  bottom: 9%;
+  left: 14%;
+  width: 72%;
+  height: 14%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #111 0 1%,
+      transparent 1% 3%,
+      #111 3% 6%,
+      transparent 6% 7%,
+      #111 7% 9%,
+      transparent 9% 12%);
+}
+:where(.lu-kit) .badge {
+  border-radius: 50%;
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+}
+:where(.lu-kit) .badge .mark {
+  color: #101010;
+  width: 39%;
+}
+:where(.lu-kit) .sealring {
+  position: absolute;
+  inset: 5%;
+  border: 1px solid #0006;
+  border-radius: 50%;
+}
+:where(.lu-kit) .product {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  isolation: isolate;
+}
+:where(.lu-kit) .product .photo {
+  position: absolute;
+  inset: 0;
+  background-image: url("/levelup/assets/lab/products.webp");
+  background-position: 0 0;
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(3px 15px 11px #0007) drop-shadow(6px 26px 26px #0006);
+  pointer-events: none;
+}
+:where(.lu-kit) .product1 .photo {
+  background-position: 100% 0;
+  clip-path: inset(0 -20% -24% 4%);
+}
+:where(.lu-kit) .product2 .photo {
+  background-position: 0 100%;
+}
+:where(.lu-kit) .product3 .photo {
+  background-position: 100% 100%;
+}
+:where(.lu-kit) .applied,
+:where(.lu-kit) .screenprint {
+  position: absolute;
+  display: block;
+  color: var(--ink);
+}
+:where(.lu-kit) .product .applied {
+  mix-blend-mode: screen;
+  opacity: .92;
+}
+:where(.lu-kit) .product0 .applied {
+  left: 28%;
+  top: 19%;
+  width: 46%;
+  aspect-ratio: 1;
+}
+:where(.lu-kit) .product1 .applied {
+  left: 25%;
+  top: 46%;
+  width: 49%;
+  aspect-ratio: 1;
+}
+:where(.lu-kit) .product2 .applied {
+  left: 39%;
+  top: 25%;
+  width: 22%;
+  rotate: 1deg;
+  opacity: 1;
+  mix-blend-mode: normal;
+  filter: drop-shadow(.6px 1.6px .6px #000b);
+}
+:where(.lu-kit) .product2 .mark {
+  width: 100%;
+}
+:where(.lu-kit) .product3 .applied {
+  left: 14%;
+  top: 27%;
+  width: 52%;
+  height: 54%;
+  transform: rotate(1deg) scaleX(.9);
+}
+:where(.lu-kit) .product3 .mark,
+:where(.lu-kit) .screenprint .mark {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  translate: -50% -50%;
+  width: 17%;
+  color: var(--paper);
+}
+:where(.lu-kit) .screenprint {
+  inset: 0;
+  width: 100%;
+  aspect-ratio: 1;
+}
+:where(.lu-kit) .screenprint .motif,
+:where(.lu-kit) .product3 .motif {
+  width: 100%;
+  height: auto;
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  translate: -50% -50%;
+}
+:where(.lu-kit) .screenprint .word,
+:where(.lu-kit) .product3 .word {
+  position: absolute;
+  width: 72%;
+  left: 14%;
+  bottom: -1%;
+  color: var(--paper);
+}
+:where(.lu-kit) .screenprint i {
+  position: absolute;
+  left: 0;
+  top: 1%;
+  width: 3%;
+  aspect-ratio: 1;
+  background: currentColor;
+  clip-path: polygon(41% 0, 59% 0, 59% 41%, 100% 41%, 100% 59%, 59% 59%, 59% 100%, 41% 100%, 41% 59%, 0 59%, 0 41%, 41% 41%);
+}
+:where(.lu-kit) .screenprint i:last-of-type {
+  left: auto;
+  right: 0;
+}
+:where(.lu-kit) .product3 .word {
+  bottom: 0;
+}
+@media (max-aspect-ratio: 1/1) {
+  :where(.lu-kit) .spread {
+    width: min(97cqw, 76cqh);
+    aspect-ratio: .76;
+  }
+  :where(.lu-kit) .desk {
+    inset-inline: 1vw;
+  }
+  :where(.lu-kit) .side.prev {
+    left: 0;
+  }
+  :where(.lu-kit) .side.after {
+    right: 0;
+  }
+  :where(.lu-kit) .identity.p0 .halo {
+    background:
+      radial-gradient(
+        ellipse 52% 38% at 50% 46%,
+        color-mix(in srgb, var(--ink) 24%, transparent),
+        transparent);
+  }
+}
+@media (max-width: 680px) {
+  :where(.lu-kit) .identity .workbar {
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 16px;
+  }
+  :where(.lu-kit) .identity .workbar > .palette {
+    top: -49px;
+    left: auto;
+    right: auto;
+  }
+  :where(.lu-kit) .identity .workbar > .run {
+    position: relative;
+    left: auto;
+  }
+  :where(.lu-kit) .desk {
+    bottom: calc(var(--dock) + 99px);
+  }
+  :where(.lu-kit) .steps {
+    gap: 15px;
+  }
+  :where(.lu-kit) .steps .btn:not(:last-child):after {
+    width: 14px;
+  }
+  :where(.lu-kit) .side.prev,
+  :where(.lu-kit) .side.after {
+    top: 94%;
+    width: 38px;
+    height: 38px;
+  }
+  :where(.lu-kit) .side.prev {
+    left: 5cqw;
+  }
+  :where(.lu-kit) .side.after {
+    right: 5cqw;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  :where(.lu-kit) .identity .workbar {
+    gap: 22px;
+    width: auto;
+    flex-wrap: nowrap;
+  }
+  :where(.lu-kit) .identity .workbar > .run,
+  :where(.lu-kit) .identity .workbar > .palette {
+    position: relative;
+    inset: auto;
+  }
+  :where(.lu-kit) .desk {
+    bottom: calc(var(--dock) + 42px);
+  }
+  :where(.lu-kit) .steps {
+    gap: 7px;
+  }
+  :where(.lu-kit) .steps .btn:not(:last-child):after {
+    width: 7px;
+  }
+}
+:where(.lu-kit) .stock:before,
+:where(.lu-kit) .swatch:before,
+:where(.lu-kit) .badge:before {
+  background-image: var(--grain);
+  opacity: .1;
+}
+:where(.lu-kit) .cover:before {
+  opacity: .17;
+}
+:where(.lu-kit) .product0 .photo {
+  right: -2.7%;
+  background-size: 194.743% 200%;
+}
+:where(.lu-kit) .steps .btn:active > .mark {
+  scale: .95;
+}
+
+:where(.lu-kit) .layout .halo {
+  opacity: .52;
+}
+:where(.lu-kit) .board {
+  position: absolute;
+  inset: calc(var(--padBlock) + 35px) max(6.7vw, 32px) calc(var(--dock) + 79px);
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+}
+:where(.lu-kit) .device {
+  position: absolute;
+  isolation: isolate;
+  box-shadow:
+    0 12px 25px #0008,
+    0 25px 85px #0008,
+    0 0 0 1px #e6decb40;
+}
+:where(.lu-kit) .clips {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #171615;
+}
+:where(.lu-kit) .measure {
+  position: absolute;
+  width: 100%;
+  height: 20px;
+  bottom: calc(100% + 13px);
+  color: #e6ded6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 12px;
+  letter-spacing: .065em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 450;
+}
+:where(.lu-kit) .measure:after,
+:where(.lu-kit) .measure:before {
+  content: "";
+  flex: 1;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 6px,
+      #fff3 6px 7px) 0 center/100% 4px no-repeat,
+    linear-gradient(
+      90deg,
+      #fff3,
+      #ffffff0c) center/100% 1px no-repeat;
+  height: 12px;
+  border-left: 1px solid #fff4;
+}
+:where(.lu-kit) .measure:after {
+  scale: -1 1;
+}
+:where(.lu-kit) .resize {
+  width: 39px;
+  height: 80%;
+  background: none;
+  position: absolute;
+  top: 10%;
+  touch-action: none;
+  cursor: ew-resize;
+}
+:where(.lu-kit) .resize.left {
+  right: calc(100% - 1px);
+}
+:where(.lu-kit) .resize.right {
+  left: calc(100% - 1px);
+}
+:where(.lu-kit) .resize i {
+  height: 47px;
+  width: 7px;
+  border-inline: 1.75px solid #efe8e0ad;
+  transition: height .3s, border .3s;
+}
+:where(.lu-kit) .resize:hover i,
+:where(.lu-kit) .resizing .resize i {
+  height: 68px;
+  border-color: var(--a);
+  filter: drop-shadow(0 0 7px var(--accent)aa);
+}
+:where(.lu-kit) .splitrail {
+  position: absolute;
+  left: var(--split);
+  width: 2px;
+  top: -2%;
+  height: 104%;
+  translate: -50% 0;
+  background: #ff9769;
+  box-shadow: 0 0 8px #f86c33a3;
+  z-index: 5;
+}
+:where(.lu-kit) .splitdrag {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  width: 43px;
+  translate: -50% 0;
+  cursor: ew-resize;
+  touch-action: none;
+  outline-offset: -5px;
+}
+:where(.lu-kit) .splitdrag span {
+  background: #ff895b;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 1px 1px #fff4,
+    0 0 36px #ff652751,
+    0 2px 6px #0003;
+  transition: scale .3s var(--spring);
+}
+:where(.lu-kit) .splitdrag:hover span,
+:where(.lu-kit) .splitdrag:active span {
+  scale: 1.14;
+}
+:where(.lu-kit) .splitdrag .i {
+  stroke: #190d05;
+  stroke-width: 1.7;
+  width: 24px;
+}
+:where(.lu-kit) .sizer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: top left;
+  container-type: size;
+}
+:where(.lu-kit) .before {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+  pointer-events: none;
+}
+:where(.lu-kit) .shop {
+  position: absolute;
+  inset: 0;
+  color: #131210;
+  background: #e6e3de;
+  display: grid;
+  grid-template-rows: 10% 57% 33%;
+  grid-template-columns: 100%;
+  font-size: 20px;
+  overflow: hidden;
+  --text:#111;
+  --rule:#201f1d45;
+  --base:#deddd8;
+  --cell:#eeece7;
+}
+:where(.lu-kit) .shop.night {
+  --text:#f4efe6;
+  --rule:#f7f6f342;
+  --base:#141413;
+  --cell:#252423;
+}
+:where(.lu-kit) .shop .storebar,
+:where(.lu-kit) .shop .collection {
+  background: var(--base);
+  color: var(--text);
+}
+:where(.lu-kit) .shop .storebar,
+:where(.lu-kit) .shop .campaign,
+:where(.lu-kit) .shop .collection {
+  position: relative;
+  overflow: hidden;
+}
+:where(.lu-kit) .shop .storebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 4.5cqw;
+  background: #121212;
+  color: #faf8f3;
+}
+:where(.lu-kit) .storebar > .mark {
+  width: 4.6cqh;
+}
+:where(.lu-kit) .storebar .word {
+  width: min(20cqw, 30cqh);
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+:where(.lu-kit) .sun {
+  width: 5.5cqh;
+  height: 5.5cqh;
+}
+:where(.lu-kit) .sun i {
+  width: 3.3cqh;
+  aspect-ratio: 1;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 50%,
+      currentColor 50%);
+  transition: transform .48s;
+}
+:where(.lu-kit) .night .sun i {
+  transform: rotate(180deg);
+}
+:where(.lu-kit) .sun:hover i {
+  color: var(--ink);
+}
+:where(.lu-kit) .campaign {
+  background:
+    radial-gradient(
+      ellipse at 68% 30%,
+      #ffffff4d,
+      transparent 53%),
+    linear-gradient(
+      140deg,
+      #00000008,
+      transparent,
+      #0002),
+    var(--ink);
+  isolation: isolate;
+}
+:where(.lu-kit) .night .campaign {
+  background:
+    radial-gradient(
+      ellipse 42% 100% at 68% 57%,
+      color-mix(in srgb, var(--ink) 70%, black),
+      transparent 90%),
+    #161514;
+  color: var(--ink);
+}
+:where(.lu-kit) .season {
+  position: absolute;
+  inset: 0 auto 0 5.5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3.5cqh;
+  width: 43%;
+}
+:where(.lu-kit) .season b {
+  font-size: min(14.1cqw, 21cqh);
+  font-weight: 815;
+  letter-spacing: -.045em;
+  line-height: .815;
+  margin-left: -.067em;
+}
+:where(.lu-kit) .season .word {
+  width: min(22cqw, 30cqh);
+  margin-left: .5%;
+}
+:where(.lu-kit) .ticks {
+  width: min(14cqw, 22cqh);
+  display: flex;
+  gap: 1cqh;
+  height: max(5px, .6cqh);
+}
+:where(.lu-kit) .ticks i {
+  flex: 1;
+  background: currentColor;
+  opacity: .26;
+}
+:where(.lu-kit) .ticks i.on {
+  opacity: 1;
+}
+:where(.lu-kit) .horizon,
+:where(.lu-kit) .primary {
+  position: absolute;
+  inset: 0 12% 0 auto;
+  width: 42%;
+  display: grid;
+  place-items: center;
+}
+:where(.lu-kit) .horizon .motif {
+  position: absolute;
+  width: 125%;
+  opacity: .31;
+  transform: rotate(12deg);
+}
+:where(.lu-kit) .primary .product {
+  position: absolute;
+  width: min(87%, 50cqh);
+  transform: rotate(-10deg);
+  transition: transform .5s var(--ease);
+  animation: lu-enter .55s var(--spring);
+}
+:where(.lu-kit) .primary .product.product1 {
+  rotate: 18deg;
+  width: min(88%, 52cqh);
+}
+:where(.lu-kit) .primary .product.product2,
+:where(.lu-kit) .primary .product.product3 {
+  width: min(76%, 48cqh);
+}
+:where(.lu-kit) .primary:hover .product {
+  transform: rotate(-6deg) scale(1.05);
+}
+@keyframes lu-enter {
+  0% {
+    scale: .82;
+    rotate: 7deg;
+    opacity: 0;
+  }
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+}
+:where(.lu-kit) .rightArrow {
+  position: absolute;
+  right: 4.8%;
+  bottom: 11%;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  width: 7.7cqh;
+  height: 7.7cqh;
+}
+:where(.lu-kit) .rightArrow .i {
+  width: 3.8cqh;
+  height: 3.8cqh;
+}
+:where(.lu-kit) .rightArrow:hover {
+  background: #111;
+  color: #fff;
+}
+:where(.lu-kit) .collection {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 100%;
+  padding: 2.1cqh 4.5cqw;
+  gap: 1.4cqw;
+}
+:where(.lu-kit) .collection button {
+  position: relative;
+  border: 1px solid var(--rule);
+  background: var(--cell);
+  overflow: hidden;
+}
+:where(.lu-kit) .collection .product {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(73%, 20cqh);
+  transition: scale .45s var(--spring), rotate .55s var(--spring);
+}
+:where(.lu-kit) .collection .product .photo {
+  filter: drop-shadow(3px 6px 6px #0003);
+}
+:where(.lu-kit) .collection .itemCode {
+  position: absolute;
+  inset: auto 7% 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+:where(.lu-kit) .itemCode b {
+  font-size: 2cqh;
+  line-height: 1;
+  font-weight: 550;
+  letter-spacing: -.08em;
+}
+:where(.lu-kit) .itemCode .i {
+  width: 2.6cqh;
+  height: 2.6cqh;
+}
+:where(.lu-kit) .collection button.current {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 .11cqw var(--text);
+}
+:where(.lu-kit) .collection button:hover .product {
+  scale: 1.09;
+  rotate: -6deg;
+}
+:where(.lu-kit) .bones {
+  --wc:#98a3ad;
+  --wf:#aeb8c6;
+  --bgline:#8c99a520;
+  color: var(--wc);
+  background: #171c21;
+}
+:where(.lu-kit) .bones .storebar,
+:where(.lu-kit) .bones .campaign,
+:where(.lu-kit) .bones .collection,
+:where(.lu-kit) .bones .collection button {
+  background: transparent;
+  color: inherit;
+  border-color: #95a1ad9c;
+  box-shadow: none;
+}
+:where(.lu-kit) .bones .campaign {
+  border-block: 2px solid #aeb8c673;
+  background:
+    linear-gradient(
+      to right,
+      #afbfde13 1px,
+      transparent 1px) center /4cqw 100%,
+    linear-gradient(#afbfde13 1px, transparent 1px) center /100% 4cqw;
+}
+:where(.lu-kit) .bones .season b {
+  color: transparent;
+  background: linear-gradient(var(--wf), var(--wf)) 0 2%/89% 46% no-repeat, linear-gradient(var(--wf), var(--wf)) 0 98%/49% 46% no-repeat;
+  opacity: .7;
+}
+:where(.lu-kit) .bones .word {
+  color: transparent;
+  background: var(--wf);
+  min-height: 1.1cqh;
+  opacity: .7;
+}
+:where(.lu-kit) .bones .mark {
+  color: transparent;
+  border: 2px solid var(--wf);
+}
+:where(.lu-kit) .bones .sun i {
+  background: none;
+}
+:where(.lu-kit) .bones .ticks i {
+  opacity: .67;
+}
+:where(.lu-kit) .bones .itemCode b {
+  width: 4.5cqh;
+  background: var(--wf);
+  font-size: .9cqh;
+  border-radius: 1px;
+  color: transparent;
+}
+:where(.lu-kit) .placeholder {
+  position: absolute;
+  inset: 8% 7%;
+  border: 2px solid #a6b0bd8f;
+  background:
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      #a6b0bd97 50%,
+      transparent calc(50% + 1px)),
+    linear-gradient(
+      to top left,
+      transparent calc(50% - 1px),
+      #a6b0bd97 50%,
+      transparent calc(50% + 1px)),
+    #9ba7ba0e;
+}
+:where(.lu-kit) .collection .placeholder {
+  inset: 8% 9% 22%;
+}
+@container (max-width:1100px) {
+  :where(.lu-kit) .shop {
+    grid-template-rows: 8% 48% 44%;
+  }
+  :where(.lu-kit) .shop .collection {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 1.4cqh;
+  }
+  :where(.lu-kit) .collection .product {
+    width: min(65%, 15.5cqh);
+    top: 47%;
+  }
+  :where(.lu-kit) .season b {
+    font-size: 15.5cqw;
+  }
+  :where(.lu-kit) .primary,
+  :where(.lu-kit) .horizon {
+    right: 3%;
+    width: 48%;
+  }
+  :where(.lu-kit) .rightArrow {
+    width: 5.5cqh;
+    height: 5.5cqh;
+    right: 4%;
+    bottom: 5%;
+  }
+  :where(.lu-kit) .storebar > .word {
+    width: 32cqw;
+  }
+  :where(.lu-kit) .storebar > .mark {
+    width: 3.5cqh;
+  }
+}
+@container (max-width:564px) {
+  :where(.lu-kit) .shop {
+    grid-template-rows: 8% 54% 38%;
+  }
+  :where(.lu-kit) .shop .storebar {
+    padding: 0 6cqw;
+  }
+  :where(.lu-kit) .storebar > .word {
+    width: 44cqw;
+  }
+  :where(.lu-kit) .storebar > .mark {
+    width: 6.4cqw;
+  }
+  :where(.lu-kit) .sun i {
+    width: 5.7cqw;
+  }
+  :where(.lu-kit) .season {
+    inset: 5% 0 auto 0;
+    align-items: center;
+    width: 100%;
+    gap: 0;
+  }
+  :where(.lu-kit) .season .word {
+    display: none;
+  }
+  :where(.lu-kit) .season b {
+    font-size: 18.7cqw;
+    line-height: .95;
+  }
+  :where(.lu-kit) .season br {
+    display: none;
+  }
+  :where(.lu-kit) .season b span {
+    margin-left: .13em;
+  }
+  :where(.lu-kit) .season .ticks {
+    display: none;
+  }
+  :where(.lu-kit) .primary,
+  :where(.lu-kit) .horizon {
+    width: 76%;
+    height: 73%;
+    top: 23%;
+    right: 12%;
+  }
+  :where(.lu-kit) .primary .product,
+  :where(.lu-kit) .primary .product.product1 {
+    width: min(94%, 36cqh);
+  }
+  :where(.lu-kit) .horizon .motif {
+    width: 139%;
+  }
+  :where(.lu-kit) .bones .season b {
+    background-size: 100% 86%, 0 0;
+    background-position: center;
+  }
+  :where(.lu-kit) .rightArrow {
+    width: 10cqw;
+    height: 10cqw;
+  }
+  :where(.lu-kit) .rightArrow .i {
+    width: 5cqw;
+    height: 5cqw;
+  }
+  :where(.lu-kit) .shop .collection {
+    padding: 1.6cqh 4cqw;
+    gap: 1cqh;
+  }
+  :where(.lu-kit) .itemCode b {
+    font-size: 1.6cqh;
+  }
+  :where(.lu-kit) .itemCode .i {
+    width: 2cqh;
+    height: 2cqh;
+  }
+  :where(.lu-kit) .collection .product {
+    width: min(60%, 13cqh);
+  }
+}
+@container (min-width:1960px) {
+  :where(.lu-kit) .shop {
+    grid-template-columns: 68% 32%;
+    grid-template-rows: 11% 89%;
+  }
+  :where(.lu-kit) .shop .storebar {
+    grid-column: span 2;
+  }
+  :where(.lu-kit) .season b {
+    font-size: 10.45cqw;
+  }
+  :where(.lu-kit) .season {
+    gap: 6cqh;
+  }
+  :where(.lu-kit) .shop .collection {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 1.8cqh;
+    padding: 2cqh;
+  }
+  :where(.lu-kit) .primary,
+  :where(.lu-kit) .horizon {
+    width: 47%;
+    right: 4%;
+  }
+  :where(.lu-kit) .horizon .motif {
+    width: 125%;
+  }
+  :where(.lu-kit) .primary .product,
+  :where(.lu-kit) .primary .product.product1 {
+    width: 96%;
+  }
+  :where(.lu-kit) .collection .product {
+    width: min(83%, 27cqh);
+  }
+  :where(.lu-kit) .rightArrow {
+    bottom: 5%;
+  }
+}
+:where(.lu-kit) .layout .workbar > .controlset + .controlset:before {
+  content: "";
+  position: absolute;
+  left: clamp(-25px, -1.2vw, -8px);
+  width: 1px;
+  height: 21px;
+  background: #fff3;
+}
+@media (max-width: 630px) {
+  :where(.lu-kit) .layout .workbar {
+    gap: 12px;
+  }
+  :where(.lu-kit) .layout .controlset {
+    gap: 0;
+  }
+  :where(.lu-kit) .layout .btn {
+    width: clamp(34px, 11vw, 42px);
+  }
+  :where(.lu-kit) .layout .btn .i {
+    width: 21px;
+  }
+  :where(.lu-kit) .resize {
+    width: 29px;
+  }
+  :where(.lu-kit) .splitdrag span {
+    width: 35px;
+    height: 35px;
+  }
+}
+@media (max-height: 670px) {
+  :where(.lu-kit) .board {
+    top: calc(var(--padBlock) + 28px);
+    bottom: calc(var(--dock) + 55px);
+  }
+  :where(.lu-kit) .measure {
+    bottom: calc(100% + 5px);
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  :where(.lu-kit) .board {
+    top: calc(var(--padBlock) + 22px);
+    bottom: calc(var(--dock) + 42px);
+  }
+}
+:where(.lu-kit) .measure {
+  cursor: ew-resize;
+  touch-action: none;
+}
+:where(.lu-kit) .measure:after,
+:where(.lu-kit) .measure:before {
+  transition: filter .25s;
+}
+:where(.lu-kit) .measure:hover,
+:where(.lu-kit) .resizing .measure {
+  color: var(--a);
+}
+:where(.lu-kit) .measure:hover:before,
+:where(.lu-kit) .measure:hover:after,
+:where(.lu-kit) .resizing .measure:before,
+:where(.lu-kit) .resizing .measure:after {
+  filter: brightness(2);
+}
+@container (max-width:564px) {
+  :where(.lu-kit) .bones .season b span {
+    margin-left: .13em;
+  }
+}

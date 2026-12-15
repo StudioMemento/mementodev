@@ -1,0 +1,265 @@
+{
+  "id": "hyperknife-cloudy",
+  "order": 31,
+  "title": "HyperKnife Cloudy",
+  "domains": [
+    "3d",
+    "video",
+    "visual"
+  ],
+  "format": "Fotogrammi",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/hyperknife-cloudy/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/hyperknife-cloudy/cover-small.webp",
+    "smallWidth": 320,
+    "wide": {
+      "src": "/projects/assets/hyperknife-cloudy/cover-wide.webp",
+      "width": 960,
+      "height": 472,
+      "small": "/projects/assets/hyperknife-cloudy/cover-wide-small.webp",
+      "smallWidth": 480
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/hyperknife-cloudy/05.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/05-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 5"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/01.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/01-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 1"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/02.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/02-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 2"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/03.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/03-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 3"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/04.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/04-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 4"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/06.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/06-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 6"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/07.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/07-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 7"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/08.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/08-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 8"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/09.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/09-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 9"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/10.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/10-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 10"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/11.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/11-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 11"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/12.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/12-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 12"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/13.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/13-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 13"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/14.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/14-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 14"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/15.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/15-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 15"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/16.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/16-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 16"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/17.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/17-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 17"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/18.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/18-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 18"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/19.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/19-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 19"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/20.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/20-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 20"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/21.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/21-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 21"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/22.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/22-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 22"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/23.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/23-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 23"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/24.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/24-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 24"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/25.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/25-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 25"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/26.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/26-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 26"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/27.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/27-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 27"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/28.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/28-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 28"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/29.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/29-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 29"
+    }
+  ],
+  "players": [],
+  "vision": {
+    "copy": "Le nuvole diffondono la luce sul set 3D.\nI render svelano i colori di Cloudy.",
+    "index": 14
+  }
+}
