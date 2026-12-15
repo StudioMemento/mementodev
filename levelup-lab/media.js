@@ -1,33 +1,33 @@
-// Change the model, projected views, editor footage and shot boundaries together.
+// Product, capture, storefront and motion sequences share this catalogue.
 const base='/levelup/assets/lab/';
 export const url=relative=>base+relative;
-export const model={
-  name:'R8',edition:'LMS ULTRA',profile:'r8',file:url('model/r8.glb'),
-  angle:-52, tilt:12, zoom:1.05,
-  views:Array.from({length:24},(_,i)=>url('model/view-'+i+'.webp')),
-  film:url('films/r8.mp4'),portrait:url('films/r8-story.mp4'),poster:url('films/r8.webp'),
-  cuts:[
-    ['Tre quarti','Front view',0,2],
-    ['Dettaglio posteriore','Rear detail',2,4],
-    ['Profilo al neon','Neon profile',4,6],
-    ['Vista dall’alto','Overhead',6,8],
-    ['Profilo in movimento','Tracking shot',8,10]
-  ].map(([it,en,start,end],id)=>({it,en,id,start,end,cover:url('films/cut'+id+'.webp')}))
-};
+export const models=[
+ ['auren','AUREN','EAU DE PARFUM',69,'#f3bf77','#7e3a15'],
+ ['phone','iPhone','17 PRO MAX',26,'#ffb588','#af3619'],
+ ['lvx','LVX','HIGH TOP',-59,'#d7e1ea','#44526a']
+].map(([profile,name,edition,angle,light,dark])=>({
+ profile,name,edition,angle,light,dark,tilt:10,zoom:1,
+ file:url('model/'+profile+'.glb'),
+ views:Array.from({length:24},(_,i)=>url('model/'+profile+'-'+i+'.webp'))
+}));
 export const reels=[
- ['luce','Studio luce','Lighting study','Breakdown','Breakdown',16],
- ['studio','Memento','Memento','Showreel','Showreel',24.5],
- ['food','Memento Food','Memento Food','Spot','Ad',25]
-].map(([key,it,en,tag,tagEn,length])=>({key,it,en,tag,tagEn,length,src:url('films/'+key+'.mp4'),cover:url('films/'+key+'.webp')}));
+ ['MudAfTyoa00','Turning a blank canvas into an experience'],
+ ['3J3F4wgugrU','Render vs Wireframe I'],
+ ['OlnWSW5gM5I','HyperKnife · CGI Breakdown'],
+ ['pgcvEhK50Ic','Render vs Wireframe II'],
+ ['_osCepDHbME','HyperKnife · Product visualization'],
+ ['yQL4Z4m4g20','Render vs Wireframe III'],
+ ['ILB4wyWAsaU','3D cinematic breakdown']
+].map(([key,title])=>({key,title,cover:url('reels/'+key+'.webp')}));
 export const scents=['amber','iris','berg'].map((name,i)=>({name:['Ambra','Iris','Bergamotto'][i],en:['Amber','Iris','Bergamot'][i],src:url('pack/'+name+'.webp')}));
-export const bottle=url('pack/flacon.webp');
+
 export const menu=[
  ['brace','Brace','Ember',16,'Manzo, bacon croccante e patate fritte','Beef, crispy bacon and fries'],
  ['tartare','Tartare di manzo','Beef tartare',24,'Tuorlo, capperi e senape di Digione','Egg yolk, capers and Dijon mustard'],
  ['crocchette','Crocchette al tartufo','Truffle croquettes',10,'Patate, Parmigiano e tartufo nero','Potatoes, Parmesan and black truffle'],
  ['tiramisu','Tiramisù','Tiramisu',8.5,'Mascarpone, savoiardi, caffè e cacao','Mascarpone, ladyfingers, coffee and cocoa']
-].map(([key,it,en,price,description,english])=>({key,it,en,price,description,english,photo:url('food/'+key+'-a.webp'),reveal:url('food/'+key+'-b.webp')}));
-export const signature=url('food/signature.svg'),qr=url('food/menu.svg');
-export const labAssets=[model.file,...model.views,model.film,model.portrait,model.poster,...model.cuts.map(c=>c.cover),
- ...reels.flatMap(r=>[r.src,r.cover]),...scents.map(s=>s.src),bottle,signature,qr,
- ...menu.flatMap(d=>[d.photo,d.reveal]),'/levelup/lab/credits.txt'];
+].map(([key,it,en,price,description,english])=>({key,it,en,price,description,english,photo:url('food/'+key+'-a.webp'),screen:url('food/'+key+'-preview.webp'),code:url('food/qr-'+key+'.svg'),link:'https://mementofood.vercel.app/#item/'+key}));
+export const signature=url('food/signature.svg');
+export const labAssets=[...models.flatMap(m=>[m.file,...m.views]),
+ ...reels.map(r=>r.cover),...scents.map(s=>s.src),signature,
+ ...menu.flatMap(d=>[d.photo,d.screen,d.code]),'/levelup/lab/credits.txt'];

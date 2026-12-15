@@ -8,12 +8,12 @@ export const START_URL = localPath('/start/');
 export const SERVICES_URL = localPath('/services/');
 
 export const benefits = localize([
-  { id: 'web', domain: 'WEB DESIGN', title: ['Un sito che', 'parla di te.'], copy: 'Racconta ciò che fai.\nSemplifica il prossimo passo.', asset: 'domain-web', alt: 'Portatile, tablet e smartphone mostrano Hyper nelle viste responsive del configuratore Knives.' },
-  { id: '3d', domain: '3D DESIGN', title: ['Ogni dettaglio,', 'da esplorare.'], copy: 'Dai forma ai tuoi prodotti.\nEsplorali da ogni angolo.', asset: 'domain-3d', alt: 'I componenti di Hyper sul pavimento dello studio, tra la trama del wireframe e le superfici opache del matcap.' },
-  { id: 'video', domain: 'VIDEO', title: ['La tua storia,', 'in movimento.'], copy: 'Dai ritmo al tuo messaggio.\nDal primo all’ultimo frame.', asset: 'domain-video', alt: 'Lo spot Memento Food nel player di un monitor di montaggio. Sotto il fotogramma del panino si vedono i tagli delle clip, la testina di riproduzione e le tracce audio.' },
-  { id: 'visual', domain: 'VISUAL', title: ['Immagini che', 'parlano per te.'], copy: 'Mostra ciò che ti distingue.\nCon luce e dettagli.', asset: 'domain-visual', alt: 'Lo scatto finale del set Auren. La luce attraversa il flacone ambrato accanto al petalo e al marchio Memento.' },
-  { id: 'design', domain: 'DESIGN', title: ['Il tuo messaggio', 'prende forma.'], copy: 'Dai ordine alle tue idee.\nDal digitale alla stampa.', asset: 'domain-design', alt: 'Il menù a spirale di Via Roma aperto sulla doppia pagina Le Audaci, con i nomi delle pizze, gli ingredienti, i prezzi e la fotografia originali.' },
-  { id: 'branding', domain: 'BRANDING', title: ['Un’identità', 'che si riconosce.'], copy: 'Il carattere del tuo brand.\nSu carta e schermo.', asset: 'domain-branding', alt: 'Carta intestata, cartellina, biglietti, dispositivi e campioni del coordinato Memento sul piano scuro.' },
+  { id: 'web', domain: 'WEB DESIGN', title: ['Un sito che', 'parla di te.'], copy: 'Racconta ciò che fai.\nSemplifica il prossimo passo.', asset: 'domain-web', alt: 'Il sito FORM su laptop, tablet e smartphone.' },
+  { id: '3d', domain: '3D DESIGN', title: ['Ogni dettaglio,', 'da esplorare.'], copy: 'Dai forma ai tuoi prodotti.\nEsplorali da ogni angolo.', asset: 'domain-3d', alt: 'Tomaia, sottopiede e suola della sneaker FORM in vista esplosa.' },
+  { id: 'video', domain: 'VIDEO', title: ['La tua storia,', 'in movimento.'], copy: 'Dai ritmo al tuo messaggio.\nDal primo all’ultimo frame.', asset: 'domain-video', alt: 'Lo spot di un burger sulla timeline di montaggio.' },
+  { id: 'visual', domain: 'VISUAL', title: ['Immagini che', 'parlano per te.'], copy: 'Mostra ciò che ti distingue.\nCon luce e dettagli.', asset: 'domain-visual', alt: 'Auren, vetro ambrato e iris viola su roccia vulcanica.' },
+  { id: 'design', domain: 'DESIGN', title: ['Il tuo messaggio', 'prende forma.'], copy: 'Dai ordine alle tue idee.\nDal digitale alla stampa.', asset: 'domain-design', alt: 'Menù stampato su carta nera con dettagli in oro.' },
+  { id: 'branding', domain: 'BRANDING', title: ['Un’identità', 'che si riconosce.'], copy: 'Il carattere del tuo brand.\nSu carta e schermo.', asset: 'domain-branding', alt: 'Identità coordinata su carta intestata, cartellina e biglietti.' },
 ]);
 
 export const serviceUrl = item => `${SERVICES_URL}#${item.id}`;
@@ -24,47 +24,47 @@ export const visions = localize([
     "project": "Auren",
     "before": "Schizzo a matita",
     "after": "Immagine di campagna",
-    "title": "Il tuo prodotto, protagonista.",
-    "copy": "Il suo valore, nei materiali e nei dettagli.",
-    "alt": "La boccetta Auren in vetro ambrato, in piedi accanto al packaging e a una foglia di bergamotto. Il confronto rivela i contorni a matita bianca e il render finale."
+    "title": "Fai desiderare il prodotto.",
+    "copy": "Dal primo schizzo alla campagna di lancio.",
+    "alt": "Dallo schizzo a matita al lancio di Auren tra vetro e riflessi dorati."
   },
   {
-    "id": "viaroma",
-    "project": "Pizzeria Via Roma",
+    "id": "food",
+    "project": "Memento Food",
     "before": "Griglia di impaginazione",
     "after": "Menù brandizzato",
-    "title": "La tua identità, ovunque.",
-    "copy": "Un solo stile, dalla carta allo schermo.",
-    "alt": "Il menù aperto di Pizzeria Via Roma e la sua versione su smartphone. I riquadri di impaginazione corrispondono alle aree del progetto finito."
+    "title": "Porta il menù in tasca.",
+    "copy": "La stessa identità, al tavolo e online.",
+    "alt": "Il menù di Memento Food passa dalla carta al telefono."
   },
   {
     "id": "mmt",
     "project": "MementoSL · Footwear",
     "before": "Matcap",
     "after": "Showroom digitale",
-    "title": "La tua collezione, da scoprire.",
-    "copy": "Esplora i prodotti prima di averli davanti.",
-    "alt": "I tre modelli HYQOS, LVX e MUL4 di Memento SL visti di tre quarti. Il confronto passa dal matcap uniforme ai materiali della collezione."
+    "title": "Lancia la collezione.",
+    "copy": "Dal modello 3D alle immagini per lo shop.",
+    "alt": "Dai modelli in argilla digitale alla campagna della collezione di scarpe."
   }
 ]);
 
 export const steps = localize([
   {
     "id": "idea",
-    "title": "Capiamo il tuo obiettivo.",
-    "lead": "Da dove parti, dove vuoi arrivare.\nCominciamo da qui.",
+    "title": "Cosa vuoi ottenere?",
+    "lead": "Scegli il risultato per cui vuoi investire.",
     "alt": "Sottili lastre traslucide sovrappongono le loro incisioni attorno a un punto di vetro ambrato."
   },
   {
     "id": "progetto",
-    "title": "Definiamo il progetto.",
-    "lead": "Scegliamo insieme cosa realizzare.\nE come farlo funzionare per te.",
+    "title": "Quando vuoi partire?",
+    "lead": "Pianifichiamo le priorità intorno al lancio.",
     "alt": "Fogli di progetto traslucidi sovrappongono griglia, impaginazione e campione colore."
   },
   {
     "id": "preventivo",
-    "title": "Prepariamo l’offerta.",
-    "lead": "Attività, tempi e costi.\nTutto chiaro, prima di iniziare.",
+    "title": "Quanto vuoi investire?",
+    "lead": "Ti proponiamo cosa realizzare, in che tempi e a quale costo.",
     "alt": "Una cartellina su misura raccoglie le prove di campagna Auren, il prospetto dell’offerta e i campioni dei materiali."
   }
 ]);
@@ -81,12 +81,16 @@ export const experiences = localize([
   { id: 'productvis', title: 'ProductVis', categories: ['Player 3D', 'Configuratore 3D'], url: 'https://productvis.vercel.app/' },
 ]);
 
-// The dock crops to the glass edge. The player shows the complete icon photograph.
+// Actual viewport captures. The player chooses the crop using the panel aspect.
 export function experienceArt(id) {
-  const icon = photoURL(id, 'icons');
-  const small = photoURL(id + '-640', 'icons');
-  const source = photoURL(id + '-1254', 'icons');
-  return {icon, source, srcset: `${small} 640w, ${source} 1254w`};
+  return {
+    icon: '/levelup/assets/icons/' + id + '.svg',
+    source: photoURL(id + '-wide','preview'),
+    desk: photoURL(id + '-desk','preview'),
+    phone: photoURL(id + '-phone','preview'),
+    mid: photoURL(id + '-mid','preview'),
+    srcset: photoURL(id + '-tall','preview')
+  };
 }
 
 export function contactUrl(experience) {

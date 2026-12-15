@@ -55,11 +55,11 @@ export function mountExperiencePlayer(root, items, onChoose) {
     next.addEventListener('load',() => {
       if (frame !== next) return;
       clearTimeout(loadTimer);
-      requestAnimationFrame(() => requestAnimationFrame(() => {
+      setTimeout(() => requestAnimationFrame(() => {
         if (frame !== next) return;
         setMode('live');
         if (focusWhenReady && document.activeElement === stop) next.focus({preventScroll:true});
-      }));
+      }), 440);
     },{once:true});
     loadTimer = setTimeout(delayed,12000);
     // Initial navigation on a new context avoids adding a parent Back step for each selection.
@@ -68,6 +68,21 @@ export function mountExperiencePlayer(root, items, onChoose) {
     if (focusWhenReady) stop.focus({preventScroll:true});
   }
 
+  const media=poster.closest('picture').querySelector('source');
+  function fitCover() {
+    const rect = find('demo-viewport').getBoundingClientRect();
+    const art = experienceArt(selected.id);
+    if (!rect.width || !rect.height) return;
+    const ratio = rect.width / rect.height;
+    const portrait = ratio < .60 ? art.phone : art.srcset;
+    const landscape = ratio < 1.20 ? art.mid : ratio < 1.49 ? art.desk : art.source;
+    const query = ratio < .85 ? 'all' : 'not all';
+    if (media.srcset !== portrait) media.srcset = portrait;
+    if (media.media !== query) media.media = query;
+    if (poster.getAttribute('src') !== landscape) poster.src = landscape;
+  }
+  new ResizeObserver(fitCover).observe(find('demo-viewport'));
+  fitCover();
   function select(index) {
     const item = items[index];
     if (item === selected) return;
@@ -76,9 +91,7 @@ export function mountExperiencePlayer(root, items, onChoose) {
     selected = item;
     title.textContent = item.title;
     play.setAttribute('aria-label',t('Avvia') + ' ' + item.title);
-    const art = experienceArt(item.id);
-    poster.srcset = art.srcset;
-    poster.src = art.source;
+    fitCover();
     open.href = item.url;
     open.setAttribute('aria-label',isEnglish ? 'Open ' + item.title + ' in a new tab' : 'Apri ' + item.title + ' in una nuova scheda');
     onChoose(item);

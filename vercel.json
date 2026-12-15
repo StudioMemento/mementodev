@@ -134,7 +134,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "frame-src 'self' https://mementostudio.it https://*.vercel.app https://sketchfab.com https://www.youtube-nocookie.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'sha256-8XsLXV49Rio/Z40jROZ7KWgAcYMzAB4Gw7tj+uVxsjk=' 'wasm-unsafe-eval'; worker-src 'self' blob:"
+          "value": "frame-src 'self' https://mementostudio.it https://*.vercel.app https://sketchfab.com https://www.youtube-nocookie.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' https://www.youtube.com 'sha256-8XsLXV49Rio/Z40jROZ7KWgAcYMzAB4Gw7tj+uVxsjk=' 'wasm-unsafe-eval'; worker-src 'self' blob:"
         }
       ]
     },

@@ -1,3 +1,4 @@
+import {barcodes} from './sku'
 function rnd(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/4294967296}}
 function gold(c,w){
  const g=c.createLinearGradient(0,0,w*.9,w*.25);
@@ -14,7 +15,32 @@ function textureFor(type,w,h,art,variant){
  const r=rnd(w+h);
  s.fillStyle=['#221811','#151323','#171c0d'][variant];s.fillRect(0,0,w,h);
  const g=s.createLinearGradient(0,0,w,h);g.addColorStop(0,'#ffffff28');g.addColorStop(.4,'#ffffff04');g.addColorStop(.92,'#00000035');s.fillStyle=g;s.fillRect(0,0,w,h);
- if(type==='front'||type==='back'){
+ const label=['AMBRA','IRIS','BERGAMOTTO'][variant]
+ const sku='AUR0'+(variant+1)
+ function line(text,y,f=16){s.font='500 '+f+'px Inter, sans-serif';s.fillText(text,w/2,y*h)}
+ if(type==='inside'){
+  s.fillStyle='#ddc7a6';s.fillRect(0,0,w,h)
+  for(let i=0;i<20000;i++){s.fillStyle=r()<.5?'#5c412123':'#fff5de60';s.fillRect(r()*w,r()*h,2.4,.74)}
+ }else if(type==='back'){
+  stamp(s,w*.22,h*.096,w*.56)
+  s.strokeStyle=gold(s,w);s.strokeRect(17,17,w-34,h-34)
+  s.fillStyle=gold(s,w);s.textAlign='center'
+  line(label,.204,21)
+  line(['Resine calde e legni ambrati','Petali di iris e note cipriate','Scorza fresca e cuore agrumato'][variant],.263,18)
+  line('E A U   D E   P A R F U M    /    5 0   m l',.32,14)
+  s.fillRect(w*.17,h*.362,w*.66,1)
+  s.fillStyle='#f8efd9'
+  line('CAMPIONE GRAFICO',.43,18)
+  line('Progetto dimostrativo. Non in vendita.',.474,16)
+  line('Formula e lotto da confermare.',.51,16)
+  line('Astuccio in cartoncino · Raccolta carta',.585,16)
+  line('Verifica le indicazioni del tuo Comune.',.621,16)
+  line('MEMENTO DESIGN STUDIO',.69,18);line('mementostudio.it',.729,16)
+  const code=barcodes[variant],width=code.length*3
+  s.fillStyle='#fff9ee';s.fillRect((w-width)/2-36,.77*h,width+72,112)
+  s.fillStyle='#181410';[...code].forEach((v,i)=>{if(v==='1')s.fillRect((w-width)/2+3*i,.77*h+10,3,65)})
+  line(sku,.901,17)
+ }else if(type==='front'){
   const img=art[variant],p=.53;
   if(img&&img.complete&&img.naturalWidth){
    const sw=img.width*.41,sh=img.height*.85;
@@ -22,7 +48,9 @@ function textureFor(type,w,h,art,variant){
    s.drawImage(img,img.width*.57,img.height*.068,sw,sh,0,h*.36,w,h*.64);
    const v=s.createLinearGradient(0,h*.36,0,h);v.addColorStop(0,['#241913','#161325','#171c0d'][variant]);v.addColorStop(.4,'#12100d22');v.addColorStop(1,'#0b0704bb');s.fillStyle=v;s.fillRect(0,h*.36,w,h);s.restore()
   }
-  stamp(s,w*.135,h*.207,w*.73);
+  stamp(s,w*.135,h*.126,w*.73);
+  s.textAlign='center';s.fillStyle=gold(s,w);line([...label].join(' '),.253,21)
+  line('EAU DE PARFUM     /     50 ml',.292,14)
   s.beginPath();s.moveTo(.42*w,.33*h);s.lineTo(.58*w,.33*h);s.strokeStyle=gold(s,w);s.lineWidth=1.55;s.stroke();
   s.fillStyle=gold(s,w);s.textAlign='center';s.font='500 '+w*.036+'px Inter, sans-serif';s.fillText('M  E  M  E  N  T  O',w/2,h*.905);
   s.strokeStyle=gold(s,w);s.lineWidth=2;s.strokeRect(17,17,w-34,h-34);
@@ -41,5 +69,5 @@ function textureFor(type,w,h,art,variant){
 }
 export function boardTexture(image,index){
  const layer=(type,w,h)=>textureFor(type,w,h,{[index]:image},index)
- return {front:layer('front',paperWidth,paperHeight),side:layer('side',paperDepth,paperHeight),lid:layer('lid',paperWidth,paperDepth),tab:layer('tab',.25,1)}
+ return {front:layer('front',paperWidth,paperHeight),inside:layer('inside',1,1),back:layer('back',paperWidth,paperHeight),side:layer('side',paperDepth,paperHeight),lid:layer('lid',paperWidth,paperDepth),tab:layer('tab',.25,1)}
 }

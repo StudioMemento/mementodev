@@ -1,4 +1,4 @@
-import {tr} from "./ui";
+import {tr,en} from "./ui";
 // Le viste finita e wireframe hanno la stessa geometria. Le dimensioni sono quelle di un viewport simulato, in pixel CSS.
 import { useEffect, useState, useRef, memo } from "react";
 import { useKit, Word, B, Mark, I, items, local, tx, clamp, loop, reduced, useSize } from "./common";
@@ -12,25 +12,25 @@ function heightAt(w) {
   const [w0, h0] = sizes[i - 1], [w1, h1] = sizes[i];
   return Math.round(h0 + (h1 - h0) * (w - w0) / (w1 - w0));
 }
-const Store = memo(function Store2({ wire = false, id, setId, night, setNight }) {
+const Store = memo(function Store2({ wire = false, id, setId, night, setNight,open,quantity }) {
   const { theme } = useKit();
   const pick = (v) => {
     setId(v);
   };
   return <div className={"shop" + (wire ? " bones" : "") + (night ? " night" : "")}>
- <div className="storebar"><Mark /><Word /><button className="sun" onClick={() => {
+ <div className="storebar"><Mark /><Word /><button className="basket" aria-label={tr("Carrello","Bag")} tabIndex={wire?-1:0} onClick={()=>open('bag')}><I id="bag"/>{quantity>0&&<b>{quantity}</b>}</button><button className="sun" onClick={() => {
     setNight(!night);
   }} aria-label={night ? tr("Tema chiaro","Light mode") : tr("Tema scuro","Dark mode")} aria-pressed={night} tabIndex={wire ? -1 : 0}><i /></button></div>
  <div className="campaign">
  <div className="season"><Word /><b>DROP<br /><span>0{theme + 1}</span></b><span className="ticks">{items.map((_, k) => <i key={k} className={k === id ? "on" : ""} />)}</span></div>
  <div className="horizon">{!wire && <Motif />}</div>
- <button className="primary" aria-label={tr("Cambia il prodotto in copertina","Change hero product")} tabIndex={wire ? -1 : 0} onClick={() => pick(loop(id + 1, 4))}>
+ <button className="primary" aria-label={tr("Dettagli prodotto","Product details")} tabIndex={wire ? -1 : 0} onClick={() => open('detail')}>
  {wire ? <i className="placeholder" /> : <Product key={id} id={id} />}
  </button>
  <button className="rightArrow" aria-label={tr("Prodotto successivo","Next product")} tabIndex={wire ? -1 : 0} onClick={() => pick(loop(id + 1, 4))}><I id="r" /></button>
  </div>
- <div className="collection">{items.map((name, i) => <button key={i} className={i === id ? "current" : ""} aria-label={tr("Mostra ","Show ") + tx(name)} aria-pressed={i === id} tabIndex={wire ? -1 : 0} onClick={() => pick(i)}>
- {wire ? <i className="placeholder" /> : <Product id={i} />}<span className="itemCode"><b>0{i + 1}</b><I id={id === i ? "ok" : "ar"} /></span>
+ <div className="collection">{items.map((name, i) => <button key={i} className={i === id ? "current" : ""} aria-label={tr("Mostra ","Show ") + tx(name)} aria-pressed={i === id} tabIndex={wire ? -1 : 0} onClick={() => {pick(i);open("detail")}}>
+ {wire ? <i className="placeholder" /> : <Product id={i} />}<span className="itemCode"><b>{wire?"00":tx(name)}</b><I id={id === i ? "ok" : "ar"} /></span>
  </button>)}</div>
  </div>;
 });
@@ -44,7 +44,21 @@ export function Layout() {
     return Math.min(w, cap, h * p / H2);
   };
   let W = Math.max(1, shape(width)), H = W * height / width;
-  const props = { id, setId, night, setNight };
+  const [dialog,openPanel]=useState(''),[bag,update]=useState([]),[size,choose]=useState('M')
+  const modal=useRef(null)
+  const open=mode=>{openPanel(mode);modal.current.showModal()}
+  const quantity=bag.reduce((sum,c)=>sum+c.count,0)
+  const props = { id, setId, night, setNight,open,quantity };
+  const changeQuantity=(i,delta)=>update(rows=>rows.map((r,j)=>i===j?{...r,count:r.count+delta}:r).filter(r=>r.count>0))
+  function add(){
+    const variant=id===0?size:''
+    const found=bag.findIndex(row=>row.id===id&&row.variant===variant)
+    if(found<0)update([...bag,{id,variant,count:1}])
+    else changeQuantity(found,1)
+    openPanel('bag')
+  }
+  const summary=bag.map(c=>c.count+' × '+tx(items[c.id])+' '+c.variant).join(', ')
+
   const stop = () => {
     cancelAnimationFrame(frame.current);
     frame.current = null;
@@ -139,7 +153,27 @@ export function Layout() {
   }
   const activeSize = [565, 999, 1440, 1980, 3e3].findIndex((x) => width < x);
   return <div className={"layout fill" + (touch ? " resizing" : "")}>
- <div className="halo" />
+ <dialog ref={modal} className="lu-shop-dialog" aria-label={tr('Anteprima shop','Store preview')} onClose={()=>openPanel('')} onClick={e=>{if(e.target===modal.current)modal.current.close()}}>
+  <article>
+   <div><small>{tr('Anteprima shop','Store preview')}</small><B id="x" label={tr('Chiudi','Close')} on={()=>modal.current.close()}/></div>
+   {dialog==='detail'&&<>
+    <div className="lu-detail"><Product id={id}/></div>
+    <h3>{tx(items[id])}</h3>
+    {id===0&&<div className="lu-sizes" aria-label={tr('Taglia','Size')}>{['XS','S','M','L','XL'].map(s=><button type="button" key={s} onClick={()=>choose(s)} aria-pressed={s===size}>{s}</button>)}</div>}
+    <button className="lu-buy" onClick={add}>{tr('Aggiungi al carrello','Add to bag')} <I id="bag"/></button>
+   </>}
+   {dialog==='bag'&&<>
+    <h3>{tr('Carrello','Bag')} · {quantity}</h3>
+    {bag.map((c,i)=><div className="lu-row" key={c.id+c.variant}>
+     <span>{tx(items[c.id])} {c.variant}</span>
+     <button aria-label={tr('Riduci quantità','Decrease quantity')} onClick={()=>changeQuantity(i,-1)}>−</button>
+     <span>{c.count}</span>
+     <button aria-label={tr('Aumenta quantità','Increase quantity')} onClick={()=>changeQuantity(i,1)}>+</button></div>)}
+    {quantity>0&&<a className="lu-buy" href={(en?'/en':'')+'/start/?from=levelup&idea='+encodeURIComponent(tr('Vorrei creare il mio merchandising per ','I would like to design my merch for ')+summary)}>{tr('Parliamo del tuo merch','Discuss your merch')} ↗</a>}
+    <button className="lu-more" onClick={()=>modal.current.close()}>{tr('Torna alla collezione','Back to collection')}</button>
+   </>}
+  </article>
+ </dialog>
  <div className="board" ref={board}>
  <div className="device" style={{ width: W, height: H, "--split": split + "%", "--unit": W / width }} ref={view}>
  <div className="measure" onPointerDown={(e) => {

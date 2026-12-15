@@ -11,13 +11,13 @@ function plate(id, state, description) {
 export function visionMarkup() {
   return visions.map(({id, project, title, copy, alt, before, after}) => `
     <article class="vision-card cut-frame mm-tab" data-project="${id}" aria-labelledby="vision-${id}-title">
-      <div class="comparison" data-before="${escape(before)}" data-after="${escape(after)}">
+      <div class="comparison" style="--split:64%" data-before="${escape(before)}" data-after="${escape(after)}">
         <div class="comparison-after">${plate(id, 'after', alt)}</div>
         <div class="comparison-before" aria-hidden="true">${plate(id, 'before')}</div>
         <div class="comparison-control">
           <div class="comparison-divider" aria-hidden="true"><span class="comparison-grip">${sharpChevron('left', 'grip-chevron')}${sharpChevron('right', 'grip-chevron')}</span></div>
           <label class="sr-only" for="range-${id}">${escape(project)}. ${t('Confronta')} ${escape(before)} ${t('e')} ${escape(after)}.</label>
-          <input id="range-${id}" type="range" min="0" max="100" value="50" aria-valuetext="50% ${escape(before)}, 50% ${escape(after)}">
+          <input id="range-${id}" type="range" min="0" max="100" value="64" aria-valuetext="64% ${escape(before)}, 36% ${escape(after)}">
         </div>
       </div>
       <div class="vision-copy">

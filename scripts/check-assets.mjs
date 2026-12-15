@@ -72,6 +72,9 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
         const art = experienceArt(id);
         add(art.icon, from);
         add(art.source, from);
+        add(art.phone, from);
+        add(art.desk, from);
+        add(art.mid, from);
         sources(art.srcset, from);
       }
     }

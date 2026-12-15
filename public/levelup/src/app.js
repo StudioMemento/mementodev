@@ -1,7 +1,8 @@
+import { mountBrief } from './brief.js';
 import { mountScrollStack } from './scroll-stack.js';
 import { fitInk, fitOnResize } from '../../js/fit-ink.mjs';
 import { escape, benefitMarkup, benefitArrows } from './benefit-markup.js';
-import { benefits, experiences, contactUrl } from './content.js';
+import { benefits, experiences } from './content.js';
 import { mountComparisons } from './comparison.js';
 import { visionMarkup } from './vision-markup.js';
 import { Slider, bindDots } from '../../js/slider.mjs';
@@ -15,6 +16,7 @@ if (!initialBenefits.firstElementChild) initialBenefits.innerHTML = benefitMarku
 const visionGrid = $('#vision-grid');
 if (!visionGrid.firstElementChild) visionGrid.innerHTML = visionMarkup();
 mountScrollStack($('#memento-percorso'));
+const setExample = mountBrief($('#memento-percorso'));
 
 const benefitsRail = $('#benefits');
 const benefitDots = $('#benefit-dots');
@@ -35,7 +37,7 @@ for (const arrow of benefitsRail.querySelectorAll('[data-step]')) {
   arrow.addEventListener('click', () => benefitsCarousel.step(Number(arrow.dataset.step)));
 }
 mountExperiencePlayer($('.experience-player'), experiences, item => {
-  $('#contact-link').href = contactUrl(item);
+  setExample(item);
   $('#announcement').textContent = item.title + '. Esperienza selezionata.';
 });
 

@@ -7,6 +7,21 @@ export const seeds = [{ t: 0, x: 0.32, y: 0.68 }, { t: 1, x: 0.65, y: 0.66 }, { 
 export function rosette({ x, y, t }, fine = false) {
   const n = fine ? 44 : 32, step = fine ? 156 : 108;
   let parts = [];
+  if(t===3||t===4){
+    // Repeated cut corners and interleaved rays use the same diagonals as the identity.
+    for(let i=0;i<36;i++){
+      const a=i/36, phi=a*Math.PI*2
+      if(t===3){
+        const d=23+23*a,tip=d*.34
+        parts.push('M'+(56-d)+' '+(56-d+tip)+'l'+tip+' '+(-tip)+'h'+(2*d-tip)+'v'+(2*d-tip)+'l'+(-tip)+' '+tip+'h'+(tip-2*d)+'Z')
+      }else for(let j=0;j<3;j++){
+        const theta=phi+j*.024
+        const point=(r,t)=>rnd(56+r*Math.cos(t))+' '+rnd(56+r*Math.sin(t))
+        parts.push('M'+point(20,theta)+'L'+point(33,theta+.21)+'L'+point(i%3?43:51,theta+.41))
+      }
+    }
+    return parts.join('')
+  }
   for (let j = 0; j < n; j++) {
     const q = j / (n - 1), angle = tau * x * 0.28 + q * (t === 0 ? 0.85 + y * 1.5 : t === 1 ? 0.7 + x * 0.8 : 1.75 - y * 0.5);
     const c = Math.cos(angle), s = Math.sin(angle);
@@ -75,7 +90,9 @@ export function Motif({ cls = "", d }) {
   return d ? <canvas className={"motif " + cls} aria-hidden="true" ref={ref} width="790" height="790" /> : <span className={"motif static " + cls} aria-hidden="true" />;
 }
 export function Relief() {
-  return <svg className="relief" viewBox="-4 -4 131 154" aria-hidden="true">{[5, 4, 3, 2, 1, 0].map((v) => <use key={v} href="#lu-s-mmt" x={v * 0.53} y={v} width="121" height="142" stroke={v ? "none" : "#ffffff98"} strokeWidth=".7" fill={v ? "url(#lu-relief)" : "url(#lu-foil)"} />)}</svg>;
+  const {logo}=useKit()
+  if(logo)return <img className="relief client" alt="" src={logo}/>
+  return <svg className="relief"  viewBox="-4 -4 131 154" aria-hidden="true">{[5, 4, 3, 2, 1, 0].map((v) => <use key={v} href="#lu-s-mmt" x={v * 0.53} y={v} width="121" height="142" stroke={v ? "none" : "#ffffff98"} strokeWidth=".7" fill={v ? "url(#lu-relief)" : "url(#lu-foil)"} />)}</svg>;
 }
 export function Print({ d, cls = "" }) {
   return <span className={"screenprint " + cls}><Motif d={d} /><Mark /><Word /><i /><i /></span>;

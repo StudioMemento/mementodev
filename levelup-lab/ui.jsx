@@ -16,9 +16,6 @@ export function Logo(){return <svg className="lu-logo" viewBox="0 0 121 142" ari
 export function Phone({children,className=''}){
  return <div className={'lu-phone '+className}><i className="lu-buttons"/><div className="lu-glass">{children}<span className="lu-island"/></div></div>
 }
-export function Dots({items,at,choose}){
- return <div className="lu-dots">{items.map((title,i)=><button type="button" key={i} aria-label={title} aria-current={i===at} onClick={()=>choose(i)}><i/></button>)}</div>
-}
 export function useSwipe(step){
  const start=useRef(null),until=useRef(0)
  return {

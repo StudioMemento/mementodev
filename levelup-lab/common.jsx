@@ -22,10 +22,14 @@ export function I({ id, cls = "" }) {
   return <svg aria-hidden="true" className={"i " + cls} viewBox="0 0 24 24"><use href={"#lu-s-" + id} /></svg>;
 }
 export function Mark({ cls = "", fill = "currentColor" }) {
-  return <svg viewBox="0 0 121 142" aria-hidden="true" className={"mark " + cls}><use href="#lu-s-mmt" fill={fill} /></svg>;
+  const {logo}=useKit()
+  if(logo)return <img className={'mark client '+cls} src={logo} alt=""/>
+  return <svg viewBox="0 0 121 142"  aria-hidden="true" className={"mark " + cls}><use href="#lu-s-mmt" fill={fill} /></svg>;
 }
 export function Word({ cls = "" }) {
-  return <svg viewBox="0 0 1418 57" aria-hidden="true" className={"word " + cls}><use href="#lu-s-word" fill="currentColor" /></svg>;
+  const {logo}=useKit()
+  if(logo)return <span className={'word client '+cls} aria-hidden="true"/>
+  return <svg viewBox="0 0 1418 57"  aria-hidden="true" className={"word " + cls}><use href="#lu-s-word" fill="currentColor" /></svg>;
 }
 export function B({ id, label, cls = "", children, active, on, ...rest }) {
   return <button type="button" className={"btn " + cls} aria-label={tx(label)} title={tx(label)} aria-pressed={active} onClick={on} {...rest}>{children || <I id={id} />}</button>;

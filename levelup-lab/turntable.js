@@ -2,7 +2,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 // Le sorgenti luminose di studio compaiono solo nella mappa di riflessione.
-function softboxes(renderer) {
+export function softboxes(renderer) {
   const w=512,h=256, data=new Uint16Array(w*h*4)
   const panels=[
     [-2.4,.51,.51,.048,7.7],[-2.2,.64,.52,.025,4.2],[-1.38,.26,.055,.34,4.6],
@@ -56,29 +56,24 @@ export async function makeView(canvas,model) {
   try{
     object=(await new GLTFLoader().loadAsync(model.file)).scene
   }catch(e){destroy();throw e}
-  if(model.profile==='r8') object.traverse(m=>{
-    if(!m.isMesh)return
-    const mat=m.material
-    if(/glass/i.test(m.name)) {
-      mat.color.set('#0c1016');mat.opacity=.86;mat.roughness=.16;mat.metalness=.14;mat.clearcoat=.32
-    } else if(mat.name==='Material.001'){
-      mat.color.set('#979da6');mat.metalness=.61;mat.roughness=.305;mat.clearcoat=.45;mat.clearcoatRoughness=.19
-    } else if(mat.name==='Material.002'){
-      mat.roughness=.5;mat.clearcoat=.35;mat.clearcoatRoughness=.19;mat.metalness=.25
-    }
-  })
+  if(model.profile==='auren') finishAuren(object)
   const bounds=new T.Box3().setFromObject(object,true),size=bounds.getSize(new T.Vector3())
   const mid=bounds.getCenter(new T.Vector3())
-  const unit=Math.min(4.7/Math.max(size.x,size.z),1.85/size.y)
+  const unit=Math.min(4.7/Math.max(size.x,size.z),2.12/size.y)
   object.position.sub(new T.Vector3(mid.x,bounds.min.y,mid.z))
   rig.add(object);rig.scale.setScalar(unit)
-  const centerY=size.y*unit*.51
+  const centerY=size.y*unit*.5
   function render(deg, tilt=13, zoom=1, panX=0, panY=0){
     const ang=T.MathUtils.degToRad(tilt),r=9.35/zoom
     camera.position.set(panX,centerY+r*Math.sin(ang)+panY,r*Math.cos(ang))
     camera.lookAt(panX,centerY+panY,0)
     rig.rotation.y=T.MathUtils.degToRad(deg)
     renderer.render(scene,camera)
+    // Project the base and the edge of its orbit through the exact same camera as the model.
+    const bottom=new T.Vector3().project(camera)
+    const edge=new T.Vector3(0,0,model.profile==='lvx'?2.04:1.55).project(camera)
+    return {cy:(1-bottom.y)*50, ry:Math.abs(bottom.y-edge.y)*50, rx:(model.profile==='lvx'?2.04:1.55)*zoom/6.05*100}
+
   }
   function resize(w,h){
     renderer.setSize(w,h,false);camera.aspect=w/h
@@ -86,4 +81,17 @@ export async function makeView(canvas,model) {
     camera.updateProjectionMatrix()
   }
   return {renderer,render,resize,destroy,rig,scene,camera,key,rim,centerY}
+}
+
+export function finishAuren(object,index=0) {
+  // Restore the left-to-right print of the original UV map.
+  object.scale.z=-Math.abs(object.scale.z)
+  object.traverse(m=>{
+    if(!m.isMesh)return
+    const a=m.material
+    if(a.name==='CAP_CHROME'){a.metalness=.87;a.roughness=.235;a.color.set(['#ffe0ab','#efe1ff','#ece59e'][index])}
+    if(a.name==='BOTTIGLIA_DARK_CHROME'){
+      a.metalness=.49;a.roughness=.19;a.color.set(['#9b480f','#4e305e','#46512a'][index]);a.clearcoat=.88
+    }
+  })
 }

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090909">
   <meta name="description" content="Diamo forma a ciò che rende unico il tuo brand. Esplora le esperienze Memento e immagina il tuo prossimo progetto.">
+  <link rel="license" href="/levelup/lab/credits.txt">
   <title>LevelUp — Memento Design Studio</title>
   
   <link rel="preload" as="image" href="<!--domain-mobile-->" media="(max-width:767px)" fetchpriority="high">
@@ -31,6 +32,13 @@
       <p id="carousel-help" class="sr-only">Scorri in orizzontale, usa i pulsanti ai lati o le frecce della tastiera per scegliere un dominio. La scheda centrale apre i servizi.</p>
     </section>
 
+    <div id="lu-mount"></div>
+    <section class="page-width lu-section" id="lu-shorts" aria-labelledby="lu-shorts-title">
+      <header class="section-heading">
+        <div class="mm-section-heading"><h2 class="mm-section-title mm-type" id="lu-shorts-title">MEMENTO REEL</h2></div>
+      </header>
+      <div class="lu-stage" data-lab="shorts"></div>
+    </section>
     <section class="experiences-section" aria-labelledby="experiences-title">
       <header class="page-width section-heading"><div class="mm-section-heading"><h2 id="experiences-title" class="mm-section-title mm-type">Esplora le esperienze</h2></div></header>
       <div class="experience-player">
@@ -47,7 +55,7 @@
                 <div id="frame-mount" inert></div>
                 <div class="demo-cover">
                   <span class="demo-art" aria-hidden="true">
-                    <img id="demo-poster" src="<!--demo-photo-->" srcset="<!--demo-srcset-->" sizes="(max-width:767px) 110vw, (max-width:1279px) min(97vw, 106vh), min(83vw, 106vh)" width="1254" height="1254" alt="" loading="lazy" decoding="async">
+                    <picture><source media="(max-aspect-ratio: 1/1)" srcset="<!--demo-srcset-->"><img id="demo-poster" src="<!--demo-photo-->" alt="" loading="lazy" decoding="async"></picture>
                   </span>
                   <button type="button" id="play-demo" aria-label="Avvia <!--demo-title-->"><span aria-hidden="true"></span></button>
                   <p class="demo-status" id="demo-loading" role="status" hidden>Caricamento esperienza…</p>
@@ -69,60 +77,45 @@
       </div>
     </section>
 
-    <div id="lu-mount"></div>
-    <section class="page-width lu-section" id="lu-shorts" aria-labelledby="lu-shorts-title">
-      <header class="section-heading">
-        <div class="mm-section-heading"><h2 class="mm-section-title mm-type" id="lu-shorts-title">I nostri short</h2></div>
-        <p class="lu-help">Scorri i reel e premi play per guardare lo spot o il dietro le quinte.</p>
-      </header>
-      <div class="lu-stage" data-lab="shorts"></div>
-    </section>
     <section class="page-width lu-section" id="lu-modello" aria-labelledby="lu-modello-title">
       <header class="section-heading">
         <div class="mm-section-heading"><h2 class="mm-section-title mm-type" id="lu-modello-title">Il prodotto a 360°</h2></div>
-        <p class="lu-help">Ruota la R8 e scatta una foto per vederla su tre supporti.</p>
       </header>
       <div class="lu-stage" data-lab="modello"></div>
-    </section>
-    <section class="page-width lu-section" id="lu-montaggio" aria-labelledby="lu-montaggio-title">
-      <header class="section-heading">
-        <div class="mm-section-heading"><h2 class="mm-section-title mm-type" id="lu-montaggio-title">Monta il tuo reel</h2></div>
-        <p class="lu-help">Trascina le clip per cambiare il ritmo del video in entrambi i formati.</p>
-      </header>
-      <div class="lu-stage" data-lab="montaggio"></div>
     </section>
     <section class="page-width lu-section" id="lu-campagna" aria-labelledby="lu-campagna-title">
       <header class="section-heading">
         <div class="mm-section-heading"><h2 class="mm-section-title mm-type" id="lu-campagna-title">Uno scatto, tre formati</h2></div>
-        <p class="lu-help">Scegli il poster, lo shop o la storia per vedere il tuo scatto da vicino.</p>
       </header>
       <div class="lu-stage" data-lab="campagna"></div>
+    </section>
+    <section class="page-width lu-section" id="lu-montaggio" aria-labelledby="lu-montaggio-title">
+      <header class="section-heading">
+        <div class="mm-section-heading"><h2 class="mm-section-title mm-type" id="lu-montaggio-title">Monta il tuo reel</h2></div>
+      </header>
+      <div class="lu-stage" data-lab="montaggio"></div>
     </section>
     <section class="page-width lu-section" id="lu-packaging" aria-labelledby="lu-packaging-title">
       <header class="section-heading">
         <div class="mm-section-heading"><h2 class="mm-section-title mm-type" id="lu-packaging-title">Dalla fustella alla scatola</h2></div>
-        <p class="lu-help">Scegli una fragranza e trascina il cursore per chiudere la confezione.</p>
       </header>
       <div class="lu-stage" data-lab="packaging"></div>
     </section>
     <section class="page-width lu-section" id="lu-menu-food" aria-labelledby="lu-menu-food-title">
       <header class="section-heading">
         <div class="mm-section-heading"><h2 class="mm-section-title mm-type" id="lu-menu-food-title">Il menù interattivo</h2></div>
-        <p class="lu-help">Scegli un piatto sulla carta e scopri gli ingredienti sul telefono.</p>
       </header>
       <div class="lu-stage" data-lab="menu-food"></div>
     </section>
     <section class="page-width lu-section" id="lu-merch" aria-labelledby="lu-merch-title">
       <header class="section-heading">
         <div class="mm-section-heading"><h2 class="mm-section-title mm-type" id="lu-merch-title">Personalizza il merch</h2></div>
-        <p class="lu-help">Cambia colore, grafica e finitura. Seleziona un oggetto per ingrandirlo.</p>
       </header>
       <div class="lu-stage" data-lab="merch"></div>
     </section>
     <section class="page-width lu-section" id="lu-layout" aria-labelledby="lu-layout-title">
       <header class="section-heading">
         <div class="mm-section-heading"><h2 class="mm-section-title mm-type" id="lu-layout-title">Dal wireframe al sito</h2></div>
-        <p class="lu-help">Trascina la linea per svelare la grafica. Prova il sito su schermi diversi.</p>
       </header>
       <div class="lu-stage" data-lab="layout"></div>
     </section>

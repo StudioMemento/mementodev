@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { fold } from '../levelup-lab/carton.js';
-import { model,reels } from '../levelup-lab/media.js';
+import { fold,assembly } from '../levelup-lab/carton.js';
+import { models,reels } from '../levelup-lab/media.js';
 
 const epsilon=1e-6;
 const near=(a,b)=>assert.ok(Math.abs(a-b)<epsilon, String(a)+' ≠ '+String(b));
@@ -13,6 +13,18 @@ const points=faces=>faces.flatMap(f=>f.points);
 assert.equal(flat.length,13);
 points(flat).forEach(p=>near(p[1],0));
 for(let t=0;t<=1000;t++){
+  const {phase,z,opacity}=assembly(t/1000);
+  // While the bottle travels through the opening, the sleeve is square,
+  // both near dust flaps are flat and the closing panel has not moved.
+  if(z>epsilon&&z<13.6-epsilon){
+    near(phase,.555);
+    const loading=fold(phase);
+    for(const i of [5,9,10])near(loading[i].v[2],1);
+    near(loading[12].u[0],-1);
+    assert.ok(loading[2].w>7.7 && loading[3].w>2.35+4.35/2);
+  }
+  if(phase>.555+epsilon){near(z,0);near(opacity,1)}
+  if(phase<.53)near(opacity,0);
   const panels=fold(t/1000);
   const [capA,tuckA,base,l,lA,lB,join,r,rA,rB,capB,tuckB,face]=panels;
   connected(base.p,flat[2].p);
@@ -46,13 +58,7 @@ for(let t=0;t<=1000;t++){
     assert.ok(lB.h+rB.h<base.w);
   }
 }
-assert.equal(reels.length,3);
-assert.equal(model.views.length,24);
-let end=0;
-for(const [i,clip] of model.cuts.entries()){
-  assert.equal(clip.id,i);
-  near(clip.start,end);
-  assert.ok(clip.end>clip.start);
-  end=clip.end;
-}
-console.log('LevelUp · 1001 posizioni della fustella · '+model.cuts.length+' clip · '+end+' s');
+assert.equal(new Set(reels.map(r=>r.key)).size,7);
+assert.equal(models.length,3);
+for (const m of models) assert.equal(m.views.length,24);
+console.log('LevelUp · 1001 posizioni della fustella · 3 modelli · 7 Shorts');

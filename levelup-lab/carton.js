@@ -1,4 +1,4 @@
-// Orthographic projection of one straight-tuck-end blank. Coordinates are in cm.
+// Hinge geometry of one straight-tuck-end blank. Coordinates are in cm.
 // The back stays on the table at y=0. Its two side walls own the seam and the face.
 // Both ends have two independent dust flaps, one end panel and a tuck tongue.
 const W=8, D=4.8, H=13.8, lap=1.1, tongue=1.3, caliper=.045, dust=W*.46
@@ -60,6 +60,14 @@ export function fold(t){
  return panels
 }
 
+// Pause after gluing the sleeve. The neck enters the still-open end first.
+export function assembly(t){
+ const load=ease(t,.46,.66)
+ return {phase:t<.46?t*.555/.46:t<.66?.555:.555+(t-.66)*.445/.34,
+  z:13.6*(1-load),opacity:ease(t,.445,.495)}
+}
+
+// Lightweight fallback for browsers without WebGL2.
 export function paintBox(canvas,texture,t){
  const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d')
  if(!texture||!w||!h)return

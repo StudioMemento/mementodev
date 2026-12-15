@@ -9,7 +9,7 @@ await build({
   loader:{'.svg':'text'}, target:['es2020'], minify:true, legalComments:'inline',
   define:{'process.env.NODE_ENV':'"production"'}
 });
-const styles = await Promise.all(['collection','lab'].map(name=>readFile('levelup-lab/'+name+'.css','utf8')));
+const styles = await Promise.all(['collection','lab','studio'].map(name=>readFile('levelup-lab/'+name+'.css','utf8')));
 await writeFile('public/levelup/lab.css',styles.join('\n'));
 const notices=await Promise.all(['react','react-dom','scheduler','three'].map(async name=>name+'\n'+await readFile('node_modules/'+name+'/LICENSE','utf8')));
 await writeFile(out+'/credits.txt',(await readFile('levelup-lab/credits.txt','utf8'))+'\n'+notices.join('\n'));
