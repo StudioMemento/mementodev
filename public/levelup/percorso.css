@@ -34,7 +34,7 @@
   background:linear-gradient(rgb(9 9 9 / var(--shade,0)),rgb(9 9 9 / var(--shade,0))),
     linear-gradient(110deg,#090909b8,transparent 70%),linear-gradient(180deg,#0909099e,transparent 62%);
 }
-.steps-section[data-stack] :is(.step-number,.step-copy) {opacity:calc(1 - var(--shade,0));}
+.steps-section[data-stack] :is(.step-number,.step-copy) {opacity:var(--copy-opacity,1);}
 @media (--phone) {
   .steps-section[data-stack] {--photo-height:calc(var(--page-content) * 9 / 16);}
   .step-number {font-size:clamp(49px,20cqw,100px);}
@@ -54,10 +54,10 @@
 .brief-proposal {background:var(--accent);color:#110e0d;display:inline-flex;align-items:center;font-weight:560}
 .step-card .brief-summary {font-size:clamp(12px,1.4cqw,18px);color:var(--color-ink)}
 .step-card .step-number{left:auto;right:var(--step-pad);font-size:min(10cqw,120px);opacity:.48}
-.steps-section[data-stack] .step-card,.steps-section:not([data-stack]) .step-card{min-height:clamp(316px,34cqw,500px)}
+.steps-section[data-stack] .step-card,.steps-section:not([data-stack]) .step-card{min-height:max(var(--brief-height,0px),clamp(316px,34cqw,500px))}
 .steps-section .step-slot:last-child .step-number{display:none}
 @media (max-width:767px){
- .steps-section[data-stack] .step-card,.steps-section:not([data-stack]) .step-card{min-height:345px}
+ .steps-section[data-stack] .step-card,.steps-section:not([data-stack]) .step-card{min-height:max(345px,var(--brief-height,0px))}
  .step-card .step-copy{max-width:calc(100% - 2 * var(--step-pad));gap:13px}
  .step-card .step-copy h3{font-size:clamp(22px,6.6cqw,36px)}
  .step-card .step-copy p{font-size:14px}
@@ -70,3 +70,11 @@
  .brief-choices button,.brief-proposal{min-height:28px;padding:.35em .6em}
  .step-copy p:not(.brief-summary){display:none}
 }
+
+@media (max-width:359px){
+ .step-card .step-copy{gap:9px}
+ .step-card .step-copy p{font-size:13px}
+ .step-card .brief-choices button{padding-inline:.58em}
+}
+.steps-section:not([data-stack]) .step-card{width:100%;height:auto}
+.steps-section .brief-summary{line-height:1.35;text-wrap:pretty}

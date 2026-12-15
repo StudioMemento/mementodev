@@ -1,12 +1,18 @@
-# Memento Design Studio · DEF19
+# Memento Design Studio · DEF20
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-## LevelUp · DEF19
+## LevelUp · DEF20
 
 Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `templates/levelup.html`. I testi provengono da `public/levelup/src/content.js`, `public/levelup/src/strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
 
-### Reel e anteprime
+### Caricamento e anteprime
+
+Le otto sezioni interattive hanno una coppia di immagini WebP in `public/levelup/assets/stills/`. Fino a 767 px viene scelta la versione `-mobile`. Ogni anteprima rimane visibile fino al primo rendering del suo modulo. Se cambi l’inquadratura o gli elementi visibili all’avvio, aggiorna entrambe le immagini.
+
+La navigazione, le esperienze e il percorso di richiesta sono indipendenti dai moduli React. Nella versione pubblicata `scripts/finish.mjs` incorpora lo stile di LevelUp nei due HTML e verifica la sequenza delle otto anteprime. Per controllare la pubblicazione avvia `npm run preview` dopo la build, poi verifica entrambe le lingue con e senza JavaScript.
+
+### Reel e siti dimostrativi
 
 - I sette Short di @mementostudio_it sono una selezione del 15 dicembre 2026. Per aggiornare l’ordine modifica `reels` in `levelup-lab/media.js`. Per ogni ID prepara la copertina `public/levelup/assets/lab/reels/ID.webp`. Aggiorna il conteggio in `scripts/check-levelup.mjs` se varia il numero di filmati.
 - Solo il telefono centrale carica il player YouTube. L’avvio è silenzioso e la fine del video fa avanzare il carosello. Se YouTube è bloccato si alternano le copertine con un link al filmato. Nell’anteprima aperta come file locale si usa questa stessa modalità. Verifica l’autoplay su HTTPS, anche da Safari mobile, dopo il deploy di prova. Non ci sono file video locali per i reel.
@@ -14,15 +20,16 @@ Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `template
 
 ### Fotografia, video e packaging
 
-- I tre GLB si trovano in `public/levelup/assets/lab/model/`. AUREN deriva dal flacone MEMENTO_AUREN_textured, LVX dal modello DEFCON della raccolta SHOES COLLECTION ONE. L’iPhone 17 Pro Max Cosmic Orange di TechFreak usa licenza CC BY 4.0. Crediti, collegamenti e interventi sono in `levelup-lab/credits.txt`, distribuito anche in `/levelup/lab/credits.txt`. Conservali quando aggiorni i file.
-- Per sostituire un prodotto aggiorna `models` in `media.js` e le 24 viste WebP trasparenti a intervalli di 15° per la modalità senza WebGL. L’asse verticale è Y. Il primo prodotto è anche il flacone del packaging, il secondo è il modello del carosello.
-- Il rilascio dopo la rotazione aggiorna poster, shop e storia. La fotocamera porta ai tre formati. L’editor usa il modello e l’angolo scelti, con cinque movimenti definiti in `motion.jsx`. Trascina una clip o selezionala e usa le frecce. Durata e zoom modificano le due anteprime sincronizzate. Il montaggio è dimostrativo, senza esportazione video.
+- I tre GLB con compressione Meshopt e suffisso `-20.glb` si trovano in `public/levelup/assets/lab/model/`. AUREN deriva dal flacone MEMENTO_AUREN_textured, LVX dal modello DEFCON della raccolta SHOES COLLECTION ONE. L’iPhone 17 Pro Max Cosmic Orange di TechFreak usa licenza CC BY 4.0. Crediti, collegamenti e interventi sono in `levelup-lab/credits.txt`, distribuito anche in `/levelup/lab/credits.txt`. Conservali quando aggiorni i file.
+- Per sostituire un prodotto aggiorna `models` in `media.js` e le 24 viste WebP trasparenti a intervalli di 15° per la modalità senza WebGL. Le tre varianti di AUREN in `finishes` condividono il modello e usano viste distinte. Con iPhone e LVX si arriva a 120 immagini. L’asse verticale è Y. Il primo prodotto è anche il flacone del packaging, il secondo è il modello del carosello.
+- Il rilascio dopo la rotazione aggiorna poster, shop e storia. La fotocamera porta ai tre formati. Il pulsante di download salva un PNG del poster a 1080 × 1350, dello shop con trasparenza a 1920 × 1500 oppure della storia a 1080 × 1920. La fragranza scelta per AUREN si ritrova anche nelle foto, nel montaggio e nel packaging.
+- L’editor usa il modello e l’angolo scelti, con cinque movimenti definiti in `motion.jsx`. Trascina una clip o selezionala e usa le frecce. Durata e zoom modificano le due anteprime sincronizzate. Su un browser con WebGL 2 e WebCodecs compatibili puoi esportare un reel verticale senza audio a 720 × 1280 e 24 fps. Il browser genera il file localmente in MP4 con H.264 oppure, se disponibile, in WebM con VP9 o VP8. Puoi annullare il rendering. Se il risparmio dati impedisce il caricamento del 3D rimane disponibile la simulazione con le immagini.
 - La confezione riprende le pieghe delle tavole di Packaging sketch, nel portfolio. `carton.js` descrive pannelli e cerniere, `box-view.js` modella i due lati del cartoncino e inserisce il profumo prima della chiusura. La build verifica 1.001 posizioni, le connessioni e l’apertura durante il passaggio. Con WebGL 2 puoi ruotare l’astuccio durante la piega e ispezionare il retro. Su dispositivi privi di WebGL è disponibile una simulazione semplificata.
 - Ambra, Iris e Bergamotto hanno illustrazioni e retro dedicati. I Code 128-B AUR01, AUR02 e AUR03 sono identificativi interni del campione grafico. Prima di stampare servono dati definitivi di prodotto e marchio, verifica dei testi, codici commerciali e approvazione cartotecnica della fustella.
 
 ### Menù, merch e richieste
 
-- Il menù abbina ciascun piatto a una pagina di Memento Food. Per aggiornare il menù mantieni coerenti `menu` in `media.js`, la cattura mobile e il QR del relativo indirizzo `https://mementofood.vercel.app/#item/…`. Le pagine interattive esterne richiedono rete.
+- Il menù abbina ciascun piatto a una pagina di Memento Food. Per aggiornare il menù mantieni coerenti `menu` in `media.js`, la cattura mobile e il QR del relativo indirizzo `https://mementofood.vercel.app/#item/…`. Le pagine interattive esterne richiedono rete. Nell’anteprima HTML locale il telefono mostra la cattura del piatto e il QR rimanda al sito.
 - I controlli del merch si trasferiscono al negozio dimostrativo. Il logo PNG, JPG, WebP o SVG fino a 5 MB viene elaborato nel browser e rimane nella pagina. Il carrello permette di provare taglia e quantità e di preparare una richiesta. Non acquisisce ordini o pagamenti.
 - `public/levelup/src/brief.js` compone una bozza email per info@mementostudio.it sulla base di obiettivo, tempi e investimento. Le fasce fino a 1.500 €, da 1.500 a 5.000 € e oltre 5.000 € sono indicative e modificabili. È possibile scegliere “Da definire”. Il visitatore completa e invia la bozza con il proprio client email. Anche il collegamento a Start mantiene il riepilogo.
 

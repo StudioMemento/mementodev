@@ -13,7 +13,8 @@
   position:relative;
   width:100%;
   height:80vh;
-  height:80dvh;
+  height:min(78dvh, max(74vh, 68vw));
+  max-height:calc(var(--page-content) * 1.65 + 92px);
 }
 #demo-dialog {
   display:block;

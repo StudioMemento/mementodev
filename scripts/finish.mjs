@@ -43,6 +43,33 @@ const portfolio = await Promise.all((await readdir(new URL(projectDir, root))).f
 const routes = new Set(['robots.txt', 'sitemap.xml', ...it.routes, ...en.routes]);
 // What Vercel publishes: a copy of public/ with hashed script and style names.
 const renamed = await fingerprint(new URL('public/', root), new URL('dist/', root));
+// Reserve space for every interactive section before any other file loads.
+// Use the CSS after expanding the project's custom media conditions.
+{
+  const {transform}=await import('esbuild');
+  const {rm}=await import('node:fs/promises');
+  const name=renamed.get('levelup/lab.css');
+  const sheet=new URL('dist/'+name,root);
+  const css=(await transform(await readFile(sheet,'utf8'),{loader:'css',minify:true,target:'es2020'})).code;
+  const stages=['shorts','modello','campagna','montaggio','packaging','menu-food','merch','layout'];
+  for(const locale of ['','en/']){
+    const file=new URL('dist/'+locale+'levelup/index.html',root);
+    const html=await readFile(file,'utf8');
+    const link='<link rel="stylesheet" href="/'+name+'">';
+    if(!html.includes(link)||!css.includes('.lu-stage'))throw Error('Missing LevelUp stylesheet');
+    const previews=[...html.matchAll(/data-lab="([^"]+)"[^>]*>([\s\S]*?)<\/picture>/g)];
+    if(previews.length!==stages.length)throw Error('Incomplete LevelUp sections in '+file);
+    for(const [i,[,id,markup]] of previews.entries()){
+      const path='/levelup/assets/stills/'+id;
+      if(id!==stages[i]||!markup.includes(path+'-mobile.webp')||!markup.includes(path+'.webp')){
+        throw Error('Missing or misplaced LevelUp preview '+stages[i]+' in '+file);
+      }
+    }
+    await writeFile(file,html.replace(link,()=>'<style id="lu-studio">'+css+'</style>'));
+  }
+  await rm(sheet);
+  renamed.delete('levelup/lab.css');
+}
 const fileCount = await checkAssets(new URL('dist/', root), routes, ORIGIN, portfolio, renamed);
 // Every inline script must be allowed by the script-src in vercel.json, or the
 // browser refuses it on the live site.

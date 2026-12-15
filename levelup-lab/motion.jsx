@@ -20,21 +20,23 @@ function loadYT(){
 function Stream({clip,advance,progress}){
  const host=useRef(),[error,fail]=useState(false)
  useEffect(()=>{
-  let player,dead=false,played=false,clock,watch,duration=0
+  let player,dead=false,played=false,offline=false,clock,watch,duration=0
   const fallback=()=>{
-   if(dead)return
-   clearTimeout(watch);clearInterval(clock);fail(true)
+   if(dead||offline)return
+   offline=true;clearTimeout(watch);clearInterval(clock);fail(true)
+   player?.pauseVideo?.()
+   if(lite)return
    const start=performance.now()
    clock=setInterval(()=>{
     const f=clamp((performance.now()-start)/5800);progress(f)
     if(f===1){clearInterval(clock);advance()}
    },80)
   }
-  if(location.protocol==='file:')fallback()
+  if(location.protocol==='file:'||navigator.connection?.saveData)fallback()
   else{
-   watch=setTimeout(fallback,20000)
+   watch=setTimeout(fallback,9000)
    loadYT().then(YT=>{
-    if(dead||!host.current)return
+    if(dead||offline||!host.current)return
     const node=document.createElement('div')
     host.current.replaceChildren(node)
     player=new YT.Player(node,{
@@ -42,10 +44,10 @@ function Stream({clip,advance,progress}){
      width:'100%',height:'100%',
      playerVars:{autoplay:1,mute:1,playsinline:1,controls:0,fs:0,disablekb:1,rel:0,origin:location.origin},
      events:{
-      onReady:e=>{if(!dead){e.target.mute();e.target.playVideo()}},
+      onReady:e=>{if(!dead&&!offline){e.target.mute();e.target.playVideo()}},
       onError:fallback,onAutoplayBlocked:fallback,
       onStateChange:e=>{
-       if(dead)return
+       if(dead||offline)return
        if(e.data===YT.PlayerState.ENDED&&played){advance();return}
        if(e.data!==YT.PlayerState.PLAYING)return
        played=true;clearTimeout(watch);clearInterval(clock);fail(false)
@@ -138,22 +140,52 @@ const startList=()=>cuts.map((_,id)=>({id,seconds:2,zoom:1}))
 export function Edit({active,model,angle}){
  const [list,set]=useState(startList),[playing,run]=useState(!lite),[clip,select]=useState(0),[over,target]=useState(-1),[loaded,mark]=useState(false)
  const surface=useRef(),vertical=useRef(),track=useRef(),slider=useRef(),clock=useRef(0),drag=useRef(),scene=useRef(),draw=useRef(()=>{}),label=useRef(),poster=useRef([]),live=useRef(0)
+ const latest=useRef(model);latest.current=model
  const total=list.reduce((s,c)=>s+c.seconds,0)
  const offset=i=>list.slice(0,i).reduce((s,c)=>s+c.seconds,0)
+ const [output,report]=useState(null),job=useRef(null)
+ const producing=output!==null&&output>=0
+ const frame=(item,f)=>{
+  const [start,arc,tilt,zoom,color]=cuts[item.id]
+  return {deg:angle+start+arc*f,mag:item.zoom*zoom*(1.025-.075*Math.cos(f*Math.PI)),tilt:tilt+3*Math.sin(f*Math.PI),color}
+ }
+ const exportFilm=async()=>{
+  if(job.current){job.current.abort();job.current=null;report(null);return}
+  run(false)
+  const token=job.current=new AbortController()
+  report(0)
+  try{
+   const {renderFilm}=await import('./record')
+   await renderFilm({model,list,frame,signal:token.signal,progress:n=>{if(job.current===token)report(n)}})
+   if(job.current===token)report(null)
+  }catch(error){if(!token.signal.aborted)report(-1)}
+  finally{if(job.current===token)job.current=null}
+ }
+ useEffect(()=>{
+  report(null)
+  return ()=>{job.current?.abort();job.current=null}
+ },[model,angle])
  const current=list.find(c=>c.id===clip)
  function seek(n){clock.current=clamp(n,0,total-.001);draw.current()}
  useEffect(()=>{
   let dead=false,ro
   mark(false)
   const el=surface.current
+  if(navigator.connection?.saveData)return
+  const lost=e=>{
+    e.preventDefault();mark(false);ro?.disconnect()
+    scene.current?.destroy();scene.current=null;draw.current()
+  }
+  el.addEventListener('webglcontextlost',lost)
   import('./turntable').then(m=>m.makeView(el,model)).then(v=>{
    if(dead)return v.destroy()
-   scene.current=v
+   scene.current=v;v.tint(latest.current.scent)
    const resize=()=>{const w=clamp(Math.round(el.clientWidth*devicePixelRatio),536,1240);v.resize(w,Math.round(w*9/16));vertical.current.width=Math.round(w*.3164);vertical.current.height=Math.round(w*9/16);draw.current()}
    ro=new ResizeObserver(resize);ro.observe(el);resize();mark(true)
   }).catch(()=>{})
-  return ()=>{dead=true;ro?.disconnect();scene.current?.destroy();scene.current=null}
- },[model])
+  return ()=>{dead=true;el.removeEventListener('webglcontextlost',lost);ro?.disconnect();scene.current?.destroy();scene.current=null}
+ },[model.profile])
+ useEffect(()=>{scene.current?.tint(model.scent);draw.current()},[model])
  useEffect(()=>{
   let id,last=0
   draw.current=()=>{
@@ -161,8 +193,7 @@ export function Edit({active,model,angle}){
    let i=0,local=t
    while(i<list.length-1&&local>=list[i].seconds){local-=list[i].seconds;i++}
    const item=list[i],f=local/item.seconds
-   const [start,arc,tilt,zoom,color]=cuts[item.id]
-   const deg=angle+start+arc*f,mag=item.zoom*zoom*(1.025-.075*Math.cos(f*Math.PI))
+   const {deg,mag,tilt,color}=frame(item,f)
    if(live.current!==item.id){select(item.id);live.current=item.id}
    slider.current.value=String(t)
    slider.current.style.setProperty('--pos',(t/total)*100+'%')
@@ -171,7 +202,7 @@ export function Edit({active,model,angle}){
    const v=scene.current
    if(v){
     v.rim.color.set(color);v.rim.intensity=4.8
-    v.render(deg,tilt+3*Math.sin(f*Math.PI),mag)
+    v.render(deg,tilt,mag)
     const out=vertical.current
     // Second crop in the same frame and from the same clock, without a second decoder.
     if(out&&out.width){
@@ -182,7 +213,12 @@ export function Edit({active,model,angle}){
      ctx.drawImage(src,(src.width-w)/2,0,w,src.height,0,(out.height-out.height*out.width/w)/2,out.width,out.height*out.width/w)
     }
    }else{
-    for(const el of poster.current)if(el){el.src=viewAt(model,deg);el.style.transform='scale('+mag+')'}
+    const src=viewAt(model,deg)
+    for(const [i,el] of poster.current.entries())if(el){
+     if(el.getAttribute('src')!==src)el.src=src
+     const wide=i===1&&model.profile==='lvx'&&item.id!==1
+     el.style.transform='scale('+(wide?mag/1.95:mag)+')'
+    }
    }
   }
   draw.current()
@@ -210,15 +246,16 @@ export function Edit({active,model,angle}){
     <img ref={n=>poster.current[i]=n} hidden={loaded} alt="" src={model.views[0]}/>
     <canvas ref={c} aria-label={i?'9:16':'16:9'}/>
    </div>)}</div>
-  <div className="lu-edit-tools">
-   <div className="lu-timeline">
+  <div className="lu-edit-tools" data-video={loaded&&typeof VideoEncoder!=='undefined'&&typeof VideoFrame!=='undefined'?'yes':'no'}>
+   <div className="lu-timeline" inert={producing}>
     <Button className="lu-round" id={playing?'pause':'play'} label={playing?tr('Pausa','Pause'):tr('Riproduci','Play')} on={()=>run(!playing)}/>
     <div className="lu-track">
      {list.map((c,i)=><button type="button" key={c.id} className={'lu-cut'+(over===i?' over':'')} style={{flex:c.seconds,backgroundImage:'url('+viewAt(model,angle+cuts[c.id][0])+')'}} aria-label={'Clip '+(c.id+1)+', '+c.seconds+' s'} aria-pressed={clip===c.id} data-cut={i}
        onPointerDown={e=>{if(e.button)return;run(false);seek(offset(i));drag.current={i,x:e.clientX};e.currentTarget.setPointerCapture(e.pointerId)}}
-       onPointerMove={e=>{if(!drag.current||Math.abs(e.clientX-drag.current.x)<6)return
+       onPointerMove={e=>{if(!drag.current)return
+        if(Math.abs(e.clientX-drag.current.x)<6){drag.current.to=null;target(-1);return}
         const n=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-cut]')
-        if(n){drag.current.to=+n.dataset.cut;target(drag.current.to)}}}
+        drag.current.to=n?+n.dataset.cut:null;target(drag.current.to??-1)}}
        onPointerUp={()=>{if(drag.current?.to!=null)reorder(i,drag.current.to);drag.current=null;target(-1)}} onPointerCancel={()=>{drag.current=null;target(-1)}}
        onClick={e=>{if(e.detail===0){run(false);seek(offset(i))}}}
        onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();run(false);reorder(i,i+(e.key==='ArrowRight'?1:-1))}}}><i/></button>)}
@@ -226,12 +263,18 @@ export function Edit({active,model,angle}){
     </div>
     <Button id="shuffle" className="lu-round" label={tr('Mescola','Shuffle')} on={()=>{const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*i);[a[i],a[j]]=[a[j],a[i]]}clock.current=0;set(a)}}/>
    </div>
-   <div className="lu-trim">
-    <output ref={label}/>
+   <div className="lu-trim" inert={producing}>
+    <output ref={label} aria-live="off"/>
     {[['seconds',tr('Durata','Length'),.5,5,.25],['zoom','Zoom',.6,2,.05]].map(([key,title,min,max,delta])=>
      <div key={key}><span>{title}</span>{[-1,1].map(d=><button type="button" key={d} disabled={d===-1?current[key]<=min:current[key]>=max} aria-label={title+(d===-1?' −':' +')} onClick={()=>edit(key,clamp(+(current[key]+delta*d).toFixed(2),min,max))}>{d===1?'+':'−'}</button>)}<b>{key==='seconds'?current.seconds+'s':Math.round(current.zoom*100)+'%'}</b></div>)}
     <Button id="again" label={tr('Ripristina clip','Reset clips')} on={()=>{clock.current=0;set(startList())}}/>
    </div>
+   {loaded&&typeof VideoEncoder!=='undefined'&&typeof VideoFrame!=='undefined'&&<div className="lu-film-save">
+    <button type="button" className="lu-action" onClick={exportFilm}>
+     <Icon id={producing?'x':'download'}/>{producing?output+'% · '+tr('Annulla','Cancel'):output===-1?tr('Riprova','Try again'):tr('Esporta reel','Export reel')}
+    </button>
+    {output===-1&&<span role="alert">{tr('Esportazione non riuscita su questo dispositivo.','Export failed on this device.')}</span>}
+   </div>}
   </div>
  </div>
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { fold,assembly } from '../levelup-lab/carton.js';
-import { models,reels } from '../levelup-lab/media.js';
+import { models,reels,finishes,menu,labAssets } from '../levelup-lab/media.js';
 
 const epsilon=1e-6;
 const near=(a,b)=>assert.ok(Math.abs(a-b)<epsilon, String(a)+' ≠ '+String(b));
@@ -58,7 +58,21 @@ for(let t=0;t<=1000;t++){
     assert.ok(lB.h+rB.h<base.w);
   }
 }
-assert.equal(new Set(reels.map(r=>r.key)).size,7);
-assert.equal(models.length,3);
-for (const m of models) assert.equal(m.views.length,24);
-console.log('LevelUp · 1001 posizioni della fustella · 3 modelli · 7 Shorts');
+function unique(items,n){
+  assert.equal(items.length,n);
+  assert.equal(new Set(items).size,n);
+}
+unique(reels.map(r=>r.key),7);
+unique(models.map(m=>m.file),3);
+unique(finishes.map(f=>f.label.src),3);
+for(const f of finishes) assert.equal(f.file,models[0].file);
+const products=[...finishes,...models.slice(1)];
+for(const m of products) assert.equal(m.views.length,24);
+const views=products.flatMap(m=>m.views);
+unique(views,120);
+const assets=new Set(labAssets);
+for(const view of views) assert.ok(assets.has(view),'Unlisted view '+view);
+unique(menu.map(d=>d.code),4);
+unique(menu.map(d=>d.link),4);
+for(const dish of menu) assert.equal(dish.link,'https://mementofood.vercel.app/#item/'+dish.key);
+console.log('LevelUp · 1001 posizioni della fustella · 3 modelli · 120 viste · 7 Shorts · 4 piatti');

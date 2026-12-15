@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+import {readModel} from './loader'
 import {softboxes} from './turntable'
 import {models} from './media'
 
@@ -8,7 +8,7 @@ import {models} from './media'
 export async function makePhones(canvas,count){
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
  if(!gl)throw Error('WebGL2')
- const model=(await new GLTFLoader().loadAsync(models[1].file)).scene
+ const model=(await readModel(models[1].file)).scene
  const render=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true})
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,.5,-.5,.01,12)
  const box=new T.Box3().setFromObject(model,true),mid=box.getCenter(new T.Vector3())

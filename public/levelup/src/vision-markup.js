@@ -5,7 +5,7 @@ import { t } from '../../js/lang.mjs';
 
 function plate(id, state, description) {
   const alt = description ? ` role="img" aria-label="${escape(description)}"` : '';
-  return `<div class="vision-render"${alt} style="--shot:url('/levelup/assets/vision/${id}-${state}.webp')"></div>`;
+  return `<div class="vision-render"${alt} style="--shot:url('/levelup/assets/vision-fee33b00f/${id}-${state}.webp')"></div>`;
 }
 
 export function visionMarkup() {

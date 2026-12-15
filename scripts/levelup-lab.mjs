@@ -11,5 +11,9 @@ await build({
 });
 const styles = await Promise.all(['collection','lab','studio'].map(name=>readFile('levelup-lab/'+name+'.css','utf8')));
 await writeFile('public/levelup/lab.css',styles.join('\n'));
-const notices=await Promise.all(['react','react-dom','scheduler','three'].map(async name=>name+'\n'+await readFile('node_modules/'+name+'/LICENSE','utf8')));
+// One entry point per independent layer. Page navigation and the form do not
+// depend on React, the model viewer, or any of the external players.
+await build({entryPoints:['public/levelup/src/app.js'], outfile:'public/levelup/experience.mjs',
+  bundle:true, format:'esm',target:'es2022',minify:true,legalComments:'inline'});
+const notices=await Promise.all(['react','react-dom','scheduler','three','mp4-muxer','webm-muxer'].map(async name=>name+'\n'+await readFile('node_modules/'+name+'/LICENSE','utf8')));
 await writeFile(out+'/credits.txt',(await readFile('levelup-lab/credits.txt','utf8'))+'\n'+notices.join('\n'));

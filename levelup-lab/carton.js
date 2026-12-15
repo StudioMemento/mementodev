@@ -62,24 +62,23 @@ export function fold(t){
 
 // Pause after gluing the sleeve. The neck enters the still-open end first.
 export function assembly(t){
- const load=ease(t,.46,.66)
+ const load=ease(t,.49,.66)
  return {phase:t<.46?t*.555/.46:t<.66?.555:.555+(t-.66)*.445/.34,
-  z:13.6*(1-load),opacity:ease(t,.445,.495)}
+  z:13.6*(1-load),opacity:ease(t,.445,.478)}
 }
 
 // Lightweight fallback for browsers without WebGL2.
-export function paintBox(canvas,texture,t){
+export function paintBox(canvas,texture,t,yaw=0,pitch=0,flip=false){
  const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d')
  if(!texture||!w||!h)return
  ctx.clearRect(0,0,w,h)
- const y=.051+.37*ease(t,.14,.975),p=.28+.38*ease(t,.03,.872)
+ const y=.051+.37*ease(t,.14,.975)+yaw,p=Math.min(1.48,Math.max(-1.48,.28+.38*ease(t,.03,.872)+pitch))
  const c=Math.cos(y),s=Math.sin(y),cp=Math.cos(p),sp=Math.sin(p)
  const project=([x,y,z])=>[x*c-z*s,(z*c+x*s)*cp-y*sp]
  const panels=fold(t),cloud=panels.flatMap(f=>f.points.map(project))
  const lo=[0,1].map(i=>Math.min(...cloud.map(p=>p[i]))),hi=[0,1].map(i=>Math.max(...cloud.map(p=>p[i])))
- const reveal=ease(t,.85,1)
- const scale=Math.min(w*(.92-.42*reveal)/(hi[0]-lo[0]),h*.88/(hi[1]-lo[1]))
- const mx=w*.5-Math.min(w*.245,h*.3)*reveal-(hi[0]+lo[0])*scale*.5,my=h*.5-(hi[1]+lo[1])*scale*.5
+ const scale=Math.min(w*.90/(hi[0]-lo[0]),h*.88/(hi[1]-lo[1]))
+ const mx=w*.5-(hi[0]+lo[0])*scale*.5,my=h*.5-(hi[1]+lo[1])*scale*.5
  function pt(q){const a=project(q);return [a[0]*scale+mx,a[1]*scale+my]}
  // Shadows are projected to the same contact plane as the hinged blank.
  ctx.save();ctx.fillStyle='#0009';ctx.shadowBlur=Math.max(3,scale*.38);ctx.shadowColor='#000d'
@@ -99,7 +98,8 @@ export function paintBox(canvas,texture,t){
   ctx.save();ctx.clip()
   if(det<0){ctx.translate(U,0);ctx.scale(-1,1)}
   if(f.back&&material==='lid'){ctx.translate(U,V);ctx.scale(-1,-1)}
-  ctx.drawImage(texture[material],0,0,U,V)
+  const surface=flip?(t<.45?'inside':material==='front'?'back':material):material
+  ctx.drawImage(texture[surface],0,0,U,V)
   const gradient=ctx.createLinearGradient(0,0,U,V)
   gradient.addColorStop(0,'rgba(255,235,184,'+(.065*Math.abs(det))+')')
   gradient.addColorStop(1,'rgba(0,0,0,'+(.06+.41*(1-Math.abs(det)))+')')

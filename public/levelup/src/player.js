@@ -38,7 +38,7 @@ export function mountExperiencePlayer(root, items, onChoose) {
     }
     const next = document.createElement('iframe');
     frame = next;
-    next.title = selected.title + ' — esperienza interattiva';
+    next.title = selected.title + (isEnglish?' — interactive experience':' — esperienza interattiva');
     next.dataset.experience = selected.id;
     next.referrerPolicy = 'strict-origin-when-cross-origin';
     next.allow = 'fullscreen; autoplay; xr-spatial-tracking';

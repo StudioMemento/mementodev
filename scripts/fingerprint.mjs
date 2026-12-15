@@ -44,6 +44,8 @@ function reference(raw, path) {
 export async function fingerprint(publicDir, distDir) {
   await rm(distDir, {recursive: true, force: true});
   await cp(publicDir, distDir, {recursive: true});
+  // The unbundled LevelUp modules remain in the project for editing.
+  await rm(new URL('levelup/src/',distDir),{recursive:true,force:true});
   const all = await listFiles(distDir);
   const code = all.filter(file => CODE.test(file));
   const files = new Set(code);

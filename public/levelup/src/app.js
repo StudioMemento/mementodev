@@ -15,8 +15,10 @@ const initialBenefits = $('#benefits .carousel-stage');
 if (!initialBenefits.firstElementChild) initialBenefits.innerHTML = benefitMarkup();
 const visionGrid = $('#vision-grid');
 if (!visionGrid.firstElementChild) visionGrid.innerHTML = visionMarkup();
-mountScrollStack($('#memento-percorso'));
-const setExample = mountBrief($('#memento-percorso'));
+const init=(name,fn)=>{try{return fn()}catch(error){console.warn('LevelUp',name,error)}};
+const setExample = init('brief',()=>mountBrief($('#memento-percorso'))) || (()=>{});
+init('steps',()=>mountScrollStack($('#memento-percorso')));
+init('carousel',()=>{
 
 const benefitsRail = $('#benefits');
 const benefitDots = $('#benefit-dots');
@@ -36,12 +38,12 @@ benefitsRail.insertAdjacentHTML('beforeend', benefitArrows());
 for (const arrow of benefitsRail.querySelectorAll('[data-step]')) {
   arrow.addEventListener('click', () => benefitsCarousel.step(Number(arrow.dataset.step)));
 }
-mountExperiencePlayer($('.experience-player'), experiences, item => {
-  setExample(item);
-  $('#announcement').textContent = item.title + '. Esperienza selezionata.';
 });
-
-mountComparisons(visionGrid);
+init('experiences',()=>mountExperiencePlayer($('.experience-player'), experiences, item => {
+  setExample(item);
+  $('#announcement').textContent = item.title + (document.documentElement.lang === 'en' ? '. Experience selected.' : '. Esperienza selezionata.');
+}));
+init('comparisons',()=>mountComparisons(visionGrid));
 
 mountSectionTitles();
 const headings = [...document.querySelectorAll('[data-fit]')];
@@ -60,11 +62,3 @@ document.fonts.ready.then(() => {
   });
 });
 
-// Load the interactive modules only once visitors approach the new sections.
-const lab = document.querySelectorAll('[data-lab]');
-const boot = new IntersectionObserver(rows => {
-  if (!rows.some(row => row.isIntersecting)) return;
-  boot.disconnect();
-  import('../lab/index.js').then(({mount})=>mount());
-}, {rootMargin:'520px 0px'});
-lab.forEach(el => boot.observe(el));

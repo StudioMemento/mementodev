@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+import {readModel} from './loader'
 import {fold,assembly} from './carton'
 import {finishAuren,softboxes} from './turntable'
 import {models} from './media'
@@ -19,7 +19,12 @@ function stock(face,outer){
   // Reading direction on the outer face, as seen from outside the sleeve.
   const x=p.getX(i)/face.w,y=p.getY(i)/face.h
   uv.setXY(i,outer<0?x:1-x,1-y)
-  if(i%3===0)geo.addGroup(i,3,Math.abs(n)<.5?2:n*outer>0?0:1)
+  if(i%3===0){
+   const material=Math.abs(n)<.5?2:n*outer>0?0:1
+   const previous=geo.groups[geo.groups.length-1]
+   if(previous?.materialIndex===material)previous.count+=3
+   else geo.addGroup(i,3,material)
+  }
  }
  return geo
 }
@@ -31,12 +36,14 @@ export async function makeCarton(el){
  const env=softboxes(renderer)
  scene.environment=env.texture;scene.environmentIntensity=.38
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
- const key=new T.DirectionalLight('#fff0df',2.08)
+ const key=new T.DirectionalLight('#fff4e8',1.72)
  key.position.set(-11,27,17);key.castShadow=true;key.shadow.mapSize.set(1024,1024)
  Object.assign(key.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:.1,far:78})
  key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.023
- scene.add(key,new T.HemisphereLight('#fff9ec','#fff6f2',1.22))
- const table=new T.Mesh(new T.PlaneGeometry(90,90),new T.ShadowMaterial({opacity:.64}))
+ const fill=new T.DirectionalLight('#ffe9ca',1.02)
+ fill.position.set(6,-18,8)
+ scene.add(key,fill,new T.HemisphereLight('#fff9ec','#fff6f2',1.3))
+ const table=new T.Mesh(new T.PlaneGeometry(90,90),new T.ShadowMaterial({opacity:.43}))
  table.rotation.x=-Math.PI*.5;table.position.y=-.028;table.receiveShadow=true;scene.add(table)
  const edge=new T.MeshStandardMaterial({color:'#bc9e72',roughness:1})
  const blank=fold(0)
@@ -60,7 +67,7 @@ export async function makeCarton(el){
   sheets.forEach(m=>{m.material=[materials[m.userData.ink],materials.inside,edge]})
   if(bottle)finishAuren(bottle.children[0].children[0],theme)
  }
- new GLTFLoader().loadAsync(models[0].file).then(({scene:g})=>{
+ readModel(models[0].file).then(({scene:g})=>{
   if(dead)return releaseGlass(g)
   finishAuren(g,theme)
   g.rotation.y=Math.PI/2
@@ -90,17 +97,31 @@ export async function makeCarton(el){
   }
   // Orbit the physical base. Start on the print side, then reveal the fibre side.
   const e=flip?1:-1
-  const h= (1.29-1.98*smooth(t,.018,.29)+.23*smooth(t,.4,.51)-.57*smooth(t,.67,1))*e
+  const insertion=smooth(t,.34,.463)*(1-smooth(t,.57,.71))
+  const h=(1.34-2.03*smooth(t,.018,.29)-.14*insertion-.36*smooth(t,.67,1))*e
   const a=T.MathUtils.clamp(h+pitch,-1.553,1.553)
   const rot=yaw+Math.PI*(flip?smooth(t,.028,.28):1-smooth(t,.028,.28))-.09+.76*smooth(t,.08,.54)-.33*smooth(t,.65,1)
-  const pivot=new T.Vector3(3.88*(1-smooth(t,.05,.46)),2.35*smooth(t,.1,.38),5.35*smooth(t,.34,.47)*(1-smooth(t,.48,.68)))
+  const pivot=new T.Vector3(3.52*(1-smooth(t,.05,.39)),2.35*smooth(t,.1,.38),5.35*smooth(t,.34,.46)*(1-smooth(t,.51,.67)))
   const vector=new T.Vector3(Math.sin(rot)*Math.cos(a),Math.sin(a),Math.cos(rot)*Math.cos(a))
   camera.position.copy(pivot).addScaledVector(vector,62);camera.lookAt(pivot)
   table.visible=a>0
   const ar=el.width/el.height
-  const clearance=1-smooth(t,.64,.99)
-  const area=clearance*12+16.8+3*smooth(t,.34,.46)*(1-smooth(t,.5,.66))
-  const height=Math.max(area,area/ar)*(1+.29*Math.abs(Math.sin(2*rot)))
+  // Fit the projected blank and bottle, including the free flaps and manual orbit.
+  // Reserve the entire insertion path before the bottle starts to appear.
+  const right=new T.Vector3().crossVectors(camera.up,vector).normalize()
+  const up=new T.Vector3().crossVectors(vector,right)
+  const pt=new T.Vector3()
+  let reach=0
+  function include(x,y,z){
+   pt.set(x,y,z).sub(pivot)
+   reach=Math.max(reach,Math.abs(pt.dot(right))/ar,Math.abs(pt.dot(up)))
+  }
+  for(const panel of panels)for(const p of panel.points)include(...p)
+  const lead=smooth(t,.375,.445)*(1-smooth(t,.655,.705))
+  if(lead>0){
+   for(const x of [-3.85,3.85])for(const y of [.175,4.525])include(x,y,6.6+lead*(z-.1))
+  }
+  const height=Math.max(16.6+10.3*(1-smooth(t,.14,.37))+10.5*insertion,reach*2.19)
   camera.left=-height*ar*.5;camera.right=-camera.left;camera.top=height*.5;camera.bottom=-camera.top
   camera.updateProjectionMatrix()
   renderer.render(scene,camera)

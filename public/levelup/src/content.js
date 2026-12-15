@@ -8,12 +8,12 @@ export const START_URL = localPath('/start/');
 export const SERVICES_URL = localPath('/services/');
 
 export const benefits = localize([
-  { id: 'web', domain: 'WEB DESIGN', title: ['Un sito che', 'parla di te.'], copy: 'Racconta ciò che fai.\nSemplifica il prossimo passo.', asset: 'domain-web', alt: 'Il sito FORM su laptop, tablet e smartphone.' },
-  { id: '3d', domain: '3D DESIGN', title: ['Ogni dettaglio,', 'da esplorare.'], copy: 'Dai forma ai tuoi prodotti.\nEsplorali da ogni angolo.', asset: 'domain-3d', alt: 'Tomaia, sottopiede e suola della sneaker FORM in vista esplosa.' },
-  { id: 'video', domain: 'VIDEO', title: ['La tua storia,', 'in movimento.'], copy: 'Dai ritmo al tuo messaggio.\nDal primo all’ultimo frame.', asset: 'domain-video', alt: 'Lo spot di un burger sulla timeline di montaggio.' },
-  { id: 'visual', domain: 'VISUAL', title: ['Immagini che', 'parlano per te.'], copy: 'Mostra ciò che ti distingue.\nCon luce e dettagli.', asset: 'domain-visual', alt: 'Auren, vetro ambrato e iris viola su roccia vulcanica.' },
-  { id: 'design', domain: 'DESIGN', title: ['Il tuo messaggio', 'prende forma.'], copy: 'Dai ordine alle tue idee.\nDal digitale alla stampa.', asset: 'domain-design', alt: 'Menù stampato su carta nera con dettagli in oro.' },
-  { id: 'branding', domain: 'BRANDING', title: ['Un’identità', 'che si riconosce.'], copy: 'Il carattere del tuo brand.\nSu carta e schermo.', asset: 'domain-branding', alt: 'Identità coordinata su carta intestata, cartellina e biglietti.' },
+  { id: 'web', domain: 'WEB DESIGN', title: ['Un sito che', 'parla di te.'], copy: 'Racconta ciò che fai.\nSemplifica il prossimo passo.', asset: 'domain-web-eb4fab0f3', alt: 'Il sito FORM su laptop, tablet e smartphone.' },
+  { id: '3d', domain: '3D DESIGN', title: ['Ogni dettaglio,', 'da esplorare.'], copy: 'Dai forma ai tuoi prodotti.\nEsplorali da ogni angolo.', asset: 'domain-3d-35566cb6a', alt: 'Tomaia, sottopiede e suola della sneaker FORM in vista esplosa.' },
+  { id: 'video', domain: 'VIDEO', title: ['La tua storia,', 'in movimento.'], copy: 'Dai ritmo al tuo messaggio.\nDal primo all’ultimo frame.', asset: 'domain-video-be83b3ee1', alt: 'Lo spot di un burger sulla timeline di montaggio.' },
+  { id: 'visual', domain: 'VISUAL', title: ['Immagini che', 'parlano per te.'], copy: 'Mostra ciò che ti distingue.\nCon luce e dettagli.', asset: 'domain-visual-6088108b9', alt: 'Auren, vetro ambrato e iris viola su roccia vulcanica.' },
+  { id: 'design', domain: 'DESIGN', title: ['Il tuo messaggio', 'prende forma.'], copy: 'Dai ordine alle tue idee.\nDal digitale alla stampa.', asset: 'domain-design-ab3aabdfc', alt: 'Menù stampato su carta nera con dettagli in oro.' },
+  { id: 'branding', domain: 'BRANDING', title: ['Un’identità', 'che si riconosce.'], copy: 'Il carattere del tuo brand.\nSu carta e schermo.', asset: 'domain-branding-b2645f71a', alt: 'Identità coordinata su carta intestata, cartellina e biglietti.' },
 ]);
 
 export const serviceUrl = item => `${SERVICES_URL}#${item.id}`;

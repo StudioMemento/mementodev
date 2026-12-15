@@ -8,6 +8,7 @@ export function mountScrollStack(list) {
   const cards = [...list.children];
   if (cards.length < 2 || !CSS.supports('position','sticky') || !window.ResizeObserver || !window.IntersectionObserver) return;
   const still = matchMedia(MEDIA.still);
+  const compact = matchMedia('(max-height:560px), (max-width:359px) and (max-height:700px)');
   const last = cards.length - 1;
   const hold = .42;
   section.style.setProperty('--transitions', last);
@@ -26,6 +27,7 @@ export function mountScrollStack(list) {
       card.style.setProperty('--approach', (Math.max(0, index-position)*travel).toFixed(2)+'px');
       card.style.setProperty('--scale', (1-.052*depth).toFixed(4));
       card.style.setProperty('--shade', (.16*depth).toFixed(4));
+      card.style.setProperty('--copy-opacity', Math.max(0,1-1.6*depth).toFixed(4));
     });
   }
   function stop() {
@@ -48,30 +50,44 @@ export function mountScrollStack(list) {
     else previousTime = 0;
   }
   function onScroll() {
-    if (!visible || still.matches) return;
+    if (!visible || !section.hasAttribute('data-stack')) return;
     target = scrollPosition();
     if (!frame && position !== target) frame = requestAnimationFrame(tick);
   }
   function measure() {
-    if (still.matches) return;
+    const required=Math.ceil(Math.max(...cards.map(card=>{
+      const copy=card.querySelector('.step-copy')
+      return copy.offsetHeight+copy.offsetTop*2
+    })))
+    section.style.setProperty('--brief-height',required+'px')
+    if (!section.hasAttribute('data-stack')) return;
     section.style.setProperty('--heading-height',heading.offsetHeight+'px');
     travel = Math.max(1,(section.offsetHeight-stage.offsetHeight)/(last+hold));
     settle();
   }
   function syncMotion() {
     stop();
-    section.toggleAttribute('data-stack',!still.matches);
-    if (!still.matches) measure();
+    section.toggleAttribute('data-stack',!still.matches&&!compact.matches);
+    measure();
   }
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (visible && !still.matches) settle();
+    if (visible && section.hasAttribute('data-stack')) settle();
     else stop();
   }, {rootMargin:'12% 0px'}).observe(section);
   const sizes = new ResizeObserver(measure);
-  for (const element of [stage,heading]) sizes.observe(element);
+  for (const element of [stage,heading,...list.querySelectorAll('.step-copy')]) sizes.observe(element);
   window.addEventListener('scroll',onScroll,{passive:true});
   window.addEventListener('pageshow',syncMotion);
   still.addEventListener('change',syncMotion);
+  compact.addEventListener('change',syncMotion);
+  list.addEventListener('focusin',event=>{
+    if(!section.hasAttribute('data-stack')||!event.target.matches(':focus-visible'))return
+    const index=cards.indexOf(event.target.closest('.step-slot'))
+    if(index>=0&&Math.abs(position-index)>.18){
+      window.scrollTo({top:scrollY+section.getBoundingClientRect().top+travel*index,behavior:'instant'})
+      settle()
+    }
+  });
   syncMotion();
 }

@@ -30,6 +30,7 @@ export function useSwipe(step){
 export function useVisibility(node){
  const [near,arm]=useState(false),[active,show]=useState(false)
  useEffect(()=>{
+  if(!("IntersectionObserver" in window)){arm(true);show(true);return}
   let inView=false
   const update=()=>show(inView&&!document.hidden)
   const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){arm(true);io.disconnect()}},{rootMargin:'380px 0px'})

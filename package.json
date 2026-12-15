@@ -13,8 +13,10 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2",
+    "mp4-muxer": "5.2.2",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "three": "0.180.0"
+    "three": "0.180.0",
+    "webm-muxer": "5.1.4"
   }
 }
