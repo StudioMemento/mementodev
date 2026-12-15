@@ -1,3 +1,4 @@
+import {handheld,horizontal,grip} from './mobile'
 import {tr,en} from "./ui";
 // Le viste finita e wireframe hanno la stessa geometria. Le dimensioni sono quelle di un viewport simulato, in pixel CSS.
 import { useEffect, useState, useRef, memo } from "react";
@@ -79,7 +80,7 @@ export function Layout() {
       stop();
       return;
     }
-    if (!tip.current && !reduced.matches) {
+    if (!tip.current && !reduced.matches && !handheld.matches) {
       tip.current = true;
       setSplit(100);
       tween(100, 46, setSplit, 1220);
@@ -99,11 +100,11 @@ export function Layout() {
         stop();
         setTouch(true);
         e.currentTarget.setPointerCapture(e.pointerId);
-        resize.current = { x: e.clientX, o: width, side };
+        resize.current = { x: e.clientX,y:e.clientY,id:e.pointerId, o: width, side };
       },
       onPointerMove: (e) => {
         const a = resize.current;
-        if (!a || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+        if (!horizontal(a,e) || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
         const delta = (e.clientX - a.x) * a.side;
         if (Math.abs(delta) > 2) a.moved = true;
         const dest = a.o + delta * (small ? 5.5 : 3.32) * Math.max(1, 1e3 / w);
@@ -136,11 +137,11 @@ export function Layout() {
     if (e.button || !e.isPrimary) return;
     stop();
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { x: e.clientX, start: split };
+    drag.current = { x: e.clientX,y:e.clientY,id:e.pointerId, start: split };
   };
   const sideMove = (e) => {
     const a = drag.current;
-    if (!a || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    if (!horizontal(a,e) || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
     if (Math.abs(e.clientX - a.x) > 3) a.moved = true;
     if (a.moved) setSplit(clamp(a.start + 100 * (e.clientX - a.x) / W, 0, 100));
   };
@@ -148,6 +149,7 @@ export function Layout() {
     const a = drag.current;
     drag.current = null;
     if (!a) return;
+    if (a.axis==="y")return;
     if (!a.moved) compare(split < 50 ? 0 : 2);
     else if (split < 3 || split > 97) setSplit(split < 3 ? 0 : 100);
   }
@@ -185,9 +187,9 @@ export function Layout() {
     stop();
     setTouch(true);
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { x: e.clientX, from: width };
+    drag.current = { x: e.clientX,y:e.clientY,id:e.pointerId, from: width };
   }} onPointerMove={(e) => {
-    if (!e.currentTarget.hasPointerCapture(e.pointerId) || !drag.current) return;
+    if (!e.currentTarget.hasPointerCapture(e.pointerId) || !horizontal(drag.current,e)) return;
     setWidth(Math.round(clamp(drag.current.from + (e.clientX - drag.current.x) * 3200 / Math.min(880, w), 320, 2880)));
   }} onLostPointerCapture={() => {
     drag.current = null;

@@ -97,7 +97,7 @@ export function paintBox(canvas,texture,time,yaw=0,pitch=0,flip=false,bottle){
    // The front panel occludes the bottle as the latter enters the sleeve.
    const [cx,cy]=pt([0,2.35,z])
    ctx.save();ctx.transform(c*scale,s*cp*scale,-s*scale,c*cp*scale,cx,cy)
-   ctx.drawImage(bottle,252,44,142,242,-3.81,-6.5,7.62,13)
+   ctx.drawImage(bottle,250,44,148,242,-3.81,-6.5,7.62,13)
    ctx.restore()
   }
   const {p,u,v,w:width,h:height,poly,material}=f

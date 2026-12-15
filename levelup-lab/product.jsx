@@ -1,3 +1,4 @@
+import {handheld,horizontal,grip} from './mobile'
 import {PrintButton} from './edition'
 import {useEffect,useRef,useState} from 'react'
 import {Button,Icon,Phone,Logo,mod,clamp,lite,still,useSwipe,tr,goTo} from './ui'
@@ -22,9 +23,12 @@ export function Turntable({active,model,scent,variant,pickModel,angle:initial,se
   el.addEventListener('webglcontextlost',lost)
   if(supported)import('./turntable').then(({makeView})=>makeView(el,model)).then(v=>{
    if(dead)return v.destroy()
-   stage.current=v;v.tint(current.current.scent)
+   stage.current=v;v.tint(current.current.scent);v.applied=current.current.scent
+   let size=0
    const resize=()=>{
-    const w=clamp(Math.round(orbit.current.parentElement.clientWidth*Math.min(devicePixelRatio,2)),460,1600)
+    const w=clamp(Math.round(orbit.current.parentElement.clientWidth*Math.min(devicePixelRatio,handheld.matches?1.7:2)),440,handheld.matches?900:1600)
+    if(w===size)return
+    size=w
     v.resize(w,Math.round(w*.5))
     paint(v)
     readyToSee(true)
@@ -47,7 +51,8 @@ export function Turntable({active,model,scent,variant,pickModel,angle:initial,se
  },[active,ready,model])
  useEffect(()=>{
    const v=stage.current
-   if(!v||!ready||model.profile!=='auren')return
+   if(!v||!ready||model.profile!=='auren'||v.applied===scent)return
+   v.applied=scent
    v.tint(scent);paint(v)
    if(Math.abs(angle.current-model.angle)>.01)capture()
  },[scent,ready])
@@ -59,21 +64,22 @@ export function Turntable({active,model,scent,variant,pickModel,angle:initial,se
   setShot(src,angle.current)
   if(!jump)return
   blink(true);clearTimeout(force.current)
-  force.current=setTimeout(()=>{blink(false);goTo('campagna')},still.matches?0:280)
+  goTo('campagna')
+  force.current=setTimeout(()=>blink(false),still.matches?0:210)
  }
  const release=()=>{const p=hand.current;hand.current=null;if(p?.moved)capture()}
  const cancel=()=>{
-   if(hand.current){angle.current=hand.current.origin;hand.current=null;draw.current()}
+   if(hand.current?.moved){angle.current=hand.current.origin;draw.current()}hand.current=null
  }
  const rotate=delta=>{angle.current+=delta;draw.current();capture()}
  return <div className={'lu-viewer'+(flash?' flashing':'')} data-product={model.profile} style={{'--lu-hue':model.light,'--lu-shade':model.dark}}>
   <div className="lu-turn" role="slider" tabIndex="0" ref={card} aria-valuemin={0} aria-valuemax={359} aria-valuenow={Math.floor(mod(initial,360))}
     aria-label={tr('Ruota ','Rotate ')+model.name}
-    onPointerDown={e=>{if(e.button||!e.isPrimary)return;card.current.setPointerCapture(e.pointerId);hand.current={x:e.clientX,origin:angle.current,moved:false}}}
-    onPointerMove={e=>{const p=hand.current;if(!p||!e.isPrimary)return;const delta=(e.clientX-p.x)/card.current.clientWidth*305
-     if(!p.moved&&Math.abs(e.clientX-p.x)<3)return
+    onPointerDown={e=>{if(e.button||!e.isPrimary)return;hand.current={x:e.clientX,y:e.clientY,id:e.pointerId,origin:angle.current,w:card.current.clientWidth,moved:false}}}
+    onPointerMove={e=>{const p=hand.current;if(!horizontal(p,e))return;const delta=(e.clientX-p.x)/p.w*305
+     if(!p.moved)grip(e)
      p.moved=true;angle.current=p.origin+delta;draw.current()}}
-    onPointerUp={release} onPointerCancel={cancel} onLostPointerCapture={release}
+    onPointerUp={release} onPointerCancel={cancel} onLostPointerCapture={e=>{if(e.target===e.currentTarget)release()}}
     onKeyDown={e=>{if(['ArrowRight','ArrowLeft','Home','End','Enter'].includes(e.key)){e.preventDefault();if(e.key==='Enter')capture(true);else rotate(({Home:-angle.current,End:359-angle.current,ArrowRight:15,ArrowLeft:-15})[e.key])}}}>
     <b className="lu-big" style={{fontSize:(model.profile==='lvx'?40:26)+'cqw'}} aria-hidden="true">{model.name}</b>
     <div className="lu-stand"><div className="lu-orbit" ref={orbit}><i/><em ref={readout}>{String(Math.floor(mod(initial,360))).padStart(3,'0')}°</em></div>

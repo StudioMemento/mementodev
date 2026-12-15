@@ -77,6 +77,9 @@
 .lu-food-screen iframe{position:absolute;top:0;left:0;width:390px;height:794px;transform-origin:left top;transform:scale(var(--scale));opacity:0;transition:opacity .3s .8s;border:0}
 .lu-food-screen iframe:not(.ready){pointer-events:none}
 .lu-food-screen iframe.ready{opacity:1}
+.lu-stage .lu-food-screen .lu-menu-launch{position:absolute;inset:0;z-index:2;width:100%;height:100%;border:0;background:transparent;touch-action:pan-y pinch-zoom;cursor:pointer}
+.lu-stage .lu-food-screen .lu-menu-stop{position:absolute;z-index:3;top:0;left:2px;min-width:32px;width:32px;height:32px;border-radius:50%;border:1px solid #fff4;color:white;background:#101010ee}
+.lu-menu-stop .lu-i{width:15px;height:15px}
 .lu-food-link{position:absolute;inset:-1%;display:flex;align-items:center;justify-content:center;background:#090909ed;z-index:11}
 .lu-food-link a{display:grid;justify-items:center;gap:14px;color:#fff;font-size:clamp(14px,1.9cqw,22px)}
 .lu-food-link img{width:min(50cqw,27svh,310px)}
@@ -226,7 +229,7 @@
  .lu-edit .lu-trim .lu-btn .lu-i{width:17px}
  .lu-edit .lu-trim div{font-size:clamp(11.5px,3.56cqw,16px)}
  .lu-edit .lu-trim div button{min-width:28px}
- .lu-edit-tools[data-video=no]{bottom:50px}
+ .lu-edit-tools[data-video=no]{bottom:44px}
  .lu-viewer .lu-tools{bottom:0}
  .lu-turn .lu-big {letter-spacing:-.08em}
  .lu-viewer .lu-scent{width:43px;height:43px}
@@ -238,7 +241,7 @@
 @media(min-width:768px){
  /* Allow for optical overhangs inside the title's text mask. */
  .lu-section .mm-spread-line{box-sizing:border-box;padding-inline:.034em}
- .lu-edit-tools[data-video=no]{bottom:30px}
+ .lu-edit-tools[data-video=no]{bottom:40px}
 }
 @media(max-width:360px) {
  .lu-edit .lu-trim div{font-size:11px}
@@ -286,4 +289,59 @@
 .lu-fine::-moz-range-thumb{background:#ff7950;border:2px solid #090909;border-radius:50%;width:7px;height:7px}
 .lu-fine:focus-visible{outline:1px solid var(--accent)}
 .lu-edit .lu-trim{margin-bottom:13px}
-.lu-edit .lu-cut{touch-action:none}
+
+/* Only horizontal gestures edit the specimens. Preserve the native vertical pan. */
+.lu-stage :is(.lu-cut,.lu-range,.lu-fine,.lu-tabletop,.lu-turn,.lu-mockups,.lu-dinner,.splitdrag,.resize,.measure,.desk){
+ touch-action:pan-y pinch-zoom
+}
+.lu-stage .lu-kit :is(.splitdrag,.resize,.measure),.lu-stage .lu-edit .lu-cut{touch-action:pan-y pinch-zoom}
+@media (pointer:coarse),(max-width:767px){
+ .lu-stage > div:not(.lu-preview){animation:none}
+ .lu-stage{overflow-anchor:none}
+ .lu-wheel .lu-stream,.lu-wheel .lu-stream iframe{pointer-events:none}
+ .lu-cell .lu-display:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:#000;opacity:var(--muted,0)}
+ .lu-wheel .lu-cell:not(.current){transition:none}
+ .lu-wheel .lu-progress i{will-change:auto}
+ .lu-wheel .lu-cell{will-change:auto}
+ .lu-turn .lu-frame{opacity:.42}
+ .lu-stage .lu-fold .lu-range,.lu-stage .lu-track .lu-range{height:36px}
+ .lu-stage .lu-range::-webkit-slider-thumb,.lu-stage .lu-fine::-webkit-slider-thumb{height:11px;width:11px}
+ .lu-stage .lu-range::-moz-range-thumb,.lu-stage .lu-fine::-moz-range-thumb{height:11px;width:11px}
+ .lu-stage .lu-fine{height:26px;bottom:-17px}
+ .lu-viewer .lu-turn .lu-big {opacity:.51}
+ .lu-stage .lu-trim button{min-height:40px}
+ .lu-stage .lu-edit .lu-trim{margin-bottom:20px}
+ .lu-stage .lu-action,.lu-stage button.lu-btn{min-height:40px}
+ .lu-stage .lu-tools .lu-model-select{min-width:42px}
+ .lu-stage .lu-choices .lu-upload button{min-height:38px}
+ .lu-kit :is(.halo,.cue,.pulse){display:none}
+ .lu-kit .thing{will-change:auto}
+ .lu-kit *:not(.shop .product){animation-iteration-count:1}
+}
+@media (max-width:767px){
+ .lu-section{padding-block:clamp(34px,5.9svh,56px)}
+ .lu-section .section-heading{margin-bottom:clamp(22px,3.8svh,38px)}
+ .lu-stage[data-lab=montaggio]{height:calc(101cqw + 228px)}
+ .lu-stage .lu-trim div{font-variant-numeric:tabular-nums}
+ .lu-dishes,.lu-papers{gap:clamp(4px,1.9vw,11px)}
+ .lu-stage .lu-turn .lu-stand{width:139%}
+ .lu-edit-tools .lu-film-save{margin-top:5px}
+}
+/* Resting projection of the 2:1 frame at 10 degrees before WebGL takes over. */
+.lu-viewer .lu-turn .lu-orbit{top:83.843%;width:50.25%;height:29.033%}
+.lu-viewer[data-product=lvx] .lu-turn .lu-orbit{top:78.188%;width:66.354%;height:36.599%}
+.lu-stage .lu-scrub{display:contents}
+@media(pointer:coarse),(max-width:767px){
+ .lu-stage .lu-scrub{display:block;position:relative;min-width:0;height:36px;cursor:ew-resize;touch-action:pan-y pinch-zoom}
+ .lu-stage .lu-fold .lu-scrub{flex:1;margin-inline:4px;max-width:310px}
+ .lu-stage .lu-track .lu-scrub{position:absolute;inset:auto 0 -5px}
+ .lu-stage .lu-trim .lu-scrub{position:absolute;inset:auto 3px -17px;height:26px}
+ .lu-stage .lu-scrub input[type=range]{display:block;position:static;width:100%;height:100%;margin:0;pointer-events:none}
+}
+@media(max-width:440px) and (max-height:754px) and (orientation:portrait){
+ #lu-montaggio{scroll-margin-bottom:46px}
+ .lu-stage[data-lab=montaggio]{height:calc(87cqw + 210px)}
+ .lu-edit .lu-monitors{height:85cqw}
+ .lu-edit .lu-screen.s1{width:31%;right:5%}
+ .lu-edit:before{top:61cqw}
+}

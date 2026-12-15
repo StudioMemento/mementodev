@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {readModel} from './loader'
 import {fold,assembly} from './carton'
-import {finishAuren,softboxes} from './turntable'
+import {finishAuren} from './auren'
 import {models} from './media'
 
 const vec=a=>new T.Vector3(...a)
@@ -33,11 +33,10 @@ export async function makeCarton(el){
  if(!gl)throw Error('WebGL2')
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-16,16,14,-14,.1,180)
  const renderer=new T.WebGLRenderer({canvas:el,context:gl,alpha:true,antialias:true})
- const env=softboxes(renderer)
- scene.environment=env.texture;scene.environmentIntensity=.38
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
  const key=new T.DirectionalLight('#fff4e8',1.72)
- key.position.set(-11,27,17);key.castShadow=true;key.shadow.mapSize.set(1024,1024)
+ key.position.set(-11,27,17);key.castShadow=true;const mapSize=matchMedia("(pointer:coarse)").matches?512:1024;key.shadow.mapSize.set(mapSize,mapSize)
  Object.assign(key.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:.1,far:78})
  key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.023
  const fill=new T.DirectionalLight('#ffe9ca',1.02)
@@ -61,7 +60,7 @@ export async function makeCarton(el){
  function paper(texture,index){
   disposePaper();theme=index
   materials=Object.fromEntries(Object.entries(texture).map(([k,c])=>{
-   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=mapSize===512?2:4
    const mat=new T.MeshStandardMaterial({map,roughness:k==='inside'?.97:.81,metalness:0})
    // Extract the warm foil from the printed artwork. The paper stays diffuse
    // when the user turns the box under the softboxes.
@@ -81,7 +80,7 @@ export async function makeCarton(el){
  readModel(models[0].file).then(({scene:g})=>{
   if(dead)return releaseGlass(g)
   finishAuren(g,theme)
-  g.rotation.y=Math.PI/2
+  g.rotation.y=0
   g.traverse(o=>{if(o.isMesh)o.castShadow=true})
   const frame=new T.Group();frame.add(g);frame.rotation.x=-Math.PI/2
   const bb=new T.Box3().setFromObject(frame,true),dim=bb.getSize(new T.Vector3())
@@ -137,7 +136,7 @@ export async function makeCarton(el){
   renderer.render(scene,camera)
  }
  return {paper,render,resize(w,h){renderer.setSize(w,h,false)},destroy(){
-  dead=true;disposePaper();env.dispose();edge.dispose();key.shadow.dispose()
+  dead=true;disposePaper();edge.dispose();key.shadow.dispose()
   table.geometry.dispose();table.material.dispose()
   sheets.forEach(o=>o.geometry.dispose());if(bottle)releaseGlass(bottle);renderer.dispose()
  }}

@@ -37,11 +37,13 @@ export function B({ id, label, cls = "", children, active, on, ...rest }) {
 export function useSize(ref) {
   const [s, set] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
-    const obs = new ResizeObserver(([e]) => {
-      const { width: w, height: h } = e.contentRect;
-      set({ w, h });
-    });
-    obs.observe(ref.current);
+    // Measure before the first paint. Waiting for the first observer entry
+    // briefly displayed a zero-size shop and a landscape merch composition.
+    const el=ref.current;
+    const measure=({width:w,height:h})=>set(prev=>Math.abs(prev.w-w)<.5&&Math.abs(prev.h-h)<.5?prev:{w,h});
+    measure(el.getBoundingClientRect());
+    const obs = new ResizeObserver(([e]) => measure(e.contentRect));
+    obs.observe(el);
     return () => obs.disconnect();
   }, [ref]);
   return s;

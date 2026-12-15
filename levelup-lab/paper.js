@@ -64,7 +64,7 @@ function textureFor(type,w,h,art,variant){
   s.save();s.translate(w/2,h/2);s.scale(h*.0036,h*.0036);s.translate(-110,-120);s.fillStyle=gold(s,200);s.fill(new Path2D('M109.84,109.84l-46.06,46.07-14.17,14.17v21.26l120.47-120.47v-21.26l-60.24,60.24ZM63.78,85.04l31.89,31.89,10.63-10.63-56.69-56.7v113.39l14.17-14.17v-63.78Z M170 78V191L113 135L124 124L156 156V92Z'));s.restore()
  }
  s.fillStyle='#ffeed5';s.globalAlpha=.09;
- for(let i=0;i<w*h*.07;i++)s.fillRect(r()*w,r()*h,1.25,1.25);s.globalAlpha=1;
+ for(let i=0;i<w*h*.009;i++)s.fillRect(r()*w,r()*h,1.25,1.25);s.globalAlpha=1;
  return tb
 }
 export function boardTexture(image,index){

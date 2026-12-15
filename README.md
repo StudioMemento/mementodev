@@ -1,8 +1,8 @@
-# Memento Design Studio · DEF22
+# Memento Design Studio · DEF23
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-## LevelUp · DEF22
+## LevelUp · DEF23
 
 Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `templates/levelup.html`. I testi provengono da `public/levelup/src/content.js`, `public/levelup/src/strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
 
@@ -11,6 +11,12 @@ Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `template
 La pagina si apre con le sei immagini di “Cosa ti rende speciale?”. Seguono MEMENTO REEL, gli otto siti, il prodotto a 360°, i tre formati dello scatto, l’editor, il packaging, il menù, il merch e lo shop. I tre confronti di Auren, Food e calzature precedono la proposta commerciale. Gli elementi interattivi si attivano in prossimità della sezione e le animazioni si fermano quando escono dalla vista. Il prodotto e l’ultima inquadratura rimangono disponibili nella pagina mentre la si percorre in entrambi i sensi.
 
 Le immagini delle schede iniziali sono in `public/levelup/assets/desktop/` e `public/levelup/assets/mobile/`. I confronti sono in `public/levelup/assets/vision-creative22/`. I master PNG sono separati dal progetto.
+
+### Gesti e fluidità su mobile
+
+Lo scorrimento verticale rimane nativo. Il carosello iniziale, i reel e il selettore dei siti limitano ogni gesto orizzontale a un passaggio. Per cambiare sito puoi trascinare anche la copertina mentre il player è chiuso. I cursori lasciano scorrere la pagina in verticale. Su touch e sui piccoli schermi le domande finali seguono il flusso della pagina. Su desktop resta la sovrapposizione delle schede.
+
+Su touch e fino a 767 px, `levelup-lab/mobile.js` attende la fine dello scorrimento per avviare le scene in vista. I moduli già visitati conservano lo stato. Il carosello mobile disegna solo il bordo metallico dei telefoni in un’unica chiamata WebGL per fotogramma. Il visualizzatore a 360° mantiene il modello completo. Il fondale a glifi si adatta alla larghezza senza ridisegnarsi a ogni movimento della barra del browser.
 
 ### Caricamento e anteprime
 
@@ -22,11 +28,11 @@ La navigazione, le esperienze e il percorso di richiesta sono indipendenti dai m
 
 - I sette Short di @mementostudio_it sono una selezione del 15 dicembre 2026. Per aggiornare l’ordine modifica `reels` in `levelup-lab/media.js`. Per ogni ID prepara la copertina `public/levelup/assets/lab/reels/ID.webp`. Aggiorna il conteggio in `scripts/check-levelup.mjs` se varia il numero di filmati.
 - Il carosello dispone le istanze del telefono su un arco e risponde al trascinamento, allo scorrimento orizzontale del dito e alle frecce della tastiera. Solo il telefono centrale carica il player YouTube. L’avvio è silenzioso e la fine del video fa avanzare il carosello. Se YouTube è bloccato si alternano le copertine con un link al filmato. Nell’anteprima aperta come file locale si usa questa stessa modalità. Verifica l’autoplay su HTTPS, anche da Safari mobile, dopo il deploy di prova. Non ci sono file video locali per i reel.
-- Per gli otto siti ci sono cinque catture per esperienza in `public/levelup/assets/preview/`. La proporzione del riquadro determina la variante più vicina e viene ricontrollata anche in apertura a schermo intero. Se cambia una pagina esterna rinnova le viste wide, desk, mid, tall e phone. Le otto icone in negativo usano maschere SVG in `public/levelup/assets/icons/`.
+- Per gli otto siti ci sono cinque catture per esperienza in `public/levelup/assets/preview/`. La proporzione del riquadro determina la variante più vicina e viene ricontrollata anche in apertura a schermo intero. Se cambia una pagina esterna rinnova le viste wide, desk, mid, tall e phone. Le otto icone SVG in `public/levelup/assets/icons/` usano la cornice e l’illuminazione della navbar. Le sfaccettature e la luce in movimento simulano la rifrazione durante lo swipe.
 
 ### Fotografia, video e packaging
 
-- I tre GLB con compressione Meshopt e suffisso `-20.glb` si trovano in `public/levelup/assets/lab/model/`. AUREN deriva dal flacone MEMENTO_AUREN_textured, LVX dal modello DEFCON della raccolta SHOES COLLECTION ONE. L’iPhone 17 Pro Max Cosmic Orange di TechFreak usa licenza CC BY 4.0. Crediti, collegamenti e interventi sono in `levelup-lab/credits.txt`, distribuito anche in `/levelup/lab/credits.txt`. Conservali quando aggiorni i file.
+- I tre GLB con compressione Meshopt si trovano in `public/levelup/assets/lab/model/`. Il nuovo `auren-23.glb` deriva da `3D/Auren-Impulso-V3.glb` nell’archivio AUREN. La versione per il web usa la posa assemblata, 26.415 triangoli e le texture originali di marchio e firma. Pesa 170.032 byte. La sequenza esplosa rimane nel file sorgente. Per i materiali del flacone vedi `levelup-lab/auren.js`. LVX deriva dal modello DEFCON della raccolta SHOES COLLECTION ONE. L’iPhone 17 Pro Max Cosmic Orange di TechFreak usa licenza CC BY 4.0. I due file conservano il suffisso `-20.glb`. Crediti, collegamenti e interventi sono in `levelup-lab/credits.txt`, distribuito anche in `/levelup/lab/credits.txt`. Conservali quando aggiorni i file.
 - Per sostituire un prodotto aggiorna `models` in `media.js` e le 24 viste WebP trasparenti a intervalli di 15° per la modalità senza WebGL. Le tre varianti di AUREN in `finishes` condividono il modello e usano viste distinte. Con iPhone e LVX si arriva a 120 immagini. L’asse verticale è Y. Il primo prodotto è anche il flacone del packaging, il secondo è il modello del carosello.
 - Il rilascio dopo la rotazione aggiorna poster, shop e storia. La fotocamera porta ai tre formati. Il pulsante di download salva un PNG del poster a 1080 × 1350, dello shop con trasparenza a 1920 × 1500 oppure della storia a 1080 × 1920. La fragranza scelta per AUREN si ritrova anche nelle foto, nel montaggio e nel packaging.
 - L’editor usa il modello e l’angolo scelti, con cinque movimenti definiti in `motion.jsx`. Trascina una clip o selezionala e usa le frecce. I cursori regolano ciascuna clip da 0,5 a 5 secondi e dal 60% al 200% di ingrandimento. Le anteprime orizzontale e verticale sono sincronizzate. Su un browser con WebGL 2 e WebCodecs compatibili puoi esportare un reel verticale senza audio a 720 × 1280 e 24 fps. Il browser genera il file localmente in MP4 con H.264 oppure, se disponibile, in WebM con VP9 o VP8. Puoi annullare il rendering. Se il risparmio dati impedisce il caricamento del 3D rimane disponibile la simulazione con le immagini.
@@ -35,7 +41,7 @@ La navigazione, le esperienze e il percorso di richiesta sono indipendenti dai m
 
 ### Menù, merch e richieste
 
-- Il menù abbina ciascun piatto a una pagina di Memento Food. Per aggiornare il menù mantieni coerenti `menu` in `media.js`, la cattura mobile e il QR del relativo indirizzo `https://mementofood.vercel.app/#item/…`. Le pagine interattive esterne richiedono rete. Nell’anteprima HTML locale il telefono mostra la cattura del piatto e il QR rimanda al sito.
+- Il menù abbina ciascun piatto a una pagina di Memento Food. Per aggiornare il menù mantieni coerenti `menu` in `media.js`, la cattura mobile e il QR del relativo indirizzo `https://mementofood.vercel.app/#item/…`. Su mobile un tap sul telefono attiva la pagina del piatto. La X chiude la pagina incorporata. Nell’anteprima HTML locale il telefono mostra la cattura del piatto. Il tap e il QR aprono il sito, che richiede la connessione.
 - I controlli del merch si trasferiscono al negozio dimostrativo. Il logo PNG, JPG, WebP o SVG fino a 5 MB viene elaborato nel browser e rimane nella pagina. Il carrello permette di provare taglia e quantità e di preparare una richiesta. Non acquisisce ordini o pagamenti.
 - Il finale “Partiamo dalla tua idea” in `public/levelup/src/brief.js` usa quattro obiettivi e tre fasce indicative di investimento, più “Da definire”. I limiti di 1.500 e 5.000 euro sono parametri di esempio, da adattare all’offerta. La data di partenza e i riferimenti scelti, inclusi il sito esplorato e il carrello dimostrativo, entrano nel riepilogo. Le proposte non impegnano lo studio su un costo o una scadenza.
 - WhatsApp ed email aprono bozze sui contatti di Start. Solo il visitatore decide se inviarle. Il sito non raccoglie le risposte in un database. Anche il collegamento a Start mantiene il riepilogo.

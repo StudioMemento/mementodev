@@ -7,8 +7,8 @@ export const models=[
  ['lvx','LVX','HIGH TOP',-59,'#d7e1ea','#44526a']
 ].map(([profile,name,edition,angle,light,dark])=>({
  profile,name,edition,angle,light,dark,tilt:10,zoom:1,
- file:url('model/'+profile+'-20.glb'),
- views:Array.from({length:24},(_,i)=>url('model/'+profile+'-20-'+i+'.webp'))
+ file:url('model/'+profile+(profile==='auren'?'-23':'-20')+'.glb'),
+ views:Array.from({length:24},(_,i)=>url('model/'+profile+(profile==='auren'?'-23-':'-20-')+i+'.webp'))
 }));
 export const reels=[
  ['MudAfTyoa00','Turning a blank canvas into an experience'],
@@ -25,7 +25,7 @@ export const scents=['amber','iris','berg'].map((name,i)=>({name:['Ambra','Iris'
 export const finishes=scents.map((s,i)=>({
  ...models[0], scent:i, label:s,
  light:['#ffd69b','#d8c5ff','#e9edac'][i], dark:['#793006','#492260','#42490f'][i],
- views:i?Array.from({length:24},(_,j)=>url('model/'+['auren','iris','berg'][i]+'-20-'+j+'.webp')):models[0].views
+ views:i?Array.from({length:24},(_,j)=>url('model/'+['auren','iris','berg'][i]+'-23-'+j+'.webp')):models[0].views
 }))
 export const menu=[
  ['brace','Brace','Ember',16,'Manzo, bacon croccante e patate fritte','Beef, crispy bacon and fries'],

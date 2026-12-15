@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import {finishAuren} from './auren'
+export {finishAuren}
 import {readModel} from './loader'
 
 // Le sorgenti luminose di studio compaiono solo nella mappa di riflessione.
@@ -44,8 +45,8 @@ export async function makeView(canvas,model) {
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(18,2,.1,65)
   const rig=new T.Group()
   const key=new T.DirectionalLight('#fff8eb',2.2),rim=new T.DirectionalLight('#ffbb93',3.8)
-  const env=softboxes(renderer)
-  scene.environment=env.texture
+  const env=model.profile==="auren"?null:softboxes(renderer)
+  if(env)scene.environment=env.texture
   renderer.toneMapping=T.ACESFilmicToneMapping
   renderer.toneMappingExposure=1.08
   key.position.set(4,5,2)
@@ -58,7 +59,7 @@ export async function makeView(canvas,model) {
       if(o.material) for(const m of [o.material].flat()){refs.add(m);for(const v of Object.values(m))if(v?.isTexture)refs.add(v)}
     })
     for(const r of refs)r.dispose()
-    env.dispose();renderer.dispose()
+    env?.dispose();renderer.dispose()
   }
   try{
     object=(await readModel(model.file)).scene
@@ -74,7 +75,7 @@ export async function makeView(canvas,model) {
     const ang=T.MathUtils.degToRad(tilt),r=9.35/zoom
     camera.position.set(panX,centerY+r*Math.sin(ang)+panY,r*Math.cos(ang))
     camera.lookAt(panX,centerY+panY,0)
-    rig.rotation.y=T.MathUtils.degToRad(deg)
+    rig.rotation.y=T.MathUtils.degToRad(deg-(model.profile==='auren'?90:0))
     renderer.render(scene,camera)
     // Project the base and the edge of its orbit through the exact same camera as the model.
     const bottom=new T.Vector3().project(camera)
@@ -94,66 +95,3 @@ export async function makeView(canvas,model) {
   return {renderer,render,resize,destroy,rig,scene,camera,key,rim,centerY,tint}
 }
 
-// The shoulders and polished foot follow the original GLB's dimensions.
-// Local distances approximate the liquid seen through the thick glass, avoiding
-// another full-resolution transmission pass on each of the mobile canvases.
-function cutGlass(mesh) {
-  const mat=mesh.material
-  const shade={value:new T.Color()}
-  mat.userData.tint=shade
-  const body=new RoundedBoxGeometry(.14024,.22188,.29436,7,.0146)
-  body.translate(0,0,.1485)
-  mesh.geometry.dispose();mesh.geometry=body
-  mat.metalness=.92;mat.roughness=.123;mat.clearcoat=1;mat.clearcoatRoughness=.072
-  mat.color.set('#645349')
-  mat.onBeforeCompile=shader=>{
-   shader.uniforms.uHue=shade
-   shader.vertexShader='varying vec3 vBody;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-    '#include <begin_vertex>\n vBody=vec3(position.xy,position.z-.1485)/vec3(.07012,.11094,.14718);')
-   shader.fragmentShader='varying vec3 vBody;uniform vec3 uHue;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-     vec3 q=abs(vBody);
-     float lateral=min(q.x,q.y);
-     float y=vBody.z;
-     float facing=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
-     float rim=pow(1.-facing,2.);
-     vec2 cavity=vec2(lateral-.82,abs(y-.022)-.80);
-     float sd=length(max(cavity,0.))+min(max(cavity.x,cavity.y),0.)-.053;
-     float edge=1.-smoothstep(-.012,.013,sd);
-     float base=smoothstep(-1.,-.928,y)*(1.-smoothstep(-.926,-.81,y));
-     float strip=exp(-abs(sd+.013)*81.);
-     float crown=exp(-abs(y-.806)*120.);
-     float warm=(.12+pow(max(0.,1.-lateral),2.)*.19+pow(max(0.,-y),2.)*.65);
-     vec3 liquid=uHue*(edge*warm + .13*rim+.046+1.12*strip+.57*crown*edge);
-     vec3 foot=mix(uHue,vec3(1.,.89,.71),.58)*base*(.24+1.95*pow(lateral,3.));
-     outgoingLight=outgoingLight*(.59+.87*rim)+liquid+foot;
-     #include <opaque_fragment>
-   `)
-  }
-}
-export function finishAuren(object,index=0) {
-  object.scale.z=-Math.abs(object.scale.z)
-  const gold=['#ffd08d','#e3d9fc','#e4df94'][index]
-  let cap
-  object.traverse(m=>{
-    if(!m.isMesh)return
-    const a=m.material
-    if(a.name==='CAP_CHROME'||a.name==='BAND'){
-      a.metalness=.97;a.roughness=a.name==='BAND'?.14:.24;a.color.set(gold)
-      if(a.name==='CAP_CHROME')cap=m
-    }
-    if(a.name==='BOTTIGLIA_DARK_CHROME'){
-      if(!a.userData.tint)cutGlass(m)
-      a.userData.tint.value.set(['#ff8b23','#bb70fc','#c4dc34'][index])
-    }
-    if(a.name==='ETICHETTA_AUREN'){
-      a.roughness=.78;a.metalness=.85;a.map.anisotropy=4
-    }
-  })
-  if(cap&&!cap.children.length){
-   const mat=new T.MeshStandardMaterial({name:'BAND',color:gold,metalness:.97,roughness:.14})
-   for(const h of [.3065,.3105,.383]){
-    const band=new T.Mesh(new T.TorusGeometry(.04645,.00087,8,68),mat)
-    band.position.z=h;cap.add(band)
-   }
-  }
-}

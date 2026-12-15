@@ -117,7 +117,7 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
     calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) 1px,calc(var(--c) + .414px) 1px);
 }
 /* A cut metal rim surrounds each recessed face. The current page lights its own tile. */
-.mm-dock .mm-nav-tile {
+:is(.mm-dock,.demo-picker) .mm-nav-tile {
   --c:clamp(6px,17%,8px);
   --rim:linear-gradient(138deg,#adadad 0%,#646464 12%,#363636 37%,#252525 58%,#5f5f5f 86%,#9c9c9c);
   background:radial-gradient(ellipse at 32% -12%,#414141 0%,#292929 39%,transparent 72%),
@@ -131,17 +131,17 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 .mm-dock .mm-link[aria-current] {
   filter:drop-shadow(0 0 4px #ff82104d) drop-shadow(0 1px 7px #e66f031e);
 }
-.mm-link[aria-current] .mm-nav-tile {
+:is(.mm-link[aria-current],.experience-app[data-selected]) .mm-nav-tile {
   --rim:linear-gradient(139deg,#ffe6d4 0%,#e66f03 18%,#682b01 43%,#3e1700 59%,#ff8210 87%,#ffb98a);
   background:radial-gradient(ellipse at 44% 6%,#6a452d 0%,#382417 39%,transparent 72%),
     linear-gradient(143deg,#302016 0%,#1d150f 66%,#682b01 100%);
   box-shadow:inset 0 0 4px 1px #211209b8;
 }
-.mm-link[aria-current] .mm-nav-symbol {
+:is(.mm-link[aria-current],.experience-app[data-selected]) .mm-nav-symbol {
   filter:grayscale(1) contrast(1.05) brightness(1.32) drop-shadow(0 0 1px var(--amber-400)) drop-shadow(0 0 3px color-mix(in oklab,var(--amber-500) 50%,transparent));
 }
 /* The lit plate takes the hue of the ramp exactly: a colour blend keeps the metal's light and shade. */
-.mm-link[aria-current] .mm-nav-tile::after {
+:is(.mm-link[aria-current],.experience-app[data-selected]) .mm-nav-tile::after {
   content:'';position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:color;
   background:linear-gradient(150deg,var(--amber-300),var(--amber-500) 45%,var(--amber-700));
 }

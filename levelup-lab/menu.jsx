@@ -1,9 +1,15 @@
 import {useEffect,useRef,useState} from 'react'
 import {menu,signature} from './media'
+import {handheld} from './mobile'
 import {Button,Phone,Icon,mod,useSwipe,tr,en} from './ui'
 const price=n=>new Intl.NumberFormat(en?'en-IE':'it-IT',{style:'currency',currency:'EUR'}).format(n)
 function LiveDish({dish,active}){
  const ref=useRef(),[loaded,show]=useState(false),[online,available]=useState(false)
+ const [interact,enable]=useState(false),[failed,fail]=useState(false)
+ const touch=handheld.matches,external=location.protocol==='file:'||failed
+ const live=active&&!external&&(!touch||interact)
+ const openLabel=tr('Apri menù interattivo','Open interactive menu')
+ useEffect(()=>{if(!active){enable(false);fail(false)}},[active])
  useEffect(()=>{
    const el=ref.current
    const resize=()=>{el.style.setProperty('--scale',el.clientWidth/390)}
@@ -13,15 +19,19 @@ function LiveDish({dish,active}){
  // Cross-origin frame load also fires on network errors. Keep the actual
  // dish screenshot until the origin has served a known, small image.
  useEffect(()=>{
-   if(!active){show(false);available(false);return}
+   if(!live){show(false);available(false);return}
    const probe=new Image()
    probe.onload=()=>available(true)
+   probe.onerror=()=>fail(true)
    probe.src='https://mementofood.vercel.app/assets/brand/food-icon.png'
-   return ()=>{probe.onload=null}
- },[active,dish.link])
+   return ()=>{probe.onload=probe.onerror=null}
+ },[live,dish.link])
  return <div ref={ref} className="lu-food-screen">
   <img src={dish.screen} alt={tr(dish.it,dish.en)}/>
-  {active&&<iframe title={'Memento Food · '+tr(dish.it,dish.en)} src={dish.link} tabIndex={loaded&&online?0:-1} className={loaded&&online?'ready':''} onLoad={()=>show(true)} referrerPolicy="strict-origin-when-cross-origin"/>}
+  {live&&<iframe title={'Memento Food · '+tr(dish.it,dish.en)} src={dish.link} tabIndex={loaded&&online?0:-1} className={loaded&&online?'ready':''} onLoad={()=>show(true)} referrerPolicy="strict-origin-when-cross-origin"/>}
+  {external?<a className="lu-menu-launch" href={dish.link} aria-label={openLabel} target="_blank" rel="noopener noreferrer"/>:
+   touch&&!live?<button type="button" className="lu-menu-launch" aria-label={openLabel} onClick={()=>enable(true)}/>:
+   touch&&live?<Button id="x" className="lu-menu-stop" label={tr('Chiudi il menù','Close menu')} on={()=>enable(false)}/>:null}
  </div>
 }
 export default function Food({active}){
