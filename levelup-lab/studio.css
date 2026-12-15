@@ -111,7 +111,7 @@
 .lu-kit .shop .season b{font-size:clamp(46px,min(14cqw,21cqh),260px);letter-spacing:-.065em}
 @container(max-width:600px){.lu-kit .shop .season b{font-size:clamp(48px,17.1cqw,104px)}}
 @container(min-width:1981px){.lu-kit .shop .season b{font-size:min(10.3cqw,23cqh)}}
-.lu-kit .lu-shop-dialog{padding:0;border:1px solid #fff3;width:min(388px,84vw);max-height:78svh;margin:auto;color:white;background:#121212;box-shadow:0 24px 90px #0009;overscroll-behavior:contain}
+.lu-kit .lu-shop-dialog{pointer-events:auto;padding:0;border:1px solid #fff3;width:min(388px,84vw);max-height:78svh;margin:auto;color:white;background:#121212;box-shadow:0 24px 90px #0009;overscroll-behavior:contain}
 .lu-shop-dialog::backdrop{background:#040405bc;backdrop-filter:blur(8px)}
 .lu-shop-dialog article{display:grid;gap:15px;padding:20px;letter-spacing:-.025em}
 .lu-shop-dialog article>div{display:flex;align-items:center;justify-content:space-between}

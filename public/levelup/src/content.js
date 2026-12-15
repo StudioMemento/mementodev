@@ -48,27 +48,6 @@ export const visions = localize([
   }
 ]);
 
-export const steps = localize([
-  {
-    "id": "idea",
-    "title": "Cosa vuoi ottenere?",
-    "lead": "Scegli il risultato per cui vuoi investire.",
-    "alt": "Sottili lastre traslucide sovrappongono le loro incisioni attorno a un punto di vetro ambrato."
-  },
-  {
-    "id": "progetto",
-    "title": "Quando vuoi partire?",
-    "lead": "Pianifichiamo le priorità intorno al lancio.",
-    "alt": "Fogli di progetto traslucidi sovrappongono griglia, impaginazione e campione colore."
-  },
-  {
-    "id": "preventivo",
-    "title": "Quanto vuoi investire?",
-    "lead": "Ti proponiamo cosa realizzare, in che tempi e a quale costo.",
-    "alt": "Una cartellina su misura raccoglie le prove di campagna Auren, il prospetto dell’offerta e i campioni dei materiali."
-  }
-]);
-
 // Public production aliases. No preview deployment URLs or legacy Memento routes.
 export const experiences = localize([
   { id: 'viaroma', title: 'ViaRoma', categories: ['Menù interattivo', 'Vetrina digitale'], url: 'https://pizzeriaviaroma.vercel.app/' },

@@ -153,4 +153,5 @@ export function mountExperienceStrip(bar, items, onSelect, onPlay) {
     arrow.innerHTML = chevronMark(step < 0 ? 'left' : 'right', 'picker-chevron');
     arrow.addEventListener('click', () => go(selected + step));
   }
+  return index=>{if(index<0||index>=count)return;pending=count+index;select(index);scrollToSlot(pending,false);};
 }

@@ -57,7 +57,7 @@ export function Layout() {
     else changeQuantity(found,1)
     openPanel('bag')
   }
-  const summary=bag.map(c=>c.count+' × '+tx(items[c.id])+' '+c.variant).join(', ')
+  const summary=bag.map(c=>[c.count+' ×',tx(items[c.id]),c.variant].filter(Boolean).join(' ')).join(', ')
 
   const stop = () => {
     cancelAnimationFrame(frame.current);
@@ -169,7 +169,11 @@ export function Layout() {
      <button aria-label={tr('Riduci quantità','Decrease quantity')} onClick={()=>changeQuantity(i,-1)}>−</button>
      <span>{c.count}</span>
      <button aria-label={tr('Aumenta quantità','Increase quantity')} onClick={()=>changeQuantity(i,1)}>+</button></div>)}
-    {quantity>0&&<a className="lu-buy" href={(en?'/en':'')+'/start/?from=levelup&idea='+encodeURIComponent(tr('Vorrei creare il mio merchandising per ','I would like to design my merch for ')+summary)}>{tr('Parliamo del tuo merch','Discuss your merch')} ↗</a>}
+    {quantity>0&&<a className="lu-buy" href="#piano" onClick={e=>{
+      modal.current.close()
+      const event=new CustomEvent('levelup:brief',{cancelable:true,detail:summary})
+      if(!document.dispatchEvent(event))e.preventDefault()
+    }}>{tr('Parliamo del mio shop','Discuss my shop')} <I id="r"/></a>}
     <button className="lu-more" onClick={()=>modal.current.close()}>{tr('Torna alla collezione','Back to collection')}</button>
    </>}
   </article>

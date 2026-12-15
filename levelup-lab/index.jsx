@@ -34,6 +34,9 @@ function Lab({nodes,retry}){
  const [product,pick]=useState(0)
  const [scent,chooseScent]=useState(0)
  const model=product===0?finishes[scent]:models[product]
+ useLayoutEffect(()=>{
+   document.dispatchEvent(new CustomEvent('levelup:product',{detail:{name:model.name,profile:model.profile}}))
+ },[model.profile])
  const [captures,save]=useState(()=>models.map(m=>({url:m.views[0],angle:m.angle})))
  const setShot=(url,angle)=>save(all=>all.map((v,i)=>i===product?{url,angle}:v))
  const shot=captures[product]

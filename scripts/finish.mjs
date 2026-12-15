@@ -51,7 +51,7 @@ const renamed = await fingerprint(new URL('public/', root), new URL('dist/', roo
   const name=renamed.get('levelup/lab.css');
   const sheet=new URL('dist/'+name,root);
   const css=(await transform(await readFile(sheet,'utf8'),{loader:'css',minify:true,target:'es2020'})).code;
-  const stages=['shorts','modello','campagna','montaggio','packaging','menu-food','merch','layout'];
+  const stages=['modello','campagna','montaggio','packaging','menu-food','merch','layout','shorts'];
   for(const locale of ['','en/']){
     const file=new URL('dist/'+locale+'levelup/index.html',root);
     const html=await readFile(file,'utf8');

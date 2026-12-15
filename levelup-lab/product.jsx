@@ -58,6 +58,8 @@ export function Turntable({active,model,scent,variant,pickModel,angle:initial,se
   }
   setShot(src,angle.current)
   if(!jump)return
+  const title=[model.name,model.label&&tr(model.label.name,model.label.en),Math.floor(mod(angle.current,360))+'°'].filter(Boolean).join(' · ')
+  document.dispatchEvent(new CustomEvent('levelup:shot',{detail:{src,title}}))
   blink(true);clearTimeout(force.current)
   force.current=setTimeout(()=>{blink(false);goTo('campagna')},still.matches?0:280)
  }
@@ -92,7 +94,20 @@ export function Turntable({active,model,scent,variant,pickModel,angle:initial,se
 }
 
 const names=[tr('Poster','Poster'),tr('Shop online','Online store'),tr('Storia social','Social story')]
-export function Campaign({shot,model,angle,options}){
+export function Campaign({shot,model,angle,options,active}){
+ const ref=useRef()
+ useEffect(()=>{
+   if(!active||still.matches||!ref.current||!ref.current.animate)return
+   const animations=[...ref.current.querySelectorAll('.lu-piece')].map((n,i)=>{
+    const tx=50*(1-n.offsetParent.offsetWidth/n.offsetWidth)+100*n.offsetLeft/n.offsetWidth
+    const ty=50*(1-n.offsetParent.offsetHeight/n.offsetHeight)+100*n.offsetTop/n.offsetHeight
+    return n.animate([
+      {translate:(-tx)+'% '+(-ty)+'%',opacity:0,scale:.42,rotate:(i-1)*15+'deg'},
+      {translate:'-50% -50%',opacity:1,scale:1,rotate:'0deg'}
+    ],{duration:760,delay:[0,115,55][i],easing:'cubic-bezier(.16,.88,.25,1)',fill:'backwards'})
+   })
+   return ()=>animations.forEach(a=>a.cancel())
+ },[active])
  const [focus,show]=useState(-1),[choice,pick]=useState(0),[prev,remember]=useState(shot)
  if(prev!==shot){remember(shot);pick(0);show(-1)}
  const edition=model.label?tr(model.label.name,model.label.en).toUpperCase():model.edition
@@ -101,7 +116,7 @@ export function Campaign({shot,model,angle,options}){
  const toggle=i=>show(focus===i?-1:i)
  const step=d=>show(focus===-1?1:mod(focus+d,3))
  const swipe=useSwipe(step)
- return <div data-product={model.profile} style={{'--paper':model.light,'--ink':model.dark}} className={'lu-examples focus'+focus} onKeyDown={e=>{if(e.key==='Escape')show(-1);else if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}}}>
+ return <div ref={ref} data-product={model.profile} style={{'--paper':model.light,'--ink':model.dark}} className={'lu-examples focus'+focus} onKeyDown={e=>{if(e.key==='Escape')show(-1);else if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}}}>
   <div className="lu-mockups" {...swipe} onClick={e=>{if(!e.target.closest('button'))show(-1)}}>
    <button type="button" className="lu-piece lu-print" aria-label={names[0]} aria-pressed={focus===0} onClick={()=>toggle(0)}>
     {options.logo?<img className="lu-client-logo" src={options.logo} alt=""/>:<Logo/>}<b>{model.name}</b><img alt="" src={shot}/><em>{edition}</em><i/>

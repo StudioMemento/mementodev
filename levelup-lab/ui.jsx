@@ -40,4 +40,7 @@ export function useVisibility(node){
  },[node])
  return {near,active}
 }
-export const goTo=id=>document.getElementById('lu-'+id)?.scrollIntoView({block:'center',behavior:still.matches?'instant':'smooth'})
+export function goTo(id){
+ const event=new CustomEvent('levelup:stage',{detail:id,cancelable:true})
+ if(document.dispatchEvent(event))document.getElementById('lu-'+id)?.scrollIntoView({block:'center',behavior:still.matches?'instant':'smooth'})
+}

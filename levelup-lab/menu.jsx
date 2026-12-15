@@ -27,7 +27,11 @@ function LiveDish({dish,active}){
 export default function Food({active}){
  const [id,pick]=useState(0),[scan,scanning]=useState(false)
  const dish=menu[id],title=tr(dish.it,dish.en),description=tr(dish.description,dish.english)
- const step=i=>{pick(mod(i,menu.length));scanning(false)}
+ const step=i=>{
+  const n=mod(i,menu.length);pick(n);scanning(false)
+  const d=menu[n]
+  document.dispatchEvent(new CustomEvent('levelup:dish',{detail:{src:d.photo,title:tr(d.it,d.en)}}))
+ }
  const swipe=useSwipe(d=>step(id+d))
  return <div className={'lu-food'+(scan?' scanning':'')} onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(id+(e.key==='ArrowLeft'?-1:1))}}}>
   <div className="lu-dinner" {...swipe}>

@@ -37,7 +37,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
     for (const [,value] of text.matchAll(/@import\s+["']([^"']+)["']/gi)) add(value, from);
   }
   function markup(text, from) {
-    for (const [,attr,,value] of text.matchAll(/\s((?:data-)?(?:srcset|src|preview)|href|poster)=(["'])(.*?)\2/gs)) {
+    for (const [,attr,,value] of text.matchAll(/\s((?:data-)?(?:srcset|src|preview|photo)|href|poster)=(["'])(.*?)\2/gs)) {
       if (attr.endsWith('srcset')) sources(value, from);
       else add(value, from);
     }

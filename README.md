@@ -1,10 +1,21 @@
-# Memento Design Studio · DEF20
+# Memento Design Studio · DEF21
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-## LevelUp · DEF20
+## LevelUp · DEF21
 
-Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `templates/levelup.html`. I testi provengono da `public/levelup/src/content.js`, `public/levelup/src/strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
+Apri `/levelup/` oppure `/en/levelup/`. La pagina comincia con quattro obiettivi. Dal primo schermo puoi aprire una prova, saltare al piano o usare il menu Percorsi. Per presentare una prova specifica aggiungi all'indirizzo il frammento desiderato.
+
+| Obiettivo | Link diretto | Prove |
+| --- | --- | --- |
+| Prodotto | `#prodotto/modello` | Ruota il prodotto, scatta la foto, apri i formati e monta il reel. Con Auren puoi provare anche la confezione. |
+| Sito web | `#sito/pagina` | Personalizza il nome, prova a chiedere un preventivo o un appuntamento ed esplora lo shop. |
+| Ristorante | `#locale/menu-food` | Scegli un piatto e simula una richiesta di prenotazione. |
+| Brand | `#brand/merch` | Prova il logo su diversi supporti e apri il negozio con la stessa collezione. |
+
+Per aprire direttamente il piano usa ad esempio `#locale/piano`. L'indirizzo conserva il percorso e la tappa. Le personalizzazioni rimangono in memoria finché la pagina resta aperta. Il visitatore può aggiungere esplicitamente uno degli otto siti come riferimento o salvare il piano in PDF con la funzione di stampa del browser.
+
+La struttura della pagina è in `templates/levelup.html` e `templates/levelup-journey.mjs`. In `public/levelup/src/` trovi i testi bilingui e le proposte in `routes.js`, la navigazione in `journey.js`, l'apertura animata in `reveal.js` e le simulazioni in `sample.js`. Gli altri testi provengono da `content.js`, `strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
 
 ### Caricamento e anteprime
 
@@ -31,7 +42,8 @@ La navigazione, le esperienze e il percorso di richiesta sono indipendenti dai m
 
 - Il menù abbina ciascun piatto a una pagina di Memento Food. Per aggiornare il menù mantieni coerenti `menu` in `media.js`, la cattura mobile e il QR del relativo indirizzo `https://mementofood.vercel.app/#item/…`. Le pagine interattive esterne richiedono rete. Nell’anteprima HTML locale il telefono mostra la cattura del piatto e il QR rimanda al sito.
 - I controlli del merch si trasferiscono al negozio dimostrativo. Il logo PNG, JPG, WebP o SVG fino a 5 MB viene elaborato nel browser e rimane nella pagina. Il carrello permette di provare taglia e quantità e di preparare una richiesta. Non acquisisce ordini o pagamenti.
-- `public/levelup/src/brief.js` compone una bozza email per info@mementostudio.it sulla base di obiettivo, tempi e investimento. Le fasce fino a 1.500 €, da 1.500 a 5.000 € e oltre 5.000 € sono indicative e modificabili. È possibile scegliere “Da definire”. Il visitatore completa e invia la bozza con il proprio client email. Anche il collegamento a Start mantiene il riepilogo.
+- `public/levelup/src/brief.js` prepara la stessa richiesta per WhatsApp, email e copia negli appunti. I contatti vengono da `templates/start.json`. L'invio resta una scelta del visitatore nel proprio client. Il collegamento interno a Start conserva il riepilogo senza il nome dell'attività o il logo.
+- Le fasce fino a 1.500 €, da 1.500 a 5.000 € e oltre 5.000 € suggeriscono attività diverse per ogni obiettivo. La selezione iniziale è “Da definire”. Le proposte sono ipotesi da concordare con lo studio. Verifica le 12 combinazioni in `routes.js` prima di pubblicarle come offerta commerciale.
 
 ## Portfolio · DEF17
 

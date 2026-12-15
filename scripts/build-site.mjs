@@ -10,11 +10,11 @@ import { boards, dots, categories, grid } from '../public/services/src/render.js
 import { sharpChevron } from '../public/js/interface-icons.mjs';
 import { benefitMarkup } from '../public/levelup/src/benefit-markup.js';
 import { visionMarkup } from '../public/levelup/src/vision-markup.js';
-import { benefits, experiences, experienceArt } from '../public/levelup/src/content.js';
-import { stepMarkup } from '../templates/percorso.mjs';
+import { experiences, experienceArt } from '../public/levelup/src/content.js';
+import { hero,nav,stageTop,stageBottom,plan,reference } from '../templates/levelup-journey.mjs';
 import { sharingMeta, sharingImage } from '../templates/sharing.mjs';
 import { projectPage, projectPath } from '../templates/project-page.mjs';
-import { campaignPicture, photoURL } from '../public/js/campaign-images.mjs';
+import { campaignPicture } from '../public/js/campaign-images.mjs';
 
 import { facetTexture } from '../templates/facet-texture.mjs';
 import { isEnglish, translator } from '../public/js/lang.mjs';
@@ -267,9 +267,9 @@ for(const slug of ['services','projects','levelup']) {
   }
   if(slug==='levelup'){
     const poster=experienceArt(experiences[0].id);
-    html=fill(html,{'domain-desktop':photoURL(benefits[0].asset),'domain-mobile':photoURL(benefits[0].asset,'mobile'),
+    html=fill(html,{'ex-hero':hero(),'ex-menu':nav(),'ex-head':stageTop(),'ex-controls':stageBottom(),'ex-plan':plan(contact),'ex-reference':reference(),
       'demo-title':escape(experiences[0].title),'demo-url':escape(experiences[0].url),'demo-photo':poster.source,'demo-srcset':poster.srcset,
-      'levelup-visions':visionMarkup(),'levelup-steps':stepMarkup(),
+      'levelup-visions':visionMarkup(),
       'levelup-cta':contactEnding({section:'contatto',id:'contact-link',href:'/start/?from=levelup',footer:generalLegal.footer})},'levelup.html');
     html=insert(html,'<div class="carousel-stage"></div>','',slug);
     html=html.replace('<div class="carousel-stage"></div>','<div class="carousel-stage">'+benefitMarkup()+'</div>');

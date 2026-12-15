@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { fold,assembly } from '../levelup-lab/carton.js';
 import { models,reels,finishes,menu,labAssets } from '../levelup-lab/media.js';
+import { paths,steps,budgets,timing,schedule } from '../public/levelup/src/routes.js';
+import { experiences } from '../public/levelup/src/content.js';
 
 const epsilon=1e-6;
 const near=(a,b)=>assert.ok(Math.abs(a-b)<epsilon, String(a)+' ≠ '+String(b));
@@ -63,6 +65,21 @@ function unique(items,n){
   assert.equal(new Set(items).size,n);
 }
 unique(reels.map(r=>r.key),7);
+unique(paths.map(p=>p.id),4);
+unique(paths.map(p=>p.art),4);
+assert.equal(timing.length,schedule.length);
+assert.equal(budgets.length,4);
+const expected=['modello','campagna','montaggio','packaging','pagina','menu-food','tavolo','merch','layout'];
+assert.deepEqual(new Set(Object.keys(steps)),new Set(expected));
+assert.deepEqual(new Set(paths.flatMap(p=>p.stages)),new Set(expected));
+for(const p of paths){
+  unique(p.stages,p.stages.length);
+  assert.ok(p.stages.length && p.first && p.bring && p.goal && p.plan);
+  assert.ok(experiences.some(x=>x.id===p.site),'Missing experience for '+p.id);
+  unique(p.detail,budgets.length-1);
+  for(const key of p.stages)assert.ok(steps[key].length===3 && steps[key].every(s=>s.trim()));
+}
+console.log('LevelUp · 4 obiettivi · 9 prove · 12 proposte indicative');
 unique(models.map(m=>m.file),3);
 unique(finishes.map(f=>f.label.src),3);
 for(const f of finishes) assert.equal(f.file,models[0].file);

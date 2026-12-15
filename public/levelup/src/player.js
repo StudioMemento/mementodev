@@ -98,7 +98,7 @@ export function mountExperiencePlayer(root, items, onChoose) {
     if (wasPlaying) start();
   }
 
-  mountExperienceStrip(root.querySelector('.demo-picker'),items,select,fromKeyboard => {
+  const choose=mountExperienceStrip(root.querySelector('.demo-picker'),items,select,fromKeyboard => {
     onChoose(selected);
     start(fromKeyboard);
   });
@@ -164,4 +164,8 @@ export function mountExperiencePlayer(root, items, onChoose) {
     clearTimeout(releaseTimer);
     showPoster();
   });
+  return id=>{
+    const index=items.findIndex(i=>i.id===id);
+    if(index>=0&&items[index]!==selected){showPoster();choose(index)}
+  };
 }
