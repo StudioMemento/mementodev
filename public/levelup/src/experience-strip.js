@@ -10,7 +10,7 @@ function appTile(item,index) {
   tile.dataset.experience=item.id
   tile.setAttribute('aria-controls','demo-viewport')
   const symbol=document.createElement('span')
-  symbol.className='mm-tile mm-nav-tile app-symbol'
+  symbol.className='app-symbol mm-tab'
   const image=document.createElement('img')
   image.className='mm-nav-symbol'
   image.src=experienceArt(item.id).icon

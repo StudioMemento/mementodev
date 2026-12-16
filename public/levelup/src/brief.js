@@ -17,9 +17,9 @@ export function mountBrief(list){
  const cards=Array.from(list.querySelectorAll('article'))
  const section=list.closest('section'),ready=document.querySelector('#contact-link')
  const draft=el('div','lead-draft'),caption=el('label','',t('Il tuo messaggio','Your message')),text=el('textarea','lead-text')
- caption.htmlFor=text.id='lead-message';text.rows=4;text.maxLength=1200
- const links=el('div','lead-links'),wa=el('a','lead-whatsapp','WhatsApp'),mail=el('a','lead-mail',t('Invia email','Send email'))
- const reset=el('button','lead-reset')
+ caption.htmlFor=text.id='lead-message';text.rows=3;text.maxLength=1200
+ const links=el('div','lead-links'),wa=el('a','lead-whatsapp mm-tab','WhatsApp'),mail=el('a','lead-mail mm-tab',t('Invia email','Send email'))
+ const reset=el('button','lead-reset mm-tab')
  reset.setAttribute('aria-label',t('Azzera le scelte','Reset choices'))
  reset.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7.8M3 4v7h7"/></svg>'
  const status=el('div','lead-status');status.setAttribute('aria-live','polite')
@@ -59,14 +59,8 @@ export function mountBrief(list){
   }
   copy.textContent=t('Copiato','Copied');setTimeout(()=>copy.textContent=t('Copia messaggio','Copy message'),2000)
  }
- // Three related wire forms are small static vector meshes. The light is CSS.
- cards.forEach((card,i)=>{
-  const geometry=['<ellipse rx="39" ry="76"/>','<rect x="-52" y="-52" width="104" height="104" rx="8"/>','<path d="M0 -77L73 0 0 77 -73 0Z"/>']
-  const bands=Array.from({length:21},(_,j)=>'<g transform="rotate('+(j*(i+2.35)-29)+') scale('+(1-j*.026)+')">'+geometry[i]+'</g>').join('')
-  card.insertAdjacentHTML('afterbegin','<svg class="lead-volume" aria-hidden="true" viewBox="-80 -80 160 160" fill="none" stroke="currentColor" stroke-width=".72">'+bands+'</svg>')
- })
  const controls=cards.map((a,i)=>steps[i].map((s,j)=>{
-   const b=el('button','',s);b.insertAdjacentHTML('beforeend',sharpChevron('right','lead-chevron'));a.querySelector('.lead-options').append(b)
+   const b=el('button','mm-tab',s);b.insertAdjacentHTML('beforeend',sharpChevron('right','lead-chevron'));a.querySelector('.lead-options').append(b)
    b.onclick=e=>{
     picks[i]=j;update()
     const next=picks.findIndex((v,k)=>v<0&&k>i)
@@ -107,13 +101,13 @@ export function mountBrief(list){
   fallback.hidden=true
   list.classList.toggle('complete',at===-1)
   if(example||bag){ref.textContent=(bag?t('Shop di prova','Demo shop'):example.title)+' ×';status.append(ref)}
-  if(total)status.append(reset)
+  if(total){if(at===-1)draft.insertBefore(reset,text);else status.append(reset)}else reset.remove()
   const line=t(['Obiettivo','Partenza','Budget indicativo'],['Goal','Start','Approximate budget'])
-  const body=[t('Ciao Memento,\nvorrei parlare con voi di un progetto.','Hello Memento,\nI’d like to discuss a project with you.'),
+  const body=[t('Ciao Memento, vorrei parlarvi di un progetto.','Hello Memento, I’d like to discuss a project with you.'),
    values.map((v,i)=>v&&line[i]+' · '+v).filter(Boolean).join('\n'),
    example&&t('Mi è piaciuta l’esperienza ','I liked the ')+example.title+t('.',' experience.'),
    bag&&t('Mi interessa uno shop come quello provato con ','I’m interested in a store like the one I tried with ')+bag+'.',
-   t('Possiamo sentirci per una proposta e una stima dei tempi?','Could we discuss a proposal and timeline?')].filter(Boolean).join('\n\n')
+   t('Quando possiamo sentirci?','Could we discuss a proposal and timeline?')].filter(Boolean).join('\n\n')
   if(!custom||text.value===previous)text.value=body
   else{
    const rows=text.value.split('\n'),incoming=body.split('\n')
@@ -122,8 +116,8 @@ export function mountBrief(list){
     const old=was.find(s=>s.startsWith(label+' · ')),next=incoming.find(s=>s.startsWith(label+' · '))
     if(old&&next&&rows.includes(old))rows[rows.indexOf(old)]=next
    }
-   for(const old of was.slice(6,-1))if(old&&!incoming.includes(old)&&rows.includes(old))rows.splice(rows.indexOf(old),1)
-   for(const n of incoming.slice(6,-1))if(n&&!was.includes(n))rows.push('',n)
+   for(const old of was.slice(5,-1))if(old&&!incoming.includes(old)&&rows.includes(old))rows.splice(rows.indexOf(old),1)
+   for(const n of incoming.slice(5,-1))if(n&&!was.includes(n))rows.push('',n)
    text.value=rows.join('\n').replace(/\n{3,}/g,'\n\n')
   }
   previous=body;sync()

@@ -17,7 +17,6 @@ export const themes = [
  {name:"Memento",ink:"#ff7950",hi:"#ffe3c3",mid:"#b3401a",paper:"#f4ecdf"},
  {name:en?"Copper":"Rame",ink:"#cc4923",hi:"#ffdfc5",mid:"#782607",paper:"#ffe4d5"},
  {name:en?"Ice":"Ghiaccio",ink:"#b4dbff",hi:"#efffff",mid:"#3b79a3",paper:"#e5f4ff"},
- {name:en?"Azure":"Azzurro",ink:"#638dff",hi:"#e0f6ff",mid:"#2343be",paper:"#eceefa"},
  {name:en?"Cobalt":"Cobalto",ink:"#325ad6",hi:"#cadaff",mid:"#0c2054",paper:"#e7ebfc"}
 ];
 export const items = ["T-shirt", "Shopper", "Cappellino", "Tazza"];
@@ -35,7 +34,7 @@ export function Word({ cls = "" }) {
   return <svg viewBox="0 0 1418 57"  aria-hidden="true" className={"word " + cls}><use href="#lu-s-word" fill="currentColor" /></svg>;
 }
 export function B({ id, label, cls = "", children, active, on, ...rest }) {
-  return <button type="button" className={"btn " + cls} aria-label={tx(label)} title={tx(label)} aria-pressed={active} onClick={on} {...rest}>{children || <I id={id} />}</button>;
+  return <button type="button" className={"btn mm-tab " + cls} aria-label={tx(label)} title={tx(label)} aria-pressed={active} onClick={on} {...rest}>{children || <I id={id} />}</button>;
 }
 export function useSize(ref) {
   const [s, set] = useState({ w: 0, h: 0 });

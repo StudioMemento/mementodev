@@ -5,7 +5,7 @@ import { campaignPicture, photoURL } from '../../js/campaign-images.mjs';
 export const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 export const lines = items => items.map(text => `<span>${escape(text)}</span>`).join(' ');
 function domainImage(item, eager) {
-  const attributes = `class="card-art" data-slider-art alt="${escape(item.alt)}" width="1890" height="810" loading="${eager ? 'eager' : 'lazy'}" decoding="async"${eager ? ' fetchpriority="high"' : ''} draggable="false"`;
+  const attributes = `class="card-art" data-slider-art alt="${escape(item.alt)}" width="1344" height="576" loading="${eager ? 'eager' : 'lazy'}" decoding="async"${eager ? ' fetchpriority="high"' : ''} draggable="false"`;
   return campaignPicture(item.asset, attributes, !eager);
 }
 

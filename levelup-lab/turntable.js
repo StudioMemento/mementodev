@@ -51,9 +51,9 @@ export async function makeView(canvas,model,studio=false) {
   key.position.set(4,5,2)
   rim.position.set(-4,2,-3)
   scene.add(key,rim,new T.HemisphereLight(0xf6faff,0x423e38,.5),rig)
-  let object
+  let object,serial=0
   function destroy(){
-    if(object)serial++
+    serial++
     const refs=new Set()
     scene.traverse(o=>{ if(o.geometry)refs.add(o.geometry)
       if(o.material) for(const m of [o.material].flat()){refs.add(m);for(const v of Object.values(m))if(v?.isTexture)refs.add(v)}
@@ -67,7 +67,7 @@ export async function makeView(canvas,model,studio=false) {
   // UV cells have fixed borders. Only the base colour atlas changes with the edition.
   const layout={UPPER:[0,0,3],SOLE:[3,0,3],TONGUE:[0,3,2],CERNIERA:[2,3,2],LACES:[4,3,2],LOGODX:[0,5,1],LOGOSX:[1,5,1],TIP:[2,5,1],BACK:[3,5,1],INNER:[4,5,1]}
   const textile=[],anodized=[],coatings=[]
-  let currentMap=null,serial=0,applied=-1
+  let currentMap=null,applied=-1
   const texture=async (url,normal=false)=>{
    const tex=await new T.TextureLoader().loadAsync(url)
    tex.flipY=false
@@ -83,7 +83,20 @@ export async function makeView(canvas,model,studio=false) {
     const m=o.material,k=m.name.split('_')[0]
     m.color.set(0xffffff);m.side=T.DoubleSide
     if(!layout[k]){
-     m.map=k==='BoxTop1'?top:bottom;m.roughness=.76;return
+     m.map=k==='BoxTop1'?top:bottom;m.roughness=.76
+     if(k==='BoxBottom1'){
+       // The supplied back face points to the kraft side of the atlas.
+       // Remap that island only, preserving the front lettering and end label.
+       const {uv,position}=o.geometry.attributes
+       for(let p=0;p<uv.count;p++){
+         const x=uv.getX(p)*1280,y=uv.getY(p)*1280
+         if(x>279&&x<441&&y>386&&y<832&&position.getZ(p)+.296*position.getX(p)<-1.28){
+          uv.setXY(p,(838+(x-281)*.975)/1280,(1278-(y-389)*.984)/1280)
+         }
+       }
+       uv.needsUpdate=true
+     }
+     return
     }
     const uv=o.geometry.attributes.uv,[x,y,w]=layout[k]
     if(!remapped.has(uv)){
@@ -117,11 +130,11 @@ export async function makeView(canvas,model,studio=false) {
   }
   async function tint(i=0){
    const ticket=++serial
-   if(applied===i)return
+   if(applied===i)return true
    if(model.profile==='off'){
     const next=await texture(lines[0][i].map)
-    if(ticket!==serial){next.dispose();return}
-    textile.forEach(m=>{m.map=next;m.needsUpdate=!currentMap})
+    if(ticket!==serial){next.dispose();return false}
+    textile.forEach(m=>{m.map=next;m.needsUpdate=true})
     currentMap?.dispose();currentMap=next
    }
    if(model.profile==='phone')for(const [m,c] of anodized){
@@ -129,7 +142,7 @@ export async function makeView(canvas,model,studio=false) {
     else m.color.set(lines[1][i].light).multiplyScalar(.3+.81*c.r)
    }
    for(const [tone,coat] of coatings){tone.value.set(lines[1][i].light);coat.value=i?1:0}
-   applied=i
+   applied=i;return true
   }
   await tint(model.id)
   const bounds=new T.Box3().setFromObject(object,true),size=bounds.getSize(new T.Vector3())
@@ -152,7 +165,7 @@ export async function makeView(canvas,model,studio=false) {
   rig.add(object);rig.scale.setScalar(unit)
   // Contact on the base in object space. The sole of the phone and the
   // rotated footprint of BoxBottom stay locked to the same plane at every angle.
-  if(studio){
+  {
     const box=model.profile==='off'
     const width=box?4.225:size.x,depth=box?2.633:size.z
     const map=document.createElement('canvas')
@@ -166,15 +179,29 @@ export async function makeView(canvas,model,studio=false) {
     const plane=new T.Mesh(new T.PlaneGeometry(2*width,2*depth),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,opacity:.94}))
     plane.rotation.order='YXZ';plane.rotation.set(-Math.PI/2,box?.285:0,0)
     plane.position.set(box?-.028:0,-.0002,box?-.039:0)
-    rig.add(plane)
+    const contact=new T.Group()
+    contact.add(plane)
+    if(!studio){
+      // A real horizontal receiver. Its opacity reaches zero well before its edges.
+      const ground=new T.Mesh(new T.PlaneGeometry(10,8),new T.ShaderMaterial({
+        transparent:true,depthWrite:false,uniforms:{amount:{value:box?.35:.23}},
+        vertexShader:`varying vec2 vUV;void main(){vUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+        fragmentShader:`varying vec2 vUV;uniform float amount;
+          void main(){vec2 p=(vUV-.5)*2.;float a=(1.-smoothstep(.15,.95,length(p)))*amount;
+            gl_FragColor=vec4(vec3(.055,.055,.058),a);}`
+      }))
+      ground.rotation.x=-Math.PI/2;ground.position.y=-.004;ground.renderOrder=-2;plane.renderOrder=-1
+      contact.add(ground)
+    }
+    contact.name='floor';rig.add(contact)
   }
   const centerY=size.y*unit*.5
-  function render(deg, tilt=13, zoom=1, panX=0, panY=0, mirror=null){
+  function render(deg, tilt=13, zoom=1, panX=0, panY=0, isolated=false){
     const ang=T.MathUtils.degToRad(tilt),r=9.35/zoom
     camera.position.set(panX,centerY+r*Math.sin(ang)+panY,r*Math.cos(ang))
     camera.lookAt(panX,centerY+panY,0)
     rig.rotation.y=T.MathUtils.degToRad(deg)
-    if(mirror)reflect(mirror)
+    rig.getObjectByName("floor").visible=!isolated
     renderer.render(scene,camera)
     // Project the base and the edge of its orbit through the exact same camera as the model.
     const bottom=new T.Vector3().project(camera)
@@ -185,21 +212,12 @@ export async function makeView(canvas,model,studio=false) {
     return {cx:(bottom.x+1)*50,cy:(1-bottom.y)*50,ry:Math.abs(near.y-far.y)*25,rx:Math.abs(end.x-bottom.x)*50}
 
   }
-  function reflect(target){
-    // Mirror about world Y=0 and project back with the original camera.
-    rig.scale.y=-unit
-    renderer.render(scene,camera)
-    const ctx=target.getContext('2d')
-    ctx.clearRect(0,0,target.width,target.height)
-    ctx.drawImage(canvas,0,0,target.width,target.height)
-    rig.scale.y=unit
-  }
   function resize(w,h,framing=w/h){
     renderer.setSize(w,h,false);camera.aspect=w/h
     camera.fov=T.MathUtils.radToDeg(2*Math.atan(3.025/(9.35*framing)))
     camera.updateProjectionMatrix()
   }
   if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,camera)
-  return {renderer,render,reflect,resize,destroy,rig,scene,camera,key,rim,centerY,tint}
+  return {renderer,render,resize,destroy,rig,scene,camera,key,rim,centerY,tint}
 }
 

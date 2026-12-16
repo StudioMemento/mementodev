@@ -100,7 +100,7 @@
 .lu-upload,.lu-upload button{display:flex;align-items:center;justify-content:center;gap:7px}
 .lu-upload button{color:var(--lu-hot);font-size:clamp(14px,1.5cqw,18px)}
 .lu-upload img{width:27px;height:27px;object-fit:contain}
-.lu-upload span{font-size:12px}
+.lu-upload > span[role=alert]{font-size:12px}
 .lu-kit .client{object-fit:contain;aspect-ratio:1}
 .lu-kit .word.client{visibility:hidden}
 .lu-kit.custom-mark .product:not(.product2) .applied .client.mark{width:40%;height:40%;object-fit:contain;left:50%;top:47%;translate:-50% -50%}

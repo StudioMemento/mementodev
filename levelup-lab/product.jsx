@@ -1,6 +1,6 @@
 import {handheld,horizontal,grip} from './mobile'
 import {useEffect,useRef,useState} from 'react'
-import {Button,Icon,Phone,Logo,mod,clamp,still,useSwipe,tr,goTo} from './ui'
+import {useStageResize,Button,Icon,Phone,Logo,mod,clamp,still,useSwipe,tr,goTo} from './ui'
 import {models,lines} from './media'
 
 export const viewAt=(model,d)=>model.views[mod(Math.round((d-model.angle)/360*model.views.length),model.views.length)]
@@ -14,12 +14,13 @@ export function Turntable(props){
  })}</div>
 }
 function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,setShot}){
+ const watch=useStageResize(active)
  const cn=useRef(),card=useRef(),fallback=useRef(),stage=useRef(),hand=useRef(),draw=useRef(()=>{}),angle=useRef(initial),frame=useRef()
  const [ready,readyToSee]=useState(false),[supported,support]=useState(!navigator.connection?.saveData),[flash,blink]=useState(false)
  const current=useRef(model)
  current.current=model
  const force=useRef()
- const mirror=useRef()
+ const [visibleTint,showTint]=useState(-1)
  const [warm,load]=useState(false)
  useEffect(()=>{
    if(!active||warm||!supported)return
@@ -31,9 +32,9 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
    const key=setTimeout(cb,85)
    return ()=>clearTimeout(key)
  },[active,supported,warm])
- function paint(v,reflection=true){
+ function paint(v){
    const m=current.current
-   const {cy}=v.render(angle.current,m.tilt,m.zoom,0,0,reflection?mirror.current:null)
+   const {cy}=v.render(angle.current,m.tilt,m.zoom,0,0)
    card.current.style.setProperty('--floor',cy+'%')
  }
  useEffect(()=>{
@@ -49,18 +50,18 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
     const w=clamp(Math.round(card.current.querySelector(".lu-stand").clientWidth*Math.min(devicePixelRatio,handheld.matches?1.7:2)),440,handheld.matches?900:1600)
     if(w===size)return
     size=w
-    v.resize(w,Math.round(w*.5));mirror.current.width=Math.round(w*.5);mirror.current.height=Math.round(w*.25)
+    v.resize(w,Math.round(w*.5))
     paint(v)
     readyToSee(true)
    }
-   observer=new ResizeObserver(resize);observer.observe(card.current);resize()
+   observer=watch(resize);observer.observe(card.current);resize()
   }).catch(()=>{if(!dead)support(false)})
   return ()=>{dead=true;el.removeEventListener('webglcontextlost',lost);observer?.disconnect();stage.current?.destroy();stage.current=null;clearTimeout(force.current)}
  },[supported,warm])
  useEffect(()=>{
   const step=()=>{
    frame.current=null
-   if(ready&&stage.current)paint(stage.current,!hand.current?.moved)
+   if(ready&&stage.current)paint(stage.current)
    else {const src=viewAt(model,angle.current);if(fallback.current.getAttribute('src')!==src)fallback.current.src=src}
 
    card.current.setAttribute('aria-valuenow',Math.floor(mod(angle.current,360)))
@@ -73,17 +74,18 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
    const v=stage.current
    if(!v||!ready)return
    let stale=false
-   const was=v.applied
-   v.tint(tone).then(()=>{
-    if(stale)return
-    v.applied=tone;if(was!==tone)paint(v)
+   showTint(-1)
+   v.tint(tone).then(ok=>{
+    if(stale||!ok||v!==stage.current)return
+    v.applied=tone;paint(v);showTint(tone)
    }).catch(()=>{if(!stale){readyToSee(false);support(false)}})
    return()=>{stale=true}
  },[tone,ready])
  const capture=(jump=false)=>{
   let src=viewAt(model,angle.current)
-  if(ready&&stage.current?.applied===tone) {
-   try{paint(stage.current);src=cn.current.toDataURL('image/webp',.94)}catch{}
+  if(ready&&visibleTint===tone&&stage.current?.applied===tone) {
+   const v=stage.current
+   try{v.render(angle.current,model.tilt,model.zoom,0,0,true);src=cn.current.toDataURL('image/webp',.94)}catch{}finally{paint(v)}
   }
   setShot(src,angle.current)
   if(!jump)return
@@ -96,7 +98,7 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
    if(hand.current?.moved){angle.current=hand.current.origin;draw.current()}hand.current=null
  }
  const rotate=delta=>{angle.current+=delta;draw.current();capture()}
- return <div className={'lu-viewer'+(flash?' flashing':'')} aria-hidden={!shown} inert={!shown} data-product={model.profile} style={{'--lu-hue':'#ff7950','--lu-shade':'#202020'}}>
+ return <div className={'lu-viewer'+(flash?' flashing':'')} aria-hidden={!shown} inert={!shown} data-product={model.profile} data-edition={model.id} style={{'--lu-hue':'#ff7950','--lu-shade':'#202020'}}>
   <div className="lu-turn" role="slider" tabIndex="0" ref={card} aria-valuemin={0} aria-valuemax={359} aria-valuenow={Math.floor(mod(initial,360))}
     aria-label={tr('Ruota ','Rotate ')+model.name}
     onPointerDown={e=>{if(e.button||!e.isPrimary)return;hand.current={x:e.clientX,y:e.clientY,id:e.pointerId,origin:angle.current,w:card.current.clientWidth,moved:false}}}
@@ -107,17 +109,16 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
     onKeyDown={e=>{if(['ArrowRight','ArrowLeft','Home','End','Enter'].includes(e.key)){e.preventDefault();if(e.key==='Enter')capture(true);else rotate(({Home:-angle.current,End:359-angle.current,ArrowRight:15,ArrowLeft:-15})[e.key])}}}>
     <div className="lu-stand">
      <b className="lu-big" aria-hidden="true" data-text={model.name}>{model.name}</b>
-     <div className="stage-foot"/>
-     <canvas className="stage-glass" ref={mirror} style={{opacity:ready?.34:0}}/>
-    <img alt="" src={viewAt(model,initial)} ref={fallback} style={{opacity:ready?0:1}}/>
-    <canvas ref={cn} style={{opacity:ready?1:0}}/>
+
+    <img alt="" src={viewAt(model,initial)} ref={fallback} style={{opacity:ready&&visibleTint===tone?0:1}}/>
+    <canvas ref={cn} data-finish={visibleTint} style={{opacity:ready&&visibleTint===tone?1:0}}/>
     </div>
   </div>
   {editions.length>1&&<div className="lu-scents" role="group" aria-label={tr('Colore','Colour')}>
-    {editions.map((m,i)=><button type="button" className="lu-scent" style={{'--chip':m.light,'--base':m.dark}} key={i} title={tr(m.label.name,m.label.en)} aria-label={tr(m.label.name,m.label.en)} aria-pressed={i===tone} onClick={()=>variant(i)}><i/></button>)}
+    {editions.map((m,i)=><button type="button" className="lu-scent mm-tab" style={{'--chip':m.light,'--base':m.dark}} key={i} title={tr(m.label.name,m.label.en)} aria-label={tr(m.label.name,m.label.en)} aria-pressed={i===tone} onClick={()=>variant(i)}><i/></button>)}
    </div>}
   <div className="lu-tools">
-    {models.map((m,i)=><button type="button" className="lu-model-select" key={m.profile} aria-pressed={model.profile===m.profile} onClick={()=>pickModel(i)}>{m.name}</button>)}
+    {models.map((m,i)=><button type="button" className="lu-model-select mm-tab" key={m.profile} aria-pressed={model.profile===m.profile} onClick={()=>pickModel(i)}>{m.name}</button>)}
     <Button id="camera" className="lu-shutter glass-key" label={tr('Scatta e applica ai tre formati','Capture and apply to all three formats')} on={()=>capture(true)}/>
   </div>
  </div>
@@ -131,26 +132,27 @@ export function Campaign({shot,model,angle,options}){
  const price=model.profile==='phone'?'1.299 €':'149 €'
  const angles=[angle,...[75,180].map(d=>model.angle+15*Math.round((angle+d-model.angle)/15))]
  const choices=[shot,viewAt(model,angles[1]),viewAt(model,angles[2])]
+ const shown=choices[choice]??shot
  const toggle=i=>show(focus===i?-1:i)
  const step=d=>show(focus===-1?1:mod(focus+d,3))
  const swipe=useSwipe(step)
- return <div data-product={model.profile} style={{'--paper':model.light,'--ink':model.dark}} className={'lu-examples focus'+focus} onKeyDown={e=>{if(e.key==='Escape')show(-1);else if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}}}>
+ return <div data-product={model.profile} data-edition={model.id} style={{'--paper':model.light,'--ink':model.dark}} className={'lu-examples focus'+focus} onKeyDown={e=>{if(e.key==='Escape')show(-1);else if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}}}>
   <div className="lu-mockups" {...swipe} onClick={e=>{if(!e.target.closest('button'))show(-1)}}>
-   <button type="button" className="lu-piece lu-print" aria-label={names[0]} aria-pressed={focus===0} onClick={()=>toggle(0)}>
-    {options.logo?<img className="lu-client-logo" src={options.logo} alt=""/>:<Logo/>}<small className="print-id">MEMENTO &nbsp;/&nbsp; STUDIO SERIES &nbsp; 0{model.id+1}</small><b>{model.name}</b><img alt="" src={shot}/><em>{edition}</em><i/>
+   <button type="button" className="lu-piece lu-print mm-tab" aria-label={names[0]} aria-pressed={focus===0} onClick={()=>toggle(0)}>
+    {options.logo?<img className="lu-client-logo" src={options.logo} alt=""/>:<Logo/>}<small className="print-id">MEMENTO &nbsp;/&nbsp; STUDIO SERIES &nbsp; 0{model.id+1}</small><b>{model.name}</b><img alt="" src={shown}/><em>{edition}</em><i/>
    </button>
    <div className="lu-piece lu-laptop">
     <div className="lu-shop">
-      <button className="lu-shop-main" type="button" aria-label={names[1]} aria-pressed={focus===1} onClick={()=>toggle(1)}>
+      <button className="lu-shop-main mm-tab" type="button" aria-label={names[1]} aria-pressed={focus===1} onClick={()=>toggle(1)}>
        <span className="lu-shop-head">{options.logo?<img className="lu-client-logo" src={options.logo} alt=""/>:<Logo/>}<strong>MEMENTO &nbsp; / &nbsp; STORE</strong><small>COLLECTION &nbsp; &nbsp; LOOKBOOK</small><Icon id="bag"/></span>
-       <span className="lu-shop-car"><b>{model.name}</b><img alt="" src={choices[choice]}/></span>
+       <span className="lu-shop-car"><b>{model.name}</b><img alt="" src={shown}/></span>
        <span className="lu-shop-side"><b>{model.name}</b><small>{model.edition} · {edition}</small><strong>{price}</strong><i/><span className="lu-order">{tr('Acquista','Shop now')} <Icon id="bag"/></span></span>
       </button>
-      <div className="lu-shop-views">{choices.map((url,i)=><button type="button" key={i} aria-pressed={i===choice} aria-label={[tr('Il tuo scatto','Your shot'),tr('Profilo','Profile'),tr('Retro','Rear')][i]} onClick={()=>{pick(i);show(1)}}><img src={url} alt=""/></button>)}</div>
+      <div className="lu-shop-views">{choices.map((url,i)=><button type="button" className="mm-tab" key={url} aria-pressed={i===choice} aria-label={[tr('Il tuo scatto','Your shot'),tr('Profilo','Profile'),tr('Retro','Rear')][i]} onClick={()=>{pick(i);show(1)}}><img src={url} alt=""/></button>)}</div>
     </div>
    </div>
-   <button type="button" className="lu-piece lu-social" aria-label={names[2]} aria-pressed={focus===2} onClick={()=>toggle(2)}>
-    <Phone><div className="lu-story"/><small className="social-id">mementostudio.it</small>{options.logo?<img className="lu-client-logo" src={options.logo} alt=""/>:<Logo/>}<b>{model.name}</b><img src={shot} alt=""/><em>{edition}</em><small className="social-cta">{tr("Scopri la collezione","Explore the collection")} ↗</small><span className="lu-share"><Icon id="heart"/><Icon id="share"/></span></Phone>
+   <button type="button" className="lu-piece lu-social mm-tab" aria-label={names[2]} aria-pressed={focus===2} onClick={()=>toggle(2)}>
+    <Phone><div className="lu-story"/><small className="social-id">mementostudio.it</small>{options.logo?<img className="lu-client-logo" src={options.logo} alt=""/>:<Logo/>}<b>{model.name}</b><img src={shown} alt=""/><em>{edition}</em><small className="social-cta">{tr("Scopri la collezione","Explore the collection")} ↗</small><span className="lu-share"><Icon id="heart"/><Icon id="share"/></span></Phone>
    </button>
   </div>
   <div className="lu-tools">

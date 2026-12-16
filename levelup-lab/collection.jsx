@@ -2,20 +2,20 @@ import {useState,useMemo,useRef} from 'react'
 import {Brand} from './brand'
 import {Layout} from './layout'
 import {themes,Kit,tx,I,Mark} from './common'
-import {ArtDefs,bakeMotif,makeGrain,seeds} from './art'
+import {ArtDefs,bakeMotif,makeGrain} from './art'
 import {tr,Button} from './ui'
 
-const motifOptions=[{t:5},{t:6},{t:7},...seeds,{t:3},{t:4}]
+const motifOptions=Array.from({length:8},(_,id)=>({t:id}))
 const maskCache=new Map()
 function maskFor(id,thumb=false){
  const key=thumb?'small'+id:id
- if(!maskCache.has(key))maskCache.set(key,bakeMotif(0,motifOptions[id],thumb?108:672))
+ if(!maskCache.has(key))maskCache.set(key,bakeMotif(0,motifOptions[id],thumb?160:768))
  return maskCache.get(key)
 }
 const choices=[
  {field:'theme',name:tr('Colore','Colour'),options:themes.map(t=>tx(t.name))},
- {field:'motif',name:tr('Grafica','Graphic'),options:[tr('Riflesso','Reflection'),tr('Centro','Centre'),tr('Modulo','Module'),tr('Onda','Wave'),tr('Rosetta','Rosette'),tr('Orbita','Orbit'),tr('Glifo','Glyph'),tr('Raggi','Rays')]},
- {field:'vfx',name:tr('Finitura','Finish'),options:[tr('Opaco','Matte'),tr('Lamina','Foil'),'Neon',tr('Prisma','Prism')]}
+ {field:'motif',name:tr('Grafica','Graphic'),options:[tr('Orbita','Orbit'),tr('Matrice','Matrix'),tr('Glifo','Glyph'),tr('Eco','Echo'),tr('Traccia','Trace'),tr('Diagonale','Diagonal'),tr('Flusso','Flow'),tr('Firma','Signature')]},
+ {field:'vfx',name:tr('Finitura','Finish'),options:[tr('Opaca','Matte'),tr('Lamina','Foil'),tr('Rilievo','Emboss'),tr('Olografica','Holographic'),tr('Retino','Halftone'),tr('Vernice UV','Spot UV'),tr('Floccato','Flock'),tr('Due tinte','Two inks')]}
 ]
 function Decor({options,change}){
  const input=useRef(),generation=useRef(0),[error,setError]=useState('')
@@ -42,7 +42,7 @@ function Decor({options,change}){
  }
  const uploadPanel=<div className="lu-upload">
    <input ref={input} hidden type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={upload}/>
-   <button type="button" onClick={()=>input.current.click()}>{options.logo?<img src={options.logo} alt=""/>:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M12 16V3L6 9M12 3l6 6M3 14v7h18v-7"/></svg>} {options.logo?tr('Cambia logo','Change logo'):tr('Carica il tuo logo','Upload your logo')}</button>
+   <button className="upload-logo mm-tab" type="button" onClick={()=>input.current.click()}>{options.logo?<img src={options.logo} alt=""/>:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M12 16V3L6 9M12 3l6 6M3 14v7h18v-7"/></svg>} {options.logo?tr('Cambia logo','Change logo'):tr('Carica il tuo logo','Upload your logo')}</button>
    {options.logo&&<Button id="x" label={tr('Rimuovi logo','Remove logo')} on={reset}/>}
    {error&&<span role="alert">{error}</span>}
   </div>
@@ -50,7 +50,7 @@ function Decor({options,change}){
   <div className="sample-banks">
   {choices.map((current,tab)=><div key={current.field} className={'samples bank'+tab} role="group" aria-label={current.name}>
    <small>{current.name}<span>{current.options[options[current.field]]}</span></small>
-   <div>{current.options.map((title,i)=><button type="button" className={'sample sample'+i} key={title} aria-label={title} aria-pressed={i===options[current.field]} title={title}
+   <div>{current.options.map((title,i)=><button type="button" className={'sample mm-tab sample'+i} key={title} aria-label={title} aria-pressed={i===options[current.field]} title={title}
     onClick={()=>change(prev=>({...prev,[current.field]:i}))}>
     {tab===0?<i style={{'--sample':themes[i].ink}}/>:tab===1?<i style={{'--example':maskFor(i,true)}}/>:<i><Mark/></i>}
    </button>)}</div>

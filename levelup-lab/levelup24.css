@@ -4,14 +4,7 @@
 .r-deck:active{cursor:grabbing}
 .r-track{position:absolute;inset:0;perspective:300cqh}
 .r-unit{position:absolute;top:50%;left:50%;height:min(94cqh,63cqw);aspect-ratio:0.478;container-type:inline-size;perspective:340cqw;transform-style:preserve-3d}
-.r-shell,.r-front,.r-rear,.r-rim{position:absolute;inset:0;border-radius:16.5% / 7.89%}
-.r-shell{transform-style:preserve-3d;transition:transform .68s cubic-bezier(.16,.76,.24,1)}
 
-.r-front,.r-rear,.r-rim{background:linear-gradient(133deg,#141416 1%,#8d9092 8%,#151519 19%,#070709 37%,#535457 62%,#111 83%,#717175 98%);box-shadow:inset 0 0 .45cqw #fff6}
-.r-rim{background:linear-gradient(#212123 1%,#757578 4%,#161618 8%,#101013 60%,#373739 83%,#141416 93%,#606165 98%,#111 100%)}
-.r-front,.r-rear{backface-visibility:hidden}
-.r-front{transform:translateZ(.2cqw)}
-.r-front:before,.r-rear:before{content:'';position:absolute;inset:.4% .85%;border-radius:inherit;background:#020203}
 .r-video{position:absolute;inset:1.55% 3.2%;border-radius:14.5% / 6.95%;background:#000;overflow:hidden;isolation:isolate;color:white;box-shadow:0 0 .3cqw #fff6}
 .r-video video{position:absolute;inset:-1%;width:102%;height:102%;object-fit:cover;max-width:none;pointer-events:none}
 .r-video:after{content:'';position:absolute;inset:0;background:linear-gradient(178deg,#000a,transparent 15%,transparent 80%,#000c),linear-gradient(133deg,#ffffff14,transparent 40%),rgb(0 0 0/var(--muted));pointer-events:none}
@@ -24,25 +17,15 @@
 .r-home{inset:auto 33% 1.4%;height:.65%;background:#fffe;border-radius:20px}
 .r-play{inset:0;display:grid;place-items:center}
 .r-play .lu-i{width:23%;filter:drop-shadow(0 0 8px #0008)}
-.r-rear{transform:translateZ(-5cqw) rotateY(180deg)}
-.r-rear:before{background:linear-gradient(155deg,#363639,#171719 53%,#222225 80%,#333336)}
-.r-rear>.lu-logo{position:absolute;top:50%;left:42%;width:16%;color:#0a0a0a}
-.r-lenses{position:absolute;inset:4% 5% auto;height:25%;border-radius:14cqw;box-shadow:0 .5cqw 2cqw #0009,inset .3cqw .4cqw .6cqw #fff3;background:linear-gradient(155deg,#39393c,#131315)}
-.r-lenses i,.r-lenses b{position:absolute;left:4%;top:5%;width:25%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 54% 43%,#222844,#040409 20%,#101529 31%,#08080b 33% 58%,#010101 64%,#4c4c51 69%,#121212 71%);box-shadow:.8cqw 1cqw 2cqw #0007}
-.r-lenses i:nth-child(2){top:52%}.r-lenses i:nth-child(3){top:28%;left:30%}
-.r-lenses b{width:9%;left:83%;top:16%;background:#eee9dd}
 .r-unit .r-select{inset:0;width:100%;height:100%;border-radius:16% / 8%;touch-action:pan-y;cursor:pointer}
 .r-unit.selected .r-select{height:88%}
 
 
-@media(prefers-reduced-motion:reduce){.r-shell{transition:none}}
 .lu-viewer .lu-turn:before,.lu-stage[data-lab=modello]:before{display:none!important}
 .lu-viewer .lu-turn .lu-big{inset:auto 0 calc(100% - var(--floor,79%)) 0;height:auto;display:block;font:760 42cqw/.74 var(--font-sans);letter-spacing:-.075em;text-indent:-.075em;transform:none;text-align:center;opacity:1;color:#484849;background:linear-gradient(to bottom,#66666a,#29292b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:0;pointer-events:none}
 .lu-viewer[data-product=phone] .lu-turn .lu-big{font-size:27.5cqw;letter-spacing:-.056em}
 .lu-viewer .lu-turn .lu-big:after{content:attr(data-text);position:absolute;inset:100% 0 auto;transform:scaleY(-.74);transform-origin:center 46%;color:#606065;-webkit-text-fill-color:#505054;opacity:.46;filter:blur(.4cqw);mask-image:linear-gradient(to top,#000,transparent 42%)}
 .lu-viewer .lu-turn .lu-stand{top:46%;width:100%;isolation:isolate}
-.stage-foot{position:absolute;top:var(--floor,80%);left:-10%;width:120%;height:42%;transform:translateY(-49%);background:radial-gradient(ellipse at center,#070707ef 0%,#09090999 20%,#2b2c2d50 41%,transparent 68%)}
-.lu-viewer .lu-turn .stage-glass{z-index:2;filter:blur(.43cqw);mask-image:linear-gradient(#000 72%,#000b 86%,transparent 100%)}
 
 .lu-stage .glass-key,.lu-stage .lu-shutter.glass-key{display:inline-grid;place-items:center;position:relative;width:clamp(41px,5cqw,55px);aspect-ratio:1;border:0;border-radius:0;clip-path:var(--cut24);background:linear-gradient(142deg,#fff8,#fff2 36%,#ffffff38);color:#e7e5df;isolation:isolate}
 .lu-stage .glass-key:before{content:'';position:absolute;inset:1px;z-index:-1;clip-path:inherit;background:linear-gradient(140deg,#333435,#131313 57%,#222)}
@@ -214,7 +197,6 @@
 }
 
 .lu-stage .shoe-pack canvas{pointer-events:auto}
-.lu-stage .lu-turn:active .stage-glass{opacity:.13!important}
 @container(max-width:564px){
  .lu-kit .shop .horizon{mask-image:linear-gradient(transparent,#000 22% 76%,transparent)}
  .lu-kit .shop .horizon .motif{width:120%;opacity:.22}

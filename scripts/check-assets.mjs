@@ -37,7 +37,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
     for (const [,value] of text.matchAll(/@import\s+["']([^"']+)["']/gi)) add(value, from);
   }
   function markup(text, from) {
-    for (const [,attr,,value] of text.matchAll(/\s((?:data-)?(?:srcset|src|preview)|href|poster)=(["'])(.*?)\2/gs)) {
+    for (const [,attr,,value] of text.matchAll(/\s((?:data-)?(?:srcset|src|preview|oven)|href|poster)=(["'])(.*?)\2/gs)) {
       if (attr.endsWith('srcset')) sources(value, from);
       else add(value, from);
     }
@@ -66,6 +66,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
     }
     if (html.includes('id="lu-mount"')) {
       for (const asset of labAssets) add(asset,from);
+      add('/levelup/food/fx/LICENSE.md',from);
     }
     if (html.includes('id="demo-panel"')) {
       for (const {id} of experiences) {
@@ -81,6 +82,14 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
   }
   for (const file of required) {
     if (notices[named(file)]) add('/'+notices[named(file)], file);
+    if (file==='levelup/food/catalog.json') {
+      const catalogue=JSON.parse(await readFile(new URL(file,root),'utf8'));
+      for(const row of catalogue.items) for(const key of ['image','reveal','thumbnail','cardImage','cardReveal']) if(row[key])add(row[key],file);
+      for(const category of catalogue.categories)add('assets/categories/'+category.id+'.webp',file);
+    }
+    if(named(file)==='levelup/food/venue.js') {
+      for(const [,path] of (await readFile(new URL(file,root),'utf8')).matchAll(/'(venue\/[\w/-]+)'/g))add('assets/'+path+'.webp',file);
+    }
     if (!/\.(?:html|svg|css|js|mjs|json)$/i.test(file)) continue;
     const text = await readFile(new URL(file, root),'utf8');
     if (/\.(?:html|svg)$/i.test(file)) {

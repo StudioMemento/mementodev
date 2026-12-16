@@ -4,6 +4,7 @@ import {createPortal} from 'react-dom'
 import {useVisibility,tr} from './ui'
 import icons from './icons.svg'
 import {models,lines} from './media'
+import HalftoneFlow from './components/ui/halftone-flow'
 import {Shorts} from './reels'
 import {Edit} from './motion'
 import {Turntable,Campaign,viewAt} from './product'
@@ -51,7 +52,7 @@ function Lab({nodes,retry}){
   save(all=>all.map((v,k)=>k===product?{angle:v.angle,url:viewAt(lines[product][i],v.angle)}:v))
  }
  const [options,change]=useState({theme:4,motif:0,vfx:0})
- return <><svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}><defs dangerouslySetInnerHTML={{__html:icons}}/></svg>
+ return <><HalftoneFlow/><svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}><defs dangerouslySetInnerHTML={{__html:icons}}/></svg>
  {nodes.map(node=>createPortal(<SafeSection node={node} retry={retry}><Island node={node} captures={captures} selected={selected} model={model} tone={tone} editions={lines[product]} variant={variant} pickModel={pick} angle={shot.angle} shot={shot.url} setShot={setShot} options={options} change={change}/></SafeSection>,node,node.dataset.lab))}</>
 }
 export function mount(retry){

@@ -1,57 +1,6 @@
 // Le grafiche restano separate dal mockup neutro. Un solo motivo condiviso alimenta stampa, merchandising, web e manifesto.
-import { useRef, useLayoutEffect } from "react";
+
 import { Word, Mark, themes, useKit } from "./common";
-const rnd = (n) => Math.round(n * 10) / 10;
-const tau = Math.PI * 2;
-export const seeds = [{ t: 0, x: 0.32, y: 0.68 }, { t: 1, x: 0.65, y: 0.66 }, { t: 2, x: 0.18, y: 0.63 }];
-export function rosette({ x, y, t }, fine = false) {
-  const n = fine ? 44 : 32, step = fine ? 156 : 108;
-  let parts = [];
-  if(t===3){
-    // Trace the three strokes of the studio mark with a fan of offset lines.
-    const strokes=[
-      [[0,120],[120,0],[120,21],[0,141]],
-      [[0,113],[0,0],[57,57],[46,68],[14,36],[14,99]],
-      [[120,28],[120,141],[63,84],[74,73],[106,105],[106,42]]
-    ]
-    for(let i=0;i<18;i++){
-      const q=i/17,r=.53+.15*q,ox=56+7*(1-q),oy=56-7*(1-q)
-      for(const path of strokes)parts.push(path.map(([u,v],j)=>(j?'L':'M')+rnd(ox+r*(u-60))+' '+rnd(oy+r*(v-70.5))).join('')+'Z')
-    }
-    return parts.join('')
-  }
-  if(t===4){
-    for(let i=0;i<36;i++)for(let j=0;j<3;j++){
-      const theta=i/36*tau+j*.024
-      const point=(r,t)=>rnd(56+r*Math.cos(t))+' '+rnd(56+r*Math.sin(t))
-      parts.push('M'+point(20,theta)+'L'+point(33,theta+.21)+'L'+point(i%3?43:51,theta+.41))
-    }
-    return parts.join('')
-  }
-  for (let j = 0; j < n; j++) {
-    const q = j / (n - 1), angle = tau * x * 0.28 + q * (t === 0 ? 0.85 + y * 1.5 : t === 1 ? 0.7 + x * 0.8 : 1.75 - y * 0.5);
-    const c = Math.cos(angle), s = Math.sin(angle);
-    let path = "";
-    for (let i = 0; i < step; i++) {
-      const a = tau * i / step;
-      const radius = t === 0 ? 36 + Math.sin(3 * a + q * 2.7) * (5.2 + x * 9.5) + Math.cos(a * 6 + y * 5) * 1.6 : t === 1 ? 35 + Math.cos(a * (4 + Math.round(y * 5)) + q * 1.8) * (6 + 9 * x) + 2 * Math.cos(a * 2) : 38 + Math.sin(a * 2 + q * 1.6) * 10 + Math.cos(5 * a + q) * 2;
-      let A = radius * Math.cos(a), D = radius * Math.sin(a);
-      if (t === 0) {
-        A *= 0.77 + q * 0.26;
-        D *= 1 - y * 0.51 + q * 0.22;
-      } else if (t === 1) {
-        A *= 0.72 + 0.29 * q;
-        D *= 0.72 + 0.29 * q;
-      } else {
-        A *= 0.86 + q * 0.18;
-        D *= 0.36 + 0.56 * x + q * 0.27;
-      }
-      path += (i ? "L" : "M") + rnd(56 + A * c - D * s) + " " + rnd(56 + A * s + D * c);
-    }
-    parts.push(path + "Z");
-  }
-  return parts.join("");
-}
 export function ArtDefs() {
   const { theme, prefix } = useKit(), f = themes[theme];
   return <svg className="defs" aria-hidden="true"><defs>
@@ -60,56 +9,73 @@ export function ArtDefs() {
  
  </defs></svg>;
 }
-function lineArt(el, d, color) {
-  const c = el.getContext("2d"), n = el.width / 112;
-  c.setTransform(n, 0, 0, n, 0, 0);
-  c.clearRect(0, 0, 112, 112);
-  c.strokeStyle = color;
-  c.lineWidth = 0.42;
-  c.lineJoin = "round";
-  c.stroke(new Path2D(d));
+// Build the eight ink plates from the two actual master symbols.
+function symbol(id){
+ const path=new Path2D()
+ for(const n of document.querySelectorAll('#lu-s-'+id+' :is(path,polygon,rect)')){
+  if(n.localName==='rect')path.rect(...['x','y','width','height'].map(k=>Number(n.getAttribute(k))))
+  else path.addPath(new Path2D(n.localName==='path'?n.getAttribute('d'):'M'+n.getAttribute('points')+'Z'))
+ }
+ return path
 }
-export function bakeMotif(theme, design, size=672) {
-  const el = document.createElement("canvas");
-  el.width = el.height = size;
-  if(design.t>=5){
-    const c=el.getContext('2d')
-    c.scale(size/1000,size/1000);c.fillStyle='#fff'
-    function text(s,x,y,fs,weight=800){
-      c.font=weight+' '+fs+'px Inter, Arial, sans-serif'
-      c.fillText(s,x,y,930)
-    }
-    const tag=design.t-4
-    const mark=new Path2D('M0 121V0L55 55 44 66 14 36V107ZM0 142V120L121 0V22ZM121 29V142L64 85 75 74 107 106V43Z')
-    function glyph(x,y,w,alpha=1,angle=0){
-      c.save();c.translate(x,y);c.rotate(angle);c.scale(w/121,w/121);c.translate(-60.5,-71);c.globalAlpha=alpha;c.fill(mark);c.restore()
-    }
-    c.strokeStyle='#fff'
-    if(tag===1){
-      // A sequence of foreshortened contours, with a precise foil monogram.
-      for(let i=0;i<56;i++){
-       let t=i/55
-       c.save();c.translate(500,484);c.rotate(-.97+t*1.72)
-       c.lineWidth=2.8+1.6*Math.cos(t*6.28);c.globalAlpha=.46+.53*t
-       c.beginPath();c.ellipse(0,0,250+30*Math.sin(t*6.28),428+35*Math.cos(t*6.28),0,0,Math.PI*2);c.stroke();c.restore()
-      }
-      glyph(500,477,278)
-    }else if(tag===2){
-      for(let i=0;i<114;i++){
-       const a=Math.PI*2*i/114,r=300+75*Math.sin(a*3+1),len=50+38*Math.cos(4*a)
-       c.lineWidth=7.5;c.beginPath();c.moveTo(500+r*Math.cos(a),478+r*Math.sin(a))
-       c.lineTo(500+(r+len)*Math.cos(a),478+(r+len)*Math.sin(a));c.stroke()
-      }
-      c.save();c.translate(500,464);c.rotate(-.43);c.textAlign='center'
-      text('MEMENTO',0,48,153,850);c.restore()
-      text('02',834,100,98,440)
-    }else{
-      for(let i=0;i<4;i++)for(let j=0;j<4;j++)glyph(173+i*218,153+j*218,145,1-.14*((j+4-i)%4),(i+j)%2?Math.PI/2:0)
-    }
-    text('M E M E N T O   ®',43,964,34,550)
-    text('STUDIO   /   0'+tag,728,964,34,550)
-  }else lineArt(el, rosette(design || seeds[theme], true), "#fff");
-  return "url(" + el.toDataURL() + ")";
+export function bakeMotif(theme,{t},size=768){
+ const el=document.createElement('canvas');el.width=el.height=size
+ const c=el.getContext('2d'),mark=symbol('mmt'),type=symbol('word'),mini=size<200
+ c.scale(size/1000,size/1000);c.fillStyle=c.strokeStyle='#fff'
+ function glyph(x,y,w,alpha=1,line=0){
+  c.save();c.translate(x,y);c.scale(w/120.68,w/120.68);c.translate(-109.84,-120.47);c.globalAlpha=alpha
+  if(line){c.lineWidth=line*120.68/w;c.stroke(mark)}else c.fill(mark)
+  c.restore()
+ }
+ function word(x,y,w){
+  c.save();c.translate(x,y);c.scale(w/1417.7,w/1417.7);c.translate(-822.05,-141.75);c.fill(type,'evenodd');c.restore()
+ }
+ function contour(f,count=36){
+  for(let i=0;i<count;i++){
+   c.save();const q=i/(count-1)
+   c.globalAlpha=.4+.6*q;c.lineWidth=mini?5:3.3;c.beginPath();f(q,i);c.stroke();c.restore()
+  }
+ }
+ if(t===0){
+  contour(q=>{c.translate(500,448);c.rotate(-1.22+q*2.15);c.ellipse(0,0,226+54*q,408+38*Math.sin(q*6.28),0,0,Math.PI*2)},mini?21:48)
+  glyph(500,448,254)
+ }else if(t===1){
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++)glyph(172+218*i,118+j*216,142,1-.115*((j+4-i)%4))
+ }else if(t===2){
+  glyph(500,431,652)
+ }else if(t===3){
+  for(let i=0;i<15;i++)glyph(405+i*14,535-i*14,545,.35+i*.042,mini?6:3)
+  glyph(601,339,545)
+ }else if(t===4){
+  contour(q=>{const r=315+q*103;c.translate(500,445);c.rotate(q*.93);c.roundRect(-r*.76,-r*.76,r*1.52,r*1.52,12+q*42)},mini?23:40)
+  glyph(500,446,226)
+ }else if(t===5){
+  c.save();c.beginPath();c.rect(68,28,864,847);c.clip()
+  for(let i=-6;i<7;i++){
+   if(!i)continue
+   c.translate(500,450);c.rotate(.7854);c.translate(-500,-450)
+   c.beginPath();c.moveTo(500+68*i,-320);c.lineTo(500+68*i,1260);c.lineWidth=5;c.globalAlpha=.75;c.stroke()
+   c.setTransform(size/1000,0,0,size/1000,0,0)
+  }
+  c.restore();c.save();c.translate(500,444);c.rotate(-.785398)
+  c.fillRect(-610,-36,1220,72);c.fillRect(-610,50,1220,12);c.restore()
+  glyph(500,445,536)
+ }else if(t===6){
+  contour(q=>{
+   for(let i=0;i<=100;i++){
+    const u=i/100,x=59+882*u,y=161+q*566+Math.sin(7*u+3*q)*86+Math.cos(6*q-3*u)*58
+    if(i===0)c.moveTo(x,y);else c.lineTo(x,y)
+   }
+  },mini?23:49)
+  c.save();c.globalCompositeOperation='destination-out';c.beginPath();c.arc(500,437,189,0,7);c.fill();c.restore()
+  glyph(500,437,203)
+ }else{
+  glyph(500,374,418)
+  for(const y of [86,696])c.fillRect(73,y,854,5)
+  word(500,796,848)
+ }
+ if(!mini&&t!==7){word(500,951,705)}
+ return 'url('+el.toDataURL()+')'
 }
 export function makeGrain() {
   const e = document.createElement("canvas");
@@ -123,13 +89,8 @@ export function makeGrain() {
   c.putImageData(rgba, 0, 0);
   return "url(" + e.toDataURL() + ")";
 }
-export function Motif({ cls = "", d }) {
-  const ref = useRef(null);
-  const { colors } = useKit();
-  useLayoutEffect(() => {
-    if (d && ref.current) lineArt(ref.current, d, colors.ink);
-  }, [d, colors]);
-  return d ? <canvas className={"motif " + cls} aria-hidden="true" ref={ref} width="790" height="790" /> : <span className={"motif static " + cls} aria-hidden="true" />;
+export function Motif({cls=''}) {
+ return <span className={'motif static '+cls} aria-hidden="true"/>
 }
 export function Relief() {
   const {logo}=useKit()
@@ -137,12 +98,12 @@ export function Relief() {
   return <svg className="relief"  viewBox="-4 -4 131 154" aria-hidden="true">{[5, 4, 3, 2, 1, 0].map((v) => <use key={v} href="#lu-s-mmt" x={v * 0.53} y={v} width="121" height="142" stroke={v ? "none" : "#ffffff98"} strokeWidth=".7" fill={v ? "url(#lu-relief)" : "url(#lu-foil)"} />)}</svg>;
 }
 export function Print({ d, cls = "" }) {
-  const {motif,logo}=useKit()
-  return <span className={"screenprint " + cls}><Motif d={d} />{(motif>=3||logo)&&<Mark />}{motif>=3&&<Word />}<i /><i /></span>;
+  const {logo}=useKit()
+  return <span className={"screenprint " + cls}><Motif d={d} />{logo&&<Mark />}<i /><i /></span>;
 }
 export function Product({ id, cls = "", d }) {
-  const { prefix } = useKit();
-  return <span className={`product product${id} ${cls}`}><span className="photo" /><span className="applied">{id === 2 ? <Mark fill={"url(#"+prefix+"-foil)"} /> : id === 3 ? <><Motif d={d} /><Mark /><Word /></> : <Print d={d} />}</span></span>;
+  const { prefix,logo } = useKit();
+  return <span className={`product product${id} ${cls}`}><span className="photo" /><span className="applied">{id === 2 ? <Mark fill={"url(#"+prefix+"-foil)"} /> : id === 3 ? <><Motif d={d} />{logo&&<Mark />}</> : <Print d={d} />}</span></span>;
 }
 const strip = <span className="braid"><i /><i /><i /><i /></span>;
 export function Paper({ id }) {
