@@ -1,14 +1,8 @@
 import {useEffect,useRef,useState} from 'react'
-import {Button,clamp,still,tr} from './ui'
+import {Button,Scrub,clamp,still,tr} from './ui'
 import {horizontal,grip} from './mobile'
 import {fold} from './carton'
 
-const states=[
- ['turn','Graphisme','Grafica esterna','Exterior print',0,true],
- ['flat','Tracciato','Fustella interna','Inside dieline',0,false],
- ['openbox','Apertura','Scatola aperta','Open box',.68,false],
- ['cube','Confezione','Scatola chiusa','Closed box',1,false]
-]
 function mark(ctx,x,y,w){
  const el=document.getElementById('lu-s-mmt')
  ctx.save();ctx.translate(x,y);ctx.scale(w/121,w/121);ctx.translate(-49.5,-49.5)
@@ -88,35 +82,58 @@ function draw(canvas,t,print,yaw){
  }
 }
 export default function Pack({active}){
- const ref=useRef(),hand=useRef(),value=useRef(1),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{})
- const [id,select]=useState(3)
+ const ref=useRef(),hand=useRef(),value=useRef(1),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{}),[progress,set]=useState(1)
+ const [fallback,switchTo2D]=useState(false)
  useEffect(()=>{
-  if(!active)return
-  const el=ref.current,goal=states[id][4],from=value.current
-  const reset=yaw.current,start=performance.now(),duration=still.matches?0:Math.abs(goal-from)*1140+320
-  let moving=true
-  paint.current=()=>draw(el,value.current,id===0&&value.current<.09,yaw.current)
-  const resize=()=>{
-   const r=Math.min(devicePixelRatio,2,1460/el.clientWidth)
-   el.width=Math.max(1,Math.round(el.clientWidth*r));el.height=Math.max(1,Math.round(el.clientHeight*r));paint.current()
+  let dead=false,view,ro,scheduled=0
+  const el=ref.current
+  const lost=e=>{e.preventDefault();switchTo2D(true)}
+  el.addEventListener('webglcontextlost',lost)
+  function init(v){
+   if(dead){v?.destroy();return}
+   view=v
+   el.dataset.engine=v?'webgl':'canvas'
+   const drawNow=()=>{
+    scheduled=0
+    if(view)view.render(value.current,yaw.current)
+    else draw(el,value.current,false,yaw.current)
+   }
+   paint.current=()=>{if(!scheduled)scheduled=requestAnimationFrame(drawNow)}
+   const resize=()=>{
+    const r=Math.min(devicePixelRatio,2,1500/el.clientWidth)
+    const w=Math.max(1,Math.round(el.clientWidth*r)),h=Math.max(1,Math.round(el.clientHeight*r))
+    if(view)view.resize(w,h);else {el.width=w;el.height=h}
+    drawNow()
+   }
+   ro=new ResizeObserver(resize);ro.observe(el);resize()
   }
-  const ro=new ResizeObserver(resize);ro.observe(el);resize()
-  function tick(now){
-   const f=duration?clamp((now-start)/duration):1,u=f*f*(3-2*f)
-   value.current=from+(goal-from)*u
-   if(!hand.current)yaw.current=reset*(1-u)+(from===goal?.08:0)*Math.sin(f*Math.PI)
-   paint.current()
-   if(f<1&&moving)frame.current=requestAnimationFrame(tick)
-  }
-  if(goal===from&&!reset)paint.current();else frame.current=requestAnimationFrame(tick)
-  return ()=>{moving=false;cancelAnimationFrame(frame.current);ro.disconnect()}
- },[id,active])
+  if(fallback)init(null)
+  else import('./board').then(m=>{if(!dead)init(m.makeBoard(el,branding))}).catch(()=>{if(!dead)switchTo2D(true)})
+  return ()=>{dead=true;el.removeEventListener('webglcontextlost',lost);ro?.disconnect();view?.destroy();cancelAnimationFrame(scheduled);paint.current=()=>{}}
+ },[fallback])
+ function cancel(){cancelAnimationFrame(frame.current)}
+ useEffect(()=>{if(!active)cancel();return cancel},[active])
+ function update(p){value.current=p;set(p);paint.current()}
+ function animate(to){
+   cancel()
+   const origin=value.current,a=yaw.current,start=performance.now(),duration=still.matches?0:Math.abs(to-origin)*1260+270
+   function tick(now){
+    const u=duration?clamp((now-start)/duration):1,f=u*u*(3-2*u)
+    yaw.current=a*(1-f);update(origin+(to-origin)*f)
+    if(u<1)frame.current=requestAnimationFrame(tick)
+   }
+   frame.current=requestAnimationFrame(tick)
+ }
  return <div className="shoe-pack">
-  <canvas ref={ref} aria-label={tr(states[id][2],states[id][3])}
-   onPointerDown={e=>{if(e.isPrimary&&!e.button)hand.current={id:e.pointerId,x:e.clientX,y:e.clientY,a:yaw.current}}}
-   onPointerMove={e=>{const h=hand.current;if(!horizontal(h,e))return;grip(e);yaw.current=h.a+(e.clientX-h.x)*3/e.currentTarget.clientWidth;paint.current()}}
+  <canvas key={String(fallback)} ref={ref} aria-label={tr('Scatola Memento OFF in 3D','Memento OFF shoebox in 3D')} tabIndex={0}
+   onKeyDown={e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();cancel();yaw.current+=(e.key==='ArrowRight'?.2:-.2);paint.current()}}}
+   onPointerDown={e=>{if(e.isPrimary&&!e.button){cancel();hand.current={id:e.pointerId,x:e.clientX,y:e.clientY,a:yaw.current}}}}
+   onPointerMove={e=>{const h=hand.current;if(!horizontal(h,e))return;grip(e);yaw.current=h.a+(e.clientX-h.x)*5/e.currentTarget.clientWidth;paint.current()}}
    onPointerCancel={()=>hand.current=null} onPointerUp={()=>hand.current=null}/>
-  <div className="pack-state" aria-live="polite">{id===1?<><i/>{tr('Cordonatura','Crease')}<i/>{tr('Taglio','Cut')}</>:tr(states[id][2],states[id][3])}</div>
-  <div className="pack-tools">{states.map(([key,,it,en],i)=><Button key={key} className="glass-key" active={i===id} id={key} label={tr(it,en)} on={()=>{yaw.current=0;if(i===id)paint.current();else select(i)}}/>)}</div>
+  <div className="pack-tools">
+   <Button id="flat" label={tr('Fustella interna','Inside dieline')} active={progress<.03} on={()=>animate(0)}/>
+   <Scrub min={0} max={1} step={.001} value={progress} style={{'--pos':progress*100+'%'}} aria-label={tr('Monta la scatola','Assemble box')} aria-valuetext={Math.round(progress*100)+'%'} onValue={p=>{cancel();update(p)}}/>
+   <Button id="cube" label={tr('Scatola montata','Assembled box')} active={progress>.97} on={()=>animate(1)}/>
+  </div>
  </div>
 }

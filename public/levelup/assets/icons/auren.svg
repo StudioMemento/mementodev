@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 64 64"><defs>
+<linearGradient id="glass" x2=".78" y2="1"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".18" stop-color="#c67df9" stop-opacity=".93"/><stop offset=".5" stop-color="#c67df9" stop-opacity=".28"/><stop offset=".83" stop-color="#c67df9" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity=".78"/></linearGradient>
+<linearGradient id="rim" x2=".6" y2="1"><stop stop-color="white"/><stop offset=".46" stop-color="#c67df9"/><stop offset=".69" stop-color="#101117"/><stop offset="1" stop-color="#c67df9"/></linearGradient>
+<path id="icon" d="M20 33Q20 28 26 28H38Q44 28 44 33V43H20ZM28 28V24H36V28M26 20H38V24H26ZM31 34L34 37 31 40 28 37Z" fill="none" stroke-width="2.85" stroke-linejoin="round" stroke-linecap="round"/>
+<mask id="cut"><path fill="white" d="M13 1H63V51L51 63H1V13Z"/><use href="#icon" stroke="black"/></mask>
+</defs><g mask="url(#cut)">
+<path d="M13 1H63V51L51 63H1V13Z" fill="url(#rim)" stroke="url(#glass)" stroke-width="1.25"/>
+<path d="M1 13L5 15 15 5 13 1ZM49 59L51 63 63 51 59 49Z" fill="#ffffff85"/>
+<path d="M1 63L5 59V15L1 13ZM59 5L63 1V51L59 49Z" fill="#0004"/>
+<path d="M15 5H59V49L49 59H5V15Z" fill="#101117"/><path d="M15 5H59V49L49 59H5V15Z" fill="url(#glass)" stroke="url(#glass)"/>
+<path d="M5 15L15 5H53L5 36ZM59 36L24 59H49L59 49Z" fill="#ffffff14"/>
+<use href="#icon" stroke="white" transform="translate(.65 1.2)" opacity=".85"/><use href="#icon" stroke="#131217" transform="translate(-.2 -.9)" opacity=".95"/>
+</g></svg>

@@ -14,7 +14,7 @@ function maskFor(id,thumb=false){
 }
 const choices=[
  {field:'theme',name:tr('Colore','Colour'),options:themes.map(t=>tx(t.name))},
- {field:'motif',name:tr('Grafica','Graphic'),options:['Memento 01','Studio 02','Offset 03',tr('Onda','Wave'),tr('Rosetta','Rosette'),tr('Orbita','Orbit'),tr('Glifo','Glyph'),tr('Raggi','Rays')]},
+ {field:'motif',name:tr('Grafica','Graphic'),options:[tr('Riflesso','Reflection'),tr('Centro','Centre'),tr('Modulo','Module'),tr('Onda','Wave'),tr('Rosetta','Rosette'),tr('Orbita','Orbit'),tr('Glifo','Glyph'),tr('Raggi','Rays')]},
  {field:'vfx',name:tr('Finitura','Finish'),options:[tr('Opaco','Matte'),tr('Lamina','Foil'),'Neon',tr('Prisma','Prism')]}
 ]
 function Decor({options,change}){
@@ -40,7 +40,13 @@ function Decor({options,change}){
   }catch{setError(tr('Scegli un PNG, JPG, WebP o SVG valido, fino a 5 MB.','Select a PNG, JPG, WebP or SVG up to 5 MB.'))}
   finally{if(src)URL.revokeObjectURL(src)}
  }
- return <div className="lu-decor">
+ const uploadPanel=<div className="lu-upload">
+   <input ref={input} hidden type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={upload}/>
+   <button type="button" onClick={()=>input.current.click()}>{options.logo?<img src={options.logo} alt=""/>:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M12 16V3L6 9M12 3l6 6M3 14v7h18v-7"/></svg>} {options.logo?tr('Cambia logo','Change logo'):tr('Carica il tuo logo','Upload your logo')}</button>
+   {options.logo&&<Button id="x" label={tr('Rimuovi logo','Remove logo')} on={reset}/>}
+   {error&&<span role="alert">{error}</span>}
+  </div>
+ return <><Brand upload={uploadPanel} resetKit={()=>{generation.current++;setError('');change({theme:4,motif:0,vfx:0,logo:''})}}/><div className="lu-decor">
   <div className="sample-banks">
   {choices.map((current,tab)=><div key={current.field} className={'samples bank'+tab} role="group" aria-label={current.name}>
    <small>{current.name}<span>{current.options[options[current.field]]}</span></small>
@@ -50,13 +56,8 @@ function Decor({options,change}){
    </button>)}</div>
   </div>)}
   </div>
-  <div className="lu-upload">
-   <input ref={input} hidden type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={upload}/>
-   <button type="button" onClick={()=>input.current.click()}>{options.logo?<img src={options.logo} alt=""/>:'+'} {options.logo?tr('Cambia logo','Change logo'):tr('Carica il tuo logo','Upload your logo')}</button>
-   {options.logo&&<Button id="x" label={tr('Rimuovi logo','Remove logo')} on={reset}/>}
-   {error&&<span role="alert">{error}</span>}
-  </div>
- </div>
+
+ </div></>
 }
 let grain
 export default function Collection({name,options,change,active}){
@@ -66,7 +67,7 @@ export default function Collection({name,options,change,active}){
  return <Kit.Provider value={{theme,motif,colors,active,logo:options.logo,prefix:brand?"lu":"lu-layout"}}>
   <div className={'lu-kit fx'+vfx+(options.logo?' custom-mark':'')} style={{'--ink':colors.ink,'--paper':colors.paper,'--hi':colors.hi,'--mid':colors.mid,'--pattern':texture,'--grain':grain}}>
     <ArtDefs/>
-    {brand?<><Brand/><Decor options={options} change={change}/></>:<Layout/>}
+    {brand?<Decor options={options} change={change}/>:<Layout/>}
   </div>
  </Kit.Provider>
 }

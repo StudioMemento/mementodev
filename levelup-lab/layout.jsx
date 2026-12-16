@@ -44,8 +44,8 @@ const Store = memo(function Store2({ wire = false, id, setId, night, setNight,op
  </div>;
 });
 export function Layout() {
-  const { active } = useKit(), board = useRef(null), view = useRef(null), frame = useRef(), drag = useRef(null), resize = useRef(null), tip = useRef(false);
-  const { w, h } = useSize(board), [width, setWidth] = useState(innerWidth <= 680 ? 390 : 1600), [split, setSplit] = useState(0), [id, setId] = useState(0), [night, setNight] = useState(false), [touch, setTouch] = useState(false);
+  const { active } = useKit(), board = useRef(null), view = useRef(null), frame = useRef(), drag = useRef(null), resize = useRef(null);
+  const { w, h } = useSize(board), [width, setWidth] = useState(innerWidth <= 680 ? 390 : 1600), [split, setSplit] = useState(50), [id, setId] = useState(0), [night, setNight] = useState(false), [touch, setTouch] = useState(false);
   const height = heightAt(width), small = w < 560;
   const shape = (p) => {
     const H2 = heightAt(p);
@@ -95,18 +95,13 @@ export function Layout() {
       stop();
       return;
     }
-    if (!tip.current && !reduced.matches && !handheld.matches) {
-      tip.current = true;
-      setSplit(100);
-      tween(100, 0, setSplit, 1340);
-    }
     return stop;
   }, [active]);
   function preset(i) {
     tween(width, sizes[i + 1][0], setWidth);
   }
   function compare(i) {
-    tween(split, [100, 48, 0][i], setSplit, 480);
+    tween(split, [100, 50, 0][i], setSplit, 480);
   }
   function sizing(side) {
     return {

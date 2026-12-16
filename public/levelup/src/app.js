@@ -62,3 +62,33 @@ document.fonts.ready.then(() => {
   });
 });
 
+
+// One passive pointer stream. Only read the current chapter, batch layout
+// reads ahead of writes and never schedule a continuous animation.
+init('proximity',()=>{
+ const field=matchMedia('(hover:hover) and (pointer:fine)')
+ const targets='.showcase-card,.lu-tools button,.lu-scents button,.pack-tools button,.cut-tools button,.sample,.workbar button,.controlset button,.lu-upload button,.experience-app,.lead-card,.lead-options button,.lead-links a,.lead-reset,.dish-choice'
+ let point,frame=0,last=new Set()
+ const clear=n=>{n.removeAttribute('data-near');for(const p of ['--near','--px','--py'])n.style.removeProperty(p)}
+ function reset(){cancelAnimationFrame(frame);frame=0;last.forEach(clear);last.clear()}
+ function update(){
+   frame=0
+   const {clientX:x,clientY:y,target}=point
+   const zone=target.closest('section')
+   if(!zone)return reset()
+   const now=new Set(),set=[]
+   for(const node of zone.querySelectorAll(targets)){
+    const b=node.getBoundingClientRect()
+    if(!b.width||!b.height)continue
+    const d=Math.hypot(Math.max(0,b.left-x,x-b.right),Math.max(0,b.top-y,y-b.bottom))
+    if(d>=44)continue
+    now.add(node);set.push([node,(1-d/44).toFixed(2),((x-b.left)/b.width*100).toFixed(1),((y-b.top)/b.height*100).toFixed(1)])
+   }
+   for(const n of last)if(!now.has(n))clear(n)
+   for(const [n,k,x,y] of set){n.setAttribute('data-near','');n.style.setProperty('--near',k);n.style.setProperty('--px',x+'%');n.style.setProperty('--py',y+'%')}
+   last=now
+ }
+ document.addEventListener('pointermove',e=>{if(field.matches&&e.pointerType!=='touch'&&!e.buttons){point=e;if(!frame)frame=requestAnimationFrame(update)}},{passive:true})
+ document.documentElement.addEventListener('pointerleave',reset)
+ window.addEventListener('blur',reset);window.addEventListener('scroll',reset,{passive:true})
+})

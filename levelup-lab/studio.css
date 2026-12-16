@@ -43,8 +43,8 @@
 .lu-examples .lu-shop-car b{font-size:17cqw;top:12%;letter-spacing:-.08em;transform:none;font-weight:670}
 .lu-examples .lu-shop-side b{font-size:5.2cqw}
 .lu-examples .lu-social em{bottom:19%;font-size:4.3cqw}
-.lu-examples[data-product=lvx] .lu-print img{width:132%}
-.lu-examples[data-product=lvx] .lu-social img{width:128%}
+
+
 .lu-examples .lu-shop-views button{overflow:hidden}
 .lu-examples .lu-shop-views img{transform:scale(1.25)}
 .lu-stage[data-lab=montaggio]{height:calc(44cqw + clamp(156px,17cqw,235px) + 52px)}
@@ -329,7 +329,7 @@
 }
 /* Resting projection of the 2:1 frame at 10 degrees before WebGL takes over. */
 .lu-viewer .lu-turn .lu-orbit{top:83.843%;width:50.25%;height:29.033%}
-.lu-viewer[data-product=lvx] .lu-turn .lu-orbit{top:78.188%;width:66.354%;height:36.599%}
+
 .lu-stage .lu-scrub{display:contents}
 @media(pointer:coarse),(max-width:767px){
  .lu-stage .lu-scrub{display:block;position:relative;min-width:0;height:36px;cursor:ew-resize;touch-action:pan-y pinch-zoom}

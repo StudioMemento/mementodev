@@ -18,7 +18,7 @@ const portrait = [
   [null, null, null, null, null, null, [55, 58, 14, 14, 7], null, [39, 34, 72, -8, 4], [67, 58, 68, 8, 1], [28, 73, 43, 5, 6], [69, 82, 33, -7, 7]],
   [[46, 32, 41, -7, 5], [70, 22, 36, 6, 1], [24, 22, 33, -9, 2], [61, 42, 32, 8, 7], [26, 41, 38, -3, 6], [82, 31, 11, 16, 6], [12, 57, 9, -14, 8], [42, 8, 10, 8, 6], [34, 68, 60, -6, 4], [71, 64, 56, 9, 2], [75, 85, 32, 4, 7], [52, 86, 26, -5, 8]]
 ];
-export function Brand() {
+export function Brand({upload,resetKit}) {
   const { active } = useKit(), [phase, setPhase] = useState(3), [index, setIndex] = useState(-1), [playing, setPlaying] = useState(false);
   const stage = useRef(null), hand = useRef(null), anim = useRef([]), block = useRef(0);
   const { w, h } = useSize(stage), narrow = h > w;
@@ -112,13 +112,6 @@ export function Brand() {
     },
     onPointerCancel: () => hand.current = null
   };
-  const nextStep = () => {
-    if (index >= 0) {
-      setIndex(-1);
-    } else if (playing) stop();
-    else if (phase === 3) go(0);
-    else run();
-  };
   return <div className={"identity fill p" + phase + (index >= 0 ? " inspected" : "") + (playing ? " playing" : "")}>
  <div className="halo" /><div className="desk fill" {...pan} onClick={(e) => {
     if (e.target.closest("button") || performance.now() < block.current) return;
@@ -163,6 +156,7 @@ export function Brand() {
  </div>
  <div className="workbar">
  <div className="steps" role="group" aria-label={tr("Fasi dell’identità","Brand development")}>{phases.map((s, i) => <B key={i} active={phase === i} label={s} on={() => go(i)}>{!i ? <Mark /> : <I id={["", "papers", "tee", "stack"][i]} />}</B>)}</div>
- <B cls={"round run" + (phase === 0 ? " ready" : "")} label={index >= 0 ? "Chiudi dettaglio" : playing ? "Ferma la sequenza" : phase === 3 ? "Torna al marchio" : "Avvia la sequenza"} id={index >= 0 ? "x" : playing ? "pause" : phase === 3 ? "again" : "play"} on={nextStep} />
+ <B cls="round run" label={index>=0?"Chiudi dettaglio":tr("Ripristina merch","Reset merch")} id={index>=0?'x':'again'} on={()=>{if(index>=0)setIndex(-1);else{go(3);resetKit()}}}/>
+ {upload}
  </div></div>;
 }

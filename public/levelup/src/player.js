@@ -5,13 +5,13 @@ import { mountExperienceStrip } from './experience-strip.js';
 
 export function mountExperiencePlayer(root, items, onChoose) {
   const find = id => root.querySelector('#' + id);
-  const slot = find('demo-slot'), panel = find('demo-panel'), dialog = find('demo-dialog');
+  const slot = find('demo-slot'), panel = find('demo-panel');
   const mount = find('frame-mount'), poster = find('demo-poster'), title = find('demo-title');
-  const play = find('play-demo'), stop = find('stop-demo'), expand = find('expand-demo');
-  const open = find('open-demo'), loading = find('demo-loading'), fallback = find('demo-fallback');
+  const play = find('play-demo'), stop = find('stop-demo');
+  const loading = find('demo-loading'), fallback = find('demo-fallback');
   const retry = find('retry-demo'), reveal = find('show-demo');
   let selected = items[0], frame = null, loadTimer = 0, releaseTimer = 0;
-  let expanding = false, expanded = false;
+
 
   function setMode(mode) {
     panel.dataset.mode = mode;
@@ -97,8 +97,8 @@ export function mountExperiencePlayer(root, items, onChoose) {
     title.textContent = item.title;
     play.setAttribute('aria-label',t('Avvia') + ' ' + item.title);
     fitCover();
-    open.href = item.url;
-    open.setAttribute('aria-label',isEnglish ? 'Open ' + item.title + ' in a new tab' : 'Apri ' + item.title + ' in una nuova scheda');
+
+
     if (wasPlaying) {onChoose(item);start();}
   }
 
@@ -108,8 +108,8 @@ export function mountExperiencePlayer(root, items, onChoose) {
   });
   play.firstElementChild.innerHTML = icon('play');
   stop.innerHTML = icon('close');
-  open.innerHTML = '<span class="demo-launch mm-ink-mark" aria-hidden="true"></span>';
-  open.addEventListener('click',() => onChoose(selected));
+
+
   play.addEventListener('click',event => { onChoose(selected); start(event.detail === 0); });
   stop.addEventListener('click',() => { showPoster(); play.focus({preventScroll:true}); });
   reveal.addEventListener('click',() => {
@@ -119,48 +119,12 @@ export function mountExperiencePlayer(root, items, onChoose) {
   });
   retry.addEventListener('click',event => { showPoster(); start(event.detail === 0); });
 
-  function syncExpansion() {
-    const next = dialog.open || document.fullscreenElement === panel;
-    expand.innerHTML = icon(next ? 'collapse' : 'expand');
-    expand.title = next ? t('Riduci esperienza') : t('Espandi esperienza');
-    expand.setAttribute('aria-label',expand.title);
-    expand.setAttribute('aria-expanded',String(next));
-    if (next === expanded) return;
-    expanded = next;
-    dialog.setAttribute('role',dialog.open ? 'dialog' : 'group');
-    document.documentElement.dataset.demoExpanded = String(next);
-    document.dispatchEvent(new Event('memento:overlay-change'));
-    expand.focus({preventScroll:true});
-  }
-  expand.addEventListener('click',async () => {
-    if (expanding) return;
-    expanding = true;
-    try {
-      if (dialog.open) { dialog.close(); return; }
-      if (document.fullscreenElement === panel) { await document.exitFullscreen(); return; }
-      onChoose(selected);
-      start();
-      if (document.fullscreenEnabled && panel.requestFullscreen) {
-        try { await panel.requestFullscreen(); return; }
-        catch { /* Continue in the browser's modal top layer. */ }
-      }
-      dialog.setAttribute('role','dialog');
-      dialog.showModal();
-    } finally {
-      expanding = false;
-      syncExpansion();
-    }
-  });
-  document.addEventListener('fullscreenchange',syncExpansion);
-  dialog.addEventListener('close',syncExpansion);
-  syncExpansion();
-
   // Release a WebGL app well outside the viewport. A small scroll keeps its session alive.
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       clearTimeout(releaseTimer);
-      if (!entry.isIntersecting && frame && !expanded) {
-        releaseTimer = setTimeout(() => { if (!expanded) showPoster(); },750);
+      if (!entry.isIntersecting && frame) {
+        releaseTimer = setTimeout(() => { showPoster(); },750);
       }
     },{rootMargin:'100% 0px'}).observe(slot);
   }

@@ -9,7 +9,7 @@ await build({
   loader:{'.svg':'text'}, target:['es2020'], minify:true, legalComments:'inline',
   define:{'process.env.NODE_ENV':'"production"'}
 });
-const styles = await Promise.all(['collection','lab','studio','levelup24'].map(name=>readFile('levelup-lab/'+name+'.css','utf8')));
+const styles = await Promise.all(['collection','lab','studio','levelup24','levelup25'].map(name=>readFile('levelup-lab/'+name+'.css','utf8')));
 await writeFile('public/levelup/lab.css',styles.join('\n'));
 // One entry point per independent layer. Page navigation and the form do not
 // depend on React, the model viewer, or any of the external players.

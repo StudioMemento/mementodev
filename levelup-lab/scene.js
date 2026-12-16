@@ -7,24 +7,25 @@ export const sets=[
  ['Pearl','#ddd9cf','#c8c0b9','#ffedd1','#aacafa'],
  ['Carbon','#07080b','#15161a','#e7eeff','#fff6ed']
 ]
+// Opening dolly, lateral macro, rim-lit orbit, overhead sweep, final focus pull.
 export const cuts=[
- [-40,56,6,16,1.42,.97,2.1,1.1],
- [72,-44,17,26,1.44,1.78,1.8,1.15],
- [140,95,12,4,.9,1.12,2.1,1.15],
- [48,-94,64,32,1.13,.91,1.8,1.05],
- [-71,72,18,8,.93,1.02,2.2,1.2]
+ [-53,66,8,14,1.56,1.005],
+ [15,-23,18,26,2.52,2.86],
+ [125,103,7,9,1.08,1.30],
+ [36,-77,66,40,1.37,1.12],
+ [-42,60,8,11,1.32,1.01]
 ]
 export function lens(model,angle,clip,f){
  const [start,arc,low,high,z0,z1]=cuts[clip.id],smooth=f*f*(3-2*f)
- const u=[.78*(1-(1-f)**3)+.22*f, f, smooth,Math.sin(f*Math.PI*.5),.64*smooth+.36*f][clip.id]
- const phone=model.profile==='phone',wide=model.profile==='lvx'
- const adjust=phone&&clip.id===3?-.46:0
- const zoom=(z0+(z1-z0)*u)*clip.zoom*(wide?.91:1)
- return {deg:angle+start+arc*u,tilt:low+(high-low)*u+adjust*low,mag:zoom,
-  panX:clip.id===1?((phone?.2:.52)*(f-.5)):0,
-  panY:clip.id===1&&!phone?.36:clip.id===0&&!phone?.23*(1-u):0,
-  portrait:phone?1:clip.id===1?1.32:wide?2.45:1.88,
-  color:sets[clip.id][3],id:clip.id,u}
+ const u=[.78*(1-(1-f)**3)+.22*f, f, .6*f+.4*smooth,Math.sin(f*Math.PI*.5),.64*smooth+.36*f][clip.id]
+ const phone=model.profile==='phone',id=clip.id
+ const mag=z0+(z1-z0)*u
+ const panX=phone?[0,.22-.44*u,0,0,0][id]:[.16*(1-u),.69-1.32*u,0,.14-.23*u,.13*(1-u)][id]
+ const panY=phone?[.24*(1-u),.68-.24*u,.08*u,0,.16*(1-u)][id]:[.39*(1-u),.335+.22*u,.04+.16*u,.12,.19*(1-u)][id]
+ const portrait=phone?1.12:[1.88,1.16,1.74,1.8,1.86][id]
+ const defocus=id===4?Math.max(0,1-f*3.1):id===1?.35*Math.max(0,1-f*5):0
+ return {deg:angle+start+arc*u,tilt:(low+(high-low)*u)*(phone&&id===3?.59:1),
+   mag,panX,panY,portrait,defocus,id,u}
 }
 export function light(v,s){
  const [,,,main,fill]=sets[s.id]
@@ -59,8 +60,7 @@ export function compose(canvas,source,s,tall=false){
  let dw=16/9*h*k,dh=dw*source.height/source.width,dy=(h-dh)*.5
  if(s.fullFrame){dw=w;dh=h;dy=0}
  if(s.fallback){dw=h*k*2*s.mag;dh=dw/2;dy=(h-dh)*.5}
- const base=.5+.36*k*Math.min(1.13,s.mag)
- glow(.5,base,.31*(tall?1.4:1),.064*k,'#08060698')
- glow(.5,base,.21*(tall?1.38:1),.024*k,'#05050590')
+ if(s.defocus>.025)g.filter='blur('+s.defocus*h*.007+'px)'
  g.drawImage(source,(w-dw)*.5,dy,dw,dh)
+ if(s.defocus>.025)g.filter='none'
 }

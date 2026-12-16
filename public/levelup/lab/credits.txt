@@ -5,7 +5,6 @@ https://creativecommons.org/licenses/by/4.0/
 Studio lighting, framing, stills, and animation by Memento.
 OFF · Memento Design Studio. White sneaker and box from the supplied FBX, five WebP atlases.
 Phone shell adapted in five colourways. Studio lighting palettes from ProductVis V015.
-LVX · Memento Design Studio, from the DEFCON FBX with baked textures.
 
 Kaushan Script and Inter
 Copyright (c) 2011, Pablo Impallari (www.impallari.com|impallari@gmail.com),

@@ -176,7 +176,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 
 @media (--phone){
  .benefit-carousel .mm-slide-face {background:#070707;--domain-position:right 29%}
- .benefit-carousel .card-art {object-fit:contain;mask-image:linear-gradient(to bottom,transparent 6%,black 14%,black 68%,transparent 84%)}
+ .benefit-carousel .card-art {object-fit:cover}
  .benefit-carousel .caption-diffusion {background:linear-gradient(0deg,#060606f7 0%,#080808cc 12%,transparent 42%),linear-gradient(47deg,#070707ef 10%,#08080895 30%,transparent 56%)}
  .benefit-carousel .benefit-copy{text-shadow:none}
 }
@@ -194,5 +194,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 }
 #benefits[data-mm-slider=x]{--mm-focus-saturation:1}
 #benefits .mm-slide-face{background:#000}
-#benefits .card-art{mask-image:linear-gradient(transparent 6%,black 15%,black 85%,transparent 94%)}
-@media (max-width:767px){#benefits .card-art{mask-image:linear-gradient(transparent 5%,black 16%,black 62%,transparent 82%)}}
+#benefits .card-art{object-fit:cover!important;object-position:50% 50%;mask-image:none;-webkit-mask-image:none}
+#benefits .caption-diffusion{background:linear-gradient(90deg,#090909be 0%,#0909097d 31%,transparent 61%);mask:none}
+#benefits .caption-diffusion:before{content:none}
+#benefits .caption-diffusion:after{background:radial-gradient(ellipse at var(--px,50%) var(--py,50%),#ff97651b,transparent 58%);filter:none;mask:none;opacity:var(--near,0)}
+#benefits .showcase-card{transition:filter .25s ease}
+#benefits .showcase-card:is(:hover,:focus-visible,[data-near]){filter:drop-shadow(0 0 calc(17px * var(--near,1)) rgb(255 119 64 / calc(.39 * var(--near,1))))}
+#benefits .showcase-card:is(:hover,:focus-visible,[data-near]) .mm-slide-face{box-shadow:inset 0 0 0 1px #ffae7e8c,inset 0 0 30px #ff795014}
+@media(max-width:767px){
+ #benefits .caption-diffusion{background:linear-gradient(35deg,#080809dc 4%,#0a0a0ba6 28%,transparent 64%),linear-gradient(140deg,#080808a6,transparent 45%)}
+}

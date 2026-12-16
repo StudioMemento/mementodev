@@ -1,7 +1,7 @@
 import {Component,useState,useLayoutEffect,useEffect,lazy,Suspense} from 'react'
 import {createRoot} from 'react-dom/client'
 import {createPortal} from 'react-dom'
-import {useVisibility,tr,mod} from './ui'
+import {useVisibility,tr} from './ui'
 import icons from './icons.svg'
 import {models,lines} from './media'
 import {Shorts} from './reels'
@@ -29,11 +29,11 @@ function Mounted({node,children}){
 function Island({node,...props}){
  const {active,near}=useVisibility(node)
  const name=node.dataset.lab,Part=parts[name]
- return near?<Suspense fallback={null}><Mounted node={node}><Part key={['modello','campagna'].includes(name)?props.model.profile:name} {...props} name={name} active={active}/></Mounted></Suspense>:null
+ return near?<Suspense fallback={null}><Mounted node={node}><Part key={name==='campagna'?props.model.profile:name} {...props} name={name} active={active}/></Mounted></Suspense>:null
 }
 function Lab({nodes,retry}){
  const [product,pick]=useState(0)
- const [selected,choose]=useState([0,0,0])
+ const [selected,choose]=useState([0,0])
  const tone=selected[product]
  const model=lines[product][tone]
  const [captures,save]=useState(()=>models.map(m=>({url:m.views[0],angle:m.angle})))
@@ -41,7 +41,7 @@ function Lab({nodes,retry}){
  const shot=captures[product]
  // Share only the local image with the print view. Keep it out of message URLs.
  useEffect(()=>{
-  const title=[model.name,model.label&&tr(model.label.name,model.label.en),Math.floor(mod(shot.angle,360))+'°'].filter(Boolean).join(' · ')
+  const title=[model.name,model.label&&tr(model.label.name,model.label.en)].filter(Boolean).join(' · ')
   const detail=shot.captured?{src:shot.url,title}:null
   document.dispatchEvent(new CustomEvent('levelup:shot',{detail}))
  },[model,shot])
@@ -52,7 +52,7 @@ function Lab({nodes,retry}){
  }
  const [options,change]=useState({theme:4,motif:0,vfx:0})
  return <><svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}><defs dangerouslySetInnerHTML={{__html:icons}}/></svg>
- {nodes.map(node=>createPortal(<SafeSection node={node} retry={retry}><Island node={node} model={model} tone={tone} editions={lines[product]} variant={variant} pickModel={pick} angle={shot.angle} shot={shot.url} setShot={setShot} options={options} change={change}/></SafeSection>,node,node.dataset.lab))}</>
+ {nodes.map(node=>createPortal(<SafeSection node={node} retry={retry}><Island node={node} captures={captures} selected={selected} model={model} tone={tone} editions={lines[product]} variant={variant} pickModel={pick} angle={shot.angle} shot={shot.url} setShot={setShot} options={options} change={change}/></SafeSection>,node,node.dataset.lab))}</>
 }
 export function mount(retry){
  const nodes=[...document.querySelectorAll('[data-lab]')]

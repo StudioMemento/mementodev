@@ -37,7 +37,7 @@ function buildMap(){
   return {w,h,data}
 }
 
-export async function makeView(canvas,model) {
+export async function makeView(canvas,model,studio=false) {
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
   if(!gl) throw Error('WebGL2')
   const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true})
@@ -134,7 +134,7 @@ export async function makeView(canvas,model) {
   await tint(model.id)
   const bounds=new T.Box3().setFromObject(object,true),size=bounds.getSize(new T.Vector3())
   const mid=bounds.getCenter(new T.Vector3())
-  const unit=Math.min(4.7/Math.max(size.x,size.z),(model.profile==='lvx'?1.76:model.profile==='off'?1.72:2.12)/size.y)
+  const unit=Math.min(4.7/Math.max(size.x,size.z),(model.profile==='off'?1.72:2.12)/size.y)
   object.position.sub(new T.Vector3(mid.x,bounds.min.y,mid.z))
   if(model.profile==='off'){
    // An ambient contact patch on the actual lid, rotating with the geometry.
@@ -150,6 +150,24 @@ export async function makeView(canvas,model) {
    object.add(patch)
   }
   rig.add(object);rig.scale.setScalar(unit)
+  // Contact on the base in object space. The sole of the phone and the
+  // rotated footprint of BoxBottom stay locked to the same plane at every angle.
+  if(studio){
+    const box=model.profile==='off'
+    const width=box?4.225:size.x,depth=box?2.633:size.z
+    const map=document.createElement('canvas')
+    map.width=640;map.height=432
+    const ctx=map.getContext('2d')
+    for(const [blur,a,x,y] of [[48,.48,18,-8],[16,.58,5,0],[4,.9,1,0]]){
+      ctx.fillStyle='rgba(6,4,5,'+a+')';ctx.filter='blur('+blur+'px)'
+      ctx.beginPath();ctx.roundRect(160+x,108+y,320,216,box?3:65);ctx.fill()
+    }
+    const tex=new T.CanvasTexture(map)
+    const plane=new T.Mesh(new T.PlaneGeometry(2*width,2*depth),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,opacity:.94}))
+    plane.rotation.order='YXZ';plane.rotation.set(-Math.PI/2,box?.285:0,0)
+    plane.position.set(box?-.028:0,-.0002,box?-.039:0)
+    rig.add(plane)
+  }
   const centerY=size.y*unit*.5
   function render(deg, tilt=13, zoom=1, panX=0, panY=0, mirror=null){
     const ang=T.MathUtils.degToRad(tilt),r=9.35/zoom
@@ -181,6 +199,7 @@ export async function makeView(canvas,model) {
     camera.fov=T.MathUtils.radToDeg(2*Math.atan(3.025/(9.35*framing)))
     camera.updateProjectionMatrix()
   }
+  if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,camera)
   return {renderer,render,reflect,resize,destroy,rig,scene,camera,key,rim,centerY,tint}
 }
 

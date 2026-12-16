@@ -80,21 +80,34 @@ export function bakeMotif(theme, design, size=672) {
       c.fillText(s,x,y,930)
     }
     const tag=design.t-4
-    if(tag===1){
-      text('STUDIO',30,198,231)
-      for(let i=0;i<17;i++){
-       c.save();c.translate(65+i*48,230);c.transform(1,0,-.08,1,0,0)
-       c.fillRect(0,0,11+Math.cos(i*.39)*8,Math.max(145,420-225*Math.sin(i/16*Math.PI)));c.restore()
-      }
-      text('MEMENTO',30,884,182)
-    }else if(tag===2){
-      c.save();c.translate(500,500);c.rotate(-.16)
-      for(let i=0;i<3;i++){c.globalAlpha=.95-.29*i;text('M',-355,238+65*i,897,900)}
-      c.restore();text('02   /   EDITIONS',31,86,66,600)
-    }else{
-      for(let k=0;k<8;k++){c.save();c.beginPath();c.rect(36,k*107+35,925,92);c.clip();text('03',k%2?7:76,830,1020,900);c.restore()}
+    const mark=new Path2D('M0 121V0L55 55 44 66 14 36V107ZM0 142V120L121 0V22ZM121 29V142L64 85 75 74 107 106V43Z')
+    function glyph(x,y,w,alpha=1,angle=0){
+      c.save();c.translate(x,y);c.rotate(angle);c.scale(w/121,w/121);c.translate(-60.5,-71);c.globalAlpha=alpha;c.fill(mark);c.restore()
     }
-    text('MEMENTO     —     DESIGN STUDIO                                     0'+tag,40,968,35,600)
+    c.strokeStyle='#fff'
+    if(tag===1){
+      // A sequence of foreshortened contours, with a precise foil monogram.
+      for(let i=0;i<56;i++){
+       let t=i/55
+       c.save();c.translate(500,484);c.rotate(-.97+t*1.72)
+       c.lineWidth=2.8+1.6*Math.cos(t*6.28);c.globalAlpha=.46+.53*t
+       c.beginPath();c.ellipse(0,0,250+30*Math.sin(t*6.28),428+35*Math.cos(t*6.28),0,0,Math.PI*2);c.stroke();c.restore()
+      }
+      glyph(500,477,278)
+    }else if(tag===2){
+      for(let i=0;i<114;i++){
+       const a=Math.PI*2*i/114,r=300+75*Math.sin(a*3+1),len=50+38*Math.cos(4*a)
+       c.lineWidth=7.5;c.beginPath();c.moveTo(500+r*Math.cos(a),478+r*Math.sin(a))
+       c.lineTo(500+(r+len)*Math.cos(a),478+(r+len)*Math.sin(a));c.stroke()
+      }
+      c.save();c.translate(500,464);c.rotate(-.43);c.textAlign='center'
+      text('MEMENTO',0,48,153,850);c.restore()
+      text('02',834,100,98,440)
+    }else{
+      for(let i=0;i<4;i++)for(let j=0;j<4;j++)glyph(173+i*218,153+j*218,145,1-.14*((j+4-i)%4),(i+j)%2?Math.PI/2:0)
+    }
+    text('M E M E N T O   ®',43,964,34,550)
+    text('STUDIO   /   0'+tag,728,964,34,550)
   }else lineArt(el, rosette(design || seeds[theme], true), "#fff");
   return "url(" + el.toDataURL() + ")";
 }

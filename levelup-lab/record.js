@@ -31,7 +31,7 @@ export async function renderFilm({model,list,frame,signal,progress}){
  out.width=width;out.height=height
  
  signal.throwIfAborted()
- const view=await makeView(source,model)
+ const view=await makeView(source,model,true)
  let encoder
  try{
   encoder=new VideoEncoder({output:(chunk,meta)=>{try{mux.addVideoChunk(chunk,meta)}catch(err){failure=err}},error:err=>failure=err})

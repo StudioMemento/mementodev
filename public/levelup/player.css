@@ -231,3 +231,11 @@ html[data-demo-expanded="true"] {overflow:hidden;}
 #demo-viewport{grid-area:1/1}
 #demo-panel .demo-picker{grid-row:2}
 @media(min-width:768px){.experience-player #demo-slot{height:73svh}}
+#demo-panel .experience-app .app-symbol{background:#1010109c;box-shadow:none;filter:grayscale(1) brightness(.98);transition:transform .32s,filter .32s}
+#demo-panel .experience-app .app-symbol:before,#demo-panel .experience-app .app-symbol:after{display:none}
+#demo-panel .experience-app .app-symbol .mm-nav-symbol{width:100%;height:100%;mix-blend-mode:normal;object-fit:contain}
+#demo-panel .experience-app[data-selected] .app-symbol{filter:none;box-shadow:none}
+#demo-panel .experience-app:not([data-selected]):hover .app-symbol{filter:grayscale(1) brightness(1.34)}
+#demo-panel .experience-app[data-selected] .app-name{color:white;opacity:1}
+#demo-panel .experience-app .app-symbol .lens{opacity:.42}
+#demo-panel .demo-actions:has(>[hidden]:only-child){display:none}

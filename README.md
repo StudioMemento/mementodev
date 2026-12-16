@@ -1,31 +1,31 @@
-# Memento Design Studio · DEF24
+# Memento Design Studio · DEF25
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-## LevelUp · DEF24
+## LevelUp · DEF25
 
 Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `templates/levelup.html`. I testi provengono da `public/levelup/src/content.js`, `public/levelup/src/strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
 
 ### Sequenza e contenuti
 
-Le sei immagini tecniche di apertura sono in `public/levelup/assets/desktop/` e `mobile/`. Le tre campagne Memento Studio, Food e Via Roma usano filmati MP4 locali senza audio e copertine WebP in `public/levelup/assets/lab/reels/`. Il video centrale si avvia in vista e si ferma sul retro. Con movimento ridotto o risparmio dati si avvia al tocco. Aggiorna i riferimenti in `levelup-lab/media.js`.
+Le sei immagini tecniche di apertura sono in `public/levelup/assets/desktop/` e `mobile/`. Le tre campagne Memento Studio, Food e Via Roma usano filmati MP4 locali senza audio e copertine WebP in `public/levelup/assets/lab/reels/`. Le nove posizioni del carosello ripetono i tre contenuti. Si riproduce solo il video centrale e i lati mostrano le copertine. Lo scorrimento orizzontale, i tasti freccia e il tocco sullo schermo adiacente selezionano una campagna. Con movimento ridotto o risparmio dati si avvia al tocco. Aggiorna i riferimenti in `levelup-lab/media.js`.
 
 Le otto esperienze hanno ciascuna cinque formati di copertina in `public/levelup/assets/preview/` e un’icona in `icons/`. Le otto sezioni interattive usano anteprime in `public/levelup/assets/stills/` in attesa del caricamento. Rinnova entrambe le taglie quando aggiorni la grafica. `scripts/finish.mjs` controlla queste immagini dopo la build. Gli iframe esterni richiedono connettività.
 
 ### Fotografia, video e packaging
 
-- I modelli in `public/levelup/assets/lab/model/` comprendono la sneaker OFF bianca con scatola e cinque atlanti colore, iPhone con cinque finiture e LVX. Il materiale del file off.glb si completa nel visualizzatore con le mappe esterne. Ogni combinazione ha 24 viste WebP senza WebGL. Conserva i crediti in `levelup-lab/credits.txt` e `public/levelup/lab/credits.txt`.
+- I modelli in `public/levelup/assets/lab/model/` comprendono la sneaker OFF bianca sulla scatola, con cinque atlanti colore e iPhone con cinque finiture. Il materiale del file off.glb si completa nel visualizzatore con le mappe esterne. Ogni combinazione ha 24 viste WebP senza WebGL. Conserva i crediti in `levelup-lab/credits.txt` e `public/levelup/lab/credits.txt`.
 - Ruota il soggetto e usa la fotocamera per passare alla composizione coordinata. Il pulsante di ripristino mostra insieme poster, negozio e storia. I controlli successivi isolano un formato.
-- Il montaggio in `motion.jsx` usa le cinque regie in `scene.js`. Trascina una clip per spostarla, il bordo per regolarne la durata (0,75–4,5 s) o lo zoom (65–180%). Puoi anche usare le frecce della tastiera. Con WebGL 2 e WebCodecs l’esportazione verticale locale produce un video silenzioso a 720 × 1280, 24 fps, in MP4 o WebM secondo il browser.
-- La confezione OFF è un modello dimostrativo a due elementi. Le icone richiamano grafica, interno con cordonature rosse e tagli neri, scatola aperta e scatola chiusa. La build controlla 1.001 posizioni dei pannelli in `carton.js`. I codici e le etichette sono illustrativi.
+- Il montaggio in `motion.jsx` usa le cinque regie in `scene.js`. Trascina una clip per spostarla, la maniglia superiore per regolare la durata (0,75–4,5 s) e il cursore arancione per spostare la testina. Puoi anche usare le frecce della tastiera. Con WebGL 2 e WebCodecs l’esportazione verticale locale produce un video silenzioso a 720 × 1280, 24 fps, in MP4 o WebM secondo il browser.
+- La confezione OFF è un modello dimostrativo a due elementi. Le icone e il cursore controllano la piegatura della base e del coperchio. Trascina la scatola per ruotarla. Il visualizzatore in board.js usa WebGL 2 e dispone di una versione Canvas 2D di riserva. La vista piana mostra in rosso i cordoni e in nero i tagli. La build controlla 1.001 posizioni dei pannelli in `carton.js`. I codici e le etichette sono illustrativi.
 
 ### Menù, merch e richieste
 
-- Il menù abbina ciascun piatto a una pagina di Memento Food. Per aggiornare il menù mantieni coerenti `menu` in `media.js`, la cattura mobile e il QR del relativo indirizzo `https://mementofood.vercel.app/#item/…`. Su mobile un tap sul telefono attiva la pagina del piatto. La X chiude la pagina incorporata. Nell’anteprima HTML locale il telefono mostra la cattura del piatto. Il tap e il QR aprono il sito, che richiede la connessione.
+- Il menù aperto e il telefono usano quattro piatti locali sincronizzati. La X nel telefono riporta alla lista. Il cartoncino visualizza sempre il QR della home https://mementofood.vercel.app/ e non apre finestre.
 - I controlli del merch si trasferiscono al negozio dimostrativo. Il logo PNG, JPG, WebP o SVG fino a 5 MB viene elaborato nel browser e rimane nella pagina. Il carrello permette di provare taglia e quantità e di preparare una richiesta. Non acquisisce ordini o pagamenti.
 - Il finale “Partiamo dalla tua idea” in `public/levelup/src/brief.js` usa quattro obiettivi e tre fasce indicative di investimento, più “Da definire”. I limiti di 1.500 e 5.000 euro sono parametri di esempio, da adattare all’offerta. La data di partenza e i riferimenti scelti, inclusi il sito esplorato e il carrello dimostrativo, entrano nel riepilogo. Le proposte non impegnano lo studio su un costo o una scadenza.
 - WhatsApp ed email aprono bozze sui contatti di Start. Solo il visitatore decide se inviarle. Il sito non raccoglie le risposte in un database. Anche il collegamento a Start mantiene il riepilogo.
-- Per la verifica su Vercel controlla le due lingue, lo scorrimento del carosello fino al secondo filmato, le demo a schermo intero e un QR per piatto. Gli incorporamenti dipendono dal servizio esterno e dalle impostazioni di riproduzione automatica del dispositivo.
+- Il pulsante email usa il gestore configurato nel dispositivo. Dopo il clic si può aprire la bozza in Gmail o Outlook, copiare il testo oppure scaricare il file .eml. La pagina non invia automaticamente messaggi.
 
 ## Portfolio · DEF17
 
