@@ -36,34 +36,25 @@ function LiveDish({dish,active}){
 }
 export default function Food({active}){
  const [id,pick]=useState(0),[scan,scanning]=useState(false)
- const dish=menu[id],title=tr(dish.it,dish.en),description=tr(dish.description,dish.english)
+ const dish=menu[id],title=tr(dish.it,dish.en)
  const step=i=>{pick(mod(i,menu.length));scanning(false)}
  const swipe=useSwipe(d=>step(id+d))
- return <div className={'lu-food'+(scan?' scanning':'')} onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(id+(e.key==='ArrowLeft'?-1:1))}}}>
-  <div className="lu-dinner" {...swipe}>
-   <div className="lu-book">
-    <div className="lu-list">
-     <img className="lu-brand-food" alt="Memento Food" src={signature}/>
-     {menu.map((d,i)=><button type="button" className="lu-dish" key={d.key} onClick={()=>step(i)} aria-pressed={id===i}>
-      <b>{tr(d.it,d.en)}</b><span>{price(d.price)}</span>
-      <small>{tr(d.description,d.english)}</small></button>)}
-    </div>
-    <button className="lu-plate" type="button" onClick={()=>step(id+1)} aria-label={tr('Piatto successivo','Next dish')}>
-     <img key={dish.key} alt={title} src={dish.photo}/>
-     <b>{title}</b><small>{description}</small>
-    </button>
-    <a className="lu-qr" href={dish.link} target="_blank" rel="noopener noreferrer" aria-label={tr('Apri Memento Food','Open Memento Food')}>
-     <img src={dish.code} alt="QR Memento Food"/></a>
+ return <div className="food24" onKeyDown={e=>{if(e.key==='Escape')scanning(false);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(id+(e.key==='ArrowLeft'?-1:1))}}}>
+  <div className="food-card" {...swipe}>
+   <header><img alt="Memento Food" src={signature}/><small>{tr('Menù','Menu')}</small></header>
+   <div className="food-items">
+   {menu.map((d,i)=><button type="button" className="food-row" key={d.key} onClick={()=>step(i)} aria-pressed={id===i}>
+    <img alt="" src={d.photo}/><span><b>{tr(d.it,d.en)}</b><small>{tr(d.description,d.english)}</small></span><strong>{price(d.price)}</strong>
+   </button>)}
    </div>
-   <Phone className="lu-menu-phone"><LiveDish key={id} dish={dish} active={active}/></Phone>
-   {scan&&<div className="lu-food-link" role="dialog" aria-label="Memento Food" onKeyDown={e=>{if(e.key==='Escape')scanning(false)}}>
-    <a href={dish.link} target="_blank" rel="noopener noreferrer"><img src={dish.code} alt="QR"/>Memento Food · {title} ↗</a>
+   <button type="button" className="food-ticket" aria-expanded={scan} onClick={()=>scanning(!scan)} aria-label={tr('Ingrandisci QR','Enlarge QR')}><img src={dish.code} alt=""/><span>MEMENTO<em>food</em></span></button>
+  </div>
+  <div className="food-player">
+   <Phone className="lu-menu-phone"><LiveDish key={id} dish={dish} active={active&&!scan}/></Phone>
+   {scan&&<div className="food-scan" role="dialog" aria-label="Memento Food">
+    <a href={dish.link} target="_blank" rel="noopener noreferrer"><img src={dish.code} alt="QR"/>{title} ↗</a>
     <Button id="x" label={tr('Chiudi','Close')} on={()=>scanning(false)} autoFocus/>
    </div>}
-  </div>
-  <div className="lu-tools lu-dishes">
-   {menu.map((d,i)=><Button key={i} label={tr(d.it,d.en)} on={()=>step(i)} active={i===id}><img alt="" src={d.photo}/></Button>)}
-   <Button id="scan" className="lu-round" label={tr('Ingrandisci QR','Enlarge QR')} on={()=>scanning(!scan)}/>
   </div>
  </div>
 }

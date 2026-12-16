@@ -4,6 +4,13 @@ import {tr,en} from "./ui";
 import { useEffect, useState, useRef, memo } from "react";
 import { useKit, Word, B, Mark, I, items, local, tx, clamp, loop, reduced, useSize } from "./common";
 import { Product, Motif } from "./art";
+const prices=[49,29,34,19]
+const stories=[
+ tr('Cotone pesante, taglio ampio e stampa sul retro.','Heavy cotton, relaxed fit and a print on the back.'),
+ tr('Tela robusta e manici lunghi da portare a spalla.','Sturdy canvas with long shoulder straps.'),
+ tr('Visiera curva e chiusura regolabile sul retro.','Curved brim with an adjustable back strap.'),
+ tr('Ceramica nera con finitura lucida.','Black ceramic with a gloss finish.')
+]
 const sizes = [[320, 700], [390, 844], [768, 1024], [1280, 800], [1600, 920], [2560, 1080], [2880, 1200]];
 const devices = [["mobile", "Smartphone"], ["tablet", "Tablet"], ["laptop", "Portatile"], ["web", "Desktop"], ["wide", "Ultrawide"]];
 const layouts = [["wire", "Wireframe"], ["split", "Confronta wireframe e grafica"], ["pic", "Grafica finale"]];
@@ -23,7 +30,8 @@ const Store = memo(function Store2({ wire = false, id, setId, night, setNight,op
     setNight(!night);
   }} aria-label={night ? tr("Tema chiaro","Light mode") : tr("Tema scuro","Dark mode")} aria-pressed={night} tabIndex={wire ? -1 : 0}><i /></button></div>
  <div className="campaign">
- <div className="season"><Word /><b>DROP<br /><span>0{theme + 1}</span></b><span className="ticks">{items.map((_, k) => <i key={k} className={k === id ? "on" : ""} />)}</span></div>
+ <div className="season"><small>MEMENTO &nbsp; / &nbsp; DROP 0{theme+1}</small><b>{tx(items[id])}</b>
+ <p>{stories[id]}</p><button tabIndex={wire?-1:0} className="store-cta" onClick={()=>open('detail')}>{tr('Scopri','View item')} &nbsp; · &nbsp; {prices[id]} € <I id="ar"/></button></div>
  <div className="horizon">{!wire && <Motif />}</div>
  <button className="primary" aria-label={tr("Dettagli prodotto","Product details")} tabIndex={wire ? -1 : 0} onClick={() => open('detail')}>
  {wire ? <i className="placeholder" /> : <Product key={id} id={id} />}
@@ -37,7 +45,7 @@ const Store = memo(function Store2({ wire = false, id, setId, night, setNight,op
 });
 export function Layout() {
   const { active } = useKit(), board = useRef(null), view = useRef(null), frame = useRef(), drag = useRef(null), resize = useRef(null), tip = useRef(false);
-  const { w, h } = useSize(board), [width, setWidth] = useState(innerWidth <= 680 ? 390 : 1600), [split, setSplit] = useState(46), [id, setId] = useState(0), [night, setNight] = useState(false), [touch, setTouch] = useState(false);
+  const { w, h } = useSize(board), [width, setWidth] = useState(innerWidth <= 680 ? 390 : 1600), [split, setSplit] = useState(0), [id, setId] = useState(0), [night, setNight] = useState(false), [touch, setTouch] = useState(false);
   const height = heightAt(width), small = w < 560;
   const shape = (p) => {
     const H2 = heightAt(p);
@@ -47,7 +55,14 @@ export function Layout() {
   let W = Math.max(1, shape(width)), H = W * height / width;
   const [dialog,openPanel]=useState(''),[bag,update]=useState([]),[size,choose]=useState('M')
   const modal=useRef(null)
-  const open=mode=>{openPanel(mode);modal.current.showModal()}
+  const open=mode=>{stop();openPanel(mode);modal.current.show()}
+  useEffect(()=>{
+   if(!dialog)return
+   const el=modal.current
+   const fn=e=>{if(e.key==='Escape'&&el.open)el.close()}
+   document.addEventListener('keydown',fn)
+   return()=>document.removeEventListener('keydown',fn)
+  },[dialog])
   const quantity=bag.reduce((sum,c)=>sum+c.count,0)
   const props = { id, setId, night, setNight,open,quantity };
   const changeQuantity=(i,delta)=>update(rows=>rows.map((r,j)=>i===j?{...r,count:r.count+delta}:r).filter(r=>r.count>0))
@@ -83,7 +98,7 @@ export function Layout() {
     if (!tip.current && !reduced.matches && !handheld.matches) {
       tip.current = true;
       setSplit(100);
-      tween(100, 46, setSplit, 1220);
+      tween(100, 0, setSplit, 1340);
     }
     return stop;
   }, [active]);
@@ -91,7 +106,7 @@ export function Layout() {
     tween(width, sizes[i + 1][0], setWidth);
   }
   function compare(i) {
-    tween(split, [100, 46, 0][i], setSplit, 480);
+    tween(split, [100, 48, 0][i], setSplit, 480);
   }
   function sizing(side) {
     return {
@@ -155,31 +170,6 @@ export function Layout() {
   }
   const activeSize = [565, 999, 1440, 1980, 3e3].findIndex((x) => width < x);
   return <div className={"layout fill" + (touch ? " resizing" : "")}>
- <dialog ref={modal} className="lu-shop-dialog" aria-label={tr('Anteprima shop','Store preview')} onClose={()=>openPanel('')} onClick={e=>{if(e.target===modal.current)modal.current.close()}}>
-  <article>
-   <div><small>{tr('Anteprima shop','Store preview')}</small><B id="x" label={tr('Chiudi','Close')} on={()=>modal.current.close()}/></div>
-   {dialog==='detail'&&<>
-    <div className="lu-detail"><Product id={id}/></div>
-    <h3>{tx(items[id])}</h3>
-    {id===0&&<div className="lu-sizes" aria-label={tr('Taglia','Size')}>{['XS','S','M','L','XL'].map(s=><button type="button" key={s} onClick={()=>choose(s)} aria-pressed={s===size}>{s}</button>)}</div>}
-    <button className="lu-buy" onClick={add}>{tr('Aggiungi al carrello','Add to bag')} <I id="bag"/></button>
-   </>}
-   {dialog==='bag'&&<>
-    <h3>{tr('Carrello','Bag')} · {quantity}</h3>
-    {bag.map((c,i)=><div className="lu-row" key={c.id+c.variant}>
-     <span>{tx(items[c.id])} {c.variant}</span>
-     <button aria-label={tr('Riduci quantità','Decrease quantity')} onClick={()=>changeQuantity(i,-1)}>−</button>
-     <span>{c.count}</span>
-     <button aria-label={tr('Aumenta quantità','Increase quantity')} onClick={()=>changeQuantity(i,1)}>+</button></div>)}
-    {quantity>0&&<a className="lu-buy" href="#memento-percorso" onClick={e=>{
-      modal.current.close()
-      const event=new CustomEvent('levelup:brief',{cancelable:true,detail:summary})
-      if(!document.dispatchEvent(event))e.preventDefault()
-    }}>{tr('Parliamo del mio shop','Discuss my shop')} <I id="r"/></a>}
-    <button className="lu-more" onClick={()=>modal.current.close()}>{tr('Torna alla collezione','Back to collection')}</button>
-   </>}
-  </article>
- </dialog>
  <div className="board" ref={board}>
  <div className="device" style={{ width: W, height: H, "--split": split + "%", "--unit": W / width }} ref={view}>
  <div className="measure" onPointerDown={(e) => {
@@ -195,7 +185,33 @@ export function Layout() {
     drag.current = null;
     setTouch(false);
   }}><span>{width} × {height}</span></div>
- <div className="clips">
+ <dialog ref={modal} className="lu-shop-dialog" aria-label={tr('Anteprima shop','Store preview')} onClose={()=>openPanel('')} onClick={e=>{if(e.target===modal.current)modal.current.close()}}>
+  <article>
+   <div><small>{tr('Anteprima shop','Store preview')}</small><B id="x" label={tr('Chiudi','Close')} on={()=>modal.current.close()}/></div>
+   {dialog==='detail'&&<>
+    <div className="lu-detail"><Product id={id}/></div>
+    <h3>{tx(items[id])} · {prices[id]} €</h3><p>{stories[id]}</p>
+    {id===0&&<div className="lu-sizes" aria-label={tr('Taglia','Size')}>{['XS','S','M','L','XL'].map(s=><button type="button" key={s} onClick={()=>choose(s)} aria-pressed={s===size}>{s}</button>)}</div>}
+    <button className="lu-buy" onClick={add}>{tr('Aggiungi al carrello','Add to bag')} <I id="bag"/></button>
+   </>}
+   {dialog==='bag'&&<>
+    <h3>{tr('Carrello','Bag')} · {quantity}</h3>
+    {bag.map((c,i)=><div className="lu-row" key={c.id+c.variant}>
+     <span>{tx(items[c.id])} {c.variant}</span>
+     <button aria-label={tr('Riduci quantità','Decrease quantity')} onClick={()=>changeQuantity(i,-1)}>−</button>
+     <span>{c.count}</span>
+     <button aria-label={tr('Aumenta quantità','Increase quantity')} onClick={()=>changeQuantity(i,1)}>+</button></div>)}
+    <p>{quantity?tr('Totale','Total')+' · '+bag.reduce((sum,c)=>sum+prices[c.id]*c.count,0)+' €':tr('Il carrello è vuoto.','Your bag is empty.')}</p>
+    {quantity>0&&<a className="lu-buy" href="#memento-percorso" onClick={e=>{
+      modal.current.close()
+      const event=new CustomEvent('levelup:brief',{cancelable:true,detail:summary})
+      if(!document.dispatchEvent(event))e.preventDefault()
+    }}>{tr('Parliamo del mio shop','Discuss my shop')} <I id="r"/></a>}
+    <button className="lu-more" onClick={()=>modal.current.close()}>{tr('Torna alla collezione','Back to collection')}</button>
+   </>}
+  </article>
+ </dialog>
+ <div className="clips" inert={!!dialog}>
  <div className="sizer" style={{ width, height, transform: `scale(${W / width})` }}>
  <Store {...props} />
  <div className="before" aria-hidden="true"><Store wire {...props} /></div>

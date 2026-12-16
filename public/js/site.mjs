@@ -60,7 +60,7 @@ function frostBehind(dialog) {
   }
 }
 function syncModal() {
-  const dialogs=document.querySelectorAll('dialog[open]');
+  const dialogs=document.querySelectorAll('dialog[open]:not(.lu-shop-dialog)');
   const dialog=dialogs[dialogs.length-1] || null;
   frostBehind(dialog);
   const open=!!dialog || !!document.fullscreenElement || !!document.webkitFullscreenElement || root.dataset.demoExpanded==='true' || root.dataset.overlayOpen==='true';

@@ -72,7 +72,30 @@ function lineArt(el, d, color) {
 export function bakeMotif(theme, design, size=672) {
   const el = document.createElement("canvas");
   el.width = el.height = size;
-  lineArt(el, rosette(design || seeds[theme], true), "#fff");
+  if(design.t>=5){
+    const c=el.getContext('2d')
+    c.scale(size/1000,size/1000);c.fillStyle='#fff'
+    function text(s,x,y,fs,weight=800){
+      c.font=weight+' '+fs+'px Inter, Arial, sans-serif'
+      c.fillText(s,x,y,930)
+    }
+    const tag=design.t-4
+    if(tag===1){
+      text('STUDIO',30,198,231)
+      for(let i=0;i<17;i++){
+       c.save();c.translate(65+i*48,230);c.transform(1,0,-.08,1,0,0)
+       c.fillRect(0,0,11+Math.cos(i*.39)*8,Math.max(145,420-225*Math.sin(i/16*Math.PI)));c.restore()
+      }
+      text('MEMENTO',30,884,182)
+    }else if(tag===2){
+      c.save();c.translate(500,500);c.rotate(-.16)
+      for(let i=0;i<3;i++){c.globalAlpha=.95-.29*i;text('M',-355,238+65*i,897,900)}
+      c.restore();text('02   /   EDITIONS',31,86,66,600)
+    }else{
+      for(let k=0;k<8;k++){c.save();c.beginPath();c.rect(36,k*107+35,925,92);c.clip();text('03',k%2?7:76,830,1020,900);c.restore()}
+    }
+    text('MEMENTO     —     DESIGN STUDIO                                     0'+tag,40,968,35,600)
+  }else lineArt(el, rosette(design || seeds[theme], true), "#fff");
   return "url(" + el.toDataURL() + ")";
 }
 export function makeGrain() {
@@ -101,7 +124,8 @@ export function Relief() {
   return <svg className="relief"  viewBox="-4 -4 131 154" aria-hidden="true">{[5, 4, 3, 2, 1, 0].map((v) => <use key={v} href="#lu-s-mmt" x={v * 0.53} y={v} width="121" height="142" stroke={v ? "none" : "#ffffff98"} strokeWidth=".7" fill={v ? "url(#lu-relief)" : "url(#lu-foil)"} />)}</svg>;
 }
 export function Print({ d, cls = "" }) {
-  return <span className={"screenprint " + cls}><Motif d={d} /><Mark /><Word /><i /><i /></span>;
+  const {motif,logo}=useKit()
+  return <span className={"screenprint " + cls}><Motif d={d} />{(motif>=3||logo)&&<Mark />}{motif>=3&&<Word />}<i /><i /></span>;
 }
 export function Product({ id, cls = "", d }) {
   const { prefix } = useKit();

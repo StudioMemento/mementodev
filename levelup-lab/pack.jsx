@@ -1,101 +1,122 @@
-import {handheld,scrolling,horizontal,grip} from './mobile'
-import {useState,useRef,useEffect} from 'react'
-import {scents,finishes} from './media'
-import {Button,Scrub,still,clamp,tr} from './ui'
-import {paintBox} from './carton'
-import {boardTexture} from './paper'
-export default function Pack({active,scent:index,variant:choose}){
- const view=useRef(),pose=useRef({yaw:0,pitch:0,flip:false}),theme=useRef(0),flat=useRef(),[fallback,useFlat]=useState(true)
- const cn=useRef(),stock=useRef(null),value=useRef(0),frame=useRef(),grab=useRef()
- const imageReady=useRef(false),bottle=useRef(),pending=useRef(0)
- const [at,set]=useState(0),[run,running]=useState(false)
- const stop=()=>{cancelAnimationFrame(frame.current);running(false)}
- function draw(){
-   const {yaw,pitch,flip}=pose.current
-   view.current?.render(value.current,yaw,pitch,flip)
-   if(!view.current&&flat.current&&stock.current)paintBox(flat.current,stock.current,value.current,yaw,pitch,flip,bottle.current)
+import {useEffect,useRef,useState} from 'react'
+import {Button,clamp,still,tr} from './ui'
+import {horizontal,grip} from './mobile'
+import {fold} from './carton'
+
+const states=[
+ ['turn','Graphisme','Grafica esterna','Exterior print',0,true],
+ ['flat','Tracciato','Fustella interna','Inside dieline',0,false],
+ ['openbox','Apertura','Scatola aperta','Open box',.68,false],
+ ['cube','Confezione','Scatola chiusa','Closed box',1,false]
+]
+function mark(ctx,x,y,w){
+ const el=document.getElementById('lu-s-mmt')
+ ctx.save();ctx.translate(x,y);ctx.scale(w/121,w/121);ctx.translate(-49.5,-49.5)
+ ctx.fill(new Path2D(el.querySelector('path').getAttribute('d')))
+ ctx.fill(new Path2D('M'+el.querySelector('polygon').getAttribute('points')+'Z'))
+ ctx.restore()
+}
+function branding(ctx,w,h,face){
+ const {id,lid}=face
+ ctx.fillStyle='#edeae3'
+ if(id==='main'&&lid){
+  mark(ctx,w*.412,h*.302,w*.176)
+  ctx.font='500 '+w*.035+'px Inter, sans-serif';ctx.textAlign='center'
+  ctx.fillText('M  E  M  E  N  T  O',w/2,h*.78)
+ }else if(id==='main'){
+  ctx.font='bold '+w*.24+'px Inter, sans-serif';ctx.textAlign='center'
+  ctx.fillStyle='#434345';ctx.fillText('OFF',w/2,h*.64)
+ }else if(id==='front'&&!lid){
+  mark(ctx,w*.22,h*.3,w*.115)
+  ctx.font='500 '+w*.043+'px Inter, sans-serif'
+  ctx.fillText('M E M E N T O',w*.39,h*.56)
+ }else if(id==='label'&&!lid){
+  ctx.translate(0,h*.204);ctx.scale(1,.772)
+  ctx.fillRect(.12*w,.12*h,.76*w,.76*h)
+  ctx.fillStyle='#131314';ctx.font='bold '+h*.17+'px Inter, sans-serif'
+  ctx.fillText('OFF',.17*w,.36*h);ctx.fillText('42',.68*w,.36*h)
+  ctx.font=h*.067+'px Inter, sans-serif';ctx.fillText('LOW TOP      /      MEMENTO',.17*w,.49*h)
+  for(let i=0;i<80;i+=2)ctx.fillRect((.17+i*.0082)*w,.58*h,(i%3+1)*w*.0037,.19*h)
+ }else if(lid&&id==='front'){
+  ctx.textAlign='center';ctx.font='500 '+h*.28+'px Inter, sans-serif'
+  ctx.fillText('M  E  M  E  N  T  O',w*.5,h*.62)
  }
- function update(n){
-   n=clamp(n);value.current=n;set(n)
-   draw()
- }
- function foldTo(end){
-  stop()
-  pose.current={yaw:0,pitch:0,flip:false}
-  const origin=value.current
-  if(still.matches||origin===end)return update(end)
-  const start=performance.now(),duration=8200*Math.abs(end-origin)
-  running(true)
-  function tick(now){
-   if(scrolling()){running(false);return}
-   const f=clamp((now-start)/duration)
-   update(f>=1?end:origin+(end-origin)*f)
-   if(f<1)frame.current=requestAnimationFrame(tick)
-   else running(false)
+}
+function draw(canvas,t,print,yaw){
+ const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height
+ const faces=fold(t,yaw),points=faces.flatMap(o=>o.p)
+ const xs=points.map(a=>a[0]),ys=points.map(a=>a[1])
+ const left=Math.min(...xs),top=Math.min(...ys),w=Math.max(...xs)-left,h=Math.max(...ys)-top
+ const scale=.94*Math.min(W/w,H/h)
+ const project=([x,y])=>[W/2+(x-left-w/2)*scale,H/2+(y-top-h/2)*scale]
+ ctx.clearRect(0,0,W,H)
+ // Under the folded side walls, the locking ears no longer face the viewer.
+ const lines=[]
+ if(t>.85)faces.sort((a,b)=>Number(a.lid)-Number(b.lid)||a.depth-b.depth)
+ for(const f of faces){
+  if(f.id==='ear'&&t>=.60)continue
+  const [a,b,c,d]=f.p.map(project)
+  const u=[b[0]-a[0],b[1]-a[1]],v=[d[0]-a[0],d[1]-a[1]]
+  const det=u[0]*v[1]-u[1]*v[0]
+  if(Math.abs(det)<.01)continue
+  const inside=det>0&&!print,tech=!print&&t<.14
+  const path=new Path2D()
+  path.moveTo(...a);path.lineTo(...b);path.lineTo(...c);path.lineTo(...d);path.closePath()
+  const main=f.id==='main',ear=f.id==='ear'
+  const grad=ctx.createLinearGradient(...a,...c)
+  const colors=tech?['#faf3e6','#dbcfbe']:inside?['#ba9978','#957457']:ear?['#272728','#171719']:main?['#535356','#131314']:f.id==='front'?['#404042','#212123']:['#2a2a2c','#151517']
+  grad.addColorStop(0,colors[0]);grad.addColorStop(1,colors[1])
+  ctx.fillStyle=grad;ctx.fill(path)
+  ctx.lineWidth=tech?Math.max(1.7,W/690):Math.max(.85,W/1200);ctx.strokeStyle=tech?'#131312':'#ffffff31';ctx.stroke(path)
+  if(tech){
+   const edges=[a,b,c,d]
+   for(const i of f.crease)lines.push([edges[i],edges[(i+1)%4]])
+  }else if(!inside&&!ear){
+   ctx.save();ctx.clip(path)
+   const h=f.id==='main'?620:f.lid?85:f.id==='label'||f.id==='right'?578:356
+   ctx.setTransform(u[0]/1000,u[1]/1000,v[0]/h,v[1]/h,...a)
+   if(det<0){ctx.translate(0,h);ctx.scale(1,-1)}
+   if(f.id==='label'){ctx.translate(0,h);ctx.rotate(-Math.PI/2);ctx.scale(h/1000,1000/h)}
+   branding(ctx,1000,h,f);ctx.restore()
   }
-  frame.current=requestAnimationFrame(tick)
  }
+ if(lines.length){
+  ctx.strokeStyle='#e62525';ctx.lineWidth=Math.max(1.95,W/525)
+  ctx.beginPath()
+  for(const [a,b] of lines){ctx.moveTo(...a);ctx.lineTo(...b)}
+  ctx.stroke()
+ }
+}
+export default function Pack({active}){
+ const ref=useRef(),hand=useRef(),value=useRef(1),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{})
+ const [id,select]=useState(3)
  useEffect(()=>{
-  if(!fallback)return
-  const image=new Image()
-  bottle.current=null
-  image.onload=()=>{bottle.current=image;draw()}
-  image.src=finishes[index].views[1]
-  return ()=>{image.onload=null;bottle.current=null}
- },[index,fallback])
- useEffect(()=>{
-  let dead=false
-  const image=new Image()
-  image.onload=image.onerror=()=>{
-    if(dead)return
-    stock.current=boardTexture(image,index);theme.current=index
-    view.current?.paper(stock.current,index);imageReady.current=true;draw()
-    useFlat(!view.current)
-  }
-  image.src=scents[index].src
-  return ()=>{dead=true}
- },[index])
- useEffect(()=>{
-  let dead=false
-  const surface=cn.current
+  if(!active)return
+  const el=ref.current,goal=states[id][4],from=value.current
+  const reset=yaw.current,start=performance.now(),duration=still.matches?0:Math.abs(goal-from)*1140+320
+  let moving=true
+  paint.current=()=>draw(el,value.current,id===0&&value.current<.09,yaw.current)
   const resize=()=>{
-   const r=surface.getBoundingClientRect(),scale=Math.min(handheld.matches?1.65:2,devicePixelRatio,(handheld.matches?830:1520)/r.width)
-   const w=Math.round(r.width*scale),h=Math.round(r.height*scale)
-   if(!w||!h)return
-   if(flat.current){flat.current.width=w;flat.current.height=h}
-   view.current?.resize(w,h);draw()
+   const r=Math.min(devicePixelRatio,2,1460/el.clientWidth)
+   el.width=Math.max(1,Math.round(el.clientWidth*r));el.height=Math.max(1,Math.round(el.clientHeight*r));paint.current()
   }
-  const ro=new ResizeObserver(resize);ro.observe(surface)
-  const lost=e=>{
-   e.preventDefault();view.current?.destroy();view.current=null;useFlat(true);resize()
+  const ro=new ResizeObserver(resize);ro.observe(el);resize()
+  function tick(now){
+   const f=duration?clamp((now-start)/duration):1,u=f*f*(3-2*f)
+   value.current=from+(goal-from)*u
+   if(!hand.current)yaw.current=reset*(1-u)+(from===goal?.08:0)*Math.sin(f*Math.PI)
+   paint.current()
+   if(f<1&&moving)frame.current=requestAnimationFrame(tick)
   }
-  surface.addEventListener('webglcontextlost',lost)
-  if(!navigator.connection?.saveData)import('./box-view').then(m=>m.makeCarton(surface)).then(v=>{
-   if(dead)return v.destroy()
-   view.current=v
-   if(stock.current)v.paper(stock.current,theme.current)
-   resize();if(imageReady.current)useFlat(false)
-  }).catch(()=>{if(!dead){useFlat(true);resize()}})
-  return ()=>{dead=true;surface.removeEventListener('webglcontextlost',lost);ro.disconnect();view.current?.destroy();cancelAnimationFrame(frame.current);cancelAnimationFrame(pending.current)}
- },[])
- useEffect(()=>{if(!active)stop()},[active])
- return <div className={'lu-pack v'+index+(at>=1?' packed':'')} style={{'--hue':['#d47722','#926acd','#969334'][index]}}>
-   <div className="lu-tabletop" role="group" tabIndex={0} aria-label={tr('Ruota la scatola','Rotate box')}
-    onKeyDown={e=>{if(e.key.startsWith('Arrow')){e.preventDefault();stop();pose.current.yaw+=e.key==='ArrowRight'?.2:e.key==='ArrowLeft'?-.2:0;pose.current.pitch+=e.key==='ArrowUp'?.15:e.key==='ArrowDown'?-.15:0;draw()}}}
-    onPointerDown={e=>{if(e.isPrimary&&!e.button){grab.current={x:e.clientX,y:e.clientY,id:e.pointerId,w:e.currentTarget.clientWidth,...pose.current}}}}
-    onPointerMove={e=>{const a=grab.current;if(!horizontal(a,e))return
-     if(!a.drag){a.drag=true;stop();grip(e)}
-     pose.current.yaw=a.yaw-(e.clientX-a.x)*6.28/a.w
-     pose.current.pitch=clamp(a.pitch+(e.clientY-a.y)*.007,-2.8,2.8);if(!pending.current)pending.current=requestAnimationFrame(()=>{pending.current=0;draw()})}}
-    onPointerUp={()=>grab.current=null} onPointerCancel={()=>grab.current=null}>
-    <canvas ref={cn} style={{opacity:fallback?0:1}} aria-hidden="true"/><canvas ref={flat} style={{opacity:fallback?1:0}} aria-hidden="true"/>
-   </div>
-   <div className="lu-tools lu-papers">{scents.map((s,i)=><Button key={i} active={i===index} label={tr(s.name,s.en)} on={()=>choose(i)}><img alt="" src={s.src}/></Button>)}<Button id="loop" label={tr('Capovolgi la scatola','Turn box over')} on={()=>{stop();pose.current={yaw:0,pitch:0,flip:!pose.current.flip};draw()}}/></div>
-   <div className="lu-tools lu-fold">
-    <Button id="flat" label={tr('Apri la fustella','Unfold box')} on={()=>foldTo(0)} active={at===0}/>
-    <Scrub min="0" max="1000" value={Math.round(at*1000)} style={{'--pos':at*100+'%'}} aria-label={tr('Montaggio della scatola','Box assembly')} onValue={n=>{stop();update(n/1000)}}/>
-    <Button id="cube" label={tr('Chiudi la scatola','Close box')} on={()=>foldTo(1)} active={at===1}/>
-    <Button id={run?'pause':at===1?'again':'play'} className="lu-round" label={run?tr('Pausa','Pause'):at===1?tr('Riapri','Reopen'):tr('Avvia montaggio','Start folding')} on={()=>run?stop():foldTo(at===1?0:1)}/>
-   </div>
+  if(goal===from&&!reset)paint.current();else frame.current=requestAnimationFrame(tick)
+  return ()=>{moving=false;cancelAnimationFrame(frame.current);ro.disconnect()}
+ },[id,active])
+ return <div className="shoe-pack">
+  <canvas ref={ref} aria-label={tr(states[id][2],states[id][3])}
+   onPointerDown={e=>{if(e.isPrimary&&!e.button)hand.current={id:e.pointerId,x:e.clientX,y:e.clientY,a:yaw.current}}}
+   onPointerMove={e=>{const h=hand.current;if(!horizontal(h,e))return;grip(e);yaw.current=h.a+(e.clientX-h.x)*3/e.currentTarget.clientWidth;paint.current()}}
+   onPointerCancel={()=>hand.current=null} onPointerUp={()=>hand.current=null}/>
+  <div className="pack-state" aria-live="polite">{id===1?<><i/>{tr('Cordonatura','Crease')}<i/>{tr('Taglio','Cut')}</>:tr(states[id][2],states[id][3])}</div>
+  <div className="pack-tools">{states.map(([key,,it,en],i)=><Button key={key} className="glass-key" active={i===id} id={key} label={tr(it,en)} on={()=>{yaw.current=0;if(i===id)paint.current();else select(i)}}/>)}</div>
  </div>
 }

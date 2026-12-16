@@ -5,7 +5,7 @@ import {themes,Kit,tx,I,Mark} from './common'
 import {ArtDefs,bakeMotif,makeGrain,seeds} from './art'
 import {tr,Button} from './ui'
 
-const motifOptions=[...seeds,{t:3,x:.97,y:.94},{t:4,x:.93,y:.06}]
+const motifOptions=[{t:5},{t:6},{t:7},...seeds,{t:3},{t:4}]
 const maskCache=new Map()
 function maskFor(id,thumb=false){
  const key=thumb?'small'+id:id
@@ -14,8 +14,8 @@ function maskFor(id,thumb=false){
 }
 const choices=[
  {field:'theme',name:tr('Colore','Colour'),options:themes.map(t=>tx(t.name))},
- {field:'motif',name:tr('Grafica','Graphic'),options:[tr('Onda','Wave'),tr('Rosetta','Rosette'),tr('Orbita','Orbit'),tr('Glifo','Glyph'),tr('Raggi','Rays')]},
- {field:'vfx',name:'VFX',options:[tr('Opaco','Matte'),tr('Lamina','Foil'),'Neon',tr('Prisma','Prism')]}
+ {field:'motif',name:tr('Grafica','Graphic'),options:['Memento 01','Studio 02','Offset 03',tr('Onda','Wave'),tr('Rosetta','Rosette'),tr('Orbita','Orbit'),tr('Glifo','Glyph'),tr('Raggi','Rays')]},
+ {field:'vfx',name:tr('Finitura','Finish'),options:[tr('Opaco','Matte'),tr('Lamina','Foil'),'Neon',tr('Prisma','Prism')]}
 ]
 function Decor({options,change}){
  const input=useRef(),generation=useRef(0),[error,setError]=useState('')
@@ -41,13 +41,13 @@ function Decor({options,change}){
   finally{if(src)URL.revokeObjectURL(src)}
  }
  return <div className="lu-decor">
-  <div className="lu-controls">
-  {choices.map((current,tab)=><div key={current.field} className={'lu-samples type'+tab} role="group" aria-label={current.name}>
-   <small>{current.name}</small>
-   {current.options.map((title,i)=><button type="button" key={title} aria-label={title} aria-pressed={i===options[current.field]} title={title}
+  <div className="sample-banks">
+  {choices.map((current,tab)=><div key={current.field} className={'samples bank'+tab} role="group" aria-label={current.name}>
+   <small>{current.name}<span>{current.options[options[current.field]]}</span></small>
+   <div>{current.options.map((title,i)=><button type="button" className={'sample sample'+i} key={title} aria-label={title} aria-pressed={i===options[current.field]} title={title}
     onClick={()=>change(prev=>({...prev,[current.field]:i}))}>
-    {tab===0?<i style={{'--sample':themes[i].ink}}/>:tab===1?<i style={{'--example':maskFor(i,true)}}/>:<span>{title}</span>}
-   </button>)}
+    {tab===0?<i style={{'--sample':themes[i].ink}}/>:tab===1?<i style={{'--example':maskFor(i,true)}}/>:<i><Mark/></i>}
+   </button>)}</div>
   </div>)}
   </div>
   <div className="lu-upload">
@@ -63,7 +63,7 @@ export default function Collection({name,options,change,active}){
  const {theme,motif,vfx}=options,colors=themes[theme],brand=name==='merch'
  if(!grain)grain=makeGrain()
  const texture=useMemo(()=>maskFor(motif),[motif])
- return <Kit.Provider value={{theme,colors,active,logo:options.logo,prefix:brand?"lu":"lu-layout"}}>
+ return <Kit.Provider value={{theme,motif,colors,active,logo:options.logo,prefix:brand?"lu":"lu-layout"}}>
   <div className={'lu-kit fx'+vfx+(options.logo?' custom-mark':'')} style={{'--ink':colors.ink,'--paper':colors.paper,'--hi':colors.hi,'--mid':colors.mid,'--pattern':texture,'--grain':grain}}>
     <ArtDefs/>
     {brand?<><Brand/><Decor options={options} change={change}/></>:<Layout/>}

@@ -43,7 +43,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .opening {padding-top:calc(clamp(72px,8vw,160px) + env(safe-area-inset-top));padding-bottom:clamp(50px,6vw,96px);}
 .opening-heading {position:relative;z-index:2;margin-bottom:clamp(20px,2vw,32px);}
 .section-heading {margin-bottom:clamp(24px,3vw,48px);--section-title-gap:0px;}
-.vision-section,.steps-section {padding-block:clamp(58px,7vw,120px);}
+.steps-section {padding-block:clamp(58px,7vw,120px);}
 .cut-frame {
   position:relative;
   --face-clip:polygon(var(--corner-cut) 0,100% 0,100% calc(100% - var(--corner-cut)),calc(100% - var(--corner-cut)) 100%,0 100%,0 var(--corner-cut));
@@ -94,16 +94,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .carousel-controls button span {width:3px;height:3px;transform:rotate(45deg);background:var(--ink);opacity:.58;}
 .carousel-controls button[aria-current=true] span {width:4px;height:4px;background:var(--mm-mark);opacity:1;}
 .carousel-controls button:hover span {opacity:1;}
-.steps-grid {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(12px,1.4vw,22px);}
-.step-card {container-type:inline-size;isolation:isolate;overflow:hidden;aspect-ratio:21/9;background:var(--color-surface);}
-.step-photo,.step-card::after {position:absolute;inset:0;width:100%;height:100%;}
-.step-photo {object-fit:cover;pointer-events:none;}
-.step-card::after {content:'';pointer-events:none;background:linear-gradient(110deg,#090909b8,transparent 70%),linear-gradient(180deg,#0909099e,transparent 62%);}
-.step-copy {position:absolute;z-index:1;left:clamp(15px,3cqw,44px);top:clamp(14px,2.7cqw,40px);max-width:65%;display:grid;justify-items:start;gap:clamp(4px,.6cqw,8px);pointer-events:none;}
-.step-copy h3 {font-size:clamp(20px,3.3cqw,48px);font-weight:var(--weight-book);line-height:1.08;letter-spacing:var(--tracking-display);}
-.step-copy p {font-size:clamp(13px,1.45cqw,19px);line-height:1.34;white-space:pre-line;color:var(--color-ink-2);}
-
-.no-script {padding:30px;}
 @media (--phone) {
   :root {--corner-cut:16px;}
   .opening {padding-bottom:44px;}
@@ -115,10 +105,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
   .carousel-controls button {width:clamp(27px,7vw,32px);}
   .steps-section {padding-block:44px;}
   .section-heading {margin-bottom:24px;}
-  .step-card {aspect-ratio:16/9;}
-  .step-copy {max-width:84%;}
-  .step-copy h3 {font-size:clamp(16px,5.1cqw,26px);}
-  .step-copy p {font-size:clamp(12px,3.3cqw,17px);}
+
+
+
+
 }
 
 @media (--reduced-motion) {
@@ -178,7 +168,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 @media (--forced-colors) {
   .benefit-carousel .caption-diffusion {display:none;}
   #benefits[data-mm-slider=x] .carousel-stage {-webkit-mask:none;mask:none;}
-  .step-number {color:CanvasText;}
+
 }
 /* Before a carousel is built its first card already sits centred and the others wait. */
 .carousel-stage:not([data-positioned])>.showcase-card:not(:first-child) {visibility:hidden;}
@@ -200,5 +190,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
  html[data-memento-native=levelup] .mm-glyph-field{height:100lvh}
  .comparison-control,.comparison input{touch-action:pan-y pinch-zoom}
  #benefits .mm-slide-face{backdrop-filter:none}
- .step-card,.vision-card{overflow-anchor:none}
+ .step-card{overflow-anchor:none}
 }
+#benefits[data-mm-slider=x]{--mm-focus-saturation:1}
+#benefits .mm-slide-face{background:#000}
+#benefits .card-art{mask-image:linear-gradient(transparent 6%,black 15%,black 85%,transparent 94%)}
+@media (max-width:767px){#benefits .card-art{mask-image:linear-gradient(transparent 5%,black 16%,black 62%,transparent 82%)}}

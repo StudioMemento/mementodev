@@ -1,32 +1,25 @@
-// Product, capture, storefront and motion sequences share this catalogue.
-const base='/levelup/assets/lab/';
-export const url=relative=>base+relative;
-export const models=[
- ['auren','AUREN','EAU DE PARFUM',69,'#f3bf77','#7e3a15'],
- ['phone','iPhone','17 PRO MAX',26,'#ffb588','#af3619'],
- ['lvx','LVX','HIGH TOP',-59,'#d7e1ea','#44526a']
-].map(([profile,name,edition,angle,light,dark])=>({
- profile,name,edition,angle,light,dark,tilt:10,zoom:1,
- file:url('model/'+profile+(profile==='auren'?'-23':'-20')+'.glb'),
- views:Array.from({length:24},(_,i)=>url('model/'+profile+(profile==='auren'?'-23-':'-20-')+i+'.webp'))
-}));
-export const reels=[
- ['MudAfTyoa00','Turning a blank canvas into an experience'],
- ['3J3F4wgugrU','Render vs Wireframe I'],
- ['OlnWSW5gM5I','HyperKnife · CGI Breakdown'],
- ['pgcvEhK50Ic','Render vs Wireframe II'],
- ['_osCepDHbME','HyperKnife · Product visualization'],
- ['yQL4Z4m4g20','Render vs Wireframe III'],
- ['ILB4wyWAsaU','3D cinematic breakdown']
-].map(([key,title])=>({key,title,cover:url('reels/'+key+'.webp')}));
-export const scents=['amber','iris','berg'].map((name,i)=>({name:['Ambra','Iris','Bergamotto'][i],en:['Amber','Iris','Bergamot'][i],src:url('pack/'+name+'.webp')}));
-
-// Shared by the turntable, mockups, editor and the packaging.
-export const finishes=scents.map((s,i)=>({
- ...models[0], scent:i, label:s,
- light:['#ffd69b','#d8c5ff','#e9edac'][i], dark:['#793006','#492260','#42490f'][i],
- views:i?Array.from({length:24},(_,j)=>url('model/'+['auren','iris','berg'][i]+'-23-'+j+'.webp')):models[0].views
+const base='/levelup/assets/lab/'
+export const url=relative=>base+relative
+const make=(profile,name,edition,angle,choices)=>choices.map(([it,en,light,dark],id)=>({
+ profile,name,edition,angle,light,dark,id,tilt:profile==='off'?15:10,zoom:1,
+ label:{name:it,en},file:url('model/'+profile+(profile==='off'?'':'-20')+'.glb'),
+ map:profile==='off'?url('model/off-col'+id+'.webp'):null,
+ views:Array.from({length:24},(_,j)=>url('model/'+(profile==='lvx'||profile==='phone'&&!id?profile+'-20':profile+'-v'+id)+'-'+j+'.webp'))
 }))
+export const lines=[
+ make('off','OFF','LOW TOP',12,[
+  ['Gesso','Chalk','#f2f1e9','#747779'],['Arancio','Tangerine','#fd7840','#9b321c'],['Cobalto','Cobalt','#668dfa','#193789'],
+  ['Laguna','Lagoon','#56dcc4','#067f7d'],['Atelier','Atelier','#fa9d9c','#743651']
+ ]),
+ make('phone','iPhone','17 PRO MAX',206,[
+  ['Arancio cosmico','Cosmic orange','#ff8947','#b83b19'],['Argento','Silver','#d1d1cf','#767774'],['Blu notte','Midnight blue','#4665a3','#202c4a'],
+  ['Grafite','Graphite','#505158','#282830'],['Titanio sabbia','Sand titanium','#dbc2a0','#826548']
+ ]),
+ make('lvx','LVX','HIGH TOP',-59,[['Cenere','Ash','#d7e1ea','#44526a']])
+]
+export const models=lines.map(l=>l[0])
+export const offMaps=['off-normal','box-top','box-bottom'].map(key=>url('model/'+key+'.webp'))
+export const reels=[['studio','Memento Studio'],['food','Memento Food'],['roma','Pizzeria Via Roma']].map(([key,title])=>({key,title,cover:url('reels/'+key+'.webp'),video:url('reels/'+key+'.mp4')}))
 export const menu=[
  ['brace','Brace','Ember',16,'Manzo, bacon croccante e patate fritte','Beef, crispy bacon and fries'],
  ['tartare','Tartare di manzo','Beef tartare',24,'Tuorlo, capperi e senape di Digione','Egg yolk, capers and Dijon mustard'],
@@ -34,6 +27,5 @@ export const menu=[
  ['tiramisu','Tiramisù','Tiramisu',8.5,'Mascarpone, savoiardi, caffè e cacao','Mascarpone, ladyfingers, coffee and cocoa']
 ].map(([key,it,en,price,description,english])=>({key,it,en,price,description,english,photo:url('food/'+key+'-a.webp'),screen:url('food/'+key+'-preview.webp'),code:url('food/qr-'+key+'.svg'),link:'https://mementofood.vercel.app/#item/'+key}));
 export const signature=url('food/signature.svg');
-export const labAssets=[...models.flatMap(m=>[m.file,...m.views]),
- ...finishes.slice(1).flatMap(f=>f.views),...reels.map(r=>r.cover),...scents.map(s=>s.src),signature,
- ...menu.flatMap(d=>[d.photo,d.screen,d.code]),'/levelup/lab/credits.txt'];
+export const labAssets=[...models.map(m=>m.file),...offMaps,...lines[0].map(m=>m.map),...lines.flat().flatMap(m=>m.views),
+ ...reels.flatMap(r=>[r.cover,r.video]),signature,...menu.flatMap(d=>[d.photo,d.screen,d.code]),'/levelup/lab/credits.txt']

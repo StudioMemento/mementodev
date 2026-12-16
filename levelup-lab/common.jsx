@@ -10,12 +10,15 @@ export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 export const Kit = createContext({});
 export const useKit = () => useContext(Kit);
 export const themes = [
-  { name: "Rame", ink: "#ff7950", hi: "#ffe3c3", mid: "#b3401a", paper: "#f4ecdf" },
-  { name: "Argento", ink: "#e3e7ed", hi: "#fbfdff", mid: "#758595", paper: "#e7ebea" },
-  { name: "Iris", ink: "#b29bff", hi: "#ffeaff", mid: "#5435c7", paper: "#eeebf7" },
-  { name: "Salvia",ink:"#9bcaab",hi:"#eaffeb",mid:"#246757",paper:"#e9f2ee" },
-  { name: "Cobalto",ink:"#779cff",hi:"#e0f6ff",mid:"#2343be",paper:"#eceefa" },
-  { name: "Limone",ink:"#f4de60",hi:"#fff5c3",mid:"#997902",paper:"#f7f4df" }
+ {name:en?"Chalk":"Gesso",ink:"#faf8f4",hi:"#fffbf6",mid:"#848482",paper:"#f7f6f2"},
+ {name:en?"Silver":"Argento",ink:"#c2c7d0",hi:"#fbfdff",mid:"#686e79",paper:"#e7ebea"},
+ {name:en?"Graphite":"Grafite",ink:"#747477",hi:"#ececee",mid:"#424244",paper:"#d7d7da"},
+ {name:en?"Peach":"Pesca",ink:"#ffb291",hi:"#fff4dc",mid:"#bf4a1b",paper:"#ffeadb"},
+ {name:"Memento",ink:"#ff7950",hi:"#ffe3c3",mid:"#b3401a",paper:"#f4ecdf"},
+ {name:en?"Copper":"Rame",ink:"#cc4923",hi:"#ffdfc5",mid:"#782607",paper:"#ffe4d5"},
+ {name:en?"Ice":"Ghiaccio",ink:"#b4dbff",hi:"#efffff",mid:"#3b79a3",paper:"#e5f4ff"},
+ {name:en?"Azure":"Azzurro",ink:"#638dff",hi:"#e0f6ff",mid:"#2343be",paper:"#eceefa"},
+ {name:en?"Cobalt":"Cobalto",ink:"#325ad6",hi:"#cadaff",mid:"#0c2054",paper:"#e7ebfc"}
 ];
 export const items = ["T-shirt", "Shopper", "Cappellino", "Tazza"];
 export function I({ id, cls = "" }) {

@@ -1,6 +1,5 @@
+import {offMaps,lines} from "./media.js"
 import * as T from 'three'
-import {finishAuren} from './auren'
-export {finishAuren}
 import {readModel} from './loader'
 
 // Le sorgenti luminose di studio compaiono solo nella mappa di riflessione.
@@ -44,16 +43,17 @@ export async function makeView(canvas,model) {
   const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true})
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(18,2,.1,65)
   const rig=new T.Group()
-  const key=new T.DirectionalLight('#fff8eb',2.2),rim=new T.DirectionalLight('#ffbb93',3.8)
-  const env=model.profile==="auren"?null:softboxes(renderer)
+  const key=new T.DirectionalLight('#fff9f3',1.56),rim=new T.DirectionalLight('#e4efff',3.8)
+  const env=softboxes(renderer)
   if(env)scene.environment=env.texture
   renderer.toneMapping=T.ACESFilmicToneMapping
   renderer.toneMappingExposure=1.08
   key.position.set(4,5,2)
   rim.position.set(-4,2,-3)
-  scene.add(key,rim,new T.HemisphereLight(0xfffaf5,0x423429,.54),rig)
+  scene.add(key,rim,new T.HemisphereLight(0xf6faff,0x423e38,.5),rig)
   let object
   function destroy(){
+    if(object)serial++
     const refs=new Set()
     scene.traverse(o=>{ if(o.geometry)refs.add(o.geometry)
       if(o.material) for(const m of [o.material].flat()){refs.add(m);for(const v of Object.values(m))if(v?.isTexture)refs.add(v)}
@@ -64,34 +64,123 @@ export async function makeView(canvas,model) {
   try{
     object=(await readModel(model.file)).scene
   }catch(e){destroy();throw e}
-  if(model.profile==='auren') finishAuren(object,model.scent)
+  // UV cells have fixed borders. Only the base colour atlas changes with the edition.
+  const layout={UPPER:[0,0,3],SOLE:[3,0,3],TONGUE:[0,3,2],CERNIERA:[2,3,2],LACES:[4,3,2],LOGODX:[0,5,1],LOGOSX:[1,5,1],TIP:[2,5,1],BACK:[3,5,1],INNER:[4,5,1]}
+  const textile=[],anodized=[],coatings=[]
+  let currentMap=null,serial=0,applied=-1
+  const texture=async (url,normal=false)=>{
+   const tex=await new T.TextureLoader().loadAsync(url)
+   tex.flipY=false
+   if(!normal)tex.colorSpace=T.SRGBColorSpace
+   tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
+   return tex
+  }
+  if(model.profile==='off'){
+   const [normal,top,bottom]=await Promise.all(offMaps.map((p,i)=>texture(p,!i)))
+   const remapped=new Set()
+   object.traverse(o=>{
+    if(!o.isMesh)return
+    const m=o.material,k=m.name.split('_')[0]
+    m.color.set(0xffffff);m.side=T.DoubleSide
+    if(!layout[k]){
+     m.map=k==='BoxTop1'?top:bottom;m.roughness=.76;return
+    }
+    const uv=o.geometry.attributes.uv,[x,y,w]=layout[k]
+    if(!remapped.has(uv)){
+     for(let i=0;i<uv.count;i++)uv.setXY(i,(x+uv.getX(i)*w)/6,(y+uv.getY(i)*w)/6)
+     uv.needsUpdate=true;remapped.add(uv)
+    }
+    m.normalMap=normal;m.normalScale.set(.46,.46)
+    m.roughness=k==='SOLE'?.77:k.startsWith('LOGO')?.39:.67
+    m.metalness=k.startsWith('LOGO')?.15:.02;textile.push(m)
+   })
+  }else if(model.profile==='phone'){
+   const seen=new Set()
+   object.traverse(o=>{
+    if(!o.isMesh||seen.has(o.material))return
+    const m=o.material
+    seen.add(m)
+    if(['SMUhrjUPCjJkPUK','hqDUrVMlYhzYusu'].includes(m.name)){
+     const tone={value:new T.Color()},coat={value:0}
+     m.onBeforeCompile=shader=>{
+      shader.uniforms.uShell=tone;shader.uniforms.uCoat=coat
+      shader.fragmentShader='uniform vec3 uShell; uniform float uCoat;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+       #include <map_fragment>
+       if (diffuseColor.r>diffuseColor.g*1.35 && diffuseColor.r>.035)
+        diffuseColor.rgb=mix(diffuseColor.rgb,uShell*(diffuseColor.r*.75+.13),uCoat);
+      `)
+     }
+     coatings.push([tone,coat])
+    }
+    if(m.color.r>.12&&m.color.r>2*m.color.g&&!m.map)anodized.push([m,m.color.clone()])
+   })
+  }
+  async function tint(i=0){
+   const ticket=++serial
+   if(applied===i)return
+   if(model.profile==='off'){
+    const next=await texture(lines[0][i].map)
+    if(ticket!==serial){next.dispose();return}
+    textile.forEach(m=>{m.map=next;m.needsUpdate=!currentMap})
+    currentMap?.dispose();currentMap=next
+   }
+   if(model.profile==='phone')for(const [m,c] of anodized){
+    if(i===0)m.color.copy(c)
+    else m.color.set(lines[1][i].light).multiplyScalar(.3+.81*c.r)
+   }
+   for(const [tone,coat] of coatings){tone.value.set(lines[1][i].light);coat.value=i?1:0}
+   applied=i
+  }
+  await tint(model.id)
   const bounds=new T.Box3().setFromObject(object,true),size=bounds.getSize(new T.Vector3())
   const mid=bounds.getCenter(new T.Vector3())
-  const unit=Math.min(4.7/Math.max(size.x,size.z),(model.profile==='lvx'?1.76:2.12)/size.y)
+  const unit=Math.min(4.7/Math.max(size.x,size.z),(model.profile==='lvx'?1.76:model.profile==='off'?1.72:2.12)/size.y)
   object.position.sub(new T.Vector3(mid.x,bounds.min.y,mid.z))
+  if(model.profile==='off'){
+   // An ambient contact patch on the actual lid, rotating with the geometry.
+   const texEl=document.createElement('canvas')
+   texEl.width=256;texEl.height=96
+   const c=texEl.getContext('2d')
+   c.filter='blur(5px)';c.fillStyle='#000d'
+   c.beginPath();c.roundRect(16,12,222,72,35);c.fill()
+   const tex=new T.CanvasTexture(texEl)
+   const patch=new T.Mesh(new T.PlaneGeometry(4.22,1.66),new T.MeshBasicMaterial({map:tex,transparent:true,opacity:.8,depthWrite:false}))
+   patch.rotation.order='YXZ';patch.rotation.set(-Math.PI/2,-.23,0)
+   patch.position.set(0,1.558,0)
+   object.add(patch)
+  }
   rig.add(object);rig.scale.setScalar(unit)
   const centerY=size.y*unit*.5
-  function render(deg, tilt=13, zoom=1, panX=0, panY=0){
+  function render(deg, tilt=13, zoom=1, panX=0, panY=0, mirror=null){
     const ang=T.MathUtils.degToRad(tilt),r=9.35/zoom
     camera.position.set(panX,centerY+r*Math.sin(ang)+panY,r*Math.cos(ang))
     camera.lookAt(panX,centerY+panY,0)
-    rig.rotation.y=T.MathUtils.degToRad(deg-(model.profile==='auren'?90:0))
+    rig.rotation.y=T.MathUtils.degToRad(deg)
+    if(mirror)reflect(mirror)
     renderer.render(scene,camera)
     // Project the base and the edge of its orbit through the exact same camera as the model.
     const bottom=new T.Vector3().project(camera)
-    const radius=model.profile==='lvx'?2.04:1.55
+    const radius=model.profile==='phone'?.65:1.52
     const near=new T.Vector3(0,0,radius).project(camera)
     const far=new T.Vector3(0,0,-radius).project(camera)
     const end=new T.Vector3(radius,0,0).project(camera)
     return {cx:(bottom.x+1)*50,cy:(1-bottom.y)*50,ry:Math.abs(near.y-far.y)*25,rx:Math.abs(end.x-bottom.x)*50}
 
   }
+  function reflect(target){
+    // Mirror about world Y=0 and project back with the original camera.
+    rig.scale.y=-unit
+    renderer.render(scene,camera)
+    const ctx=target.getContext('2d')
+    ctx.clearRect(0,0,target.width,target.height)
+    ctx.drawImage(canvas,0,0,target.width,target.height)
+    rig.scale.y=unit
+  }
   function resize(w,h,framing=w/h){
     renderer.setSize(w,h,false);camera.aspect=w/h
     camera.fov=T.MathUtils.radToDeg(2*Math.atan(3.025/(9.35*framing)))
     camera.updateProjectionMatrix()
   }
-  const tint=i=>{if(model.profile==='auren')finishAuren(object,i)}
-  return {renderer,render,resize,destroy,rig,scene,camera,key,rim,centerY,tint}
+  return {renderer,render,reflect,resize,destroy,rig,scene,camera,key,rim,centerY,tint}
 }
 

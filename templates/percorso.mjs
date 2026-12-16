@@ -1,11 +1,8 @@
-import { steps } from '../public/levelup/src/content.js';
-import { campaignPicture } from '../public/js/campaign-images.mjs';
-import { escape } from '../public/levelup/src/benefit-markup.js';
-
-export function stepMarkup() {
-  return steps.map((step,index) => `<li class="step-slot" style="--step:${index}"><article class="step-card cut-frame mm-tab" aria-labelledby="fase-${step.id}">
-    ${campaignPicture('step-'+step.id,`class="step-photo" width="1890" height="810" loading="lazy" decoding="async" alt="${escape(step.alt)}"`)}
-    <span class="step-number" aria-hidden="true">${String(index+1).padStart(2,'0')}</span>
-    <div class="step-copy"><h3 class="gradient-text mm-type" id="fase-${step.id}">${escape(step.title)}</h3><p>${escape(step.lead)}</p></div>
-  </article></li>`).join('');
+export function stepMarkup(){
+ const fields=['Cosa vuoi ottenere?','Quando partiamo?','Quanto vuoi investire?']
+ return fields.map((f,i)=>`<li class="lead-slot"><article class="lead-card cut-frame" aria-labelledby="lead-${i}">
+ <header><span>0${i+1}</span><i aria-hidden="true"></i></header>
+ <h3 id="lead-${i}">${f}</h3>
+ <div role="group" aria-labelledby="lead-${i}" class="lead-options"></div>
+ </article></li>`).join('')
 }

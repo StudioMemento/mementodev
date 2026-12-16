@@ -1,10 +1,10 @@
 import { mountBrief } from './brief.js';
-import { mountScrollStack } from './scroll-stack.js';
+
 import { fitInk, fitOnResize } from '../../js/fit-ink.mjs';
 import { escape, benefitMarkup, benefitArrows } from './benefit-markup.js';
 import { benefits, experiences } from './content.js';
-import { mountComparisons } from './comparison.js';
-import { visionMarkup } from './vision-markup.js';
+
+
 import { Slider, bindDots } from '../../js/slider.mjs';
 import { mountSectionTitles } from '../../js/section-title.mjs';
 import { mountExperiencePlayer } from './player.js';
@@ -13,11 +13,11 @@ import { MEDIA } from '../../js/media.mjs';
 const $ = selector => document.querySelector(selector);
 const initialBenefits = $('#benefits .carousel-stage');
 if (!initialBenefits.firstElementChild) initialBenefits.innerHTML = benefitMarkup();
-const visionGrid = $('#vision-grid');
-if (!visionGrid.firstElementChild) visionGrid.innerHTML = visionMarkup();
+
+
 const init=(name,fn)=>{try{return fn()}catch(error){console.warn('LevelUp',name,error)}};
 const setExample = init('brief',()=>mountBrief($('#memento-percorso'))) || (()=>{});
-init('steps',()=>mountScrollStack($('#memento-percorso')));
+
 init('carousel',()=>{
 
 const benefitsRail = $('#benefits');
@@ -43,7 +43,7 @@ init('experiences',()=>mountExperiencePlayer($('.experience-player'), experience
   setExample(item);
   $('#announcement').textContent = item.title + (document.documentElement.lang === 'en' ? '. Experience selected.' : '. Esperienza selezionata.');
 }));
-init('comparisons',()=>mountComparisons(visionGrid));
+
 
 mountSectionTitles();
 const headings = [...document.querySelectorAll('[data-fit]')];

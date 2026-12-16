@@ -3,8 +3,9 @@ import {createRoot} from 'react-dom/client'
 import {createPortal} from 'react-dom'
 import {useVisibility,tr,mod} from './ui'
 import icons from './icons.svg'
-import {models,finishes} from './media'
-import {Shorts,Edit} from './motion'
+import {models,lines} from './media'
+import {Shorts} from './reels'
+import {Edit} from './motion'
 import {Turntable,Campaign,viewAt} from './product'
 const Pack=lazy(()=>import('./pack'))
 const Food=lazy(()=>import('./menu'))
@@ -32,8 +33,9 @@ function Island({node,...props}){
 }
 function Lab({nodes,retry}){
  const [product,pick]=useState(0)
- const [scent,chooseScent]=useState(0)
- const model=product===0?finishes[scent]:models[product]
+ const [selected,choose]=useState([0,0,0])
+ const tone=selected[product]
+ const model=lines[product][tone]
  const [captures,save]=useState(()=>models.map(m=>({url:m.views[0],angle:m.angle})))
  const setShot=(url,angle)=>save(all=>all.map((v,i)=>i===product?{url,angle,captured:true}:v))
  const shot=captures[product]
@@ -44,13 +46,13 @@ function Lab({nodes,retry}){
   document.dispatchEvent(new CustomEvent('levelup:shot',{detail}))
  },[model,shot])
  function variant(i){
-  if(i===scent)return
-  chooseScent(i)
-  save(all=>all.map((v,k)=>k===0?{...v,url:viewAt(finishes[i],v.angle)}:v))
+  if(i===tone)return
+  choose(a=>a.map((v,k)=>k===product?i:v))
+  save(all=>all.map((v,k)=>k===product?{angle:v.angle,url:viewAt(lines[product][i],v.angle)}:v))
  }
- const [options,change]=useState({theme:1,motif:1,vfx:0})
+ const [options,change]=useState({theme:4,motif:0,vfx:0})
  return <><svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}><defs dangerouslySetInnerHTML={{__html:icons}}/></svg>
- {nodes.map(node=>createPortal(<SafeSection node={node} retry={retry}><Island node={node} model={model} scent={scent} variant={variant} pickModel={pick} angle={shot.angle} shot={shot.url} setShot={setShot} options={options} change={change}/></SafeSection>,node,node.dataset.lab))}</>
+ {nodes.map(node=>createPortal(<SafeSection node={node} retry={retry}><Island node={node} model={model} tone={tone} editions={lines[product]} variant={variant} pickModel={pick} angle={shot.angle} shot={shot.url} setShot={setShot} options={options} change={change}/></SafeSection>,node,node.dataset.lab))}</>
 }
 export function mount(retry){
  const nodes=[...document.querySelectorAll('[data-lab]')]
