@@ -6,7 +6,7 @@ const frameKey = Symbol.for('memento.slider.frame');
 export function setDeckFrame(deck,width,height,slides,visible) {
   deck[frameKey]={width,height,slides,visible};
 }
-const SLIDE = '.home-card,.gallery-slide,.showcase-card[data-slide]';
+const SLIDE = '.home-card,.gallery-slide,.showcase-card[data-slide],.short-frame[data-slide]';
 export const slideOf = element => element?.closest(SLIDE);
 
 export function setDeckMoving(deck, moving) {

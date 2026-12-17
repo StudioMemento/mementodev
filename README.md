@@ -1,36 +1,38 @@
-# Memento Design Studio · DEF30
+# Memento Design Studio · DEF31
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-Dopo aver estratto DEF30, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
+Dopo aver estratto DEF31, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
 ## Studio 3D · V30
 
 Le pagine `/studio/` e `/en/studio/` usano la scena V30, la città, gli avatar di Nuru e Gian, il pannello Azioni e l’audio locale. Il template è in `templates/studio.html` e i file del visore sono in `public/studio/v30/`. Il modulo `studio-stream.mjs` controlla la lunghezza dei modelli GLB sia compressi sia decompressi. Aggiorna entrambe le misure se cambi i modelli.
 
-## LevelUp · DEF30
+## LevelUp · DEF31
 
 Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `templates/levelup.html`. I testi provengono da `public/levelup/src/content.js`, `public/levelup/src/strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
 
 ### Contenuti e interazioni
 
-- Lo slider condivide gli effetti al passaggio del mouse con le altre pagine e usa sei composizioni di vetro e interfacce sospese, ciascuno con un ritaglio per desktop e uno per telefono. Design illustra la costruzione del simbolo e Branding presenta l’immagine coordinata dello studio.
-- Memento Reel usa otto video locali 9∶16 in `public/levelup/assets/lab/reels/`. Tre reel alla volta, con le anteprime laterali a filo della colonna e il video attivo alto 80 svh dove la larghezza consente di mantenere il 9∶16. Si avvia solo il filmato centrale, inizialmente con audio disattivato. Scorri lateralmente, scegli una delle anteprime vicine o usa le frecce della tastiera. Le frecce ai lati cambiano video. Sette reel hanno una traccia audio attivabile dall’altoparlante. OFF è muto.
-- Il player e la barra delle esperienze occupano insieme 80 svh. La sfocatura si applica alla copertina e scompare avviando la demo. Solo l’icona selezionata è a colori. Le otto esperienze usano icone in vetro WebP in `public/levelup/assets/icons/` e cinque proporzioni di copertina per ogni progetto in `preview/`. Le demo esterne richiedono una connessione. Le 16 immagini in `stills/` mostrano il contenuto durante il caricamento dei componenti.
+- I dieci titoli si adattano alla larghezza di “Cosa ti rende speciale?” con lo stesso carattere Inter. Su telefono ogni titolo è diviso in due righe. Le icone della barra in vetro con tagli diagonali e la scritta “Ready to start?” sono condivise con il resto del sito.
+- Su touch, `public/levelup/src/focus.js` attiva i riflessi al centro del viewport. Lo scorrimento mantiene il controllo della pagina. Questa luce non sposta il focus della tastiera e non seleziona mai una risposta. La sfocatura progressiva usa due maschere sotto il marchio e altre due sopra la barra. Per la copertina iniziale si sfoca solo il fondo della didascalia attiva.
+- Memento Reel usa lo stesso componente di scorrimento del catalogo, in `public/js/slider.mjs`. Ci sono otto video locali 9∶16 in `public/levelup/assets/lab/reels/`. Il video attivo e le anteprime laterali restano tra i margini della pagina. Si vedono tre schede su telefono e cinque sui formati più ampi. Scorri di lato, tocca le frecce o scegli un indicatore. Un tocco sul video mette in pausa o riprende la riproduzione. Solo il video centrale viene riprodotto e l’audio parte disattivato. OFF è muto.
+- Il player e la barra delle esperienze occupano insieme 80 svh. La sfocatura si applica alla copertina e scompare avviando la demo. Solo l’icona selezionata è a colori. Le otto esperienze usano icone in vetro WebP in `public/levelup/assets/icons/` e cinque proporzioni di copertina per ogni progetto in `preview/`. Le demo esterne richiedono una connessione. Le immagini in `stills/` mostrano il contenuto durante il caricamento dei componenti. Il packaging e il merch hanno anteprime distinte per lingua.
 
 ### Configuratore, montaggio e scatola
 
 - La suola di OFF è bianca per White · Decal e Oltremare, nera per Ossidiana e Menta, beige per Mandarino. Ogni finitura di iPhone mostra una diversa slide della home. Ogni prodotto ha cinque varianti e ogni variante ha 24 viste WebP per i dispositivi senza WebGL. I modelli, gli atlanti OFF e il cartone sono in `public/levelup/assets/lab/model/`. Le attribuzioni sono in `levelup-lab/credits.txt`.
-- Ruota il soggetto e usa la fotocamera. Poster, negozio e storia condividono lo scatto e la variante. Seleziona un’altra inquadratura nel negozio per applicarla ai tre formati.
+- La rotazione di OFF raggruppa le superfici della scarpa per materiale e tiene in coda solo l’angolo più recente. Al rilascio, poster, negozio e storia ricevono la vista più vicina fra le 24 disponibili. Con WebGL attivo la fotocamera crea in modo asincrono lo scatto dell’angolo preciso. Senza WebGL rimane disponibile la vista più vicina. Seleziona un’inquadratura nel negozio per applicarla ai tre formati.
 - `levelup-lab/scene.js` contiene dodici inquadrature. Il montaggio iniziale ha cinque clip. Il pulsante “+” dopo Play aggiunge una ripresa. Per rimuovere quella selezionata usa la croce o il tasto Canc. Mescola conserva il numero di clip e le durate. Su telefono resta visibile il monitor verticale. Anteprima verticale ed esportazione calcolano l’inquadratura da tutte le parti del prodotto a ogni fotogramma. Trascina un bordo per impostare una durata tra 0,75 e 4,5 secondi. Seleziona una clip e usa le frecce interne per spostarla. La scintilla centrale cambia ripresa e movimento per la sola clip selezionata e mantiene la durata. Il cursore a rombo controlla la posizione. L’esportazione locale richiede WebGL 2 e WebCodecs e genera un video verticale senza audio a 720 × 1280, 24 fps, in MP4 o WebM secondo il browser.
-- La scatola automontante ha un singolo foglio con coperchio, risvolti e linguette. Le patelle si inseriscono all’interno dei fianchi. Le linguette della patella anteriore si piegano prima di entrare nelle guide. La camera ortografica tiene in vista la fustella durante il montaggio e la rotazione. Il packaging usa gli atlanti della scatola OFF, il marchio vettoriale dello studio e una mappa delle fibre. I comandi agli estremi avviano l’animazione. Il rombo permette di fermarsi in qualsiasi posizione. Trascina il modello per ruotarlo. Su touch avvia il gesto in orizzontale, poi ruota su entrambi gli assi. Un doppio tocco o il tasto Home ricentrano il modello. Con la fustella aperta compaiono solo i tratteggi delle pieghe sul lato stampato. La build controlla gli spigoli e le possibili intersezioni fra tutti i 19 pannelli con spessore in 1.001 posizioni. Le misure e l’etichetta sono dimostrative.
+- Il packaging usa sempre la sneaker OFF nella variante selezionata nel 360°. La fustella si piega, entra l’inserto sagomato, la scarpa scende nella sede e due fermagli si chiudono prima del coperchio. Il lucchetto estrae o reinserisce la scarpa. Le icone laterali riportano alla fustella o chiudono la confezione. Sposta il rombo per fermarti in un punto qualsiasi. Trascina il modello per ruotarlo, iniziando in orizzontale su touch. Un doppio tocco o il tasto Home ricentrano il modello. Se il browser non supporta WebGL viene usato un disegno Canvas con lo stesso movimento e una vista della variante scelta.
+- La build controlla i 19 pannelli in 1.001 posizioni. `scripts/check-insert.mjs` legge il GLB e verifica il contorno della scarpa rispetto all’incavo, lo spazio sotto il coperchio e l’ordine delle fasi. Le misure e l’etichetta sono dimostrative.
 
 ### Merch, layout, menù e richieste
 
 - Il telefono apre una copia integrata del player Memento Food V18 in `public/levelup/food/`. Il cartaceo ha cinque proposte selezionabili. La foto e gli ingredienti sulla destra si sincronizzano in entrambe le direzioni con il telefono. Il telefono ne mostra gli ingredienti separati. Il pulsante “+” aggiorna il carrello del player. Il QR apre [Memento Food](https://mementofood.vercel.app/).
-- Colore, grafica e finitura hanno otto opzioni ciascuno. Su telefono si apre una categoria alla volta, con il nome delle selezioni visibile e il campione attivo evidenziato da un contorno ambra. La personalizzazione passa anche a Responsive Layout. Il confronto tra struttura e grafica si applica al negozio e ai suoi pannelli. Il logo PNG, JPG, WebP o SVG fino a 5 MB viene elaborato nel browser. Il carrello del merch serve a preparare una richiesta e non acquisisce ordini o pagamenti.
-- Le tre domande sono facoltative. Le schede hanno tre motivi a mezzatinta distinti. Copia e Reset precedono i collegamenti a email e WhatsApp. Con movimento ridotto la trama rimane ferma. Il codice in `public/levelup/src/brief.js` aggiorna la bozza conservando le note personali. Si può copiare la bozza, aprire WhatsApp o usare il gestore di posta configurato per i link mailto. Il reset conserva le aggiunte scritte a mano. I pulsanti non inviano automaticamente la bozza. Il riepilogo è disponibile anche nella pagina Start.
-- Il banner condiviso Ready to Start usa tre risoluzioni della nuova immagine `ignition` in `public/assets/ready/`.
+- Colore, grafica e finitura hanno otto opzioni ciascuno. Su telefono le tre righe sono sempre visibili. Il contorno ambra evidenzia ogni scelta e il riepilogo sottostante si aggiorna subito. La personalizzazione passa anche a Responsive Layout. Il confronto tra struttura e grafica si applica al negozio e ai suoi pannelli. Il logo PNG, JPG, WebP o SVG fino a 5 MB viene elaborato nel browser. Il carrello del merch serve a preparare una richiesta e non acquisisce ordini o pagamenti.
+- Le tre domande sono facoltative. Le grafiche Orb, Threads e Silk di React Bits sono renderizzate in WebP in `public/levelup/assets/brief/`. Solo le schede con una risposta acquistano colore. Il movimento è gestito in CSS mentre la scheda è visibile. Copia e Reset precedono i collegamenti a email e WhatsApp. Con movimento ridotto la trama rimane ferma. Il codice in `public/levelup/src/brief.js` aggiorna la bozza conservando le note personali. Si può copiare la bozza, aprire WhatsApp o usare il gestore di posta configurato per i link mailto. Il reset conserva le aggiunte scritte a mano. I pulsanti non inviano automaticamente la bozza. Il riepilogo è disponibile anche nella pagina Start.
+- Il banner condiviso “Ready to start?” usa tre risoluzioni della nuova immagine `ignition` in `public/assets/ready/`.
 
 ## Portfolio · DEF30
 
@@ -69,7 +71,7 @@ npm run dev
 
 Apri `http://localhost:5173/levelup/#lu-shorts`. Con `npm run build` il generatore aggiorna le pagine e controlla i riferimenti alle risorse. `npm run preview` serve la build. Su Vercel la directory di output è `dist/` (generata dalla build, non va modificata a mano).
 
-Le destinazioni della navbar sono in `templates/home-config.mjs`, le cinque icone in `public/navigation/` e lo stile dei box in `public/visuals.css`.
+Le destinazioni della navbar sono in `templates/home-config.mjs`, le cinque icone in `public/navigation/glass-31.svg` e lo stile dei box in `public/visuals.css`.
 
 ## Contenuti
 
@@ -80,7 +82,7 @@ Le destinazioni della navbar sono in `templates/home-config.mjs`, le cinque icon
 | Ready to Start | Fotografia e varianti responsive in `public/assets/ready/`, componente in `templates/ready-card.mjs`, bordo elettrico in `public/js/effects/ready-electric-shaders.mjs`. |
 | Servizi | Catalogo in `public/services/src/content.js`. Ogni servizio o bundle ha una propria cartella in `public/services/assets/`, con le immagini delle schede, le miniature e le varianti per il carosello. |
 | Portfolio | Griglia e popup in `public/projects/`. Ogni scheda ha un file in `dati/` e una cartella in `assets/` per copertine responsive, galleria e documenti. |
-| LevelUp | Esperienze, confronti e percorsi in `public/levelup/src/content.js`. Le tre coppie di fotografie dei confronti sono in `public/levelup/assets/vision-creative22/`. Ogni coppia serve tutti i formati. |
+| LevelUp | Testi e interazioni in `public/levelup/src/`, componenti in `levelup-lab/`, contenuti delle esperienze in `public/levelup/assets/` e bozze di contatto in `public/levelup/src/brief.js`. |
 | Start | Recapiti e FAQ in `templates/start.json`. Le immagini sono in `public/start/assets/contatti/`, `faq/` e `ingresso/`. |
 | Studio 3D | Visore, modelli compressi e texture in `public/studio/v30/`. |
 
@@ -128,7 +130,7 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
 
 - **Token** in `:root` di `public/site.css`: palette (`--color-*`, ogni colore piatto del sito è uno di questi), pesi e tracking (`--weight-*`, `--tracking-*`), dimensioni del testo di interfaccia (`--text-xs` … `--text-lg`), durate (`--dur-fast/base/slow`), curva `--ease-out` e livelli (`--z-*`). I colori dentro i gradienti dei materiali (vetro, metallo) restano scritti a mano.
 - **Breakpoint**: definiti una volta come `@custom-media` in cima a `site.css` (`--phone`, `--small-phone`, `--desktop`, `--reduced-motion`, `--forced-colors`, `--fine-hover`, `--touch`, …) e usati come `@media (--phone)`. La build li espande in `dist/`. Gli script usano gli stessi valori da `public/js/media.mjs` (`matchMedia(MEDIA.phone)`).
-- **Titoli di sezione**: classe `.mm-section-title` dentro `.mm-section-heading`, testo normale nel template (si traduce come gli altri testi). `public/js/section-title.mjs` lo dispone in maiuscolo sottile spaziato su tutta la larghezza e lo spezza su due righe sul telefono quando le lettere diventerebbero troppo piccole. Usato da Servizi, LevelUp e Contatti.
+- **Titoli di sezione**: classe `.mm-section-title` dentro `.mm-section-heading`, testo normale nel template (si traduce come gli altri testi). `public/js/section-title.mjs` lo dispone in maiuscolo sottile spaziato su tutta la larghezza e lo spezza su due righe sul telefono quando le lettere diventerebbero troppo piccole. Usato da Servizi, LevelUp e Contatti. I titoli di LevelUp usano invece `.chapter-title` e la funzione `fitInk` del titolo iniziale.
 - **Componenti**: `.mm-button` (e `.mm-button.is-quiet`) per le call to action, `.mm-eyebrow` per le etichette sopra i titoli, `.skip-link` unico in `site.css`.
 - Le schede statiche prendono colore sotto il puntatore e al centro della finestra touch. La classe `mm-true-colour` mantiene il colore originale.
 - **Niente `<base href>`**: Servizi, Start e LevelUp sono scritti con indirizzi relativi alla loro cartella; la build li riscrive per intero (`scripts/absolute-urls.mjs`). Gli script di Servizi usano indirizzi completi (`/services/assets/…`).

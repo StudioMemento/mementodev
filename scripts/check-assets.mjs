@@ -42,6 +42,8 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       else add(value, from);
     }
     for (const [,value] of text.matchAll(/property="og:image"\s+content="([^"]+)"/g)) add(value, from);
+    // The Organization logo is also referenced independently of the dock.
+    if(text.includes('/navigation/memento-facet.webp')) add('/navigation/memento-facet.webp',from);
     cssURLs(text, from);
   }
   function interactiveViews(html, from) {

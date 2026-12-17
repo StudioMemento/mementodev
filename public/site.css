@@ -279,12 +279,12 @@ html[data-memento-native] main .mm-ending > .mm-ready-section {
   min-height:var(--ready-height);justify-content:flex-end;align-items:flex-start;
 }
 .mm-ready-label {
-  font-size:clamp(22px,5.15cqw,68px);font-weight:var(--weight-light);letter-spacing:var(--tracking-caps);line-height:1.12;
+  font-size:clamp(22px,7.5cqw,102px);font-weight:var(--weight-light);letter-spacing:var(--tracking-display);line-height:1.12;
 }
 .mm-ending .legal-foot {grid-row:2;align-self:end;justify-self:center;}
 @media (--phone) {
   .mm-ending .mm-ready-face {--ready-height:64cqw;}
-  .mm-ready-label {font-size:clamp(19px,6.45cqw,40px);}
+  .mm-ready-label {font-size:clamp(19px,9.4cqw,58px);}
 }
 @media (--short-landscape) {
   .mm-ending {padding-top:clamp(22px,6svh,36px);}

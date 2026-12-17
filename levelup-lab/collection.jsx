@@ -18,7 +18,6 @@ const choices=[
  {field:'vfx',name:tr('Finitura','Finish'),options:[tr('Opaca','Matte'),tr('Lamina','Foil'),tr('Rilievo','Emboss'),tr('Olografica','Holographic'),tr('Retino','Halftone'),tr('Vernice UV','Spot UV'),tr('Floccato','Flock'),tr('Due tinte','Two inks')]}
 ]
 function Decor({options,change}){
- const [bank,setBank]=useState(0)
  const input=useRef(),generation=useRef(0),[error,setError]=useState('')
  function reset(){generation.current++;setError('');change(o=>({...o,logo:''}))}
  async function upload(e){
@@ -52,14 +51,8 @@ function Decor({options,change}){
   </div>
  return <Brand resetKit={()=>{generation.current++;setError('');change({theme:4,motif:0,vfx:0,logo:''})}}>
   {uploadPanel}
-  <div className="merch-tabs" role="group" aria-label={tr('Configurazione','Customisation')}>
-   {choices.map(({field,name,options:labels},i)=><button type="button" key={field}
-     aria-pressed={i===bank} aria-controls={'merch-'+field} onClick={()=>setBank(i)}>
-      {name}<span>{labels[options[field]]}</span>
-    </button>)}
-  </div>
   <div className="sample-banks">
-  {choices.map((current,tab)=><div key={current.field} id={'merch-'+current.field} data-open={bank===tab?'':undefined} className={'samples bank'+tab} role="group" aria-label={current.name}>
+  {choices.map((current,tab)=><div key={current.field} id={'merch-'+current.field} className={'samples bank'+tab} role="group" aria-label={current.name}>
    <small>{current.name}<span>{current.options[options[current.field]]}</span></small>
    <div>{current.options.map((title,i)=><button type="button" className={'sample sample'+i} key={title} aria-label={title} aria-pressed={i===options[current.field]} title={title}
     onClick={()=>change(prev=>({...prev,[current.field]:i}))}>
@@ -67,6 +60,9 @@ function Decor({options,change}){
    </button>)}</div>
   </div>)}
   </div>
+  <output className="merch-recap" aria-live="polite" aria-atomic="true">
+   {choices.map(({field,name,options:labels})=><span key={field}>{name} <i>–</i> <b>{labels[options[field]]}</b></span>)}
+  </output>
  </Brand>
 }
 let grain

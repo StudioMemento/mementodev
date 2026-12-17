@@ -6,7 +6,7 @@ import { benefits, experiences } from './content.js';
 
 
 import { Slider, bindDots } from '../../js/slider.mjs';
-import { mountSectionTitles } from '../../js/section-title.mjs';
+import { mountPhoneFocus } from './focus.js';
 import { mountExperiencePlayer } from './player.js';
 import { MEDIA } from '../../js/media.mjs';
 
@@ -45,10 +45,19 @@ init('experiences',()=>mountExperiencePlayer($('.experience-player'), experience
 }));
 
 
-mountSectionTitles();
+init("touch focus",mountPhoneFocus);
 const headings = [...document.querySelectorAll('[data-fit]')];
 const phone = matchMedia(MEDIA.phone);
 function fitHeading(heading, width) {
+  const phrase=heading.querySelector('.chapter-phrase');
+  if (phrase) {
+    // All three boxes use the same tracking, bearings and face as the opening.
+    const lines=[...phrase.children];
+    const visible=phone.matches?lines:[phrase];
+    for(const node of phone.matches?[phrase]:lines)node.removeAttribute('style');
+    for(const line of visible)fitInk(line,width);
+    return;
+  }
   for (const line of heading.querySelectorAll('.fit-line')) {
     if (line.clientWidth > 1) fitInk(line, width);
   }

@@ -24,11 +24,12 @@ export const reels=[
  ['studio','Memento Studio',27],['food','Memento Food',27],
  ['hyper','Hyper · From Boring to Memento',28],['dental','Memento Dental',28],
  ['auren','Auren',28],['off','OFF · Low Top',29,false],['knives','Memento Knives',28],['roma','Pizzeria Via Roma',27]
-].map(([key,title,rev,hasAudio=true])=>({key,title,hasAudio,cover:url('reels/'+key+'.webp'),video:url('reels/'+key+'-'+rev+'.mp4')}))
+].map(([key,title,rev,hasAudio=true])=>({key,title,hasAudio,cover:url('reels/'+key+(key==='studio'?'-31':'')+'.webp'),video:url('reels/'+key+'-'+rev+'.mp4')}))
+export const inlays=lines[0].map(m=>url('model/inlay-31-'+m.id+'.webp'))
 export const kraft=url('model/kraft.webp')
 export const foodBase='/levelup/food/'
 export const menu=[["velvet", "Velvet", "Velvet", 16.0, ["Manzo 200 g", "Cheddar", "Maionese", "Cipolla", "Pomodoro", "Lattuga", "Pane artigianale", "Patate fritte"], ["Beef patty 200 g", "Cheddar", "Mayonnaise", "Onion", "Tomato", "Lettuce", "Artisan bun", "French fries"]], ["brace", "Brace", "Ember", 16.0, ["Manzo 200 g", "Bacon croccante", "Lattuga", "Pomodoro", "Maionese", "Ketchup", "Pane artigianale", "Patate fritte"], ["Beef patty 200 g", "Crispy bacon", "Lettuce", "Tomato", "Mayonnaise", "Ketchup", "Artisan bun", "French fries"]], ["avocado", "Avocado", "Avocado", 17.0, ["Manzo 200 g", "Guacamole", "Cetriolini", "Salsa burger", "Cheddar", "Pane artigianale", "Patate fritte"], ["Beef patty 200 g", "Guacamole", "Pickles", "Burger sauce", "Cheddar", "Artisan bun", "French fries"]], ["millefoglie", "Millefoglie", "Millefeuille", 9.0, ["Pasta sfoglia", "Crema pasticcera", "Vaniglia", "Zucchero a velo"], ["Puff pastry", "Custard", "Vanilla", "Icing sugar"]], ["tiramisu", "Tiramisù", "Tiramisu", 8.5, ["Mascarpone", "Savoiardi", "Caffè espresso", "Uovo", "Cacao"], ["Mascarpone", "Savoiardi biscuits", "Espresso", "Egg", "Cocoa"]]].map(([key,it,en,price,ingredients,english])=>({key,it,en,price,ingredients,english,photo:foodBase+'assets/menu/'+key+'-a.webp'}))
 export const foodQR=url('food/memento-food.svg')
 export const signature=foodBase+'assets/brand/signature.svg';
-export const labAssets=[foodBase,kraft,...models.map(m=>m.file),...offMaps,...lines[1].map(m=>m.screen),...lines[0].map(m=>m.map),...lines.flat().flatMap(m=>m.views),
+export const labAssets=[foodBase,kraft,...inlays,...models.map(m=>m.file),...offMaps,...lines[1].map(m=>m.screen),...lines[0].map(m=>m.map),...lines.flat().flatMap(m=>m.views),
  ...reels.flatMap(r=>[r.cover,r.video]),signature,foodQR,...menu.map(d=>d.photo),'/levelup/lab/credits.txt']

@@ -3,14 +3,14 @@
 const pi=Math.PI,s=Math.sin,c=Math.cos
 // A double side wall forms the collar for the two front locking ears.
 // Coordinates refer to the unprinted face. The stock grows outwards by .016.
-const W=2.53,D=1.2,H=1.02,S=H-.030,bridge=.118,inner=S-.022
+const W=2.53,D=1.2,H=1.56,S=H-.030,bridge=.118,inner=S-.022
 const front=W-.069,cap=W-bridge-.035,lip=W-.033,length=2*D+.032,apron=H-.047
 const span=2*(W+S+bridge+inner)
 // Two smooth lens moves follow the folded side walls and then the lid.
 // Leave the lens fixed during an orbit unless a corner would leave the frame.
 export function viewWidth(canvas,t,faces){
  const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight)
- const field=span*1.065-1.82*ramp(t,.30,.57)-1.29*ramp(t,.73,1)
+ const field=span*1.052-4.45*ramp(t,.27,.65)-.64*ramp(t,.76,1)
  let bound=0
  for(const f of faces)for(const [x,y] of f.p)
   bound=Math.max(bound,Math.abs(x),Math.abs(y)*aspect)
@@ -28,7 +28,7 @@ export function fold(t=0,yaw=0,ordered=false,pitch=0){
  // Track the hinge and ease over the rim. Keep the orthographic lens fixed.
  const lift=ramp(t,.025,.245),seal=ramp(t,.72,.90)
  const spin=yaw-.43*ramp(t,.045,.36)-.145*ramp(t,.62,.94)
- const tilt=pi+pitch-1.95*ramp(t,.04,.47)-.34*ramp(t,.48,.76)+.13*ramp(t,.78,1)
+ const tilt=pi+pitch-.532*ramp(t,.50,.65)*(1-ramp(t,.72,.865))-1.95*ramp(t,.04,.47)-.34*ramp(t,.48,.76)+.13*ramp(t,.78,1)
  const cy=-(D+(apron+.032)/2)*(1-lift)-.52*lift*(1-seal)+.33*ramp(t,.73,.85)*(1-ramp(t,.87,1))
  const cz=lift*(1.74-1.23*seal)-.23*ramp(t,.74,.80)*(1-ramp(t,.80,.88))
  function P([x,y,z]){
@@ -88,3 +88,26 @@ export function fold(t=0,yaw=0,ordered=false,pitch=0){
  }
  return ordered?faces:faces.sort((a,b)=>a.depth-b.depth)
 }
+
+// Hold the actual hinges at the open-box pose while the insert seats,
+// followed by the shoe. Both the depth renderer and Canvas use this clock.
+export const openPose=.745
+export function assembly(p){
+ const tray=ramp(p,.416,.546),item=ramp(p,.554,.703)
+ const latch=ramp(p,.691,.747)
+ return {
+  fold:p<=.416?p/.416*.65:p<.75?.65:.65+.35*((p-.75)/.25),
+  trayScale:ramp(p,.416,.453),trayZ:.035+2.35*(1-tray),
+  shoeScale:ramp(p,.545,.585),shoeZ:.089+2.64*(1-item),
+  latch,shine:ramp(p,.666,.723)*(1-ramp(p,.73,.789))
+ }
+}
+// Offset of the foam cut from the measured side profile of OFF.
+export const socket=[
+ [-1.97,-.66],[-1.95,.36],[-1.84,.56],[-1.55,.61],[-1.22,.39],[-1.06,.39],
+ [-.91,.86],[-.75,.98],[-.51,.99],[-.23,.87],[.29,.53],[.86,.24],
+ [1.35,.04],[1.77,-.15],[1.96,-.3],[1.96,-.61],[1.72,-.8],[1.18,-.9],
+ [.23,-.976],[-1.71,-.953],[-1.94,-.86]
+]
+export const trayX=2.255,trayY=1.122
+export const itemTurn=13*pi/180,itemScale=.95

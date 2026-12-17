@@ -9,7 +9,7 @@ export function contactEnding({section, id, href, footer}) {
   return `<div class="mm-ending">
     <section class="mm-ready-section" id="${escape(section)}" aria-label="Contatti">
       <a class="mm-ready mm-tab" id="${escape(id)}" href="${escape(href)}">
-        <div class="mm-ready-face">${bannerArt}<span class="mm-ready-label mm-type">READY TO START?</span></div>${electric}${bannerChevron}
+        <div class="mm-ready-face">${bannerArt}<span class="mm-ready-label mm-type">Ready to start?</span></div>${electric}${bannerChevron}
       </a>
     </section>
     ${footer}
@@ -17,6 +17,6 @@ export function contactEnding({section, id, href, footer}) {
 }
 
 export function readyCard({href, id}) {
-  const action = '<span class="mm-ready-action"><span class="mm-type"><span>READY TO</span> <span>START?</span></span></span>';
+  const action = '<span class="mm-ready-action"><span class="mm-type"><span>Ready to</span> <span>start?</span></span></span>';
   return `<a class="mm-ready mm-tab" id="${escape(id)}" href="${escape(href)}"><div class="mm-ready-face">${bannerArt}${action}</div>${electric}${bannerChevron}</a>`;
 }

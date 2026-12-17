@@ -12,30 +12,41 @@
  display:flex;flex-direction:column;height:100%;padding:var(--pad);clip-path:var(--notch);
  background:linear-gradient(152deg,#1d1d1f,#111112 53%,#161616);scroll-margin-block:12svh
 }
+/* React Bits artwork is rendered once at production size. Colour is per answer. */
 .lead-card:before{
  content:'';position:absolute;inset:0;z-index:-2;
- background:radial-gradient(ellipse at 99% -8%,#ff9354bb,transparent 58%),linear-gradient(160deg,#632917,#301711 47%,#191312 95%);
+ background:radial-gradient(ellipse at 86% 9%,#8c381b,transparent 71%),linear-gradient(161deg,#3b2116,#181211 82%);
  opacity:0;transition:opacity .42s
 }
 .lead-card.done:before{opacity:1}
-.lead-ink{
- position:absolute;z-index:-1;top:-7%;right:-10%;pointer-events:none;width:130%;height:68%;opacity:.32;
- mask-image:radial-gradient(ellipse 66% 85% at 86% 22%,#000 0%,#0008 46%,transparent 86%);
- transition:opacity .5s;transform-origin:72% 45%
+#progetto .lead-ink{
+ position:absolute;z-index:-1;pointer-events:none;right:var(--right);top:var(--top);
+ width:var(--scale);max-width:none;height:auto;mix-blend-mode:screen;
+ opacity:var(--mono,.58);filter:grayscale(1);transform-origin:center;
+ -webkit-mask-image:var(--fade);mask-image:var(--fade);
+ transition:opacity .4s,filter .48s;
+ animation:lead-current var(--cycle,10s) ease-in-out alternate infinite paused
 }
-@keyframes lead-current{
- 0%{transform:translate(6%,-5%) scale(1.09) rotate(-8deg)}
- 50%{transform:translate(-5%,2%) scale(1.22) rotate(3deg)}
- 100%{transform:translate(2%,7%) scale(1.06) rotate(10deg)}
+.lead-slot:nth-child(1){
+ --right:-39%;--top:-21%;--scale:126%;--cycle:14s;--mono:.55;--lit:.95;
+ --fade:linear-gradient(180deg,black 63%,transparent 94%);--travel:rotate(83deg)
 }
-.lead-card.done .lead-ink{opacity:.83;mix-blend-mode:overlay;animation:lead-current 7s ease-in-out alternate infinite paused}
-.lead-slot:nth-child(2) .lead-ink{animation-duration:9s;animation-direction:alternate-reverse}
-.lead-slot:nth-child(3) .lead-ink{animation-duration:8s;transform-origin:100% 10%}
-.lead-card.done.onstage .lead-ink{animation-play-state:running}
+.lead-slot:nth-child(2){
+ --right:-19%;--top:-8%;--scale:145%;--mono:.91;--lit:1;
+ --fade:linear-gradient(190deg,black 18%,#000b 49%,transparent 76%);--travel:translate3d(-6%,4%,0) scale(1.13) rotate(-8deg)
+}
+.lead-slot:nth-child(3){
+ --right:-25%;--top:-14%;--scale:140%;--mono:.5;--lit:.7;--cycle:12s;
+ --fade:linear-gradient(217deg,black 17%,#0007 46%,transparent 70%);--travel:translate3d(4%,-4%,0) scale(1.13) rotate(13deg)
+}
+#progetto .lead-card.done .lead-ink{opacity:var(--lit);filter:grayscale(0)}
+#progetto .lead-card.onstage:is(.done,[data-scroll-focus]) .lead-ink{animation-play-state:running}
+@media (hover:hover) {#progetto .lead-card.onstage:hover .lead-ink{animation-play-state:running}}
+@keyframes lead-current{from{transform:scale(1.01)}to{transform:var(--travel)}}
 #progetto .lead-card h3{
  min-height:2em;margin:.08em 0 .58em;color:#f6f5f3;line-height:.995;
  font-size:clamp(30px,5.25cqw,97px);letter-spacing:-.064em;font-weight:375;
- text-wrap:balance;text-shadow:0 2px 14px #0002
+ text-wrap:balance;text-shadow:0 1px 5px #000a,0 2px 18px #0007
 }
 .lead-options{display:grid;gap:2px;margin-top:auto}
 #progetto .lead-options button{

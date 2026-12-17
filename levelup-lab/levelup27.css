@@ -110,7 +110,5 @@
 .lu-section .lu-stage>.lu-preview img{mask-image:none;-webkit-mask-image:none}
 .lu-kit .product2 .applied>.client.mark{position:absolute;inset:0;object-fit:contain}
 @media (max-width:767px),(pointer:coarse){
- html[data-memento-native=levelup] .mm-blur i{display:none!important}
- html[data-memento-native=levelup] .mm-blur:after{background:linear-gradient(var(--toward-edge),transparent,#09090936 37%,#090909e8 92%)}
  html[data-memento-native=levelup] .lu-section .lu-stage>div:not(.lu-preview){animation:none}
 }

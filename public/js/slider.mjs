@@ -377,7 +377,7 @@ export class Slider {
 
   installInput() {
     const root = this.element;
-    const horizontalPage=root.id==='benefits' && 'PointerEvent' in window;
+    const horizontalPage=(root.id==='benefits'||root.id==='shorts-deck') && 'PointerEvent' in window;
     const touchEvents = !horizontalPage && 'ontouchstart' in window;
     this.listen(root, 'pointerdown', event => {
       if (event.pointerType === 'touch' && touchEvents) return;
@@ -456,7 +456,7 @@ export class Slider {
     p.last = {clientX:point.clientX, clientY:point.clientY};
     p.time = time;
     const position = p.start - travel / this.stride;
-    this.target = this.limitDrag(this.vertical || this.element.id==='benefits' ? clamp(position, p.origin - 1, p.origin + 1) : position);
+    this.target = this.limitDrag(this.vertical || (this.element.id==='benefits'||this.element.id==='shorts-deck') ? clamp(position, p.origin - 1, p.origin + 1) : position);
     this.motion = 'drag';
     if ((!this.vertical && first) || this.element.hasAttribute('data-direct-drag')) {
       setDeckMoving(this.element, true);
@@ -492,7 +492,7 @@ export class Slider {
     const position = p.start - travel / this.stride;
     // A flick can end before a paint. Start a vertical spring from the
     // last displayed position, not from an unpainted final touch sample.
-    if (this.element.id==='benefits') {
+    if ((this.element.id==='benefits'||this.element.id==='shorts-deck')) {
       this.current = this.limitDrag(clamp(position,p.origin-1,p.origin+1));
       const change = Math.abs(travel)>Math.min(52,this.stride*.19) || (Math.abs(travel)>17 && (Math.abs(speed)>.0011||!p.lock));
       this.settle(p.origin-(change?Math.sign(travel):0),clamp(speed,-.005,.005));

@@ -1,3 +1,4 @@
+import {checkInsert} from './check-insert.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {checkPanels} from './check-carton.mjs'
@@ -42,6 +43,7 @@ for(const m of lines.flat())for(const p of m.views)assert.ok(labAssets.includes(
 const glb=readFileSync(new URL('../public'+models[0].file,import.meta.url))
 assert.equal(glb.toString('ascii',0,4),'glTF')
 assert.equal(glb.readUInt32LE(8),glb.length)
+await checkInsert(glb)
 const scene=JSON.parse(glb.toString('utf8',20,20+glb.readUInt32LE(12)))
 assert.deepEqual(scene.nodes.map(n=>n.name).sort(),['BoxBottom','BoxTop','OFF_Emblems','OFF_White'])
 assert.equal(foodQR,'/levelup/assets/lab/food/memento-food.svg')

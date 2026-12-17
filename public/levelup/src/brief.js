@@ -13,35 +13,8 @@ const el=(tag,cls,label)=>{
  if(tag==='button')n.type='button'
  return n
 }
-// Print the halftone once. The browser only moves it while the answer is on screen.
-function printWave(canvas,index){
- const g=canvas?.getContext('2d')
- if(!g)return
- const w=canvas.width,h=canvas.height
- g.clearRect(0,0,w,h)
- g.fillStyle='#fff'
- // One halftone screen, with a different motif for goal, timing and budget.
- for(let y=0;y<h;y+=6){
-  g.beginPath()
-  for(let x=0;x<w;x+=6){
-   const u=x/w,v=y/h
-   const phase=index===0?19*(v+.29*Math.sin(u*6.6-1.6)+.13*Math.cos(v*3)):
-     index===1?52*Math.hypot((u-.83)*1.48,(v-.36)*.76):
-     36*(u+.19*v+.085*Math.cos(v*4+u*2))
-   const a=.5+.5*Math.cos(phase),r=(.42+2.35*a*a)*(.11+.89*u)
-   if(index===2)g.rect(x-r,y-r,2*r,2*r)
-   else {g.moveTo(x+r,y);g.arc(x,y,r,0,Math.PI*2)}
-  }
-  g.fill()
- }
-}
 export function mountBrief(list){
  const cards=Array.from(list.querySelectorAll('article'))
- const draw=()=>cards.forEach((card,i)=>printWave(card.querySelector('canvas'),i))
- if('IntersectionObserver' in window){
-  const observer=new IntersectionObserver(rows=>{if(rows[0].isIntersecting){observer.disconnect();draw()}},{rootMargin:'320px'})
-  observer.observe(list)
- }else draw()
  const section=list.closest('section'),ready=document.querySelector('#contact-link')
  const draft=el('div','lead-draft'),text=el('textarea','lead-text')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')

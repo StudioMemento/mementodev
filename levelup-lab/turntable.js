@@ -1,3 +1,4 @@
+import {trimShoe,batchShoe} from './shoe'
 import {offMaps,lines} from "./media.js"
 import * as T from 'three'
 import {readModel} from './loader'
@@ -52,9 +53,18 @@ export async function makeView(canvas,model,studio=false) {
   key.position.set(4,5,2)
   rim.position.set(-4,2,-3)
   scene.add(key,rim,new T.HemisphereLight(0xf6faff,0x423e38,.5),rig)
-  let object,serial=0
+  let object,serial=0,fence=null
+  // Back pressure for phone GPUs. Keep the most recent pointer angle while
+  // the previous draw finishes instead of accumulating a queue of old poses.
+  function pending(){
+    if(!fence)return false
+    if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return true
+    gl.deleteSync(fence);fence=null
+    return false
+  }
   function destroy(){
     serial++
+    if(fence){gl.deleteSync(fence);fence=null}
     const refs=new Set()
     scene.traverse(o=>{ if(o.geometry)refs.add(o.geometry)
       if(o.material) for(const m of [o.material].flat()){refs.add(m);for(const v of Object.values(m))if(v?.isTexture)refs.add(v)}
@@ -65,8 +75,6 @@ export async function makeView(canvas,model,studio=false) {
   try{
     object=(await readModel(model.file)).scene
   }catch(e){destroy();throw e}
-  // UV cells have fixed borders. Only the base colour atlas changes with the edition.
-  const layout={UPPER:[0,0,3],SOLE:[3,0,3],TONGUE:[0,3,2],CERNIERA:[2,3,2],LACES:[4,3,2],LOGODX:[0,5,1],LOGOSX:[1,5,1],TIP:[2,5,1],BACK:[3,5,1],INNER:[4,5,1]}
   const textile=[],anodized=[],coatings=[],screens=[]
   const rubber={value:0}
   let currentMap=null,applied=-1
@@ -74,7 +82,7 @@ export async function makeView(canvas,model,studio=false) {
    const tex=await new T.TextureLoader().loadAsync(url)
    tex.flipY=false
    if(!normal)tex.colorSpace=T.SRGBColorSpace
-   tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
+   tex.anisotropy=Math.min(studio?4:2,renderer.capabilities.getMaxAnisotropy())
    return tex
   }
   if(model.profile==='off'){
@@ -84,7 +92,7 @@ export async function makeView(canvas,model,studio=false) {
     if(!o.isMesh)return
     const m=o.material,k=m.name.split('_')[0]
     m.color.set(0xffffff);m.side=T.DoubleSide
-    if(!layout[k]){
+    if(!trimShoe(o,remapped,rubber)){
      m.map=k==='BoxTop1'?top:bottom;m.roughness=.76
      if(k==='BoxBottom1'){
        // The supplied back face points to the kraft side of the atlas.
@@ -100,31 +108,10 @@ export async function makeView(canvas,model,studio=false) {
      }
      return
     }
-    const uv=o.geometry.attributes.uv,[x,y,w]=layout[k]
-    if(!remapped.has(uv)){
-     for(let i=0;i<uv.count;i++)uv.setXY(i,(x+uv.getX(i)*w)/6,(y+uv.getY(i)*w)/6)
-     uv.needsUpdate=true;remapped.add(uv)
-    }
-    // Replace just the gum rubber on the sole. The stitched edge, grain,
-    // normal map, coloured uppers and the metallic emblems keep their detail.
-    if(k==='SOLE'){
-     m.onBeforeCompile=shader=>{
-      shader.uniforms.uRubber=rubber
-      shader.fragmentShader='uniform float uRubber;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-       #include <map_fragment>
-       vec3 albedo=diffuseColor.rgb;
-       float gum=smoothstep(.04,.23,(albedo.r-albedo.b)/max(.028,albedo.r));
-       float grain=dot(albedo,vec3(.3,.56,.14));
-       vec3 finish=uRubber>0.0?vec3(.69,.69,.685)*clamp(.65+grain,.57,1.27):
-                                 vec3(.022,.022,.024)*clamp(.53+grain*1.6,.36,1.7);
-       diffuseColor.rgb=mix(albedo,finish,gum*abs(uRubber));
-      `)
-     }
-    }
     m.normalMap=normal;m.normalScale.set(.46,.46)
-    m.roughness=k==='SOLE'?.77:k.startsWith('LOGO')?.39:.67
-    m.metalness=k.startsWith('LOGO')?.15:.02;textile.push(m)
+    if(studio)textile.push(m)
    })
+   if(!studio)textile.push(...batchShoe(object))
   }else if(model.profile==='phone'){
    const seen=new Set()
    object.traverse(o=>{
@@ -159,7 +146,7 @@ export async function makeView(canvas,model,studio=false) {
     const next=await texture(lines[0][i].map)
     if(ticket!==serial){next.dispose();return false}
     rubber.value=lines[0][i].rubber
-    textile.forEach(m=>{m.map=next;m.needsUpdate=true})
+    textile.forEach(m=>{if(!m.map)m.needsUpdate=true;m.map=next})
     currentMap?.dispose();currentMap=next
    }
    if(model.profile==='phone'&&screens.length){
@@ -265,6 +252,11 @@ export async function makeView(canvas,model,studio=false) {
     rig.getObjectByName("floor").visible=!isolated
     if(studio)aperture(tall,zoom)
     renderer.render(scene,camera)
+    if(!studio){
+      if(fence)gl.deleteSync(fence)
+      fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+      return
+    }
     // Project the base and the edge of its orbit through the exact same camera as the model.
     const bottom=new T.Vector3().project(camera)
     const radius=model.profile==='phone'?.65:1.52
@@ -280,6 +272,6 @@ export async function makeView(canvas,model,studio=false) {
     camera.updateProjectionMatrix()
   }
   if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,camera)
-  return {get tone(){return applied},profile:model.profile,renderer,render,resize,destroy,rig,scene,camera,key,rim,centerY,tint}
+  return {get tone(){return applied},profile:model.profile,renderer,render,resize,destroy,pending,rig,scene,camera,key,rim,centerY,tint}
 }
 

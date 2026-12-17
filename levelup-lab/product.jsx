@@ -19,7 +19,7 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
  const [ready,readyToSee]=useState(false),[supported,support]=useState(!navigator.connection?.saveData),[flash,blink]=useState(false)
  const current=useRef(model)
  current.current=model
- const force=useRef()
+ const rendered=useRef(null),force=useRef(),generation=useRef(0)
  const [visibleTint,showTint]=useState(-1)
  const [warm,load]=useState(false)
  useEffect(()=>{
@@ -39,8 +39,8 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
  },[active,warm])
  function paint(v){
    const m=current.current
-   const {cy}=v.render(angle.current,m.tilt,m.zoom,0,0)
-   card.current.style.setProperty('--floor',cy+'%')
+   v.render(angle.current,m.tilt,m.zoom,0,0)
+   rendered.current=angle.current
  }
  useEffect(()=>{
   let dead=false,observer
@@ -52,12 +52,12 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
    stage.current=v
    let size=0
    const resize=()=>{
-    const w=clamp(Math.round(card.current.querySelector(".lu-stand").clientWidth*Math.min(devicePixelRatio,handheld.matches?1.5:2)),440,handheld.matches?800:1600)
+    const w=clamp(Math.round(card.current.querySelector(".lu-stand").clientWidth*Math.min(devicePixelRatio,handheld.matches?1.35:2)),400,handheld.matches?704:1600)
     if(w===size)return
     size=w
     v.resize(w,Math.round(w*.5))
     paint(v)
-    readyToSee(true)
+    showTint(v.tone);readyToSee(true)
    }
    observer=watch(resize);observer.observe(card.current);resize()
   }).catch(()=>{if(!dead)support(false)})
@@ -66,18 +66,22 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
  useEffect(()=>{
   const step=()=>{
    frame.current=null
-   if(ready&&stage.current)paint(stage.current)
+   if(ready&&stage.current){
+    if(stage.current.pending()){draw.current();return}
+    paint(stage.current)
+   }
    else {const src=viewAt(model,angle.current);if(fallback.current.getAttribute('src')!==src)fallback.current.src=src}
 
    card.current.setAttribute('aria-valuenow',Math.floor(mod(angle.current,360)))
   }
   draw.current=()=>{if(!frame.current&&active)frame.current=requestAnimationFrame(step)}
-  if(!ready)draw.current()
+  if(!ready||rendered.current!==angle.current)draw.current()
   return ()=>{cancelAnimationFrame(frame.current);frame.current=null}
  },[active,ready,model])
  useEffect(()=>{
    const v=stage.current
    if(!v||!ready)return
+   if(v.tone===tone){v.tint(tone);showTint(tone);return}
    let stale=false
    showTint(-1)
    v.tint(tone).then(ok=>{
@@ -86,19 +90,41 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
    }).catch(()=>{if(!stale){readyToSee(false);support(false)}})
    return()=>{stale=true}
  },[tone,ready])
+ // A release updates all formats from the nearest existing view. Only the
+ // camera makes a pixel-exact isolated shot. Keep stale exports out of a
+ // newer angle, edition or model if the user goes back during encoding.
+ useEffect(()=>()=>{generation.current++},[model,shown])
  const capture=(jump=false)=>{
-  let src=viewAt(model,angle.current)
-  if(ready&&visibleTint===tone&&stage.current?.tone===tone) {
-   const v=stage.current
-   try{v.render(angle.current,model.tilt,model.zoom,0,0,true);src=cn.current.toDataURL('image/webp',.94)}catch{}finally{paint(v)}
-  }
-  setShot(src,angle.current)
-  if(!jump)return
+  const theta=angle.current,ticket=++generation.current
+  const poster=()=>setShot(viewAt(model,theta),theta)
+  if(!jump){poster();return}
+  const v=stage.current
+  if(ready&&visibleTint===tone&&v?.tone===tone){
+   try{
+    rendered.current=null
+    v.render(theta,model.tilt,model.zoom,0,0,true)
+    cn.current.toBlob(blob=>{
+      if(ticket!==generation.current)return
+      if(!blob){poster();return}
+      const reader=new FileReader()
+      reader.onload=()=>{if(ticket===generation.current)setShot(reader.result,theta)}
+      reader.onerror=()=>{if(ticket===generation.current)poster()}
+      reader.readAsDataURL(blob)
+    },'image/webp',.94)
+   }catch{poster()}finally{draw.current()}
+  }else poster()
   blink(true);clearTimeout(force.current)
   goTo('campagna')
   force.current=setTimeout(()=>blink(false),still.matches?0:210)
  }
- const release=()=>{const p=hand.current;hand.current=null;if(p?.moved)capture()}
+ const release=e=>{
+   const p=hand.current
+   if(!p||e.pointerId!==p.id)return
+   hand.current=null
+   if(!p.moved)return
+   if(e.type==='pointerup')angle.current=p.origin+(e.clientX-p.x)/p.w*305
+   draw.current();capture()
+ }
  const cancel=()=>{
    if(hand.current?.moved){angle.current=hand.current.origin;draw.current()}hand.current=null
  }
@@ -108,14 +134,14 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
     aria-label={tr('Ruota ','Rotate ')+model.name}
     onPointerDown={e=>{if(e.button||!e.isPrimary)return;hand.current={x:e.clientX,y:e.clientY,id:e.pointerId,origin:angle.current,w:card.current.clientWidth,moved:false}}}
     onPointerMove={e=>{const p=hand.current;if(!horizontal(p,e))return;const delta=(e.clientX-p.x)/p.w*305
-     if(!p.moved)grip(e)
+     if(!p.moved){generation.current++;grip(e)}
      p.moved=true;angle.current=p.origin+delta;draw.current()}}
-    onPointerUp={release} onPointerCancel={cancel} onLostPointerCapture={e=>{if(e.target===e.currentTarget)release()}}
+    onPointerUp={release} onPointerCancel={cancel} onLostPointerCapture={e=>{if(e.target===e.currentTarget)release(e)}}
     onKeyDown={e=>{if(['ArrowRight','ArrowLeft','Home','End','Enter'].includes(e.key)){e.preventDefault();if(e.key==='Enter')capture(true);else rotate(({Home:-angle.current,End:359-angle.current,ArrowRight:15,ArrowLeft:-15})[e.key])}}}>
     <div className="lu-stand">
      <b className="lu-big" aria-hidden="true" data-text={model.name}>{model.name}</b>
 
-    <img key={model.id} alt="" src={viewAt(model,initial)} ref={fallback} style={{opacity:ready&&visibleTint===tone?0:1}}/>
+    <img key={model.id} alt="" src={shown?viewAt(model,initial):undefined} ref={fallback} style={{opacity:ready&&visibleTint===tone?0:1}}/>
     <canvas ref={cn} data-finish={visibleTint} style={{opacity:ready&&visibleTint===tone?1:0}}/>
     </div>
   </div>

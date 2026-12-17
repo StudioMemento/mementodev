@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {fold,viewWidth} from './carton'
+import {makeInsert} from './inlay'
+import {fold,viewWidth,assembly} from './carton'
 
 // Millboard panels have two printed surfaces, four edge strips and distinct UVs.
 // Only the corner positions change, so the mesh buffers and textures stay resident.
@@ -34,6 +35,7 @@ export function makeBoard(canvas,branding,stock){
    maps.set(key,mat)
    return mat
  }
+ const insert=makeInsert(scene,fibres)
  const idx=[0,2,1,0,3,2,4,5,6,4,6,7],uv=[0,1,1,1,1,0,0,0,0,0,1,0,1,1,0,1]
  for(let j=0;j<4;j++){const k=4+j,n=(j+1)%4;idx.push(j,n,k,k,n,4+n)}
  for(const f of fold(0,0,true)){
@@ -51,7 +53,8 @@ export function makeBoard(canvas,branding,stock){
   renderer.setSize(w,h,false)
   camera.position.z=30
  }
- function render(t,yaw,pitch){
+ function render(progress,yaw,pitch){
+  const pose=assembly(progress),t=pose.fold
   const faces=fold(t,yaw,true,pitch)
   const x=viewWidth(canvas,t,faces)*.5,y=x*canvas.height/canvas.width
   Object.assign(camera,{left:-x,right:x,top:y,bottom:-y})
@@ -59,6 +62,7 @@ export function makeBoard(canvas,branding,stock){
   for(const f of faces){
     const {mesh}=panels.get(f.key)
     const p=f.p.map(([x,y,z])=>new T.Vector3(x,-y,z))
+    if(f.key===0)insert.update(p,pose)
     if(f.flip)p.reverse()
     const pos=mesh.geometry.attributes.position
     const n=p[3].clone().sub(p[0]).cross(p[1].clone().sub(p[0])).normalize()
@@ -77,7 +81,8 @@ export function makeBoard(canvas,branding,stock){
     return [(point.x+1)*canvas.width*.5,(1-point.y)*canvas.height*.5]
   })}))
  }
- return {render,resize,destroy(){
+ return {render,resize,dress:insert.dress,destroy(){
+   insert.dispose()
    for(const {mesh} of panels.values())mesh.geometry.dispose()
    for(const m of maps.values()){m.map.dispose();m.dispose()}
    lightEdge.dispose();fibres?.dispose();renderer.dispose()

@@ -116,38 +116,49 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
     calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),
     calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) 1px,calc(var(--c) + .414px) 1px);
 }
-/* A cut metal rim surrounds each recessed face. The current page lights its own tile. */
-:is(.mm-dock,.demo-picker) .mm-nav-tile {
-  --c:clamp(6px,17%,8px);
-  --rim:linear-gradient(138deg,#adadad 0%,#646464 12%,#363636 37%,#252525 58%,#5f5f5f 86%,#9c9c9c);
-  background:radial-gradient(ellipse at 32% -12%,#414141 0%,#292929 39%,transparent 72%),
-    linear-gradient(140deg,#222 0%,#141414 61%,#212121 100%);
-  box-shadow:inset 0 0 4px 2px #0909098a;
+/* The dock uses the same glass, inlay and moving highlight as the app
+   picker, with a planar bevel on the two diagonal cuts. */
+.mm-dock .mm-nav-tile{
+ --c:clamp(6px,17%,8px);--gel:176 182 192;--base:29 30 35;
+ --rim:linear-gradient(134deg,#fff 2%,#fff5 16%,#fff1 42%,#fff6 70%,#fff 98%);
+ color:#f6f7fa;overflow:hidden;
+ background:
+  linear-gradient(154deg,#fffffff0 -23%,#ffffff43 8%,transparent 23%),
+  radial-gradient(ellipse at 63% 112%,rgb(var(--gel) / .86),transparent 51%),
+  radial-gradient(ellipse at 40% -19%,rgb(var(--gel) / .65),transparent 50%),
+  linear-gradient(145deg,rgb(var(--base)),rgb(var(--base) / .86) 67%,rgb(var(--gel) / .6));
+ box-shadow:inset 0 1px 3px #ffffffd6,inset 0 -2px 3px #fff4,inset 1px -1px 5px #000d;
+ transition:transform .28s var(--ease-out),filter .24s;filter:grayscale(1) brightness(.84)
 }
-.mm-nav-symbol {
-  display:block;width:75%;height:75%;object-fit:contain;pointer-events:none;
-  filter:grayscale(1) contrast(.89) brightness(1.28) drop-shadow(0 1px 1px #000b);
+.mm-dock .mm-nav-tile:after{
+ content:"";position:absolute;inset:2px;clip-path:polygon(15% 0,100% 0,100% 85%,85% 100%,0 100%,0 15%);
+ background:linear-gradient(145deg,#ffffff47,transparent 25%,#0003 69%,#fff2 101%);
+ box-shadow:inset 0 1px 1px #fff4,inset 1px 0 2px #fff4,inset -1px -1px 2px #0006;pointer-events:none
 }
-.mm-dock .mm-link[aria-current] {
-  filter:drop-shadow(0 0 4px #ff82104d) drop-shadow(0 1px 7px #e66f031e);
+.mm-dock .mm-nav-symbol{
+ position:relative;display:block;width:77%;height:77%;z-index:2;pointer-events:none;
+ stroke:currentColor;fill:rgb(255 255 255 / .14);stroke-linecap:round;stroke-linejoin:round;stroke-width:2.08;
+ filter:drop-shadow(0 1px 1px #0009) drop-shadow(0 0 2px #fff5)
 }
-:is(.mm-link[aria-current],.experience-app[data-selected]) .mm-nav-tile {
-  --rim:linear-gradient(139deg,#ffe6d4 0%,#e66f03 18%,#682b01 43%,#3e1700 59%,#ff8210 87%,#ffb98a);
-  background:radial-gradient(ellipse at 44% 6%,#6a452d 0%,#382417 39%,transparent 72%),
-    linear-gradient(143deg,#302016 0%,#1d150f 66%,#682b01 100%);
-  box-shadow:inset 0 0 4px 1px #211209b8;
+.mm-dock .mm-lens{
+ position:absolute;z-index:3;inset:0;pointer-events:none;clip-path:inherit;
+ background:linear-gradient(118deg,transparent 30%,#fff5 38%,#fff1 42%,transparent 52%) 60% 0/250% 100%;
+ transition:background-position .58s var(--ease-out)
 }
-:is(.mm-link[aria-current],.experience-app[data-selected]) .mm-nav-symbol {
-  filter:grayscale(1) contrast(1.05) brightness(1.32) drop-shadow(0 0 1px var(--amber-400)) drop-shadow(0 0 3px color-mix(in oklab,var(--amber-500) 50%,transparent));
+.mm-dock .mm-link[aria-current]{filter:drop-shadow(0 1px 6px #ff692e56)}
+.mm-dock .mm-link[aria-current] .mm-nav-tile{
+ --gel:255 136 53;--base:149 46 12;filter:none;color:#fff4df;
+ --rim:linear-gradient(130deg,#fff8e4,#ffdcc0 11%,#f98438 29%,#fd5d16 63%,#ffb96a 78%,#fff8dd);
+ box-shadow:inset 0 1px 3px #fff8cc,inset -1px -2px 4px #ffb037,inset 0 0 5px #ff5e1a
 }
-/* The lit plate takes the hue of the ramp exactly: a colour blend keeps the metal's light and shade. */
-:is(.mm-link[aria-current],.experience-app[data-selected]) .mm-nav-tile::after {
-  content:'';position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:color;
-  background:linear-gradient(150deg,var(--amber-300),var(--amber-500) 45%,var(--amber-700));
+@media (--fine-hover){
+ .mm-dock .mm-link:is(:hover,:focus-visible) .mm-nav-tile{transform:translateY(-2px) scale(1.055)}
+ .mm-dock .mm-link:is(:hover,:focus-visible):not([aria-current]) .mm-nav-tile{filter:grayscale(1) brightness(1.18)}
+ .mm-link:is(:hover,:focus-visible) .mm-lens{background-position:0 0}
 }
-@media (hover:hover) {
-  .mm-link:hover:not([aria-current]) .mm-nav-symbol {filter:grayscale(1) contrast(.94) brightness(1.52) drop-shadow(0 1px 1px #000b);}
-}
+.mm-dock .mm-link:active .mm-nav-tile{transform:scale(.94)}
+@media (--reduced-motion){.mm-dock :is(.mm-lens,.mm-nav-tile){transition:none!important}}
+@media (--forced-colors){.mm-dock .mm-link .mm-nav-tile{color:LinkText;background:Canvas;filter:none}.mm-dock .mm-lens{display:none}}
 @media (--phone) {
   .mm-dock {--hit-size:44px;}
 }

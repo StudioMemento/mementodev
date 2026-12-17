@@ -1,7 +1,8 @@
 import {useEffect,useRef,useState} from 'react'
 import {useStageResize,Button,Scrub,clamp,still,tr} from './ui'
 import {horizontal,grip} from './mobile'
-import {fold,viewWidth} from './carton'
+import {fold,viewWidth,assembly,openPose} from './carton'
+import {layIn} from './inlay-flat'
 
 function mark(ctx,x,y,w){
  const el=document.getElementById('lu-s-mmt')
@@ -10,7 +11,7 @@ function mark(ctx,x,y,w){
  ctx.fill(new Path2D('M'+el.querySelector('polygon').getAttribute('points')+'Z'))
  ctx.restore()
 }
-import {kraft,offMaps} from './media'
+import {kraft,offMaps,lines,inlays} from './media'
 const stock={}
 async function loadStock(){
  await Promise.all([kraft,offMaps[1],offMaps[2]].map(async(url,i)=>{
@@ -24,6 +25,12 @@ function branding(ctx,w,h,face,inside=false){
  ctx.save()
  if(inside){
   if(stock.kraft)ctx.drawImage(stock.kraft,0,0,stock.kraft.width,Math.min(stock.kraft.height,stock.kraft.height*h/w),0,0,w,h)
+  if(lid&&id==='main'){
+   ctx.globalCompositeOperation='multiply'
+   ctx.fillStyle='#59463b';mark(ctx,w*.395,h*.255,w*.21)
+   ctx.fillStyle='#9a7863'
+   for(const x of [.072,.663])ctx.fillRect(x*w,.492*h,.265*w,.006*h)
+  }
  }else if(!lid&&id==='label'&&stock.base){
   ctx.translate(0,h);ctx.rotate(-Math.PI/2)
   ctx.drawImage(stock.base,999,312,115,180,0,0,h,w)
@@ -52,7 +59,8 @@ function branding(ctx,w,h,face,inside=false){
   ctx.restore()
  }
 }
-function draw(canvas,t,print,yaw,pitch){
+function draw(canvas,p,print,yaw,pitch,printShoe){
+ const pose=assembly(p),t=pose.fold
  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height
  const faces=fold(t,yaw,false,pitch)
  const scale=W/viewWidth(canvas,t,faces)
@@ -80,6 +88,7 @@ function draw(canvas,t,print,yaw,pitch){
    if(f.id==='label'){ctx.translate(0,h);ctx.rotate(-Math.PI/2);ctx.scale(h/1000,1000/h)}
    branding(ctx,1000,h,f,inside);ctx.restore()
   }
+  if(f.key===0)layIn(ctx,f,pose,scale,project,printShoe)
  }
  if(t<.19)return faces.map(f=>({...f,p:f.p.map(project)}))
 }
@@ -98,9 +107,12 @@ function dieline(el,faces,progress){
  ctx.lineWidth=d*1.1;ctx.strokeStyle='#fff9ed';ctx.stroke(score)
  ctx.restore()
 }
-export default function Pack({active}){
+export default function Pack({active,selected}){
  const watch=useStageResize(active)
- const plane=useRef(),pitch=useRef(0),ref=useRef(),hand=useRef(),value=useRef(1),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{}),[progress,set]=useState(1)
+ const tone=selected[0],name=lines[0][tone].label
+ const [board,attach]=useState(null),[loaded,mark]=useState(false)
+ const goal=useRef(null),side=useRef(),applied=useRef(-1),first=useRef(true)
+ const plane=useRef(),pitch=useRef(0),ref=useRef(),hand=useRef(),value=useRef(openPose),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{}),[progress,set]=useState(openPose)
  const [fallback,switchTo2D]=useState(false)
  useEffect(()=>{
   let dead=false,view,ro,scheduled=0
@@ -109,20 +121,20 @@ export default function Pack({active}){
   el.addEventListener('webglcontextlost',lost)
   function init(v){
    if(dead){v?.destroy();return}
-   view=v
+   view=v;applied.current=-1;mark(false);attach({view:v})
    el.dataset.engine=v?'webgl':'canvas'
    const drawNow=()=>{
     scheduled=0
     const p=value.current
-    const faces=view?view.render(p,yaw.current,pitch.current):draw(el,p,false,yaw.current,pitch.current)
+    const faces=view?view.render(p,yaw.current,pitch.current):draw(el,p,false,yaw.current,pitch.current,side.current)
     if(faces||plane.current.dataset.ink){
-      dieline(plane.current,faces,p)
+      dieline(plane.current,faces,assembly(p).fold)
       plane.current.dataset.ink=faces?'on':''
     }
    }
    paint.current=()=>{if(!scheduled)scheduled=requestAnimationFrame(drawNow)}
    const resize=()=>{
-    const r=Math.min(devicePixelRatio,2,1500/el.clientWidth)
+    const r=Math.min(devicePixelRatio,el.clientWidth<600?1.6:1.75,1320/el.clientWidth)
     const w=Math.max(1,Math.round(el.clientWidth*r)),h=Math.max(1,Math.round(el.clientHeight*r))
     plane.current.width=w;plane.current.height=h
     if(view)view.resize(w,h);else {el.width=w;el.height=h}
@@ -138,20 +150,59 @@ export default function Pack({active}){
   }).catch(()=>{if(!dead)switchTo2D(true)})
   return ()=>{dead=true;el.removeEventListener('webglcontextlost',lost);ro?.disconnect();view?.destroy();cancelAnimationFrame(scheduled);paint.current=()=>{}}
  },[fallback])
- function cancel(){cancelAnimationFrame(frame.current)}
- useEffect(()=>{if(!active)cancel();return cancel},[active])
+ useEffect(()=>{
+   if(!board||!active||applied.current===tone)return
+   let stale=false
+   async function load(){
+     if(board.view){
+      if(!await board.view.dress(tone,()=>stale))return
+     }else{
+      const img=new Image()
+      img.src=inlays[tone];await img.decode()
+      if(stale)return
+      side.current=img
+     }
+     if(stale)return
+     applied.current=tone;mark(true)
+     if(first.current&&!still.matches&&!navigator.connection?.saveData){
+       value.current=.541
+       animate(openPose)
+     }
+     first.current=false
+     paint.current()
+   }
+   load().catch(()=>{if(!stale){if(board.view)switchTo2D(true);else mark(true)}})
+   return()=>{stale=true}
+ },[board,active,tone])
+ function cancel(){goal.current=null;cancelAnimationFrame(frame.current)}
+ useEffect(()=>{
+   // An interrupted automatic move should never leave the product floating
+   // over the box on return. A position chosen manually is kept as-is.
+   if(!active&&goal.current!==null){
+     const end=goal.current
+     cancel()
+     yaw.current=pitch.current=0
+     update(end)
+   }
+   return ()=>cancelAnimationFrame(frame.current)
+ },[active])
  function update(p){value.current=p;set(p);paint.current()}
  function animate(to){
-   cancel()
-   const origin=value.current,a=yaw.current,b=pitch.current,start=performance.now(),duration=still.matches?0:Math.abs(to-origin)*3280+285
+   cancel();goal.current=to
+   const origin=value.current,a=yaw.current,b=pitch.current,start=performance.now(),duration=still.matches?0:Math.abs(to-origin)*5050+335
    function tick(now){
     const u=duration?clamp((now-start)/duration):1,f=u*u*(3-2*u)
     yaw.current=a*(1-f);pitch.current=b*(1-f);update(origin+(to-origin)*f)
     if(u<1)frame.current=requestAnimationFrame(tick)
+    else goal.current=null
    }
    frame.current=requestAnimationFrame(tick)
  }
- return <div className="shoe-pack">
+ const latched=progress>=.735&&progress<=.76
+ const status=progress<.02?tr('Fustella','Dieline'):progress<.416?tr('Montaggio','Assembly'):
+  progress<.545?tr('Inserto sagomato','Fitted insert'):progress<.689?tr('Inserimento','Insertion'):
+  latched?tr('Scarpa fissata','Shoe secured'):progress<.735?tr('Fissaggio','Securing'):progress<.98?tr('Chiusura','Closing'):tr('Confezione chiusa','Box closed')
+ return <div className="shoe-pack" data-drawn={loaded?'':undefined}>
   <canvas key={String(fallback)} ref={ref} aria-label={tr('Scatola automontante Memento OFF in 3D','Memento OFF self-locking mailer in 3D')} tabIndex={0}
    onDoubleClick={()=>animate(value.current)}
    onKeyDown={e=>{
@@ -159,9 +210,14 @@ export default function Pack({active}){
     const dir={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.2],ArrowDown:[0,-.2]}[e.key]
     if(dir){e.preventDefault();cancel();yaw.current+=dir[0];pitch.current+=dir[1];paint.current()}
    }}
-   onPointerDown={e=>{if(e.isPrimary&&!e.button){cancel();hand.current={id:e.pointerId,x:e.clientX,y:e.clientY,a:yaw.current,b:pitch.current};grip(e)}}}
+   onPointerDown={e=>{if(e.isPrimary&&!e.button){hand.current={id:e.pointerId,x:e.clientX,y:e.clientY,a:yaw.current,b:pitch.current};grip(e)}}}
    onPointerMove={e=>{const h=hand.current
     if(!h||h.id!==e.pointerId||e.pointerType==='touch'&&!horizontal(h,e))return
+    // A vertical page scroll across the window must not pause assembly.
+    if(!h.orbit){
+     if(Math.hypot(e.clientX-h.x,e.clientY-h.y)<3)return
+     cancel();h.orbit=true;h.a=yaw.current;h.b=pitch.current
+    }
     yaw.current=h.a+(e.clientX-h.x)*Math.PI*2/e.currentTarget.clientWidth
     pitch.current=h.b-(e.clientY-h.y)*Math.PI/e.currentTarget.clientHeight
     paint.current()
@@ -169,9 +225,14 @@ export default function Pack({active}){
    onLostPointerCapture={()=>hand.current=null}
    onPointerCancel={()=>hand.current=null} onPointerUp={()=>hand.current=null}/>
   <canvas ref={plane} className="die-ink" aria-hidden="true"/>
-  <div className="pack-dock"><div className="pack-tools">
+  <div className="pack-dock">
+   <small className="pack-status">{status} <span> · OFF / {tr(name.name,name.en)}</span></small>
+   <div className="pack-tools">
    <Button id="flat" label={tr('Fustella stampata','Printed dieline')} active={progress<.03} on={()=>animate(0)}/>
-   <Scrub min={0} max={1} step={.001} value={progress} style={{'--pos':progress*100+'%'}} aria-label={tr('Monta la scatola','Assemble box')} aria-valuetext={Math.round(progress*100)+'%'} onValue={p=>{cancel();update(p)}}/>
+   <Scrub min={0} max={1} step={.001} value={progress} style={{'--pos':progress*100+'%'}} aria-label={tr('Monta la scatola','Assemble box')} aria-valuetext={status+' · '+Math.round(progress*100)+'%'} onValue={p=>{cancel();update(p)}}/>
+   <Button id={latched?'lock':'unlock'} data-clasp="" active={latched}
+    label={latched?tr('Sblocca ed estrai OFF','Unlock and remove OFF'):tr('Apri e blocca OFF nell’inserto','Open and secure OFF in the insert')}
+    on={()=>animate(latched?.541:openPose)}/>
    <Button id="cube" label={tr('Scatola montata','Assembled box')} active={progress>.97} on={()=>animate(1)}/>
   </div></div>
  </div>

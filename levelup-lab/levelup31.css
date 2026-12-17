@@ -1,0 +1,128 @@
+/* Type stays on the same ink guides as the opening, including at the breakpoint. */
+.chapter-title .chapter-phrase{font-size:8cqw;line-height:1.11;text-align:left}
+.chapter-title .chapter-phrase>span{--fit-tracking:-.055}
+#levelup .section-heading .chapter-title{margin:0 0 -.13em}
+#levelup .section-heading{margin-bottom:clamp(20px,2.1vw,38px)}
+@media(max-width:767px){
+ .chapter-title .chapter-phrase{white-space:normal;font-size:inherit}
+ .chapter-title .chapter-phrase>span{display:block;white-space:nowrap;letter-spacing:var(--tracking-display);font-size:15cqw}
+ #levelup .section-heading{margin-bottom:23px}
+}
+/* Two short, progressively masked samples. The shade is independent of blur. */
+@media (pointer:coarse),(max-width:767px){
+ html[data-memento-native=levelup] .mm-blur-top{--band:calc(env(safe-area-inset-top,0px) + clamp(63px,11svh,110px))}
+ html[data-memento-native=levelup] .mm-blur-bottom{--band:calc(env(safe-area-inset-bottom,0px) + clamp(89px,14.4svh,136px))}
+ html[data-memento-native=levelup] .mm-blur i:first-child{
+   --lo:0;--hi:.88;--radius:2.1px;--ramp:linear-gradient(var(--toward-edge),transparent,#000 58%,transparent)
+ }
+ html[data-memento-native=levelup] .mm-blur i:nth-child(2){
+   display:block;--lo:.3;--hi:1;--radius:8px;
+   --ramp:linear-gradient(var(--toward-edge),transparent,#0008 40%,#000 85%)
+ }
+ html[data-memento-native=levelup] .mm-blur:after{
+   background:linear-gradient(var(--toward-edge),transparent 5%,rgb(9 9 9 / .2) 40%,rgb(9 9 9 / .57) 80%,rgb(9 9 9 / .81))
+ }
+ #benefits{--mm-focus-saturation:0}
+ #benefits:is([data-scroll-focus],.is-moving){--mm-focus-saturation:1}
+ #benefits .card-art,#benefits .caption-diffusion{transition:filter .35s ease}
+ #benefits.is-moving .card-art,#benefits.is-moving .caption-diffusion{transition:none}
+ html[data-memento-native=levelup] #levelup .mm-type[data-lit]{filter:none}
+ #levelup [data-scroll-focus] .mm-chevron-glow{opacity:.9}
+ #levelup [data-scroll-focus] .mm-chevron{--mm-warm:1}
+ #levelup [data-scroll-focus] .short-frame[data-active=true] .short-front:before{opacity:1}
+ #demo-panel[data-scroll-focus] #play-demo span{filter:drop-shadow(0 0 12px #ff8c56bb)}
+ #demo-panel[data-scroll-focus] .experience-app[data-selected] .app-symbol{filter:drop-shadow(0 2px 8px rgb(var(--gel) / .64))}
+ #levelup .lu-stage[data-scroll-focus] :is(.lu-scents,.lu-tools,.cut-tools,.workbar,.pack-tools,.sample-banks,.controlset) :is(button[aria-pressed=true],.lu-shutter,.cut-play){
+   filter:brightness(1.13) drop-shadow(0 0 6px #ff795059)!important
+ }
+ #levelup .lu-stage[data-scroll-focus] .lu-shutter:before{background:linear-gradient(140deg,#8b4128,#291510)!important}
+ #levelup .lu-stage[data-scroll-focus] .lu-shutter{color:#ffcca7}
+ .lu-stage[data-scroll-focus] .lu-shop-main .lu-order,.lu-stage[data-scroll-focus] .menu-left .dish-choice[aria-pressed=true] b{color:#ffc795}
+ .lead-card[data-scroll-focus] .lead-chevron{opacity:.94;transform:translateX(2px)}
+ .lead-links[data-scroll-focus] .lead-arrow{transform:translate(2px,-2px)}
+ #levelup .mm-ready[data-scroll-focus] .mm-ready-next{filter:drop-shadow(0 0 6px #ff935e)}
+ #levelup .mm-ready[data-scroll-focus] .mm-ready-face:after{opacity:1;background:linear-gradient(132deg,#ffdfb4,#ff731d,#f9c29d)}
+}
+@media (max-height:520px) and (pointer:coarse){
+ html[data-memento-native=levelup] .mm-blur-top{--band:54px}
+ html[data-memento-native=levelup] .mm-blur-bottom{--band:77px}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ html[data-memento-native=levelup] .mm-blur:after{background:linear-gradient(var(--toward-edge),transparent,#090909be 60%,#090909)}
+}
+/* Swatches stay above the summary in the same order as its three values. */
+.merch-recap{display:none}
+@media(max-width:767px){
+ #lu-merch .lu-stage{--shelf:calc(138px + min(37.5cqw,145.5px))}
+ #lu-merch .identity .lu-decor{width:100%;gap:6px;justify-content:center}
+ #lu-merch .sample-banks{display:grid;grid-template-columns:100%;row-gap:4px}
+ #lu-merch .samples>div{gap:2px}
+ #lu-merch .samples .sample{min-height:30px}
+ #lu-merch .merch-recap{
+  display:flex;flex-flow:row wrap;align-items:baseline;justify-content:center;gap:3px .38em;
+  width:100%;min-height:2.6em;font:340 clamp(10px,3cqw,12px)/1.3 var(--font-sans);letter-spacing:-.03em;color:#b8b5b3
+ }
+ .merch-recap span{white-space:nowrap}
+ .merch-recap span+span:before{content:'/';color:#918d89;margin-right:.38em}
+ .merch-recap i{font-style:normal;color:#a6a4a2}
+ .merch-recap b{font-weight:420;color:#eeeae6}
+}
+@media(prefers-reduced-motion:reduce){
+ #levelup :is(.card-art,.caption-diffusion,.lead-ink,.mm-type,.short-front:before,.mm-ready-next){transition:none!important;animation:none!important}
+}
+
+/* A portrait window inside the page rails. Only the wings are masked. */
+#lu-shorts .lu-stage{
+ --movie:min(80svh,78cqw);--mist:transparent;--slide-width:calc(var(--movie) * .5625);
+ height:calc(var(--movie) + 48px)
+}
+#lu-shorts .short-loop{position:relative;isolation:isolate;width:100%;height:var(--movie);overflow:clip;cursor:grab;--mm-visible-cards:5}
+.short-rail{
+ position:absolute;inset:0;isolation:isolate;overflow:clip;
+ --clear:var(--mm-fan-inset,0px);--solid:calc(var(--clear) + var(--mm-fan-width,0px) * .43);
+ --rail-mask:linear-gradient(to right,transparent var(--clear),#000 var(--solid),#000 calc(100% - var(--solid)),transparent calc(100% - var(--clear)));
+ -webkit-mask-image:var(--rail-mask);mask-image:var(--rail-mask)
+}
+.short-frame{
+ --k:clamp(7px,1.25cqw,20px);position:absolute;top:50%;left:50%;width:var(--slide-width);
+ height:100%;isolation:isolate;visibility:hidden;transform-origin:50% 50%;backface-visibility:hidden
+}
+.short-frame .short-front,.short-frame .short-front:before{
+ position:absolute;inset:0;clip-path:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k))
+}
+.short-frame .short-front{background:#121213}
+.short-frame .short-front:before{
+ content:'';pointer-events:none;z-index:11;background:linear-gradient(132deg,#ffddc3,#ff7950 44%,#ffa77e);opacity:0;
+ transition:opacity .24s;clip-path:polygon(evenodd,var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k),var(--k) 0,
+ calc(var(--k) + .42px) 1px,1px calc(var(--k) + .42px),1px calc(100% - 1px),calc(100% - var(--k) - .42px) calc(100% - 1px),calc(100% - 1px) calc(100% - var(--k) - .42px),calc(100% - 1px) 1px,calc(var(--k) + .42px) 1px)
+}
+.short-frame:focus-within .short-front:before{opacity:1}
+.short-front :is(img,video,.short-toggle){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.short-front .short-toggle{z-index:2;cursor:grab}
+.short-frame[data-active=false] .short-toggle{cursor:pointer}
+.short-frame .short-audio{z-index:5}
+.short-frame[data-active=false] .short-audio{visibility:hidden}
+.short-loop:active .short-toggle{cursor:grabbing}
+.short-frame[data-active=false] img{filter:grayscale(1)}
+.short-loop:not(.is-moving) img{transition:filter .25s}
+#lu-shorts .carousel-controls{margin:4px auto 0}
+#lu-shorts .rail-arrow{--anchor:min(calc(50% - 22px),calc(var(--slide-width) / 2 + clamp(21px,4cqw,48px)));padding:0}
+#lu-shorts .rail-chevron{height:clamp(17px,2.4cqw,30px)}
+@media(max-width:767px){
+ #lu-shorts .lu-stage{--movie:min(78svh,116cqw)}
+ #lu-shorts .short-loop{--mm-visible-cards:3}
+ #lu-shorts .carousel-controls button{width:min(32px,12cqw)}
+ #lu-shorts .rail-arrow{--anchor:calc(50% - 23px)}
+}
+@media (forced-colors:active){.short-rail{mask:none;-webkit-mask:none}}
+
+#lu-packaging .lu-stage{height:calc(min(94cqw,68svh) + 84px)}
+#lu-packaging .shoe-pack{grid-template-rows:minmax(0,1fr) 80px}
+#lu-packaging .pack-dock{gap:4px}
+#lu-packaging .pack-tools{width:min(100%,520px);gap:clamp(3px,1.7cqw,14px)}
+#lu-packaging .pack-tools:before{display:none}
+#lu-packaging .pack-tools .lu-btn[data-clasp] svg{width:21px;height:21px}
+#lu-packaging .pack-status{font:380 clamp(11px,1.3cqw,14px)/1.35 var(--font-sans);letter-spacing:-.012em;color:#d4d0ca}
+#lu-packaging .pack-status span{color:#ffa37f}
+#lu-packaging .shoe-pack:not([data-drawn]){opacity:0}
+#lu-packaging .lu-stage[data-live]:has(.shoe-pack:not([data-drawn]))>.lu-preview{display:grid}

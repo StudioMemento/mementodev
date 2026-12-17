@@ -30,11 +30,11 @@ export function navigation(slug) {
     const current = destination === slug ? 'page' : home && destination === 'studio' ? 'location' : '';
     const href = `/${destination}/`;
     // The visible label is also the link's name: no aria-label/title needed.
-    return `<a class="mm-link" href="${href}"${current ? ` aria-current="${current}"` : ''}><span class="mm-nav-label">${label}</span><span class="mm-tile mm-nav-tile" aria-hidden="true"><img src="/navigation/${id}-facet.webp" class="mm-nav-symbol" width="128" height="128" alt="" draggable="false"></span></a>`;
+    return `<a class="mm-link" href="${href}"${current ? ` aria-current="${current}"` : ''}><span class="mm-nav-label">${label}</span><span class="mm-tile mm-nav-tile" aria-hidden="true"><svg class="mm-nav-symbol" viewBox="0 0 32 32" focusable="false"><use href="/navigation/glass-31.svg#${id}"/></svg><i class="mm-lens"></i></span></a>`;
   }).join('');
   const dock = `<nav class="mm-dock" aria-label="Navigazione principale">${links}</nav>`;
   const cue = pageScrollTargets[slug] ? scrollCue('Scorri la pagina', pageScrollTargets[slug]) : '';
-  // The gradual blur under the logotype and over the dock: five layers a side, each twice the blur of the one before.
+  // The gradual blur under the logotype and over the dock: two overlapping masks at each edge.
   const blur = '<i></i>'.repeat(2);
   const bands = slug==='studio' ? '' : `<div class="mm-blur mm-blur-top" aria-hidden="true">${blur}</div><div class="mm-blur mm-blur-bottom" aria-hidden="true">${blur}</div>`;
   const field = slug === 'studio' ? '' : '<div class="mm-glyph-field" aria-hidden="true"><canvas></canvas></div>';
