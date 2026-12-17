@@ -1,29 +1,29 @@
-# Memento Design Studio · DEF27
+# Memento Design Studio · DEF29
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-## LevelUp · DEF27
+## LevelUp · DEF29
 
 Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `templates/levelup.html`. I testi provengono da `public/levelup/src/content.js`, `public/levelup/src/strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
 
 ### Contenuti e interazioni
 
-- Lo slider usa sei visual, ciascuno con un ritaglio per desktop e uno per telefono. Design illustra la costruzione del simbolo e Branding presenta l’immagine coordinata dello studio.
-- Memento Reel usa tre video locali 9∶16 con audio in `public/levelup/assets/lab/reels/`. Si avvia solo il filmato centrale, inizialmente con audio disattivato. Scorri lateralmente, scegli una delle anteprime vicine o usa le frecce della tastiera. Il volume si attiva dal simbolo dell’altoparlante.
-- Le otto esperienze usano icone in `public/levelup/assets/icons/` e cinque proporzioni di copertina per ogni progetto in `preview/`. Le demo esterne richiedono una connessione. Le 16 immagini in `stills/` mostrano il contenuto durante il caricamento dei componenti.
+- Lo slider condivide gli effetti al passaggio del mouse con le altre pagine e usa sei composizioni di vetro e interfacce sospese, ciascuno con un ritaglio per desktop e uno per telefono. Design illustra la costruzione del simbolo e Branding presenta l’immagine coordinata dello studio.
+- Memento Reel usa otto video locali 9∶16 in `public/levelup/assets/lab/reels/`. Si avvia solo il filmato centrale, inizialmente con audio disattivato. Scorri lateralmente, scegli una delle anteprime vicine o usa le frecce della tastiera. Le frecce ai lati cambiano video. Sette reel hanno una traccia audio attivabile dall’altoparlante. OFF è muto.
+- Il player e la barra delle esperienze occupano insieme 80 svh. Solo l’icona selezionata è a colori. Le otto esperienze usano icone in vetro WebP in `public/levelup/assets/icons/` e cinque proporzioni di copertina per ogni progetto in `preview/`. Le demo esterne richiedono una connessione. Le 16 immagini in `stills/` mostrano il contenuto durante il caricamento dei componenti.
 
 ### Configuratore, montaggio e scatola
 
-- OFF parte dalla versione White · Decal. Ogni prodotto ha cinque varianti e ogni variante ha 24 viste WebP per i dispositivi senza WebGL. I modelli, gli atlanti OFF e il cartone sono in `public/levelup/assets/lab/model/`. Le attribuzioni sono in `levelup-lab/credits.txt`.
+- OFF parte dalla versione White · Decal, con cucitura beige sulla suola. Ogni finitura di iPhone mostra una diversa slide della home. Ogni prodotto ha cinque varianti e ogni variante ha 24 viste WebP per i dispositivi senza WebGL. I modelli, gli atlanti OFF e il cartone sono in `public/levelup/assets/lab/model/`. Le attribuzioni sono in `levelup-lab/credits.txt`.
 - Ruota il soggetto e usa la fotocamera. Poster, negozio e storia condividono lo scatto e la variante. Seleziona un’altra inquadratura nel negozio per applicarla ai tre formati.
 - `levelup-lab/scene.js` contiene dodici inquadrature. Ogni montaggio ha cinque clip. Lo shuffle sceglie cinque inquadrature assenti dalla sequenza precedente. Trascina un bordo per impostare una durata tra 0,75 e 4,5 secondi. Seleziona una clip e usa le frecce interne per spostarla. La scintilla centrale cambia ripresa e movimento per la sola clip selezionata e mantiene la durata. Il cursore a rombo controlla la posizione. L’esportazione locale richiede WebGL 2 e WebCodecs e genera un video verticale senza audio a 720 × 1280, 24 fps, in MP4 o WebM secondo il browser.
-- Il packaging usa gli atlanti della scatola OFF, il marchio vettoriale dello studio e una mappa delle fibre. I comandi agli estremi avviano l’animazione. Il rombo permette di fermarsi in qualsiasi posizione. Trascina il modello per ruotarlo. Su touch avvia il gesto in orizzontale, poi ruota su entrambi gli assi. Un doppio tocco o il tasto Home ricentrano il modello. Con la fustella aperta compaiono le linee di taglio e cordone. La build controlla gli spigoli e le possibili intersezioni fra tutti i 18 pannelli con spessore in 1.001 posizioni. Le misure e l’etichetta sono dimostrative.
+- La scatola automontante ha un singolo foglio con coperchio, risvolti e linguette. La camera ortografica segue le pieghe senza variare la scala durante la rotazione. Il packaging usa gli atlanti della scatola OFF, il marchio vettoriale dello studio e una mappa delle fibre. I comandi agli estremi avviano l’animazione. Il rombo permette di fermarsi in qualsiasi posizione. Trascina il modello per ruotarlo. Su touch avvia il gesto in orizzontale, poi ruota su entrambi gli assi. Un doppio tocco o il tasto Home ricentrano il modello. Con la fustella aperta compaiono solo i tratteggi delle pieghe sul lato stampato. La build controlla gli spigoli e le possibili intersezioni fra tutti i 19 pannelli con spessore in 1.001 posizioni. Le misure e l’etichetta sono dimostrative.
 
 ### Merch, layout, menù e richieste
 
-- Il telefono apre una copia integrata del player Memento Food V18 in `public/levelup/food/`. Il cartaceo ha cinque proposte fisse a sinistra e a destra mostra il piatto composto selezionato dal telefono. Il telefono ne mostra gli ingredienti separati. Il pulsante “+” aggiorna il carrello del player. Il QR apre [Memento Food](https://mementofood.vercel.app/).
+- Il telefono apre una copia integrata del player Memento Food V18 in `public/levelup/food/`. Il cartaceo ha cinque proposte selezionabili. La foto e gli ingredienti sulla destra si sincronizzano in entrambe le direzioni con il telefono. Il telefono ne mostra gli ingredienti separati. Il pulsante “+” aggiorna il carrello del player. Il QR apre [Memento Food](https://mementofood.vercel.app/).
 - Colore, grafica e finitura hanno otto opzioni ciascuno. La personalizzazione passa anche a Responsive Layout. Il confronto tra struttura e grafica si applica al negozio e ai suoi pannelli. Il logo PNG, JPG, WebP o SVG fino a 5 MB viene elaborato nel browser. Il carrello del merch serve a preparare una richiesta e non acquisisce ordini o pagamenti.
-- Le tre domande sono facoltative. La trama monocromatica di ciascuna domanda si illumina dopo la scelta. Il codice in `public/levelup/src/brief.js` aggiorna la bozza conservando le note personali. L’utente sceglie se aprirlo in WhatsApp o nel client email. I pulsanti non inviano automaticamente la bozza. Il riepilogo è disponibile anche nella pagina Start.
+- Le tre domande sono facoltative. La trama di ogni scheda si colora e si anima alla selezione. Con movimento ridotto la trama rimane ferma. Il codice in `public/levelup/src/brief.js` aggiorna la bozza conservando le note personali. Si può copiare la bozza, aprire WhatsApp o usare il gestore di posta configurato per i link mailto. Il reset conserva le aggiunte scritte a mano. I pulsanti non inviano automaticamente la bozza. Il riepilogo è disponibile anche nella pagina Start.
 
 ## Portfolio · DEF17
 

@@ -1,8 +1,10 @@
 // Keep a stable coordinate system while each photograph folds around its hinge.
 // deckFrames is updated by the slider itself, so no frame needs a layout read during a swipe.
-const deckFrames = new WeakMap();
+// The slider can be bundled separately from site.mjs. Store its last frame on
+// its element so the edge, tint and glyph passes all read the same geometry.
+const frameKey = Symbol.for('memento.slider.frame');
 export function setDeckFrame(deck,width,height,slides,visible) {
-  deckFrames.set(deck,{width,height,slides,visible});
+  deck[frameKey]={width,height,slides,visible};
 }
 const SLIDE = '.home-card,.gallery-slide,.showcase-card[data-slide]';
 export const slideOf = element => element?.closest(SLIDE);
@@ -30,7 +32,7 @@ export function* surfaceGroups(cards,scope,primary=null,proximity=false) {
   for(const candidate of cards) {
     if(!acceptsLight(candidate) || (scope && !scope.contains(candidate))) continue;
     const deck=slideOf(candidate)?.closest('[data-mm-slider]');
-    const frame=deck && deckFrames.get(deck);
+    const frame=deck && deck[frameKey];
     if(frame) {
       if(decks.has(deck) || !frame.slides.length) continue;
       decks.add(deck);

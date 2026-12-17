@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {fold} from './carton'
+import {fold,viewWidth} from './carton'
 
 // Millboard panels have two printed surfaces, four edge strips and distinct UVs.
 // Only the corner positions change, so the mesh buffers and textures stay resident.
@@ -7,10 +7,10 @@ export function makeBoard(canvas,branding,stock){
  const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
  if(!context)throw Error('WebGL2')
  const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(22,1,.1,140)
- const main=new T.DirectionalLight('#fff8ef',2.55),rim=new T.DirectionalLight('#dae5ff',1.85)
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,90)
+ const main=new T.DirectionalLight('#fff8ef',2.2),rim=new T.DirectionalLight('#dae5ff',1.62)
  main.position.set(-4,7,5);rim.position.set(6,4,-3)
- scene.add(new T.HemisphereLight('#fff','#b7acaa',1.34),main,rim)
+ scene.add(new T.HemisphereLight('#fff','#ece7e2',1.38),main,rim)
  const lightEdge=new T.MeshStandardMaterial({color:'#695f57',roughness:.83,side:T.DoubleSide})
  const maps=new Map(),panels=new Map()
  const fibres=stock?new T.Texture(stock):null
@@ -21,11 +21,11 @@ export function makeBoard(canvas,branding,stock){
    const {id,lid}=f,side=id==='label'||id==='right',ear=id==='ear'
    const paper=document.createElement('canvas'),ctx=paper.getContext('2d')
    const W=paper.width=ear?96:side?400:960
-   const H=paper.height=ear?142:id==='main'?610:side?(lid?216:690):lid?78:341
+   const H=paper.height=ear?142:id==='main'?482:side?910:id==='lock'?154:200
    const grad=ctx.createLinearGradient(0,0,W,H)
    const [base,to]=inside?['#b89979','#967458']:id==='main'?['#343436','#141416']:lid?['#212123','#101012']:['#38383a','#252527']
    grad.addColorStop(0,base);grad.addColorStop(1,to);ctx.fillStyle=grad;ctx.fillRect(0,0,W,H)
-   if(inside||ear)branding(ctx,W,H,f,true)
+   if(inside)branding(ctx,W,H,f,true)
    else if(id==='label'){ctx.translate(0,H);ctx.rotate(-Math.PI/2);branding(ctx,H,W,f)}
    else branding(ctx,W,H,f)
    const texture=new T.CanvasTexture(paper)
@@ -45,8 +45,17 @@ export function makeBoard(canvas,branding,stock){
   const mesh=new T.Mesh(g,[inside,ink(f,false),lightEdge]);mesh.frustumCulled=false
   scene.add(mesh);panels.set(f.key,{mesh})
  }
+ // The column sets the physical scale of the stock. Folding and orbiting
+ // never feed the changing bounding box back into the camera.
+ function resize(w,h){
+  renderer.setSize(w,h,false)
+  const x=viewWidth(canvas)*.5,y=x*h/w
+  camera.position.z=30
+  Object.assign(camera,{left:-x,right:x,top:y,bottom:-y})
+  camera.updateProjectionMatrix()
+ }
  function render(t,yaw,pitch){
-  const faces=fold(t,yaw,true,pitch),bounds=new T.Box3()
+  const faces=fold(t,yaw,true,pitch)
   for(const f of faces){
     const {mesh}=panels.get(f.key)
     const p=f.p.map(([x,y,z])=>new T.Vector3(x,-y,z))
@@ -54,9 +63,7 @@ export function makeBoard(canvas,branding,stock){
     const pos=mesh.geometry.attributes.position
     const n=p[3].clone().sub(p[0]).cross(p[1].clone().sub(p[0])).normalize()
 
-    mesh.visible=true
     for(let i=0;i<4;i++){
-     if(mesh.visible)bounds.expandByPoint(p[i])
      const v=p[i]
      pos.setXYZ(i,v.x,v.y,v.z)
      pos.setXYZ(i+4,v.x-n.x*.016,v.y-n.y*.016,v.z-n.z*.016)
@@ -64,20 +71,13 @@ export function makeBoard(canvas,branding,stock){
     pos.needsUpdate=true
     mesh.geometry.computeVertexNormals()
   }
-  const mid=bounds.getCenter(new T.Vector3()),aspect=canvas.width/canvas.height
-  const factor=Math.tan(Math.PI*camera.fov/360)
-  let distance=0
-  for(const f of faces)for(const [x,y,z] of f.p){
-   distance=Math.max(distance,z+Math.max(Math.abs(x-mid.x)/aspect,Math.abs(y+mid.y))/(factor*.89))
-  }
-  camera.aspect=aspect;camera.position.set(mid.x,mid.y,distance);camera.updateProjectionMatrix()
   renderer.render(scene,camera)
   if(t<.19)return faces.map(f=>({...f,p:f.p.map(([x,y,z])=>{
     const point=new T.Vector3(x,-y,z).project(camera)
     return [(point.x+1)*canvas.width*.5,(1-point.y)*canvas.height*.5]
   })}))
  }
- return {render,resize:(w,h)=>renderer.setSize(w,h,false),destroy(){
+ return {render,resize,destroy(){
    for(const {mesh} of panels.values())mesh.geometry.dispose()
    for(const m of maps.values()){m.map.dispose();m.dispose()}
    lightEdge.dispose();fibres?.dispose();renderer.dispose()

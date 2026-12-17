@@ -348,7 +348,7 @@ function openPlayer(id, push = true) {
     player.showModal();
   }
   active = item;
-  if(parent!==window)parent.postMessage({type:'food:dish',id,title:name(item),price:item.priceCents},location.origin);
+  if(parent!==window)parent.postMessage({type:'food:dish',id,title:name(item),price:item.priceCents,ingredients:item.ingredients[lang]},location.origin==='null'?'*':location.origin);
   currentCategory = item.category;
   group = categories.find((c) => c.id === item.category).group;
   player.classList.remove('revealed');
@@ -1180,3 +1180,5 @@ window.addEventListener('message',e=>{
  if(type==='levelup:show')openPlayer(id,false)
  if(type==='levelup:add'){if(active?.id!==id)openPlayer(id,false);addItem(id)}
 })
+
+if(parent!==window)parent.postMessage({type:'food:ready'},location.origin==='null'?'*':location.origin)

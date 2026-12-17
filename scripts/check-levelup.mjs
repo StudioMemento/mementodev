@@ -4,23 +4,34 @@ import {checkPanels} from './check-carton.mjs'
 import {fold} from '../levelup-lab/carton.js'
 import {models,lines,reels,menu,labAssets,foodQR} from '../levelup-lab/media.js'
 const unique=(items,count)=>assert.equal(new Set(items).size,count)
-unique(reels.map(r=>r.video),3)
+unique(reels.map(r=>r.video),8)
+unique(reels.map(r=>r.cover),reels.length)
+assert.deepEqual(reels.filter(r=>!r.hasAudio).map(r=>r.key),['off'])
 assert.equal(lines[0][0].label.name,'White · Decal')
+unique(lines[1].map(m=>m.screen),5)
+for (const [i,m] of lines[1].entries()){
+ assert.ok(labAssets.includes(m.screen))
+ assert.ok(m.screen.endsWith('home-'+i+'.webp'))
+ m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-28v'+i+'-'+j+'.webp')))
+}
 unique(models.map(m=>m.file),2)
 unique(lines[0].map(m=>m.map),5)
 unique(lines[1].map(m=>m.light),5)
 for (const [i,key] of ['decal','tangerine','ocean','obsidian','mint'].entries()){
  const model=lines[0][i]
- assert.ok(model.id===i&&model.map.endsWith('off-27-'+key+'.webp'))
- model.views.forEach((v,j)=>assert.ok(v.endsWith('off-27v'+i+'-'+j+'.webp')))
+ assert.ok(model.id===i&&model.map.endsWith('off-28-'+key+'.webp'))
+ model.views.forEach((v,j)=>assert.ok(v.endsWith('off-28v'+i+'-'+j+'.webp')))
 }
 for(const r of reels){
  const bytes=readFileSync(new URL('../public'+r.video,import.meta.url))
- assert.ok(bytes.includes(Buffer.from('soun'))&&bytes.includes(Buffer.from('vide')))
+ assert.ok(bytes.includes(Buffer.from('vide')))
+ assert.equal(bytes.includes(Buffer.from('soun')),r.hasAudio)
 }
 const food=JSON.parse(readFileSync(new URL('../public/levelup/food/catalog.json',import.meta.url)))
 for(const d of menu){
  const item=food.items.find(it=>it.id===d.key)
+ assert.deepEqual(d.ingredients,item.ingredients.it)
+ assert.deepEqual(d.english,item.ingredients.en)
  assert.ok(item&&d.photo.endsWith(item.image)&&item.reveal&&item.priceCents===d.price*100)
 }
 for(const item of food.items)assert.equal(item.image,'assets/menu/'+item.id+'-a.webp')
@@ -35,18 +46,27 @@ assert.deepEqual(scene.nodes.map(n=>n.name).sort(),['BoxBottom','BoxTop','OFF_Em
 assert.equal(foodQR,'/levelup/assets/lab/food/memento-food.svg')
 for(const dish of menu)assert.ok(labAssets.includes(dish.photo))
 const distances=f=>f.p.map((p,i)=>Math.hypot(...p.map((x,j)=>x-f.p[(i+1)%4][j])))
-const rest=fold(0)
+const rest=fold(0,0,true)
+const sub=(x,y)=>x.map((v,i)=>v-y[i])
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0)
+function hinged(parent,child){
+ // A return or tab can be narrower than the parent edge.
+ return parent.crease.some(i=>{
+  const a=parent.p[i],u=sub(parent.p[(i+1)%4],a)
+  const l=dot(u,u)
+  const values=child.p.map(p=>sub(p,a)).filter(v=>Math.abs(dot(v,v)*l-dot(v,u)**2)<1e-8).map(v=>dot(v,u)/l)
+  return values.length===2&&Math.min(1,Math.max(...values))-Math.max(0,Math.min(...values))>.1
+ })
+}
 for(let t=0;t<=1000;t++){
- const faces=fold(t/1000);assert.equal(faces.length,18)
+ const faces=fold(t/1000,0,true);assert.equal(faces.length,19)
  checkPanels(faces,t/1000)
- for(const lid of [true,false]){
-  const main=faces.find(f=>f.id==='main'&&f.lid===lid)
-  for(const f of faces.filter(f=>f.lid===lid)){
-   assert.ok(f.p.flat().every(Number.isFinite))
-   const ref=distances(rest.find(o=>o.key===f.key))
-   distances(f).forEach((x,i)=>assert.ok(Math.abs(x-ref[i])<1e-6))
-   if(f.id!=='main' && f.id!=='ear')assert.equal(f.p.filter(p=>main.p.some(v=>v.every((x,j)=>Math.abs(x-p[j])<1e-6))).length,2)
-  }
+ for(const f of faces){
+  assert.ok(f.p.flat().every(Number.isFinite))
+  const ref=distances(rest[f.key])
+  distances(f).forEach((x,i)=>assert.ok(Math.abs(x-ref[i])<1e-6))
+  if(f.key===0)assert.equal(f.parent,null)
+  else assert.ok(f.parent<f.key&&hinged(faces[f.parent],f),'Detached panel '+f.key+' at '+t)
  }
 }
-console.log('LevelUp · OFF singola, 240 viste, 3 video locali, 1 QR e 1001 posizioni senza intersezioni fra 18 pannelli')
+console.log('LevelUp · 5 schermi, 240 viste, 8 reel locali, QR, 19 pannelli collegati senza intersezioni in 1.001 posizioni')

@@ -45,11 +45,12 @@ function Decor({options,change}){
  }
  const uploadPanel=<div className="lu-upload">
    <input ref={input} hidden type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={upload}/>
-   <button className="upload-logo" type="button" onClick={()=>input.current.click()}>{options.logo?<img src={options.logo} alt=""/>:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M12 16V3L6 9M12 3l6 6M3 14v7h18v-7"/></svg>} {options.logo?tr('Cambia logo','Change logo'):tr('Carica il tuo logo','Upload your logo')}</button>
+   <button className="upload-logo" type="button" onClick={()=>input.current.click()}>{options.logo?tr('Cambia logo','Change logo'):tr('Carica il tuo logo','Upload your logo')}</button>
    {options.logo&&<Button id="x" label={tr('Rimuovi logo','Remove logo')} on={reset}/>}
    {error&&<span role="alert">{error}</span>}
   </div>
- return <><Brand resetKit={()=>{generation.current++;setError('');change({theme:4,motif:0,vfx:0,logo:''})}}/><div className="lu-decor">
+ return <Brand resetKit={()=>{generation.current++;setError('');change({theme:4,motif:0,vfx:0,logo:''})}}>
+  {uploadPanel}
   <div className="sample-banks">
   {choices.map((current,tab)=><div key={current.field} className={'samples bank'+tab} role="group" aria-label={current.name}>
    <small>{current.name}<span>{current.options[options[current.field]]}</span></small>
@@ -59,8 +60,7 @@ function Decor({options,change}){
    </button>)}</div>
   </div>)}
   </div>
-  {uploadPanel}
- </div></>
+ </Brand>
 }
 let grain
 export default function Collection({name,options,change,active}){

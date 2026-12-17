@@ -18,7 +18,7 @@ const portrait = [
   [null, null, null, null, null, null, [55, 58, 14, 14, 7], null, [39, 34, 72, -8, 4], [67, 58, 68, 8, 1], [28, 73, 43, 5, 6], [69, 82, 33, -7, 7]],
   [[46, 32, 41, -7, 5], [70, 22, 36, 6, 1], [24, 22, 33, -9, 2], [61, 42, 32, 8, 7], [26, 41, 38, -3, 6], [82, 31, 11, 16, 6], [12, 57, 9, -14, 8], [42, 8, 10, 8, 6], [34, 68, 60, -6, 4], [71, 64, 56, 9, 2], [75, 85, 32, 4, 7], [52, 86, 26, -5, 8]]
 ];
-export function Brand({resetKit}) {
+export function Brand({resetKit,children}) {
   const { active } = useKit(), [phase, setPhase] = useState(3), [index, setIndex] = useState(-1), [playing, setPlaying] = useState(false);
   const stage = useRef(null), hand = useRef(null), anim = useRef([]), block = useRef(0);
   const { w, h } = useSize(stage), narrow = h > w;
@@ -154,8 +154,9 @@ export function Brand({resetKit}) {
  </div>
  {index >= 0 && <><B cls="round side prev" id="l" label="Pezzo precedente" on={() => step(-1)} /><B cls="round side after" id="r" label="Pezzo successivo" on={() => step(1)} /></>}
  </div>
+ <div className="lu-decor">
  <div className="workbar">
  <div className="steps" role="group" aria-label={tr("Fasi dell’identità","Brand development")}>{phases.map((s, i) => <B key={i} active={phase === i} label={s} on={() => go(i)}>{!i ? <Mark /> : <I id={["", "papers", "tee", "stack"][i]} />}</B>)}</div>
- <B cls="round run" label={index>=0?"Chiudi dettaglio":tr("Ripristina merch","Reset merch")} id={index>=0?'x':'again'} on={()=>{if(index>=0)setIndex(-1);else{go(3);resetKit()}}}/>
- </div></div>;
+ <B cls="round run" label={index>=0?tr("Chiudi dettaglio","Close detail"):tr("Ripristina merch","Reset merch")} id={index>=0?'x':'again'} on={()=>{if(index>=0)setIndex(-1);else{go(3);resetKit()}}}/>
+ </div>{children}</div></div>;
 }

@@ -67,7 +67,7 @@ export async function makeView(canvas,model,studio=false) {
   }catch(e){destroy();throw e}
   // UV cells have fixed borders. Only the base colour atlas changes with the edition.
   const layout={UPPER:[0,0,3],SOLE:[3,0,3],TONGUE:[0,3,2],CERNIERA:[2,3,2],LACES:[4,3,2],LOGODX:[0,5,1],LOGOSX:[1,5,1],TIP:[2,5,1],BACK:[3,5,1],INNER:[4,5,1]}
-  const textile=[],anodized=[],coatings=[]
+  const textile=[],anodized=[],coatings=[],screens=[]
   let currentMap=null,applied=-1
   const texture=async (url,normal=false)=>{
    const tex=await new T.TextureLoader().loadAsync(url)
@@ -114,6 +114,12 @@ export async function makeView(canvas,model,studio=false) {
     if(!o.isMesh||seen.has(o.material))return
     const m=o.material
     seen.add(m)
+    if(m.name==='BsXHDwLKqtDOfrW'){
+     screens.push(m)
+     m.emissiveIntensity=1.18
+     m.roughness=.38
+     m.clearcoat=.08
+    }
     if(['SMUhrjUPCjJkPUK','hqDUrVMlYhzYusu'].includes(m.name)){
      const tone={value:new T.Color()},coat={value:0}
      m.onBeforeCompile=shader=>{
@@ -137,6 +143,11 @@ export async function makeView(canvas,model,studio=false) {
     if(ticket!==serial){next.dispose();return false}
     textile.forEach(m=>{m.map=next;m.needsUpdate=true})
     currentMap?.dispose();currentMap=next
+   }
+   if(model.profile==='phone'&&screens.length){
+    const wallpaper=await texture(lines[1][i].screen)
+    if(ticket!==serial){wallpaper.dispose();return false}
+    for(const m of screens){m.emissiveMap?.dispose();m.emissiveMap=wallpaper;m.needsUpdate=true}
    }
    if(model.profile==='phone')for(const [m,c] of anodized){
     if(i===0)m.color.copy(c)

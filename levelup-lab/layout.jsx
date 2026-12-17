@@ -201,9 +201,10 @@ export function Layout() {
     <h3>{tr('Carrello','Bag')} · {quantity}</h3>
     {bag.map((c,i)=><div className="lu-row" key={c.id+c.variant}>
      <span>{tx(items[c.id])} {c.variant}</span>
-     <button aria-label={tr('Riduci quantità','Decrease quantity')} onClick={()=>changeQuantity(i,-1)}>−</button>
-     <span>{c.count}</span>
-     <button aria-label={tr('Aumenta quantità','Increase quantity')} onClick={()=>changeQuantity(i,1)}>+</button></div>)}
+     <div className="lu-quantity" role="group" aria-label={(tx(items[c.id])+' '+c.variant).trim()}>
+     <button aria-label={tr('Riduci quantità','Decrease quantity')} onClick={()=>changeQuantity(i,-1)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8H14"/></svg></button>
+     <span aria-live={wire?undefined:"polite"} aria-atomic="true">{c.count}</span>
+     <button aria-label={tr('Aumenta quantità','Increase quantity')} onClick={()=>changeQuantity(i,1)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8H14M8 2V14"/></svg></button></div></div>)}
     <p>{quantity?tr('Totale','Total')+' · '+bag.reduce((sum,c)=>sum+prices[c.id]*c.count,0)+' €':tr('Il carrello è vuoto.','Your bag is empty.')}</p>
     {quantity>0&&<a className="lu-buy" href="#memento-percorso" onClick={e=>{
       modal.current.close()
