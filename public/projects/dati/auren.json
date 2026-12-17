@@ -10,10 +10,10 @@
   "format": "Racconto olfattivo a scorrimento",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/auren/cover.webp",
+    "src": "/projects/assets/auren/cover.webp?v=30",
     "width": 768,
     "height": 768,
-    "small": "/projects/assets/auren/cover-small.webp",
+    "small": "/projects/assets/auren/cover-small.webp?v=30",
     "smallWidth": 352
   },
   "gallery": [

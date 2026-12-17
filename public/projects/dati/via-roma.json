@@ -10,10 +10,10 @@
   "format": "Sito e menù della pizzeria",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/via-roma/cover.webp",
+    "src": "/projects/assets/via-roma/cover.webp?v=30",
     "width": 768,
     "height": 768,
-    "small": "/projects/assets/via-roma/cover-small.webp",
+    "small": "/projects/assets/via-roma/cover-small.webp?v=30",
     "smallWidth": 352
   },
   "gallery": [

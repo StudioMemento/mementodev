@@ -265,3 +265,9 @@ html[data-demo-expanded="true"] {overflow:hidden;}
 @media(prefers-reduced-motion:reduce){
  #demo-panel .experience-app :is(.app-symbol,.lens){transition:none!important}
 }
+
+/* Only the static cover is softened. Play, picker and live iframe stay sharp. */
+#demo-panel .demo-art #demo-poster{
+ filter:blur(clamp(4px,.54vw,10px)) brightness(.86);transform:scale(1.055)
+}
+#demo-panel .demo-art:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,#0001 34%,#0004)}

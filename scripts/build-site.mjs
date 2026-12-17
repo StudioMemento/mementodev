@@ -226,13 +226,13 @@ await output('navigation/type-facets.svg',facetTexture());
 await output('index.html',frame('home',`<main id="hub" style="--home-word-em:${homeWordEm.toFixed(5)}" aria-label="Esplora Memento" aria-roledescription="carosello" tabindex="-1"><h1 class="mm-sr">${escape(site.home.heading)}</h1>
 <div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente')}${arrow('next','Sezione successiva')}
 <p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css','/js/home.mjs'));
-const studioAssets = '/studio/app';
+const studioAssets = '/studio/v30';
 // A photograph of the studio stands in while the model loads (or until a phone asks for it).
 const studioPoster = campaignPicture('home-studio','class="studio-poster-img" alt="" decoding="async" fetchpriority="high"','','studio-poster');
-const studioBody = fill(await read('templates/studio.html'),{'studio-assets':studioAssets,'studio-poster':studioPoster},'studio.html');
+const studioBody = fill(await read('templates/studio.html'),{'studio-poster':studioPoster},'studio.html');
 // The 4.9 MB model is fetched early only on large screens with a mouse: phones wait for a tap.
 const studioPreload = `<link rel="preload" as="fetch" crossorigin fetchpriority="high" media="(min-width:768px) and (pointer:fine)" href="${studioAssets}/studio-room.glb.gz">`;
-await output('studio/index.html',frame('studio',studioBody,studioAssets+'/studio.css',studioAssets+'/studio.mjs',studioPreload));
+await output('studio/index.html',frame('studio',studioBody,studioAssets+'/studio.css',studioAssets+'/engine30-chibi.js',studioPreload));
 for (const [file,direction] of [['uscita','diagonal'],['giu','down'],['destra','right'],['sinistra','left']]) {
   await output(`start/icons/chevron-${file}.svg`,sharpChevron(direction,'').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
 }

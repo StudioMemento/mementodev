@@ -352,3 +352,15 @@ html[data-memento-native] .mm-ready-section .mm-ready.mm-tab .mm-ready-art {filt
   .mm-ready-sweep {--label-shade:radial-gradient(ellipse 72% 31% at 37% 82%,#0004 47%,#000 100%);}
 }
 @media (--reduced-motion), (--forced-colors) {.mm-ready-sweep {display:none;}}
+
+/* The four points of the LevelUp mark stay within the illuminated frame. */
+.mm-ready-section .mm-ready .mm-ready-face .mm-ready-media {background:#000}
+.mm-ready-section .mm-ready .mm-ready-face .mm-ready-art {
+  background:#000;inset:5% 0 auto auto;width:100%;height:90%;object-fit:contain;object-position:90% center;
+  mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);
+}
+@media (max-width:767px) {
+  .mm-ready-section .mm-ready .mm-ready-face .mm-ready-art {
+    height:74%;inset:5% 0 auto auto;object-fit:cover;object-position:91% center;
+  }
+}

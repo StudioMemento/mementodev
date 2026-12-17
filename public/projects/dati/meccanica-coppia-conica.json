@@ -9,10 +9,10 @@
   "format": "Modello meccanico",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/meccanica-coppia-conica/cover.webp",
+    "src": "/projects/assets/meccanica-coppia-conica/cover.webp?v=30",
     "width": 640,
     "height": 640,
-    "small": "/projects/assets/meccanica-coppia-conica/cover-small.webp",
+    "small": "/projects/assets/meccanica-coppia-conica/cover-small.webp?v=30",
     "smallWidth": 320
   },
   "gallery": [

@@ -239,7 +239,7 @@
       ]
     },
     {
-      "source": "/(.*)\\.(glb|gz|bin|ktx2|mp4|webm|pdf|avif|png|jpg|gif|wasm)",
+      "source": "/(.*)\\.(glb|gz|bin|ktx2|mp3|mp4|webm|pdf|avif|png|jpg|gif|wasm)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -248,7 +248,7 @@
       ]
     },
     {
-      "source": "/studio/app/surface-([0-9a-f]+)(-2048)?\\.webp",
+      "source": "/studio/v30/surface-([0-9a-f]+)(-2048)?\\.webp",
       "headers": [
         {
           "key": "Cache-Control",
@@ -257,7 +257,7 @@
       ]
     },
     {
-      "source": "/studio/app/(clean-B9xYe7gz\\.wasm|forma-turntable-BrA-57jo\\.webp|television-portfolio-GyBbDOWQ\\.webp)",
+      "source": "/studio/v30/(clean-B9xYe7gz\\.wasm|forma-turntable-BrA-57jo\\.webp)",
       "headers": [
         {
           "key": "Cache-Control",

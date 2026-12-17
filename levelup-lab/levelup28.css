@@ -1,11 +1,5 @@
-.lu-section .lu-stage[data-lab=shorts]{height:50cqw;--mist:transparent}
 .lu-stage .short-loop{position:absolute;inset:0;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab;outline-offset:6px;isolation:isolate;overflow:clip}
 .short-loop:active{cursor:grabbing}
-.short-rail{position:absolute;inset:0;perspective:136cqw;perspective-origin:50% 50%}
-.short-frame{--k:clamp(11px,1.35cqw,20px);position:absolute;top:50%;left:50%;width:28.125%;height:auto;aspect-ratio:9/16;transform-style:preserve-3d}
-.short-frame :is(.short-front,.short-back){position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;clip-path:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k))}
-.short-frame .short-front{background:#0d0d0d;transform:translateZ(.2px)}
-.short-frame .short-back{transform:rotateY(180deg);background:linear-gradient(105deg,#272729,#525255 21%,#2e2e30 66%,#19191a);box-shadow:inset 0 0 0 1px #ffffff3b}
 .short-frame .short-front :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .short-frame:not([data-center]) img{opacity:.82}
 .short-loop .short-step{
@@ -18,17 +12,6 @@
 .short-loop .short-step:is(:hover,:focus-visible){opacity:1;color:#ffae82}
 .short-play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:radial-gradient(closest-side,#0005,transparent 85%);color:#fff8ee}
 .short-play svg{width:18%;max-width:62px;filter:drop-shadow(0 1px 4px #0006)}
-@media(max-width:767px){
- .short-loop .short-step{left:calc(50% + 31.7cqw);width:36px}
- .short-loop .short-step.prev{left:calc(50% - 31.7cqw)}
- .short-step svg{width:clamp(7px,2.4cqw,12px)}
-}
-.short-frame .short-front:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px #ffffff21}
-@media(max-width:767px){
- .lu-section .lu-stage[data-lab=shorts]{height:104cqw}
- .short-rail{perspective:230cqw}
- .short-frame{width:58.5%}
-}
 .lu-stage .cut-editor :is(.cut-monitors canvas,.cut-item){
  --cut:clamp(10px,1.35cqw,23px);clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
 .lu-stage .cut-editor .cut-item{--cut:clamp(6px,.8cqw,12px);background:#333}
@@ -49,7 +32,7 @@
 .lu-stage .cut-editor .cut-edge.out{transform:scaleX(-1)}
 .lu-stage .cut-editor .cut-item[data-selected] .cut-edge{color:#ffb285}
 .lu-stage .cut-editor .cut-edge:is(:hover,:active,:focus-visible):before{color:#fff7e2;scale:1.16}
-.short-frame :is(.short-front,.short-back){opacity:var(--exposure,1)}
+
 /* Keep the controls on the same axis as the middle bank. */
 .lu-stage .lu-kit{--bank:min(220px,29.333cqw);--tool-width:min(100%,var(--bank));--key:min(36px,5.25cqw)}
 .lu-stage .lu-kit .identity .workbar{

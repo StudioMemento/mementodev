@@ -10,10 +10,10 @@
   "format": "Catalogo odontoiatrico interattivo",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/dentaltool/cover.webp",
+    "src": "/projects/assets/dentaltool/cover.webp?v=30",
     "width": 768,
     "height": 768,
-    "small": "/projects/assets/dentaltool/cover-small.webp",
+    "small": "/projects/assets/dentaltool/cover-small.webp?v=30",
     "smallWidth": 352
   },
   "gallery": [

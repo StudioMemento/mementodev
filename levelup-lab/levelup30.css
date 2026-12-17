@@ -1,0 +1,125 @@
+/* The active reel has a native 9:16 aperture. Tall narrow screens keep two touch targets. */
+#lu-shorts .lu-stage{height:min(80vh,124cqw);height:min(80svh,124cqw);--mist:transparent}
+.short-rail{position:absolute;inset:0}
+.short-frame{--k:clamp(7px,1.25cqw,20px);position:absolute;top:50%;left:50%;height:100%;isolation:isolate;opacity:var(--exposure,0)}
+.short-frame .short-front,.short-frame .short-front:after{
+ position:absolute;inset:0;clip-path:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k))
+}
+.short-frame .short-front{background:#121213}
+.short-frame .short-front:after{
+ content:'';pointer-events:none;background:linear-gradient(132deg,#ffddc3,#ff7950 44%,#ffa77e);opacity:0;
+ transition:opacity .18s;clip-path:polygon(evenodd,var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k),var(--k) 0,
+ calc(var(--k) + .83px) 2px,2px calc(var(--k) + .83px),2px calc(100% - 2px),calc(100% - var(--k) - .83px) calc(100% - 2px),calc(100% - 2px) calc(100% - var(--k) - .83px),calc(100% - 2px) 2px,calc(var(--k) + .83px) 2px)
+}
+.short-loop:focus-visible .short-frame[data-center] .short-front:after,.short-frame:focus-within .short-front:after{opacity:1}
+@media (any-hover:hover), (not (pointer:coarse)){
+ .short-frame:hover .short-front:after,.short-frame:not([data-center]):hover img{opacity:1}
+}
+.short-frame:not([data-center]){cursor:pointer}
+.short-frame:not([data-center]) img{transition:opacity .24s}
+.short-loop .short-step.next{left:calc(50% + var(--step-x))}
+.short-loop .short-step.prev{left:calc(50% - var(--step-x))}
+@media(max-width:767px){.short-loop .short-step{width:34px}.short-loop .short-step svg{width:9px}}
+
+/* The wordmark and product share the full content column. */
+#lu-modello .lu-stage{height:calc(57cqw + var(--bar) + 10px)}
+#lu-modello .lu-stand{width:130%;top:48%}
+#lu-modello .lu-big{font-size:52.65cqw;line-height:.775;letter-spacing:-.032em;white-space:nowrap;transform-origin:50% 50%}
+#lu-modello [data-product=phone] .lu-big{font-size:32.7cqw;letter-spacing:-.056em}
+#lu-modello [data-product=phone] .lu-stand{width:127%}
+#lu-modello .lu-turn{overflow:clip;touch-action:pan-y pinch-zoom}
+@media(max-width:767px){
+ #lu-modello .lu-stage{height:calc(66cqw + var(--bar) + 8px)}
+ #lu-modello .lu-stand{width:151%;top:47%}
+ #lu-modello [data-product=phone] .lu-stand{width:144%}
+}
+
+/* The portrait monitor and file encoder share the same camera. */
+.cut-editor .cut-film{min-width:calc(120px * var(--clips));width:100%}
+.cut-editor .cut-item{min-width:114px}
+.cut-editor .cut-delete{
+ position:absolute;right:13%;top:0;width:26px;height:26px;z-index:8;padding:5px;
+ display:grid;place-items:center;background:radial-gradient(#0009,transparent 74%);color:white;cursor:pointer
+}
+.cut-delete svg{width:15px;height:15px;filter:drop-shadow(0 1px 3px #000)}
+.cut-delete:is(:hover,:focus-visible){color:#ffac82}
+@media(max-width:767px){
+ #lu-montaggio .lu-stage{--preview-h:min(130cqw,54svh);height:calc(var(--preview-h) + 198px)}
+ #lu-montaggio .cut-monitors{height:var(--preview-h);display:grid;grid-template-columns:100%;grid-template-rows:minmax(0,1fr);place-items:center;flex-shrink:0}
+ #lu-montaggio .cut-monitors canvas:first-child{display:none}
+ #lu-montaggio .cut-monitors canvas+canvas{position:static;aspect-ratio:9/16;width:calc(var(--preview-h) * .5625);height:var(--preview-h);min-height:0;max-width:100%;object-fit:contain}
+ #lu-montaggio .film-window{margin-top:9px}
+ #lu-montaggio .cut-film{height:74px;min-width:calc(146px * var(--clips));margin:3px 0}
+ #lu-montaggio .cut-item{min-width:140px}
+ #lu-montaggio .cut-tools{gap:clamp(6px,3cqw,13px)}
+ #lu-montaggio .cut-tools button{width:clamp(40px,14cqw,47px);height:auto;aspect-ratio:1}
+ #lu-montaggio .cut-cue{margin:0 0 4px}
+ #lu-montaggio .cut-delete{right:16%}
+}
+
+/* Merch. The control size is separate from the printed sample inside it. */
+#lu-merch .lu-stage{--shelf:222px;height:calc(min(59cqw,53svh) + var(--shelf))}
+#lu-merch .identity .desk{bottom:var(--shelf)}
+#lu-merch .identity .workbar{height:36px;margin:0 auto}
+#lu-merch .identity .workbar .btn{width:36px;height:36px}
+#lu-merch .identity .workbar .btn:is([aria-pressed=true],.active){background:#ff985e;color:#ffc79c}
+#lu-merch .identity .workbar .btn[aria-pressed=true]:before{inset:2px}
+#lu-merch .lu-decor{width:100%;margin-inline:auto;gap:8px}
+#lu-merch .sample-banks{max-width:660px;column-gap:5%;padding:0}
+#lu-merch .samples>div{gap:4px 7px}
+#lu-merch .samples small{font-size:clamp(11px,1.3cqw,13px);margin-bottom:5px}
+#lu-merch .samples .sample{position:relative;display:grid;place-items:stretch;clip-path:var(--cut24);padding:3px;background:transparent}
+#lu-merch .sample i{position:absolute;width:auto;height:auto;inset:3px;clip-path:inherit}
+#lu-merch .sample[aria-pressed=true] i{inset:4px}
+#lu-merch .sample[aria-pressed=true]:after{display:none}
+#lu-merch .samples .sample[aria-pressed=true]{background:linear-gradient(130deg,#ffe5ca,#ff7950 46%,#ffb27b);padding:4px}
+#lu-merch .sample[aria-pressed=true]:before{content:'';position:absolute;inset:2px;background:#100c0b;clip-path:inherit}
+#lu-merch .sample:focus-visible{background:#ffead8}
+#lu-merch .merch-tabs{display:none}
+@media(min-width:768px) and (max-width:1023px){
+ #lu-merch .samples small{display:flex;flex-wrap:wrap;line-height:1.2}
+}
+@media(max-width:767px){
+ #lu-merch .lu-stage{--shelf:207px;height:calc(min(113cqw,48svh) + var(--shelf))}
+ #lu-merch .identity .lu-decor{--key:38px;--tool-width:min(100%,228px);gap:7px;align-items:center}
+ #lu-merch .identity .workbar{height:38px}
+ #lu-merch .identity .workbar .btn{width:38px;height:38px}
+ #lu-merch .identity .lu-upload .upload-logo{height:35px}
+ #lu-merch .merch-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:min(100%,388px)}
+ #lu-merch .merch-tabs button{
+   display:grid;place-content:center;gap:3px;color:#c7c5c6;text-transform:uppercase;
+   letter-spacing:.075em;font:490 clamp(10px,3cqw,12px)/1.1 var(--font-sans);background:transparent;
+   min-width:0;padding:6px 0;border:0;border-bottom:1px solid #fff3;min-height:45px
+ }
+ #lu-merch .merch-tabs span{text-transform:none;color:#f8f6f1;letter-spacing:-.02em;font-weight:420;font-size:clamp(11px,3.8cqw,14px)}
+ #lu-merch .merch-tabs button[aria-pressed=true]{color:#ff9c74;background:linear-gradient(transparent,#ff794e1f);box-shadow:inset 0 -2px #ff895c;border-color:transparent}
+ #lu-merch .sample-banks{display:block;width:min(100%,388px);max-width:388px}
+ #lu-merch .samples{display:block}
+ #lu-merch .samples:not([data-open]),#lu-merch .samples small{display:none}
+ #lu-merch .samples>div{grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(1px,.56cqw,3px)}
+ #lu-merch .samples .sample{min-height:0}
+}
+
+/* Soft falloff on the paper. Keep the centre fold and the corners clean. */
+#lu-menu-food .menu-left{
+ background:radial-gradient(ellipse 52% 55% at 11% 37%,#75381635,transparent 100%),
+ linear-gradient(98deg,#14100f,#090808 44%,#0d0b0a 85%,#020201)
+}
+#lu-menu-food .menu-left:before{
+ opacity:.54;background:linear-gradient(102deg,#0003,transparent 6%,#ffe8cd12 14%,transparent 24%),
+ linear-gradient(90deg,transparent 84%,#fff1 92%,#000a)
+}
+#lu-menu-food .menu-left .dish-choice[aria-pressed=true]:before{
+ inset:-28% -4%;background:radial-gradient(ellipse 49% 46% at 50% 50%,#ffb6651d,transparent 100%);pointer-events:none
+}
+#lu-menu-food .menu-left .dish-choice[aria-pressed=true] b{text-shadow:0 0 .58em #ff953c73}
+#lu-menu-food .menu-left>div{grid-template-rows:repeat(5,minmax(0,1fr))}
+#lu-menu-food .menu-right{
+ background:radial-gradient(ellipse 43% 47% at 20% 62%,#8c431427,transparent),radial-gradient(ellipse 46% 50% at 88% 40%,#ae45141e,transparent),linear-gradient(90deg,#010101,#0c0b09 6%,#030302 18%,#020201)
+}
+
+#lu-packaging .lu-stage{height:calc(min(84cqw,68svh) + 72px)}
+#lu-packaging .shoe-pack{grid-template-rows:minmax(0,1fr) 64px}
+#lu-packaging .shoe-pack canvas{width:100%;height:100%;min-height:0;min-width:0}
+#lu-packaging .pack-dock{margin:0;padding:0;grid-area:2/1;justify-content:center}
+#lu-packaging .pack-tools{position:relative;bottom:auto}

@@ -55,7 +55,7 @@ function branding(ctx,w,h,face,inside=false){
 function draw(canvas,t,print,yaw,pitch){
  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height
  const faces=fold(t,yaw,false,pitch)
- const scale=W/viewWidth(canvas)
+ const scale=W/viewWidth(canvas,t,faces)
  const project=([x,y])=>[W/2+x*scale,H/2+y*scale]
  ctx.clearRect(0,0,W,H)
  for(const f of faces){
@@ -66,7 +66,7 @@ function draw(canvas,t,print,yaw,pitch){
   const inside=det>0&&!print
   const path=new Path2D()
   path.moveTo(...a);path.lineTo(...b);path.lineTo(...c);path.lineTo(...d);path.closePath()
-  const main=f.id==='main',ear=f.id==='ear'
+  const main=f.id==='main',ear=['ear','dust','tongue'].includes(f.id)
   const grad=ctx.createLinearGradient(...a,...c)
   const colors=inside?['#ba9978','#957457']:ear?['#272728','#171719']:main?['#535356','#131314']:f.id==='front'?['#404042','#212123']:['#2a2a2c','#151517']
   grad.addColorStop(0,colors[0]);grad.addColorStop(1,colors[1])
@@ -74,7 +74,7 @@ function draw(canvas,t,print,yaw,pitch){
   ctx.lineWidth=Math.max(.85,W/1200);ctx.strokeStyle='#ffffff31';ctx.stroke(path)
   if(!ear){
    ctx.save();ctx.clip(path)
-   const h=f.id==='main'?500:f.id==='lock'?160:f.id==='label'||f.id==='right'?2350:210
+   const h=f.id==='main'?500:f.id==='lock'?195:f.id==='label'||f.id==='right'?2350:210
    ctx.setTransform(u[0]/1000,u[1]/1000,v[0]/h,v[1]/h,...a)
    if(det<0){ctx.translate(0,h);ctx.scale(1,-1)}
    if(f.id==='label'){ctx.translate(0,h);ctx.rotate(-Math.PI/2);ctx.scale(h/1000,1000/h)}

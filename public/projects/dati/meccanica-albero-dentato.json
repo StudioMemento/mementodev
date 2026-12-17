@@ -9,10 +9,10 @@
   "format": "Modello meccanico",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/meccanica-albero-dentato/cover.webp",
+    "src": "/projects/assets/meccanica-albero-dentato/cover.webp?v=30",
     "width": 640,
     "height": 640,
-    "small": "/projects/assets/meccanica-albero-dentato/cover-small.webp",
+    "small": "/projects/assets/meccanica-albero-dentato/cover-small.webp?v=30",
     "smallWidth": 320
   },
   "gallery": [

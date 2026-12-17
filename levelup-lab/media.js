@@ -1,11 +1,11 @@
 const base='/levelup/assets/lab/'
 export const url=relative=>base+relative
 const make=(profile,name,edition,angle,choices)=>choices.map(([it,en,light,dark],id)=>({
- profile,name,edition,angle,light,dark,id,tilt:profile==='off'?15:10,zoom:1,
+ profile,name,edition,angle,light,dark,id,rubber:profile==='off'?[1,0,1,-1,-1][id]:0,tilt:profile==='off'?15:10,zoom:1,
  label:{name:it,en},file:url('model/'+profile+(profile==='off'?'':'-26')+'.glb'),
  screen:profile==='phone'?url('model/home-'+id+'.webp'):null,
  map:profile==='off'?url('model/off-28-'+['decal','tangerine','ocean','obsidian','mint'][id]+'.webp'):null,
- views:Array.from({length:24},(_,j)=>url('model/'+profile+'-28v'+id+'-'+j+'.webp'))
+ views:Array.from({length:24},(_,j)=>url('model/'+profile+(profile==='off'&&id!==1?'-30v':'-28v')+id+'-'+j+'.webp'))
 }))
 export const lines=[
  make('off','OFF','LOW TOP',12,[

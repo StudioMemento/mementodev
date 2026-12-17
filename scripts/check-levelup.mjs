@@ -14,13 +14,14 @@ for (const [i,m] of lines[1].entries()){
  assert.ok(m.screen.endsWith('home-'+i+'.webp'))
  m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-28v'+i+'-'+j+'.webp')))
 }
+assert.deepEqual(lines[0].map(m=>m.rubber),[1,0,1,-1,-1])
 unique(models.map(m=>m.file),2)
 unique(lines[0].map(m=>m.map),5)
 unique(lines[1].map(m=>m.light),5)
 for (const [i,key] of ['decal','tangerine','ocean','obsidian','mint'].entries()){
  const model=lines[0][i]
  assert.ok(model.id===i&&model.map.endsWith('off-28-'+key+'.webp'))
- model.views.forEach((v,j)=>assert.ok(v.endsWith('off-28v'+i+'-'+j+'.webp')))
+ model.views.forEach((v,j)=>assert.ok(v.endsWith((i===1?'off-28v':'off-30v')+i+'-'+j+'.webp')))
 }
 for(const r of reels){
  const bytes=readFileSync(new URL('../public'+r.video,import.meta.url))
@@ -67,6 +68,24 @@ for(let t=0;t<=1000;t++){
   distances(f).forEach((x,i)=>assert.ok(Math.abs(x-ref[i])<1e-6))
   if(f.key===0)assert.equal(f.parent,null)
   else assert.ok(f.parent<f.key&&hinged(faces[f.parent],f),'Detached panel '+f.key+' at '+t)
+ }
+}
+// Check the assembly itself in the box frame, independently of the orbit.
+const local=t=>fold(t,0,'local')
+const closed=local(1)
+const wallX=Math.abs(closed[7].p[0][0]),insideX=Math.abs(closed[9].p[0][0])
+const gapX=Math.abs(closed[5].p[0][0]),frontY=closed[4].p[0][1]
+for(const f of closed.filter(f=>f.id==='dust')){
+ for(const [x,y,z] of f.p){
+  assert.ok(Math.abs(x)+.032<insideX && Math.abs(y)<frontY && z>0,'Dust flap must tuck inside both rims')
+ }
+}
+for(const f of closed.filter(f=>f.id==='tongue')){
+ for(const [x,,z] of f.p)assert.ok(Math.abs(x)>gapX+.016 && Math.abs(x)+.016<wallX && z>0)
+ assert.ok(f.p.filter(([,y])=>y<frontY-.44).length===2,'Tongue must enter the locking pocket')
+ for(let i=850;i<=1000;i++){
+  const xs=local(i/1000)[f.key].p.map(([x])=>x)
+  assert.ok(Math.max(...xs)-Math.min(...xs)<1e-6,'Locking tongue must already be folded')
  }
 }
 console.log('LevelUp · 5 schermi, 240 viste, 8 reel locali, QR, 19 pannelli collegati senza intersezioni in 1.001 posizioni')

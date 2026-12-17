@@ -18,10 +18,10 @@ export function makeBoard(canvas,branding,stock){
  function ink(f,inside){
    const key=f.id+f.lid+inside
    if(maps.has(key))return maps.get(key)
-   const {id,lid}=f,side=id==='label'||id==='right',ear=id==='ear'
+   const {id,lid}=f,side=id==='label'||id==='right',ear=['ear','dust','tongue'].includes(id)
    const paper=document.createElement('canvas'),ctx=paper.getContext('2d')
    const W=paper.width=ear?96:side?400:960
-   const H=paper.height=ear?142:id==='main'?482:side?910:id==='lock'?154:200
+   const H=paper.height=ear?142:id==='main'?484:side?950:id==='lock'?187:200
    const grad=ctx.createLinearGradient(0,0,W,H)
    const [base,to]=inside?['#b89979','#967458']:id==='main'?['#343436','#141416']:lid?['#212123','#101012']:['#38383a','#252527']
    grad.addColorStop(0,base);grad.addColorStop(1,to);ctx.fillStyle=grad;ctx.fillRect(0,0,W,H)
@@ -49,13 +49,13 @@ export function makeBoard(canvas,branding,stock){
  // never feed the changing bounding box back into the camera.
  function resize(w,h){
   renderer.setSize(w,h,false)
-  const x=viewWidth(canvas)*.5,y=x*h/w
   camera.position.z=30
-  Object.assign(camera,{left:-x,right:x,top:y,bottom:-y})
-  camera.updateProjectionMatrix()
  }
  function render(t,yaw,pitch){
   const faces=fold(t,yaw,true,pitch)
+  const x=viewWidth(canvas,t,faces)*.5,y=x*canvas.height/canvas.width
+  Object.assign(camera,{left:-x,right:x,top:y,bottom:-y})
+  camera.updateProjectionMatrix()
   for(const f of faces){
     const {mesh}=panels.get(f.key)
     const p=f.p.map(([x,y,z])=>new T.Vector3(x,-y,z))

@@ -4,31 +4,47 @@ import {horizontal,grip} from './mobile'
 import {reels} from './media'
 import {sharpChevronPath} from '../public/js/interface-icons.mjs'
 
-// x, z, yaw, scale and exposure, in container units. Only transforms and opacity
-// change during a drag. The two hidden slots let the wheel wrap behind the row.
-const wide=[[0,0,0,1,1],[31.8,-10,31,.92,1],[48.5,-27,126,.854,.96],[48,-43,158,.74,.46],[0,-53,180,.72,.72]]
-const slim=[[0,0,0,1,1],[45.4,-26,62,.81,.98],[69.5,-52,131,.85,.98],[64,-75,160,.73,.6],[0,-70,180,.65,.6]]
+// Project the inclined edges onto the actual two column guides.
+function measure(rail){
+ const w=rail.clientWidth,h=rail.clientHeight,card=h*9/16,available=(w-card)/2
+ const gap=Math.min(available*.34,Math.max(28,Math.min(w*.058,78)))
+ const side=Math.min(available-gap,card*.82)
+ const angle=Math.min(.91,Math.max(.29,Math.acos(Math.min(1,side/(card*.88)))))
+ const focal=w*1.72,scale=.87
+ // Solve the width of the plane from the projected width of its two edges.
+ const tan=Math.tan(angle),d=side/(1+Math.hypot(1,side*tan/focal))
+ const front=d/(1-d*tan/focal),back=d/(1+d*tan/focal)
+ const x=w/2-back
+ rail.parentElement.style.setProperty('--step-x',((x-front+card/2)/2)+'px')
+ return {w,h,card,angle,x,scale,focal,size:2*d/scale/Math.cos(angle)}
+}
 export function Shorts({active}){
  const [index,select]=useState(0),[sound,audio]=useState(false),[paused,pause]=useState(lite)
  const clip=useRef(),rail=useRef(),hand=useRef(),frame=useRef(),busy=useRef(false),offset=useRef(0)
  const item=reels[index],count=reels.length
  const audible=sound&&item.hasAudio
+ const sizes=useRef()
  function paint(progress){
   offset.current=progress
-  const path=matchMedia('(max-width:767px)').matches?slim:wide
+  const {card,angle,x,scale,focal,size,w}=sizes.current
   for(const [i,el] of [...rail.current.children].entries()){
-   const d=mod(i-index-progress+count/2,count)-count/2,x=Math.abs(d)
-   const step=Math.min(3,Math.floor(x)),t=x-step
-   const [u,z,yaw,s,opacity]=path[step].map((v,n)=>v+(path[step+1][n]-v)*t)
-   const sign=Math.sign(d)
-   el.style.transform='translate3d(calc(-50% + '+(u*sign)+'cqw),-50%,'+z+'cqw) rotateY('+(yaw*sign)+'deg) scale('+s+')'
-   el.style.zIndex=String(90-Math.round(19*x))
-   el.style.setProperty('--exposure',String(opacity*clamp((2.85-x)/.62)))
+   const delta=mod(i-index-progress+count/2,count)-count/2
+   const dist=Math.abs(delta),side=clamp(dist),exit=clamp(dist-1)
+   const visible=exit<1
+   el.style.visibility=visible?'visible':'hidden'
+   if(!visible)continue
+   const sign=Math.sign(delta),center=sign*(side*x+w*.22*exit)
+   const width=card+(size-card)*side
+   el.style.width=width+'px'
+   el.style.transform='translate3d(calc(-50% + '+center+'px),-50%,0) perspective('+focal+'px) rotateY('+(angle*sign*side)+'rad) scale('+(1-(1-scale)*side-.11*exit)+')'
+   el.style.zIndex=String(90-Math.round(19*dist))
+   el.style.setProperty('--exposure',String(1-exit))
   }
  }
  useLayoutEffect(()=>{
-   paint(0)
-   const r=new ResizeObserver(()=>paint(offset.current));r.observe(rail.current)
+   const resize=()=>{sizes.current=measure(rail.current);paint(offset.current)}
+   offset.current=0;resize()
+   const r=new ResizeObserver(resize);r.observe(rail.current)
    return()=>r.disconnect()
  },[index])
  function go(n){
@@ -88,9 +104,9 @@ export function Shorts({active}){
  onPointerCancel={()=>{if(hand.current?.axis==='x')go(0);hand.current=null}}>
  <div ref={rail} className="short-rail">{reels.map((r,i)=>
   <div key={r.key} className="short-frame" data-center={index===i?'':undefined} aria-hidden={i!==index}>
-   <div className="short-back"/>
+
    <div className="short-front">
-    <img alt="" draggable="false" src={r.cover}/>
+    <img alt="" draggable="false" loading={Math.min(mod(index-i,count),mod(i-index,count))>2?'lazy':'eager'} src={r.cover}/>
     {i===index&&<><video ref={clip} poster={item.cover} src={item.video} playsInline loop muted={!audible} preload={active?'metadata':'none'} aria-label={item.title}/>
      {paused&&<span className="short-play" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M8 3 28 16 8 29Z"/></svg></span>}
      {item.hasAudio&&<button type="button" className="short-audio" aria-pressed={sound} aria-label={sound?tr('Disattiva audio','Mute'):tr('Attiva audio','Unmute')} onClick={()=>{

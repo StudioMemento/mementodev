@@ -19,7 +19,7 @@
 }
 .lead-card.done:before{opacity:1}
 .lead-ink{
- position:absolute;z-index:-1;top:-7%;right:-10%;pointer-events:none;width:130%;height:68%;opacity:.18;
+ position:absolute;z-index:-1;top:-7%;right:-10%;pointer-events:none;width:130%;height:68%;opacity:.32;
  mask-image:radial-gradient(ellipse 66% 85% at 86% 22%,#000 0%,#0008 46%,transparent 86%);
  transition:opacity .5s;transform-origin:72% 45%
 }
@@ -74,7 +74,7 @@
  overflow:auto;scrollbar-width:thin;scrollbar-color:#976045 #201a17;user-select:text;-webkit-user-select:text
 }
 #progetto .lead-text:focus{outline:none}
-.lead-links{display:grid;grid-template-columns:1.5fr 1fr;grid-template-rows:1fr 1fr minmax(46px,.61fr);gap:clamp(8px,.86cqw,15px)}
+.lead-links{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(46px,.57fr) 1fr 1fr;gap:clamp(8px,.86cqw,15px)}
 #progetto .lead-links :is(a,button){
  display:flex;align-items:center;justify-content:center;gap:7px;clip-path:var(--notch);padding:8px;color:#faf8f6;
  text-decoration:none;background:linear-gradient(135deg,#242425,#171718);font-size:clamp(14px,1.36cqw,21px);
@@ -102,7 +102,7 @@
  #progetto .lead-card h3{font-size:clamp(35px,14.4cqw,67px);min-height:0;margin:.12em 0 .56em}
  #progetto .lead-options button{font-size:clamp(15px,4.9cqw,19px);min-height:47px}
  .lead-pad{grid-column:1;padding:clamp(17px,6cqw,30px)}
- .lead-links{grid-template-rows:1fr 1fr 49px}
+ .lead-links{grid-template-rows:48px 1fr 1fr}
  #progetto .lead-links :is(a,button){font-size:15px}
  .lead-address strong{font-size:20px}.lead-address small{font-size:14px}
 }

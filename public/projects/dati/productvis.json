@@ -9,10 +9,10 @@
   "format": "Editor di scene 3D",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/productvis/cover.webp",
+    "src": "/projects/assets/productvis/cover.webp?v=30",
     "width": 768,
     "height": 768,
-    "small": "/projects/assets/productvis/cover-small.webp",
+    "small": "/projects/assets/productvis/cover-small.webp?v=30",
     "smallWidth": 352
   },
   "gallery": [

@@ -9,16 +9,16 @@
   "format": "Negozio e lookbook interattivo",
   "layout": "wide",
   "cover": {
-    "src": "/projects/assets/memento-fashion/cover.webp",
+    "src": "/projects/assets/memento-fashion/cover.webp?v=30",
     "width": 768,
     "height": 768,
-    "small": "/projects/assets/memento-fashion/cover-small.webp",
+    "small": "/projects/assets/memento-fashion/cover-small.webp?v=30",
     "smallWidth": 352,
     "wide": {
-      "src": "/projects/assets/memento-fashion/cover-wide.webp",
+      "src": "/projects/assets/memento-fashion/cover-wide.webp?v=30",
       "width": 1152,
       "height": 564,
-      "small": "/projects/assets/memento-fashion/cover-wide-small.webp",
+      "small": "/projects/assets/memento-fashion/cover-wide-small.webp?v=30",
       "smallWidth": 560
     }
   },

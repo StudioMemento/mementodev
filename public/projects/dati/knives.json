@@ -10,10 +10,10 @@
   "format": "Configuratore di prodotto 3D",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/knives/cover.webp",
+    "src": "/projects/assets/knives/cover.webp?v=30",
     "width": 768,
     "height": 768,
-    "small": "/projects/assets/knives/cover-small.webp",
+    "small": "/projects/assets/knives/cover-small.webp?v=30",
     "smallWidth": 352
   },
   "gallery": [

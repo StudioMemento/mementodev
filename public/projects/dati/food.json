@@ -10,16 +10,16 @@
   "format": "Menù digitale interattivo",
   "layout": "wide",
   "cover": {
-    "src": "/projects/assets/food/cover.webp",
+    "src": "/projects/assets/food/cover.webp?v=30",
     "width": 768,
     "height": 768,
-    "small": "/projects/assets/food/cover-small.webp",
+    "small": "/projects/assets/food/cover-small.webp?v=30",
     "smallWidth": 352,
     "wide": {
-      "src": "/projects/assets/food/cover-wide.webp",
+      "src": "/projects/assets/food/cover-wide.webp?v=30",
       "width": 1152,
       "height": 564,
-      "small": "/projects/assets/food/cover-wide-small.webp",
+      "small": "/projects/assets/food/cover-wide-small.webp?v=30",
       "smallWidth": 560
     }
   },

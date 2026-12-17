@@ -41,14 +41,13 @@ export async function renderFilm({model,list,frame,signal,progress}){
   let index=0
   // Render the vertical camera at native size, including details beyond the landscape frame.
   for(const item of list){
-   view.resize(width,height,16/9/frame(item,0).portrait)
+   view.resize(width,height)
    const frames=Math.round(item.seconds*fps)
    for(let j=0;j<frames;j++,index++){
     signal.throwIfAborted()
     if(failure)throw failure
     const shot=frame(item,j/frames)
-    shot.fullFrame=true
-    light(view,shot)
+    light(view,shot,true)
     compose(out,source,shot,true)
     const v=new VideoFrame(out,{timestamp:timestamp(index),duration:timestamp(index+1)-timestamp(index)})
     try{encoder.encode(v,{keyFrame:j===0||!(index%48)})}finally{v.close()}

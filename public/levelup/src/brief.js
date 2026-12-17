@@ -14,42 +14,46 @@ const el=(tag,cls,label)=>{
  return n
 }
 // Print the halftone once. The browser only moves it while the answer is on screen.
-function printWave(canvas,seed){
+function printWave(canvas,index){
  const g=canvas?.getContext('2d')
  if(!g)return
  const w=canvas.width,h=canvas.height
+ g.clearRect(0,0,w,h)
  g.fillStyle='#fff'
+ // One halftone screen, with a different motif for goal, timing and budget.
  for(let y=0;y<h;y+=6){
   g.beginPath()
   for(let x=0;x<w;x+=6){
    const u=x/w,v=y/h
-   const bend=.32*Math.sin(u*(5+seed*.1)+seed)+.16*Math.cos(v*4-seed)
-   const a=.5+.5*Math.sin(14*(v+bend)+Math.sin(7*u+v*5)*1.5+seed)
-   const r=(.36+2.42*a*a)*(.08+.92*u)
-   g.moveTo(x+r,y);g.arc(x,y,r,0,Math.PI*2)
+   const phase=index===0?19*(v+.29*Math.sin(u*6.6-1.6)+.13*Math.cos(v*3)):
+     index===1?52*Math.hypot((u-.83)*1.48,(v-.36)*.76):
+     36*(u+.19*v+.085*Math.cos(v*4+u*2))
+   const a=.5+.5*Math.cos(phase),r=(.42+2.35*a*a)*(.11+.89*u)
+   if(index===2)g.rect(x-r,y-r,2*r,2*r)
+   else {g.moveTo(x+r,y);g.arc(x,y,r,0,Math.PI*2)}
   }
   g.fill()
  }
 }
 export function mountBrief(list){
  const cards=Array.from(list.querySelectorAll('article'))
- const draw=()=>cards.forEach((card,i)=>printWave(card.querySelector('canvas'),[2.15,7.8,13.4][i]))
+ const draw=()=>cards.forEach((card,i)=>printWave(card.querySelector('canvas'),i))
  if('IntersectionObserver' in window){
   const observer=new IntersectionObserver(rows=>{if(rows[0].isIntersecting){observer.disconnect();draw()}},{rootMargin:'320px'})
   observer.observe(list)
  }else draw()
  const section=list.closest('section'),ready=document.querySelector('#contact-link')
- const draft=el('div','lead-draft'),caption=el('label','',t('Il tuo messaggio','Your message')),text=el('textarea','lead-text')
+ const draft=el('div','lead-draft'),text=el('textarea','lead-text')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const pad=el('div','lead-pad')
- caption.htmlFor=text.id='lead-message';text.rows=3;text.maxLength=1200;text.placeholder=t('Raccontaci la tua idea…','Tell us about your idea…')
+ text.setAttribute('aria-label',t('Bozza del progetto','Project draft'));text.id='lead-message';text.rows=3;text.maxLength=1200;text.placeholder=t('Raccontaci la tua idea…','Tell us about your idea…')
  const addr=section.dataset.mail.trim(),digits=section.dataset.wa.replace(/\D/g,'')
  const phone='+'+digits.replace(/^(39)(\d{3})(\d{3})(\d{4})$/,'$1 $2 $3 $4')
  const links=el('div','lead-links'),wa=el('a','lead-whatsapp'),mail=el('a','lead-mail')
  const reset=el('button','lead-reset',t('Reset','Reset'))
  reset.title=t('Azzera le scelte e conserva le tue note','Reset choices and keep your notes')
  const status=el('div','lead-status');status.setAttribute('aria-live','polite')
- const copyLabel=t('Copia messaggio','Copy message')
+ const copyLabel=t('Copia','Copy')
  const copy=el('button','lead-copy',copyLabel)
  copy.setAttribute('aria-live','polite')
  wa.target='_blank';wa.rel='noopener noreferrer'
@@ -59,7 +63,7 @@ export function mountBrief(list){
    a.append(label);a.insertAdjacentHTML('beforeend',sharpChevron('diagonal','lead-arrow'))
  }
  mail.target='_self'
- pad.append(caption,text);links.append(mail,wa,copy,reset)
+ pad.append(text);links.append(copy,reset,mail,wa)
  draft.append(pad,links);list.after(status,draft)
  if('IntersectionObserver' in window){
   const show=new IntersectionObserver(rows=>{for(const r of rows)r.target.classList.toggle('onstage',r.isIntersecting)})

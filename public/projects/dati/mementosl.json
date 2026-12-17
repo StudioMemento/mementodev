@@ -10,16 +10,16 @@
   "format": "Showroom di moda digitale",
   "layout": "wide",
   "cover": {
-    "src": "/projects/assets/mementosl/cover.webp",
+    "src": "/projects/assets/mementosl/cover.webp?v=30",
     "width": 768,
     "height": 768,
-    "small": "/projects/assets/mementosl/cover-small.webp",
+    "small": "/projects/assets/mementosl/cover-small.webp?v=30",
     "smallWidth": 352,
     "wide": {
-      "src": "/projects/assets/mementosl/cover-wide.webp",
+      "src": "/projects/assets/mementosl/cover-wide.webp?v=30",
       "width": 1152,
       "height": 564,
-      "small": "/projects/assets/mementosl/cover-wide-small.webp",
+      "small": "/projects/assets/mementosl/cover-wide-small.webp?v=30",
       "smallWidth": 560
     }
   },

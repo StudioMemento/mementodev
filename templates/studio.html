@@ -4,19 +4,22 @@
     <p class="studio-intro-copy">Siamo Gianluigi Rizzo e Nuruddin Bahar, uno studio di design in Piazza Trento 12 a Maniago (PN). Qui progettiamo identità visive, siti web, esperienze 3D, fotografia e video per brand e attività.</p>
     <p class="studio-intro-more">Ruota il modello, entra e avvicinati alle postazioni di lavoro. Preferisci vederlo dal vivo? Siamo in studio dal lunedì al venerdì, 14–18. <a href="/start/">Contatti e orari</a></p>
   </header>
-  <div id="studio" role="group" aria-busy="true" aria-label="Studio Memento in 3D" aria-describedby="help" tabindex="0">
+  <div id="studio" role="group" aria-busy="true" aria-label="Studio Memento in 3D" aria-keyshortcuts="T" aria-describedby="help" tabindex="0">
     <canvas class="surface" aria-hidden="true"></canvas>
   </div>
   <div id="studio-boot" role="status" aria-live="polite">
     <!--studio-poster-->
-    <span class="studio-mark" aria-hidden="true"><i></i></span>
     <button id="studio-start" type="button" hidden>Esplora lo studio in 3D</button>
+    <span class="studio-mark" aria-hidden="true"><i></i></span>
     <span class="sr-only" id="arrivo-label">Caricamento studio</span>
     <button id="studio-retry" type="button">Riprova</button>
   </div>
-  <p class="sr-only" id="help">In vista esterna trascina per ruotare di 90° attorno allo studio. Usa la rotella, il gesto a due dita o i tasti più e meno per lo zoom. All’interno usa la levetta o W, A, S e D per camminare. Trascina lo spazio libero o usa i tasti freccia per guardarti attorno. Seleziona di nuovo la vista per tornare alla posizione iniziale.</p>
+  <p class="sr-only" id="help">Nuru in camicia e Gian in pullover si muovono tra le postazioni, il bar e le poltrone. Un fumetto anticipa la prossima attività, dallo schizzo su carta alla riunione con un cliente. Tocca un cartellone laterale per aprire il progetto Memento in una nuova scheda. In vista esterna trascina per ruotare di 90° attorno allo studio. Usa la rotella, il gesto a due dita o i tasti più e meno per lo zoom. All’interno usa la levetta o W, A, S e D per camminare. Trascina lo spazio libero o usa i tasti freccia per guardarti attorno. Tocca la TV o il pulsante Azioni, oppure premi T. Scegli i personaggi e una delle 20 azioni. L’inquadratura e lo zoom rimangono invariati anche in vista interna. Nella griglia usa le frecce e Invio. Auto riattiva le azioni spontanee. Esc chiude il pannello mantenendo la vista corrente. Tocca il display sul monolite per leggere gli orari. Seleziona di nuovo la vista per tornare alla posizione iniziale.</p>
+  <button type="button" class="mm-tile" id="sound" aria-label="Riproduci musica" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.3 9.3 0 0 1 0 13"/><path class="muted" d="m16 10 5 5m0-5-5 5"/></svg>
+  </button>
   <div class="studio-controls">
-    <button id="walk-stick" class="mm-tile" type="button" aria-label="Levetta per camminare. Trascina o usa i tasti freccia." aria-controls="studio" hidden>
+    <button id="walk-stick" type="button" aria-label="Levetta per camminare. Trascina o usa i tasti freccia." aria-controls="studio" hidden>
       <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="m28 10 4-4 4 4M54 28l4 4-4 4M36 54l-4 4-4-4M10 36l-4-4 4-4"/></svg>
       <span class="stick-thumb" aria-hidden="true"></span>
     </button>
@@ -26,6 +29,5 @@
     </div>
   </div>
   <output class="sr-only" id="status" aria-live="polite"></output>
-  <script src="<!--studio-assets-->/studio-input.js"></script>
   <noscript><style>#studio-boot{display:none}</style><p class="studio-noscript">Per esplorare lo studio, abilita JavaScript.</p></noscript>
 </main>

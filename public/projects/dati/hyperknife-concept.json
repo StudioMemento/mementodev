@@ -9,10 +9,10 @@
   "format": "Disegno di prodotto",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/hyperknife-concept/cover.webp",
+    "src": "/projects/assets/hyperknife-concept/cover.webp?v=30",
     "width": 768,
     "height": 768,
-    "small": "/projects/assets/hyperknife-concept/cover-small.webp",
+    "small": "/projects/assets/hyperknife-concept/cover-small.webp?v=30",
     "smallWidth": 352
   },
   "gallery": [

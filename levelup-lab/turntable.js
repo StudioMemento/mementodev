@@ -68,6 +68,7 @@ export async function makeView(canvas,model,studio=false) {
   // UV cells have fixed borders. Only the base colour atlas changes with the edition.
   const layout={UPPER:[0,0,3],SOLE:[3,0,3],TONGUE:[0,3,2],CERNIERA:[2,3,2],LACES:[4,3,2],LOGODX:[0,5,1],LOGOSX:[1,5,1],TIP:[2,5,1],BACK:[3,5,1],INNER:[4,5,1]}
   const textile=[],anodized=[],coatings=[],screens=[]
+  const rubber={value:0}
   let currentMap=null,applied=-1
   const texture=async (url,normal=false)=>{
    const tex=await new T.TextureLoader().loadAsync(url)
@@ -103,6 +104,22 @@ export async function makeView(canvas,model,studio=false) {
     if(!remapped.has(uv)){
      for(let i=0;i<uv.count;i++)uv.setXY(i,(x+uv.getX(i)*w)/6,(y+uv.getY(i)*w)/6)
      uv.needsUpdate=true;remapped.add(uv)
+    }
+    // Replace just the gum rubber on the sole. The stitched edge, grain,
+    // normal map, coloured uppers and the metallic emblems keep their detail.
+    if(k==='SOLE'){
+     m.onBeforeCompile=shader=>{
+      shader.uniforms.uRubber=rubber
+      shader.fragmentShader='uniform float uRubber;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+       #include <map_fragment>
+       vec3 albedo=diffuseColor.rgb;
+       float gum=smoothstep(.04,.23,(albedo.r-albedo.b)/max(.028,albedo.r));
+       float grain=dot(albedo,vec3(.3,.56,.14));
+       vec3 finish=uRubber>0.0?vec3(.69,.69,.685)*clamp(.65+grain,.57,1.27):
+                                 vec3(.022,.022,.024)*clamp(.53+grain*1.6,.36,1.7);
+       diffuseColor.rgb=mix(albedo,finish,gum*abs(uRubber));
+      `)
+     }
     }
     m.normalMap=normal;m.normalScale.set(.46,.46)
     m.roughness=k==='SOLE'?.77:k.startsWith('LOGO')?.39:.67
@@ -141,6 +158,7 @@ export async function makeView(canvas,model,studio=false) {
    if(model.profile==='off'){
     const next=await texture(lines[0][i].map)
     if(ticket!==serial){next.dispose();return false}
+    rubber.value=lines[0][i].rubber
     textile.forEach(m=>{m.map=next;m.needsUpdate=true})
     currentMap?.dispose();currentMap=next
    }
@@ -197,12 +215,55 @@ export async function makeView(canvas,model,studio=false) {
     contact.name='floor';rig.add(contact)
   }
   const centerY=size.y*unit*.5
-  function render(deg, tilt=13, zoom=1, panX=0, panY=0, isolated=false){
+  // Project the corners of each actual mesh in rig space. Shadows are excluded.
+  // Compute once per load and reuse for every camera move, pose and colour.
+  const corners=[],eye=new T.Vector3(),matrix=new T.Matrix4()
+  if(studio){
+   object.updateWorldMatrix(true,true)
+   const inv=rig.matrixWorld.clone().invert()
+   object.traverse(o=>{
+    if(!o.isMesh||o.material.isMeshBasicMaterial)return
+    const g=o.geometry
+    if(!g.boundingBox)g.computeBoundingBox()
+    const {min,max}=g.boundingBox
+    const local=inv.clone().multiply(o.matrixWorld)
+    for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z])
+     corners.push(new T.Vector3(x,y,z).applyMatrix4(local))
+   })
+  }
+  function aperture(tall,zoom){
+   const {width:w,height:h}=canvas
+   if(!tall){
+    renderer.setViewport(0,0,w,h)
+    camera.aspect=16/9;camera.fov=T.MathUtils.radToDeg(2*Math.atan(3.025/(9.35*camera.aspect)))
+    camera.updateProjectionMatrix();return
+   }
+   const pw=Math.round(h*9/16)
+   renderer.setViewport(0,0,pw,h)
+   camera.updateMatrixWorld();rig.updateMatrixWorld()
+   matrix.multiplyMatrices(camera.matrixWorldInverse,rig.matrixWorld)
+   let left=Infinity,right=-Infinity,bottom=Infinity,top=-Infinity
+   for(const p of corners){
+    eye.copy(p).applyMatrix4(matrix)
+    const x=eye.x/-eye.z,y=eye.y/-eye.z
+    left=Math.min(left,x);right=Math.max(right,x)
+    bottom=Math.min(bottom,y);top=Math.max(top,y)
+   }
+   const aspect=pw/h,fill=.825+.083*Math.tanh((zoom-1)*3)
+   const span=Math.max((right-left)/aspect,top-bottom)/fill
+   camera.aspect=aspect;camera.fov=T.MathUtils.radToDeg(2*Math.atan(span*.5))
+   camera.updateProjectionMatrix()
+   camera.projectionMatrix.elements[8]=(right+left)/(span*aspect)
+   camera.projectionMatrix.elements[9]=(top+bottom)/span-.018
+   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  }
+  function render(deg, tilt=13, zoom=1, panX=0, panY=0, isolated=false, tall=false){
     const ang=T.MathUtils.degToRad(tilt),r=9.35/zoom
     camera.position.set(panX,centerY+r*Math.sin(ang)+panY,r*Math.cos(ang))
     camera.lookAt(panX,centerY+panY,0)
     rig.rotation.y=T.MathUtils.degToRad(deg)
     rig.getObjectByName("floor").visible=!isolated
+    if(studio)aperture(tall,zoom)
     renderer.render(scene,camera)
     // Project the base and the edge of its orbit through the exact same camera as the model.
     const bottom=new T.Vector3().project(camera)

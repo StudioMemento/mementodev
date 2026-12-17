@@ -9,10 +9,10 @@
   "format": "Tour virtuale dello studio",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/studio-velo/cover.webp",
+    "src": "/projects/assets/studio-velo/cover.webp?v=30",
     "width": 768,
     "height": 768,
-    "small": "/projects/assets/studio-velo/cover-small.webp",
+    "small": "/projects/assets/studio-velo/cover-small.webp?v=30",
     "smallWidth": 352
   },
   "gallery": [
