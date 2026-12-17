@@ -18,7 +18,7 @@ function symbol(id){
  }
  return path
 }
-export function bakeMotif(theme,{t},size=768){
+export function bakeMotif(theme,{t},size=576){
  const el=document.createElement('canvas');el.width=el.height=size
  const c=el.getContext('2d'),mark=symbol('mmt'),type=symbol('word'),mini=size<200
  c.scale(size/1000,size/1000);c.fillStyle=c.strokeStyle='#fff'
@@ -44,22 +44,28 @@ export function bakeMotif(theme,{t},size=768){
  }else if(t===2){
   glyph(500,431,652)
  }else if(t===3){
-  for(let i=0;i<15;i++)glyph(405+i*14,535-i*14,545,.35+i*.042,mini?6:3)
-  glyph(601,339,545)
- }else if(t===4){
-  contour(q=>{const r=315+q*103;c.translate(500,445);c.rotate(q*.93);c.roundRect(-r*.76,-r*.76,r*1.52,r*1.52,12+q*42)},mini?23:40)
-  glyph(500,446,226)
- }else if(t===5){
-  c.save();c.beginPath();c.rect(68,28,864,847);c.clip()
-  for(let i=-6;i<7;i++){
-   if(!i)continue
-   c.translate(500,450);c.rotate(.7854);c.translate(-500,-450)
-   c.beginPath();c.moveTo(500+68*i,-320);c.lineTo(500+68*i,1260);c.lineWidth=5;c.globalAlpha=.75;c.stroke()
-   c.setTransform(size/1000,0,0,size/1000,0,0)
+  for(let i=0;i<48;i++){
+   c.save();c.translate(500,444);c.rotate(Math.PI*i/24)
+   c.transform(1,0,.17,1,0,0)
+   c.fillRect(-8,215,i%4===0?19:10,132+72*(.5+.5*Math.cos(i*Math.PI/2)))
+   c.restore()
   }
-  c.restore();c.save();c.translate(500,444);c.rotate(-.785398)
-  c.fillRect(-610,-36,1220,72);c.fillRect(-610,50,1220,12);c.restore()
-  glyph(500,445,536)
+  glyph(500,444,225)
+ }else if(t===4){
+  c.save();c.translate(500,444)
+  c.beginPath()
+  for(let n=0;n<40;n++){const q=n*Math.PI/20,r=n%2?354:420;c.lineTo(Math.cos(q)*r,Math.sin(q)*r)}
+  c.closePath();c.fill()
+  c.globalCompositeOperation='destination-out'
+  c.beginPath();c.arc(0,0,317,0,Math.PI*2);c.lineWidth=11;c.stroke()
+  glyph(0,0,340);c.restore()
+ }else if(t===5){
+  c.save();c.translate(500,435);c.transform(1,0,-.41,1,0,0)
+  for(let i=0;i<4;i++)c.fillRect(-324+i*177,-342,130,684)
+  c.restore();c.save();c.globalCompositeOperation='destination-out'
+  c.fillRect(0,280,1000,329);c.restore()
+  glyph(497,445,229)
+  for(let i=0;i<3;i++){c.fillRect(89-i*26,391+i*39,235+i*22,18);c.fillRect(684-i*26,391+i*39,235+i*22,18)}
  }else if(t===6){
   contour(q=>{
    for(let i=0;i<=100;i++){
@@ -70,9 +76,13 @@ export function bakeMotif(theme,{t},size=768){
   c.save();c.globalCompositeOperation='destination-out';c.beginPath();c.arc(500,437,189,0,7);c.fill();c.restore()
   glyph(500,437,203)
  }else{
-  glyph(500,374,418)
-  for(const y of [86,696])c.fillRect(73,y,854,5)
-  word(500,796,848)
+  c.save();c.translate(500,465);c.rotate(-.16)
+  for(let i=-2;i<3;i++){
+   c.save();c.translate(0,i*158);c.scale(1,2.1)
+   if(i===0){c.fillRect(-445,-33,890,66);c.globalCompositeOperation='destination-out'}
+   word(0,0,818);c.restore()
+  }
+  c.restore()
  }
  if(!mini&&t!==7){word(500,951,705)}
  return 'url('+el.toDataURL()+')'
@@ -102,8 +112,8 @@ export function Print({ d, cls = "" }) {
   return <span className={"screenprint " + cls}><Motif d={d} />{logo&&<Mark />}<i /><i /></span>;
 }
 export function Product({ id, cls = "", d }) {
-  const { prefix,logo } = useKit();
-  return <span className={`product product${id} ${cls}`}><span className="photo" /><span className="applied">{id === 2 ? <Mark fill={"url(#"+prefix+"-foil)"} /> : id === 3 ? <><Motif d={d} />{logo&&<Mark />}</> : <Print d={d} />}</span></span>;
+  const { transparent,logo } = useKit();
+  return <span className={`product product${id} ${cls}`}><span className="photo" /><span className="applied">{id === 2 ? (logo&&!transparent?<Mark/>:<Motif cls="cap-print"/>) : id === 3 ? <><Motif d={d} />{logo&&<Mark />}</> : <Print d={d} />}</span></span>;
 }
 const strip = <span className="braid"><i /><i /><i /><i /></span>;
 export function Paper({ id }) {

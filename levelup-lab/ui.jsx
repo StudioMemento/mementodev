@@ -10,7 +10,7 @@ export function Icon({id}){
  return <svg viewBox="0 0 24 24" className="lu-i" aria-hidden="true"><use href={'#lu-s-'+id}/></svg>
 }
 export function Button({id,label,active,on,className='',children,...attrs}){
- return <button type="button" className={'lu-btn mm-tab '+className} aria-label={label} title={label} aria-pressed={active} onClick={on} {...attrs}>
+ return <button type="button" className={'lu-btn '+className} aria-label={label} title={label} aria-pressed={active} onClick={on} {...attrs}>
  {children||<Icon id={id}/>}</button>
 }
 export function Logo(){return <svg className="lu-logo" viewBox="0 0 121 142" aria-hidden="true"><use href="#lu-s-mmt" fill="currentColor"/></svg>}

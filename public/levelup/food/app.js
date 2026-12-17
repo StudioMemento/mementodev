@@ -72,6 +72,11 @@ try {
 }
 localizeCatalog(data);
 const { items, categories } = data;
+if(window!==parent){
+ const highlights=['velvet','brace','avocado','millefoglie','tiramisu']
+ const rank=item=>highlights.includes(item.id)?highlights.indexOf(item.id):highlights.length
+ items.sort((a,b)=>rank(a)-rank(b))
+}
 const byId = new Map(items.map((item) => [item.id, item]));
 const byCategory = Object.fromEntries(
   categories.map((cat) => [cat.id, items.filter((item) => item.category === cat.id)])
@@ -343,7 +348,7 @@ function openPlayer(id, push = true) {
     player.showModal();
   }
   active = item;
-  if(parent!==window)parent.postMessage({type:'food:dish',id},location.origin);
+  if(parent!==window)parent.postMessage({type:'food:dish',id,title:name(item),price:item.priceCents},location.origin);
   currentCategory = item.category;
   group = categories.find((c) => c.id === item.category).group;
   player.classList.remove('revealed');
@@ -383,6 +388,7 @@ function openPlayer(id, push = true) {
      </svg>${img}</button>`;
   }).join('');
   renderDock();
+  if(window!==parent)setReveal(true);
   $('#player-announcement').textContent = `${name(item)}, ${index + 1} / ${items.length}`;
   syncTitle();
   if (push && window===parent) updateHistory(first ? 'pushState' : 'replaceState', { player: true }, `#item/${id}`);

@@ -1,126 +1,70 @@
-import {useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {useEffect,useRef,useState,useLayoutEffect} from 'react'
+import {tr,mod,clamp,lite,still} from './ui'
 import {horizontal,grip} from './mobile'
-import {useStageResize,tr,mod,clamp,Icon,Logo,still,lite} from './ui'
-import {reels,instagram} from './media'
+import {reels} from './media'
 
-const n=9,slots=Array.from({length:n},(_,i)=>i)
-const now=()=>new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
-function Bar({time}){
- return <><span className="r-status"><b>{time}</b>
- <svg viewBox="0 0 64 16" aria-hidden="true"><path fill="currentColor" d="M1 13V9h3v4zm4 0V7h3v6zm4 0V5h3v8zm4 0V3h3v10z"/>
- <text x="19" y="12.5" fontSize="11" fill="white" fontWeight="650">5G</text>
- <rect x="38" y="3" width="22" height="10" rx="3" fill="none" stroke="#fff9"/><rect x="39.7" y="4.6" width="17" height="6.8" rx="1.5" fill="#fff"/><path d="M62 6v4" stroke="white"/></svg></span>
- <span className="lu-island"/><i className="r-home"/></>
-}
-function played(v){
- const t=Number.isFinite(v.duration)&&v.duration?clamp(v.currentTime/v.duration):0
- v.parentElement?.style.setProperty('--played',(100*t).toFixed(3)+'%')
-}
+// The five places include one spare at either end. Only the centre decodes video.
 export function Shorts({active}){
- const watch=useStageResize(active)
- const wrap=useRef(),hand=useRef(),motion=useRef(),position=useRef(0),to=useRef(0),block=useRef(false),video=useRef()
- const gl=useRef(),device=useRef(),size=useRef([0,0]),[time,st]=useState(now)
- const [at,select]=useState(0),[paused,pause]=useState(lite)
- function paint(pos){
-  position.current=pos
-  const [width,height]=size.current
-  if(!width||!height)return
-  const poses=slots.map(i=>{
-   const d=mod(i-pos+n/2,n)-n/2,phase=d*2*Math.PI/n
-   // Leave exactly three screens facing the viewer at a detent.
-   const angle=phase+Math.sign(d)*.72*Math.max(0,1-Math.abs(Math.abs(d)-2)),c=Math.cos(angle)
-   const x=Math.sin(phase)*Math.min(.425*width,.89*height),h=Math.min(.966*height,.704*width)*(1-.16*(1-c))
-   const el=wrap.current.children[i]
-   el.style.width=h*.4468+'px';el.style.height=h*.9663+'px'
-   el.style.transform='translate3d(calc(-50% + '+x+'px),-50%,0) scaleX('+Math.max(.0001,c)+')'
-   el.style.zIndex=String(3+Math.round(c*80))
-   el.style.setProperty('--muted',String(.26*(1-c)))
-   el.style.visibility=c>.01?'visible':'hidden'
-   el.style.pointerEvents=Math.abs(d)>1.49?'none':'auto'
-   return {x,h,angle,phase}
-  })
-  device.current?.paint(poses,width,height)
+ const [index,select]=useState(0),[sound,audio]=useState(false),[paused,pause]=useState(lite)
+ const clip=useRef(),rail=useRef(),hand=useRef(),timer=useRef(),busy=useRef(false)
+ const item=reels[index]
+ function move(dx){rail.current.style.transform='translate3d('+dx+'px,0,0)'}
+ function go(n){
+  if(busy.current)return
+  const el=rail.current
+  busy.current=true
+  el.style.transition=still.matches?'none':'transform 345ms cubic-bezier(.19,.8,.25,1)'
+  move(-n*el.firstChild.getBoundingClientRect().width)
+  timer.current=setTimeout(()=>{
+   el.style.transition='none';busy.current=false
+   if(n){select(i=>mod(i+n,reels.length));pause(lite)}
+   else move(0)
+  },still.matches?0:345)
  }
- function snap(k){
-  cancelAnimationFrame(motion.current)
-  to.current=k;select(mod(k,n))
-  const from=position.current,t=performance.now()
-  const step=tm=>{
-   const f=still.matches?1:clamp((tm-t)/470)
-   paint(from+(k-from)*(1-(1-f)**3))
-   if(f<1)motion.current=requestAnimationFrame(step)
+ useLayoutEffect(()=>{move(0)},[index])
+ useEffect(()=>()=>clearTimeout(timer.current),[])
+ useEffect(()=>{
+  const v=clip.current
+  v.muted=!sound
+  if(!active||paused){v.pause();return}
+  v.play().catch(e=>{if(e.name==='NotAllowedError'){v.muted=true;audio(false);v.play().catch(()=>pause(true))}})
+  return ()=>v.pause()
+ },[active,index,sound,paused])
+ function finish(e){
+  const a=hand.current
+  if(!a||e.pointerId!==a.id)return
+  hand.current=null
+  if(a.axis==='x'){
+   const drift=e.timeStamp-a.t<85?a.velocity*160*.5:0
+   const d=e.clientX-a.x+drift
+   go(Math.abs(d)>a.w*.19?-Math.sign(d):0)
+  }else if(!a.axis&&Math.abs(e.clientY-a.y)<6){
+   if(a.target)go(a.target)
+   else pause(p=>!p)
   }
-  motion.current=requestAnimationFrame(step)
  }
- useLayoutEffect(()=>{
-  let dead=false
-  const c=gl.current
-  const ro=watch(([e])=>{size.current=[e.contentRect.width,e.contentRect.height];paint(position.current)})
-  ro.observe(wrap.current)
-  const lost=()=>{device.current=null;c.parentElement.dataset.engine='video'}
-  c.addEventListener('webglcontextlost',lost)
-  import('./reel-ring').then(m=>m.makeRing(c,n)).then(v=>{
-   if(dead){v.destroy();return}
-   device.current=v;paint(position.current);c.parentElement.dataset.engine='glb'
-  }).catch(()=>{if(!dead)lost()})
-  return()=>{dead=true;cancelAnimationFrame(motion.current);ro.disconnect();device.current?.destroy();c.removeEventListener('webglcontextlost',lost)}
- },[])
- useEffect(()=>{
-  if(!active)return
-  let timer
-  function tick(){st(now());timer=setTimeout(tick,60020-Date.now()%60000)}
-  tick();return()=>clearTimeout(timer)
- },[active])
- useEffect(()=>{
-  let dead=false,frame=0
-  const v=video.current
-  if(!v)return
-  const progress=()=>{
-   if(dead)return
-   played(v)
-   if(v.requestVideoFrameCallback)frame=v.requestVideoFrameCallback(progress)
-  }
-  if(active&&!paused){
-   if(v.ended)v.currentTime=0
-   v.play().catch(e=>{if(!dead&&e.name!=='AbortError')pause(true)})
-   progress()
-  }else v.pause()
-  return()=>{dead=true;v.cancelVideoFrameCallback?.(frame);v.pause()}
- },[active,at,paused])
- return <div className="reel-gallery">
-  <div className="r-deck" role="region" aria-label="Memento Reel" tabIndex={0}
-   onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();snap(to.current+(e.key==='ArrowRight'?1:-1))}}}
-   onPointerDown={e=>{if(e.button||!e.isPrimary||e.target.closest('a'))return;block.current=false;hand.current={id:e.pointerId,x:e.clientX,y:e.clientY,from:position.current,w:wrap.current.children[at].offsetWidth}}}
-   onPointerMove={e=>{const a=hand.current;if(!horizontal(a,e))return
-    if(!block.current){block.current=true;cancelAnimationFrame(motion.current);grip(e)}
-    a.aim=a.from+clamp((a.x-e.clientX)/a.w,-1.2,1.2)
-    if(!a.scheduled){a.scheduled=true;motion.current=requestAnimationFrame(()=>{a.scheduled=false;paint(a.aim)})}}}
-   onPointerUp={e=>{const a=hand.current;hand.current=null;if(!a||!block.current)return
-    const dx=a.x-e.clientX;snap(Math.round(a.from)+(Math.abs(dx)>Math.min(a.w*.18,36)?Math.sign(dx):0))}}
-   onPointerCancel={()=>{hand.current=null;snap(to.current)}}
-   onClickCapture={e=>{if(block.current&&e.detail){e.preventDefault();e.stopPropagation();block.current=false}}}>
-   <canvas ref={gl} className="r-chassis" aria-hidden="true"/>
-   <div className="r-track" ref={wrap}>{slots.map(i=>{
-    const clip=reels[i%reels.length],current=i===at,offset=mod(i-at+4,n)-4
-    return <div className={'r-unit'+(current?' selected':'')} key={i}>
-     <div className="r-video" key={String(current)}>
-      <img className="r-cover" src={clip.cover} alt="" draggable="false"/>
-      {current&&<video playsInline muted disablePictureInPicture disableRemotePlayback poster={clip.cover} ref={video} preload="metadata" src={clip.video}
-        onTimeUpdate={e=>played(e.currentTarget)} onLoadedMetadata={e=>played(e.currentTarget)}
-        onEnded={()=>{if(!hand.current)snap(to.current+1)}}/>}
-      <span className="story-bars" aria-hidden="true">{reels.map((r,k)=><i key={k} className={k===i%reels.length&&current?'running':k<i%reels.length?'seen':''}/>)}</span>
-      <Bar time={time}/>
-      {current&&paused&&<span className="r-play"><Icon id="play"/></span>}
-      <a className="r-owner" tabIndex={current?0:-1} href="https://www.instagram.com/mementostudio.it/" target="_blank" rel="noopener noreferrer"><span className="r-avatar"><Logo/></span>mementostudio.it <span aria-hidden="true">↗</span></a>
-     </div>
-     <button type="button" tabIndex={Math.abs(offset)<=1?0:-1} className="r-select" aria-label={current?(paused?tr('Riproduci','Play'):tr('Pausa','Pause'))+' · '+clip.title:clip.title}
-      onClick={()=>current?pause(!paused):snap(to.current+offset)}/>
-    </div>
-   })}</div>
+ return <div className="short-loop" role="region" tabIndex={0} aria-roledescription={tr('Carosello','Carousel')} aria-label={'Memento Reel · '+item.title}
+ onKeyDown={e=>{if(e.target!==e.currentTarget)return
+  if(['ArrowRight','ArrowLeft',' ','Enter'].includes(e.key)){e.preventDefault();if(e.key.startsWith('Arrow'))go(e.key==='ArrowRight'?1:-1);else pause(p=>!p)}}}
+ onPointerDown={e=>{
+  if(busy.current||!e.isPrimary||e.button||e.target.closest('button'))return
+  const r=rail.current.children[2].getBoundingClientRect()
+  hand.current={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,t:e.timeStamp,velocity:0,w:r.width,target:e.clientX<r.left?-1:e.clientX>r.right?1:0}
+  grip(e)
+ }}
+ onPointerMove={e=>{const a=hand.current;if(!horizontal(a,e))return
+  a.velocity=.5*a.velocity+.5*(e.clientX-a.last)/Math.max(1,e.timeStamp-a.t)
+  a.last=e.clientX;a.t=e.timeStamp;move(clamp(e.clientX-a.x,-a.w,a.w))}}
+ onPointerUp={finish} onPointerCancel={()=>{if(hand.current?.axis==='x')go(0);hand.current=null}}>
+ <div ref={rail} className="short-rail">{[-2,-1,0,1,2].map(n=>{
+  const r=reels[mod(index+n,reels.length)]
+  return <div key={n} className="short-frame" data-center={n===0?'':undefined}>
+   <img alt="" draggable="false" src={r.cover}/>
+   {n===0&&<><video ref={clip} poster={item.cover} src={item.video} playsInline loop muted={!sound} preload="metadata" aria-label={item.title}/>
+   <button type="button" className="short-audio" aria-pressed={sound} aria-label={sound?tr('Disattiva audio','Mute'):tr('Attiva audio','Unmute')} onClick={()=>{
+    const v=clip.current;v.muted=sound;audio(!sound)
+    if(!sound){pause(false);v.play().catch(()=>audio(false))}
+   }}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d={sound?'M15 8q4 4 0 8M18 5q7 7 0 14':'m16 9 6 6m0-6-6 6'}/></svg></button></>}
   </div>
-  <nav className="ig-links" aria-label={tr('Altri reel su Instagram','More reels on Instagram')}>
-   <a className="ig-label" href="https://www.instagram.com/mementostudio.it/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.8" r=".6"/></svg><span>Instagram</span></a>
-   {instagram.map((url,i)=><a key={url} className="mm-tab" aria-label={'Instagram · Reel '+(i+1)} href={url} target="_blank" rel="noopener noreferrer">0{i+1}<i aria-hidden="true"/></a>)}
-  </nav>
- </div>
+ })}</div></div>
 }

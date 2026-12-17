@@ -1,7 +1,7 @@
 import {handheld,horizontal,grip} from './mobile'
 import {tr,en} from "./ui";
 // Le viste finita e wireframe hanno la stessa geometria. Le dimensioni sono quelle di un viewport simulato, in pixel CSS.
-import { useEffect, useState, useRef, memo } from "react";
+import { useEffect, useState, useRef, useCallback, memo } from "react";
 import { useKit, Word, B, Mark, I, items, local, tx, clamp, loop, reduced, useSize } from "./common";
 import { Product, Motif } from "./art";
 const prices=[49,29,34,19]
@@ -55,7 +55,7 @@ export function Layout() {
   let W = Math.max(1, shape(width)), H = W * height / width;
   const [dialog,openPanel]=useState(''),[bag,update]=useState([]),[size,choose]=useState('M')
   const modal=useRef(null)
-  const open=mode=>{stop();openPanel(mode);modal.current.show()}
+  const open=useCallback(mode=>{stop();openPanel(mode);modal.current.show()},[])
   useEffect(()=>{
    if(!dialog)return
    const el=modal.current
@@ -79,7 +79,12 @@ export function Layout() {
     cancelAnimationFrame(frame.current);
     frame.current = null;
   };
-  const tween = (from, to, change, duration = 630) => {
+  // Width reflows the simulated store. Coalesce raw events to one update per frame.
+  const queue = (setter,value) => {
+    stop()
+    frame.current=requestAnimationFrame(()=>{frame.current=null;setter(value)})
+  }
+  const tween = (from, to, change, duration = 440) => {
     stop();
     if (reduced.matches) return change(to);
     const start = performance.now();
@@ -101,7 +106,7 @@ export function Layout() {
     tween(width, sizes[i + 1][0], setWidth);
   }
   function compare(i) {
-    tween(split, [100, 50, 0][i], setSplit, 480);
+    tween(split, [100, 50, 0][i], setSplit, 340);
   }
   function sizing(side) {
     return {
@@ -118,7 +123,7 @@ export function Layout() {
         const delta = (e.clientX - a.x) * a.side;
         if (Math.abs(delta) > 2) a.moved = true;
         const dest = a.o + delta * (small ? 5.5 : 3.32) * Math.max(1, 1e3 / w);
-        setWidth(Math.round(clamp(dest, 320, 2880)));
+        queue(setWidth,Math.round(clamp(dest, 320, 2880)));
       },
       onLostPointerCapture: (e) => {
         setTouch(false);
@@ -153,13 +158,14 @@ export function Layout() {
     const a = drag.current;
     if (!horizontal(a,e) || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
     if (Math.abs(e.clientX - a.x) > 3) a.moved = true;
-    if (a.moved) setSplit(clamp(a.start + 100 * (e.clientX - a.x) / W, 0, 100));
+    if (a.moved) queue(setSplit,clamp(a.start + 100 * (e.clientX - a.x) / W, 0, 100));
   };
   function sideEnd(e) {
     const a = drag.current;
     drag.current = null;
     if (!a) return;
     if (a.axis==="y")return;
+    if(a.moved){stop();const pos=clamp(a.start+100*(e.clientX-a.x)/W,0,100);setSplit(pos<3?0:pos>97?100:pos);return}
     if (!a.moved) compare(split < 50 ? 0 : 2);
     else if (split < 3 || split > 97) setSplit(split < 3 ? 0 : 100);
   }
@@ -181,10 +187,12 @@ export function Layout() {
     setTouch(false);
   }}><span>{width} × {height}</span></div>
  <dialog ref={modal} className="lu-shop-dialog" aria-label={tr('Anteprima shop','Store preview')} onClose={()=>openPanel('')} onClick={e=>{if(e.target===modal.current)modal.current.close()}}>
-  <article>
+  {dialog&&[false,true].map(wire=><div key={String(wire)} className={'detail-layer'+(wire?' detail-wire':'')} inert={wire} aria-hidden={wire||undefined}
+    onClick={e=>{if(e.target===e.currentTarget)modal.current.close()}}>
+  <article className={wire?"lu-ghost":""}>
    <div><small>{tr('Anteprima shop','Store preview')}</small><B id="x" label={tr('Chiudi','Close')} on={()=>modal.current.close()}/></div>
    {dialog==='detail'&&<>
-    <div className="lu-detail"><Product id={id}/></div>
+    <div className="lu-detail">{!wire&&<Product id={id}/>}</div>
     <h3>{tx(items[id])} · {prices[id]} €</h3><p>{stories[id]}</p>
     {id===0&&<div className="lu-sizes" aria-label={tr('Taglia','Size')}>{['XS','S','M','L','XL'].map(s=><button type="button" key={s} onClick={()=>choose(s)} aria-pressed={s===size}>{s}</button>)}</div>}
     <button className="lu-buy" onClick={add}>{tr('Aggiungi al carrello','Add to bag')} <I id="bag"/></button>
@@ -205,6 +213,7 @@ export function Layout() {
     <button className="lu-more" onClick={()=>modal.current.close()}>{tr('Torna alla collezione','Back to collection')}</button>
    </>}
   </article>
+  </div>)}
  </dialog>
  <div className="clips" inert={!!dialog}>
  <div className="sizer" style={{ width, height, transform: `scale(${W / width})` }}>

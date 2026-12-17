@@ -1,26 +1,5 @@
 .lu-stage{--cut24:polygon(20% 0,100% 0,100% 80%,80% 100%,0 100%,0 20%);--hot24:#ff7950}
-.lu-section .lu-stage[data-lab=shorts]{height:min(72cqw,68svh)}
-.r-deck{touch-action:pan-y pinch-zoom;user-select:none;container-type:size;cursor:grab}
-.r-deck:active{cursor:grabbing}
-.r-track{position:absolute;inset:0;perspective:300cqh}
-.r-unit{position:absolute;top:50%;left:50%;height:min(94cqh,63cqw);aspect-ratio:0.478;container-type:inline-size;perspective:340cqw;transform-style:preserve-3d}
-
-.r-video{position:absolute;inset:1.55% 3.2%;border-radius:14.5% / 6.95%;background:#000;overflow:hidden;isolation:isolate;color:white;box-shadow:0 0 .3cqw #fff6}
-.r-video video{position:absolute;inset:-1%;width:102%;height:102%;object-fit:cover;max-width:none;pointer-events:none}
-.r-video:after{content:'';position:absolute;inset:0;background:linear-gradient(178deg,#000a,transparent 15%,transparent 80%,#000c),linear-gradient(133deg,#ffffff14,transparent 40%),rgb(0 0 0/var(--muted));pointer-events:none}
-.r-status,.r-owner,.r-home,.r-play,.r-select{position:absolute;z-index:5}
-.r-status{inset:1.6% 6.8% auto 10%;height:4%;display:flex;align-items:center;justify-content:space-between;font-size:5.25cqw;letter-spacing:-.03em}
-.r-status svg{width:26%}
-.r-status b{font-weight:620}
-.r-owner{display:flex;align-items:center;gap:2.4cqw;font-size:5cqw;font-weight:550;letter-spacing:-.03em;bottom:6%;left:8%;text-shadow:0 1px 5px #000;pointer-events:auto}
-.r-owner .lu-logo{width:8cqw;height:8cqw}
-.r-home{inset:auto 33% 1.4%;height:.65%;background:#fffe;border-radius:20px}
-.r-play{inset:0;display:grid;place-items:center}
-.r-play .lu-i{width:23%;filter:drop-shadow(0 0 8px #0008)}
-.r-unit .r-select{inset:0;width:100%;height:100%;border-radius:16% / 8%;touch-action:pan-y;cursor:pointer}
-.r-unit.selected .r-select{height:88%}
-
-
+.r-home{position:absolute;z-index:5;inset:auto 33% 1.4%;height:.65%;background:#fffe;border-radius:20px}
 .lu-viewer .lu-turn:before,.lu-stage[data-lab=modello]:before{display:none!important}
 .lu-viewer .lu-turn .lu-big{inset:auto 0 calc(100% - var(--floor,79%)) 0;height:auto;display:block;font:760 42cqw/.74 var(--font-sans);letter-spacing:-.075em;text-indent:-.075em;transform:none;text-align:center;opacity:1;color:#484849;background:linear-gradient(to bottom,#66666a,#29292b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:0;pointer-events:none}
 .lu-viewer[data-product=phone] .lu-turn .lu-big{font-size:27.5cqw;letter-spacing:-.056em}

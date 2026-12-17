@@ -41,6 +41,7 @@ export async function makeView(canvas,model,studio=false) {
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
   if(!gl) throw Error('WebGL2')
   const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true})
+  renderer.setClearColor(0,0)
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(18,2,.1,65)
   const rig=new T.Group()
   const key=new T.DirectionalLight('#fff9f3',1.56),rim=new T.DirectionalLight('#e4efff',3.8)
@@ -91,7 +92,7 @@ export async function makeView(canvas,model,studio=false) {
        for(let p=0;p<uv.count;p++){
          const x=uv.getX(p)*1280,y=uv.getY(p)*1280
          if(x>279&&x<441&&y>386&&y<832&&position.getZ(p)+.296*position.getX(p)<-1.28){
-          uv.setXY(p,(838+(x-281)*.975)/1280,(1278-(y-389)*.984)/1280)
+          uv.setXY(p,(989-(x-280.75)*.942)/1280,(1277-(y-389)*.985)/1280)
          }
        }
        uv.needsUpdate=true
@@ -144,6 +145,7 @@ export async function makeView(canvas,model,studio=false) {
    for(const [tone,coat] of coatings){tone.value.set(lines[1][i].light);coat.value=i?1:0}
    applied=i;return true
   }
+  object.traverse(o=>{if(o.isMesh)for(const m of [o.material].flat())m.dithering=!m.transparent})
   await tint(model.id)
   const bounds=new T.Box3().setFromObject(object,true),size=bounds.getSize(new T.Vector3())
   const mid=bounds.getCenter(new T.Vector3())
@@ -181,18 +183,6 @@ export async function makeView(canvas,model,studio=false) {
     plane.position.set(box?-.028:0,-.0002,box?-.039:0)
     const contact=new T.Group()
     contact.add(plane)
-    if(!studio){
-      // A real horizontal receiver. Its opacity reaches zero well before its edges.
-      const ground=new T.Mesh(new T.PlaneGeometry(10,8),new T.ShaderMaterial({
-        transparent:true,depthWrite:false,uniforms:{amount:{value:box?.35:.23}},
-        vertexShader:`varying vec2 vUV;void main(){vUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-        fragmentShader:`varying vec2 vUV;uniform float amount;
-          void main(){vec2 p=(vUV-.5)*2.;float a=(1.-smoothstep(.15,.95,length(p)))*amount;
-            gl_FragColor=vec4(vec3(.055,.055,.058),a);}`
-      }))
-      ground.rotation.x=-Math.PI/2;ground.position.y=-.004;ground.renderOrder=-2;plane.renderOrder=-1
-      contact.add(ground)
-    }
     contact.name='floor';rig.add(contact)
   }
   const centerY=size.y*unit*.5
@@ -218,6 +208,6 @@ export async function makeView(canvas,model,studio=false) {
     camera.updateProjectionMatrix()
   }
   if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,camera)
-  return {renderer,render,resize,destroy,rig,scene,camera,key,rim,centerY,tint}
+  return {get tone(){return applied},profile:model.profile,renderer,render,resize,destroy,rig,scene,camera,key,rim,centerY,tint}
 }
 

@@ -34,7 +34,7 @@ export function Word({ cls = "" }) {
   return <svg viewBox="0 0 1418 57"  aria-hidden="true" className={"word " + cls}><use href="#lu-s-word" fill="currentColor" /></svg>;
 }
 export function B({ id, label, cls = "", children, active, on, ...rest }) {
-  return <button type="button" className={"btn mm-tab " + cls} aria-label={tx(label)} title={tx(label)} aria-pressed={active} onClick={on} {...rest}>{children || <I id={id} />}</button>;
+  return <button type="button" className={"btn " + cls} aria-label={tx(label)} title={tx(label)} aria-pressed={active} onClick={on} {...rest}>{children || <I id={id} />}</button>;
 }
 export function useSize(ref) {
   const [s, set] = useState({ w: 0, h: 0 });

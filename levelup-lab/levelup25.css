@@ -10,28 +10,6 @@
 .lu-stage .glass-key .lu-i use{stroke-width:1.55}
 .lu-stage .lu-viewer[data-product=off] .lu-turn{--floor:76.82%}
 .lu-stage .lu-viewer[data-product=phone] .lu-turn{--floor:83.85%}
-.lu-section .lu-stage[data-lab=shorts]{height:min(57cqw,68svh);--mist:transparent}
-.r-deck{isolation:isolate}
-.r-track{perspective:300cqw}
-.r-deck:before{content:"";position:absolute;inset:auto -6% 1% 0;height:18%;background:radial-gradient(ellipse,#38383b45,transparent 68%)}
-.r-unit{height:min(96cqh,53cqw);perspective:none}
-.r-unit.selected .r-owner{pointer-events:auto}
-.r-unit:not(.selected) .r-owner{pointer-events:none}
-.r-unit:not(.selected) .r-select{transform:translateZ(1cqw)}
-.r-video .r-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.r-avatar{background:#101010;display:grid;place-items:center;aspect-ratio:1;width:10.4cqw;border:1px solid #fff9;border-radius:50%}
-.r-avatar .lu-logo{width:55%;height:auto}
-.r-owner{left:6.5%;bottom:6%;color:white;font-size:4.7cqw;letter-spacing:-.02em;gap:1.75cqw}
-.r-verified{width:5.5cqw;height:5.5cqw}
-.story-bars{position:absolute;inset:7.3% 4.5% auto;height:max(1px,.56cqw);display:flex;gap:1cqw;z-index:5}
-.story-bars i{flex:1;background:#ffffff63;box-shadow:0 1px 3px #0006}
-.story-bars .seen{background:#fff}
-.story-bars .running{background:linear-gradient(to right,#fff var(--played,0%),#ffffff63 var(--played,0%))}
-@media(max-width:767px){
- .lu-section .lu-stage[data-lab=shorts]{height:84cqw}
- .r-unit{height:80cqw}
- .r-track{perspective:330cqw}
-}
 .lu-section .lu-stage[data-lab=modello]{--mist:transparent;height:calc(50cqw + var(--lu-bar) + 60px)}
 .product-stack>.lu-viewer{position:absolute;inset:0;transition:opacity .25s ease;opacity:1}
 .product-stack>.lu-viewer[aria-hidden=true]{opacity:0;pointer-events:none;z-index:-1}
@@ -86,8 +64,6 @@
 .dish-choice b{display:block;font-weight:510}
 .dish-choice small{display:block;color:#c4bbb0;font-size:1.09cqw;line-height:1.27;margin-top:.36em}
 .dish-choice em,.menu-right b,.menu-detail b,.menu-list>b,.menu-detail em{font:400 1em var(--script);color:var(--gold);white-space:nowrap}
-.food25 .dish-choice:is(:hover,[aria-pressed=true]){color:var(--gold);background:linear-gradient(95deg,#ef7a2c2e,transparent)}
-.food25 .dish-choice[aria-pressed=true]:before{position:absolute;content:"";top:46%;left:-.18em;width:.4em;height:.4em;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 .7em #ff8a4c}
 .menu-right{display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:5.7cqw;background:linear-gradient(90deg,#010101,#0c0c0c 10%,#030303 23%,black 79%,#0a0a0a);text-align:center}
 .menu-right img{width:94%;height:26cqw;object-fit:contain;mix-blend-mode:screen}
 .menu-right b{font-size:2.6cqw;line-height:1.3;margin:-.5cqw 0 1cqw}
@@ -192,7 +168,6 @@
 
 /* Lens and frame glints also remain visible outside the clipped button. */
 #demo-panel .experience-app[data-near]{filter:drop-shadow(0 0 calc(6px * var(--near)) rgb(235 234 230 / calc(.27 * var(--near))))}
-.lu-stage :is(.lu-tools,.workbar,.pack-tools,.cut-tools,.controlset,.lu-scents,.samples>div):has(>button:hover){filter:drop-shadow(0 0 7px #ff79502c)}
 .lu-stage .cut-tools button:active,.lu-stage .workbar button:active{scale:.95}
 @media(min-width:768px) and (max-width:1360px){
  .lu-stage .lu-kit .sample-banks{max-width:438px}

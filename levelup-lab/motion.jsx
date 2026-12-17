@@ -13,6 +13,16 @@ export function Edit({active,model,angle}){
  const watch=useStageResize(active)
  const [list,set]=useState(defaults),[playing,run]=useState(!lite),[clip,select]=useState(0),[over,target]=useState(-1),[loaded,mark]=useState(false)
  const [bound,bind]=useState(model.profile)
+ const [edition,applied]=useState(null)
+ const rendered=edition===model&&loaded&&bound===model.profile
+ const previews=useRef(new Map())
+ function remix(i){
+  const pool=cuts.map((_,n)=>n).filter(n=>!list.some(c=>c.id===n))
+  const id=pool[Math.floor(Math.random()*pool.length)]
+  const next={id,seconds:list[i].seconds,azimuth:Math.random()*40-20,zoom:.95+Math.random()*.11,arc:.72+Math.random()*.65}
+  clock.current=begin(list,i)+.32*next.seconds
+  run(false);set(list.map((c,k)=>k===i?next:c));report(null)
+ }
  const mode='seconds',[output,report]=useState(null)
  const surface=useRef(),vertical=useRef(),track=useRef(),clock=useRef(0),drag=useRef(),scene=useRef(),draw=useRef(()=>{}),job=useRef(),current=useRef(),first=useRef(),seekbar=useRef()
  const total=totalOf(list),producing=output!==null&&output>=0
@@ -39,9 +49,15 @@ export function Edit({active,model,angle}){
  const seek=n=>{clock.current=clamp(n,0,total-.001);draw.current()}
  // Keep the current material program between viewport entries. A product
  // change off screen is resolved once, when the visitor reaches the editor.
- useEffect(()=>{if(active)bind(model.profile)},[active,model.profile])
  useEffect(()=>{
-  mark(false)
+  if(active){bind(model.profile);return}
+  if(!handheld.matches)return
+  const release=setTimeout(()=>bind(null),16000)
+  return ()=>clearTimeout(release)
+ },[active,model.profile])
+ useEffect(()=>{
+  mark(false);applied(null)
+  if(!bound)return
   let dead=false,ro,canvas=document.createElement('canvas'),v
   const el=surface.current
   const resize=()=>{
@@ -65,13 +81,45 @@ export function Edit({active,model,angle}){
  useEffect(()=>{
   let dead=false
   const v=scene.current
-  if(v&&active&&bound===model.profile)v.tint(model.id).then(()=>{if(!dead)draw.current()}).catch(()=>{if(!dead)mark(false)})
+  if(v&&active&&bound===model.profile)v.tint(model.id).then(ok=>{
+   if(ok&&!dead&&v===scene.current&&v.tone===model.id&&latest.current===model){applied(model);draw.current()}
+  }).catch(()=>{if(!dead)mark(false)})
   return ()=>{dead=true}
  },[model,loaded,active,bound])
  useEffect(()=>{
+  previews.current.clear()
+  for(const canvas of [surface.current,vertical.current])canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
   report(null)
   return ()=>{job.current?.abort();job.current=null}
  },[model,angle])
+ useEffect(()=>{
+  if(!active||!rendered)return
+  let frame
+  const queue=list.slice()
+  const next=()=>{
+   if(!queue.length)return
+   if(scrolling()){frame=requestAnimationFrame(next);return}
+   const c=queue.shift(),v=scene.current
+   if(!v||v.tone!==model.id||v.profile!==model.profile)return
+   const dest=track.current.querySelector('[data-id="'+c.id+'"] canvas')
+   if(dest){
+    const stamp=[angle,c.id,c.azimuth,model.profile,model.id].join('/')
+    let bitmap=previews.current.get(stamp)
+    if(!bitmap){
+     const pose=lens(model,angle,c,.32)
+     pose.defocus=0
+     bitmap=document.createElement('canvas');bitmap.width=320;bitmap.height=180
+     light(v,pose);compose(bitmap,v.renderer.domElement,pose)
+     if(previews.current.size>14)previews.current.delete(previews.current.keys().next().value)
+     previews.current.set(stamp,bitmap)
+    }
+    dest.getContext('2d').drawImage(bitmap,0,0);dest.style.visibility='visible'
+   }
+   if(queue.length)frame=requestAnimationFrame(next)
+  }
+  frame=requestAnimationFrame(next)
+  return ()=>cancelAnimationFrame(frame)
+ },[list,angle,model,active,rendered])
  useEffect(()=>{
   let id,last,dead=false
   draw.current=()=>{
@@ -88,7 +136,8 @@ export function Edit({active,model,angle}){
    seekbar.current.style.setProperty('--pos',t/total*100+'%')
    const v=scene.current
    let src
-   if(v&&loaded){light(v,s);src=v.renderer.domElement}
+   if(handheld.matches)s.defocus=0
+   if(v&&rendered&&v.profile===model.profile&&v.tone===model.id){light(v,s);src=v.renderer.domElement}
    else{
     src=first.current
     const path=viewAt(model,s.deg)
@@ -112,7 +161,7 @@ export function Edit({active,model,angle}){
   }
   if(active&&playing)id=requestAnimationFrame(tick)
   return()=>{dead=true;cancelAnimationFrame(id)}
- },[list,playing,active,angle,model,loaded,bound])
+ },[list,playing,active,angle,model,loaded,rendered,bound])
  function edit(i,key,x){
   run(false)
   const next=list.map((item,k)=>k===i?changeKey(item,key,x):item)
@@ -150,14 +199,14 @@ export function Edit({active,model,angle}){
   [producing?'x':'download',producing?tr('Annulla','Cancel'):tr('Esporta reel','Export reel'),exportFilm]
  ]
  return <div className="cut-editor">
-  <img ref={first} src={model.views[0]} alt="" onLoad={()=>{if(!loaded)draw.current()}}/>
+  <img ref={first} src={model.views[0]} alt="" onLoad={()=>draw.current()}/>
   <div className="cut-monitors">
    <canvas ref={surface} aria-label="16:9"/><canvas ref={vertical} aria-label="9:16"/>
   </div>
 
   <div ref={viewport} className="film-window" inert={producing}><div className="cut-film" style={{'--runtime':total}} ref={track}>
-   {list.map((c,i)=><div className={'cut-item'+(over===i?' over':'')} key={c.id} data-selected={!playing&&clip===c.id?"":undefined} data-cut={i} style={{flex:c.seconds,'--sky':sets[c.id][1],'--foot':sets[c.id][2],'--key':sets[c.id][3]}}>
-    <button className="cut-main mm-tab" type="button" aria-pressed={clip===c.id} aria-label={'Clip '+(c.id+1)+' · '+sets[c.id][0]}
+   {list.map((c,i)=><div className={'cut-item'+(over===i?' over':'')} key={c.id} data-id={c.id} data-selected={!playing&&clip===c.id?"":undefined} data-cut={i} style={{flex:c.seconds,'--sky':sets[c.id][1],'--foot':sets[c.id][2],'--key':sets[c.id][3]}}>
+    <button className="cut-main" type="button" aria-pressed={clip===c.id} aria-label={'Clip '+(c.id+1)+' · '+sets[c.id][0]}
      onPointerDown={e=>{if(e.button||!e.isPrimary)return
       const box=e.currentTarget.getBoundingClientRect()
       drag.current={i,x:e.clientX,y:e.clientY,id:e.pointerId,pct:clamp((e.clientX-box.left)/box.width,0,.98)}}}
@@ -168,12 +217,14 @@ export function Edit({active,model,angle}){
      onPointerUp={drop} onPointerCancel={()=>{drag.current=null;target(-1)}}
      onClick={e=>{if(!e.detail){run(false);seek(begin(list,i))}}}
      onKeyDown={e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();reorder(i,i+(e.key==='ArrowRight'?1:-1))}}}>
-      <img alt="" className="mm-true-colour" style={{transform:'scale('+Math.min(cuts[c.id][4],2.65)+') translateY('+(c.id===5||c.id===1?18:0)+'%)'}} src={viewAt(model,angle+cuts[c.id][0])}/>
+      <img alt="" className="mm-true-colour" style={{transform:'scale('+Math.min(cuts[c.id][4],2.65)+') translateY('+(c.id===5||c.id===1?18:0)+'%)'}} src={viewAt(model,lens(model,angle,c,.32).deg)}/>
+       <canvas key={[model.profile,model.id,angle,c.azimuth].join('/')} width="320" height="180" aria-hidden="true"/>
        <span>{value(c)}</span>
     </button>
+    <button className="cut-remix" type="button" aria-label={tr('Nuova variante per la clip ','New variation for clip ')+(i+1)} onClick={()=>remix(i)}><Icon id="star"/></button>
     {clip===c.id&&<i className="cut-head"/>}
     {!playing&&clip===c.id&&<div className="cut-arrows">
-     {[-1,1].map(d=><button type="button" className="mm-tab" key={d} disabled={i+d<0||i+d>=list.length}
+     {[-1,1].map(d=><button type="button"  key={d} disabled={i+d<0||i+d>=list.length}
       aria-label={d<0?tr('Sposta a sinistra','Move left'):tr('Sposta a destra','Move right')} onClick={()=>reorder(i,i+d)}>
       <Icon id={d<0?'l':'r'}/></button>)}
     </div>}

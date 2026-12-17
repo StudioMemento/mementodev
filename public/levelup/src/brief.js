@@ -13,13 +13,38 @@ const el=(tag,cls,label)=>{
  if(tag==='button')n.type='button'
  return n
 }
+// A finite, seeded monochrome print. No per-frame shader or scroll listener.
+function printWave(canvas,seed){
+ const g=canvas?.getContext('2d')
+ if(!g)return
+ const w=canvas.width,h=canvas.height
+ g.fillStyle='#fff'
+ for(let y=0;y<h;y+=6){
+  g.beginPath()
+  for(let x=0;x<w;x+=6){
+   const u=x/w,v=y/h
+   const bend=.42*Math.sin(u*(4.4+seed*.12)+seed)+.23*Math.cos(v*5.2-seed)
+   const a=.5+.5*Math.sin(13*(v+bend)+Math.sin(7*u+v*5)*1.5+seed)
+   const r=(.43+2.13*a*a)*(.18+.82*u)
+   g.moveTo(x+r,y);g.arc(x,y,r,0,Math.PI*2)
+  }
+  g.fill()
+ }
+}
 export function mountBrief(list){
  const cards=Array.from(list.querySelectorAll('article'))
+ const draw=()=>cards.forEach((card,i)=>printWave(card.querySelector('canvas'),[2.15,7.8,13.4][i]))
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(rows=>{if(rows[0].isIntersecting){observer.disconnect();draw()}},{rootMargin:'320px'})
+  observer.observe(list)
+ }else draw()
  const section=list.closest('section'),ready=document.querySelector('#contact-link')
  const draft=el('div','lead-draft'),caption=el('label','',t('Il tuo messaggio','Your message')),text=el('textarea','lead-text')
- caption.htmlFor=text.id='lead-message';text.rows=3;text.maxLength=1200
- const links=el('div','lead-links'),wa=el('a','lead-whatsapp mm-tab','WhatsApp'),mail=el('a','lead-mail mm-tab',t('Invia email','Send email'))
- const reset=el('button','lead-reset mm-tab')
+ const intro=el('p','brief-guide',t('Scegli le risposte che vuoi. Puoi modificare il messaggio prima di inviarlo.','Choose any answers you like. You can edit the message before sending it.'))
+ list.before(intro)
+ caption.htmlFor=text.id='lead-message';text.rows=3;text.maxLength=1200;text.placeholder=t('Raccontaci la tua idea…','Tell us about your idea…')
+ const links=el('div','lead-links'),wa=el('a','lead-whatsapp','WhatsApp'),mail=el('a','lead-mail',t('Invia email','Send email'))
+ const reset=el('button','lead-reset')
  reset.setAttribute('aria-label',t('Azzera le scelte','Reset choices'))
  reset.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7.8M3 4v7h7"/></svg>'
  const status=el('div','lead-status');status.setAttribute('aria-live','polite')
@@ -60,24 +85,24 @@ export function mountBrief(list){
   copy.textContent=t('Copiato','Copied');setTimeout(()=>copy.textContent=t('Copia messaggio','Copy message'),2000)
  }
  const controls=cards.map((a,i)=>steps[i].map((s,j)=>{
-   const b=el('button','mm-tab',s);b.insertAdjacentHTML('beforeend',sharpChevron('right','lead-chevron'));a.querySelector('.lead-options').append(b)
+   const b=el('button','');b.append(el('span','',s));b.insertAdjacentHTML('beforeend',sharpChevron('right','lead-chevron'));a.querySelector('.lead-options').append(b)
    b.onclick=e=>{
-    picks[i]=j;update()
+    const was=picks[i]
+    picks[i]=was===j?-1:j;update()
+    if(was!==-1||!e.detail)return
     const next=picks.findIndex((v,k)=>v<0&&k>i)
-    const go=next>=0?next:picks.indexOf(-1)
-    if(e.detail===0){
-     if(go>=0)controls[go][0].focus({preventScroll:true})
-     else text.focus({preventScroll:true})
-    }
-    const target=go<0?draft:cards[go]
+    if(next===-1&&picks.includes(-1))return
+    const target=next===-1?draft:cards[next]
     const rect=target.getBoundingClientRect()
-    if(rect.top<20||rect.bottom>innerHeight-88)target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    if(rect.top>innerHeight*.65||next===-1&&rect.bottom>innerHeight-65)
+     target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
    }
    return b
  }))
  function sync(){
   const body=text.value.trim(),goal=steps[0][picks[0]],url=new URL(contactUrl(example))
-  if(body)url.searchParams.set('idea',body)
+  if(body&&(picks.some(x=>x!==-1)||custom||example||bag))url.searchParams.set('idea',body)
+  else url.searchParams.delete('idea')
   ready.href=url.href
   fit()
   if(!body){for(const link of [wa,mail,gmail,outlook])link.removeAttribute('href');fallback.hidden=true;return}
@@ -96,12 +121,13 @@ export function mountBrief(list){
    controls[i].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===picks[i])))
   })
   const total=picks.filter(i=>i>=0).length
-  draft.hidden=at!==-1
+  draft.hidden=false
   status.replaceChildren()
   fallback.hidden=true
   list.classList.toggle('complete',at===-1)
   if(example||bag){ref.textContent=(bag?t('Shop di prova','Demo shop'):example.title)+' ×';status.append(ref)}
-  if(total){if(at===-1)draft.insertBefore(reset,text);else status.append(reset)}else reset.remove()
+  if(total||example||bag)draft.insertBefore(reset,text)
+  else reset.remove()
   const line=t(['Obiettivo','Partenza','Budget indicativo'],['Goal','Start','Approximate budget'])
   const body=[t('Ciao Memento, vorrei parlarvi di un progetto.','Hello Memento, I’d like to discuss a project with you.'),
    values.map((v,i)=>v&&line[i]+' · '+v).filter(Boolean).join('\n'),
@@ -110,20 +136,26 @@ export function mountBrief(list){
    t('Quando possiamo sentirci?','Could we discuss a proposal and timeline?')].filter(Boolean).join('\n\n')
   if(!custom||text.value===previous)text.value=body
   else{
-   const rows=text.value.split('\n'),incoming=body.split('\n')
-   const was=previous.split('\n')
-   for(const label of line){
-    const old=was.find(s=>s.startsWith(label+' · ')),next=incoming.find(s=>s.startsWith(label+' · '))
-    if(old&&next&&rows.includes(old))rows[rows.indexOf(old)]=next
+   // Merge only the generated lines. Private notes and edited wording survive
+   // option changes, deselections, and clearing the choices.
+   const rows=text.value.split('\n'),incoming=body.split('\n'),was=previous.split('\n')
+   const keys=[...line.map(label=>label+' · '),t('Mi è piaciuta l’esperienza ','I liked the '),t('Mi interessa uno shop ','I’m interested in a store ')]
+   for(const key of keys){
+    const old=was.find(r=>r.startsWith(key)),next=incoming.find(r=>r.startsWith(key))
+    const pos=old?rows.indexOf(old):-1
+    if(pos>=0){if(next)rows[pos]=next;else rows.splice(pos,1)}
+    else if(next&&!old&&!rows.includes(next)){
+     const end=rows.findIndex(r=>r===incoming.at(-1))
+     const at=end<0?rows.length:end
+     rows.splice(at,0,next)
+    }
    }
-   for(const old of was.slice(5,-1))if(old&&!incoming.includes(old)&&rows.includes(old))rows.splice(rows.indexOf(old),1)
-   for(const n of incoming.slice(5,-1))if(n&&!was.includes(n))rows.push('',n)
-   text.value=rows.join('\n').replace(/\n{3,}/g,'\n\n')
+   text.value=rows.join('\n').replace(/\n{3,}/g,'\n\n').trim()
   }
   previous=body;sync()
  }
  text.addEventListener('input',()=>{custom=true;sync()})
- reset.onclick=()=>{picks.fill(-1);example=null;bag='';custom=false;update();controls[0][0].focus({preventScroll:true})}
+ reset.onclick=()=>{picks.fill(-1);example=null;bag='';update();text.focus({preventScroll:true})}
  ref.onclick=()=>{if(bag)bag='';else example=null;update()}
  document.addEventListener('levelup:brief',e=>{
   e.preventDefault();bag=e.detail

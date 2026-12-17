@@ -118,4 +118,5 @@ function mountSweep(card) {
   document.addEventListener('visibilitychange',sync);
   still.addEventListener('change',sync);
 }
-for (const card of document.querySelectorAll('.mm-ready-section .mm-ready')) mountSweep(card);
+if(document.documentElement.dataset.mementoNative!=='levelup'||!matchMedia(MEDIA.coarse+', '+MEDIA.phone).matches)
+ for (const card of document.querySelectorAll('.mm-ready-section .mm-ready')) mountSweep(card);

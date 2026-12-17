@@ -2,11 +2,11 @@
 // end walls close against them. Turn the lid only above the clearance plane.
 const pi=Math.PI,s=Math.sin,c=Math.cos
 function ramp(t,a=0,b=1){const f=Math.max(0,Math.min(1,(t-a)/(b-a)));return f*f*(3-2*f)}
-export function fold(t=0,yaw=0,ordered=false){
+export function fold(t=0,yaw=0,ordered=false,pitch=0){
  const rise=ramp(t,.04,.45),close=ramp(t,.815,1)
  const side=pi/2*ramp(t,.025,.225),tab=pi/2*ramp(t,.225,.38),end=pi/2*ramp(t,.38,.55)
  const center=ramp(t,.48,.815),spin=-.03-.47*ramp(t,.02,.84)+yaw
- const tilt=.095+.955*ramp(t,.06,.93)
+ const tilt=pitch+.095+.955*ramp(t,.06,.93)
  const faces=[]
  for(const lid of [false,true]){
   const w=lid?4.405:4.26,d=lid?2.795:2.63,h=lid?.362:1.52

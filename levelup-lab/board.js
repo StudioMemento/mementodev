@@ -45,8 +45,8 @@ export function makeBoard(canvas,branding,stock){
   const mesh=new T.Mesh(g,[inside,ink(f,false),lightEdge]);mesh.frustumCulled=false
   scene.add(mesh);panels.set(f.key,{mesh})
  }
- function render(t,yaw){
-  const faces=fold(t,yaw,true),bounds=new T.Box3()
+ function render(t,yaw,pitch){
+  const faces=fold(t,yaw,true,pitch),bounds=new T.Box3()
   for(const f of faces){
     const {mesh}=panels.get(f.key)
     const p=f.p.map(([x,y,z])=>new T.Vector3(x,-y,z))
@@ -72,6 +72,10 @@ export function makeBoard(canvas,branding,stock){
   }
   camera.aspect=aspect;camera.position.set(mid.x,mid.y,distance);camera.updateProjectionMatrix()
   renderer.render(scene,camera)
+  if(t<.19)return faces.map(f=>({...f,p:f.p.map(([x,y,z])=>{
+    const point=new T.Vector3(x,-y,z).project(camera)
+    return [(point.x+1)*canvas.width*.5,(1-point.y)*canvas.height*.5]
+  })}))
  }
  return {render,resize:(w,h)=>renderer.setSize(w,h,false),destroy(){
    for(const {mesh} of panels.values())mesh.geometry.dispose()

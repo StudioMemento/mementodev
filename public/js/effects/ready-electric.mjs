@@ -106,4 +106,5 @@ function mount(canvas) {
   reduced.addEventListener('change',sync);
   forced.addEventListener('change',sync);
 }
-for (const canvas of document.querySelectorAll('.mm-ready-section .mm-ready-electric')) mount(canvas);
+if(document.documentElement.dataset.mementoNative!=='levelup'||!matchMedia(MEDIA.coarse+', '+MEDIA.phone).matches)
+ for (const canvas of document.querySelectorAll('.mm-ready-section .mm-ready-electric')) mount(canvas);

@@ -39,12 +39,16 @@ watchReady();
 document.addEventListener('memento:view-change',watchReady);
 document.fonts?.ready.then(()=>{for(const action of readyWidths.keys())readyWidths.set(action,0);watchReady();});
 const layer = document.querySelector('.mm-glyph-field');
-export const field = layer ? mountGlyphField(layer) : null;
+// Keep the static glyph print on touch LevelUp. The page already has two 3D
+// viewers and an editor. The navigation and scroll cue stay native.
+const levelupLight=root.dataset.mementoNative==='levelup'&&(matchMedia(MEDIA.coarse+', '+MEDIA.phone).matches||navigator.connection?.saveData)
+export const field = layer && !levelupLight ? mountGlyphField(layer) : null;
 if (field) import('./effects/neon-depth.mjs').then(({mountNeonDepth}) => mountNeonDepth(field, layer));
 
 // The optional light module never blocks navigation, language selection or the reveal.
-if (root.getAttribute('data-mm-intro')==='') playIntro(field);
-import('./effects/surfaces.mjs').then(({mountSurfaces}) => mountSurfaces(field));
+if(levelupLight)root.setAttribute('data-mm-intro','done');
+else if (root.getAttribute('data-mm-intro')==='') playIntro(field);
+if(!levelupLight)import('./effects/surfaces.mjs').then(({mountSurfaces}) => mountSurfaces(field));
 const nativeBackdrop=CSS.supports('backdrop-filter','blur(1px)') || CSS.supports('-webkit-backdrop-filter','blur(1px)');
 let foreground=null,lastDialog=null;
 function frostBehind(dialog) {

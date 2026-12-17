@@ -34,7 +34,7 @@ export function lens(model,angle,clip,f){
  const u=[.78*out+.22*f,f,.6*f+.4*smooth,Math.sin(f*Math.PI*.5),.64*smooth+.36*f,
   smooth,.14*f+.86*(.5+.5*Math.tanh((f-.52)*6)),.6*f+.4*out,f,smooth,out,smooth][id]
  const phone=model.profile==='phone'
- const mag=z0+(z1-z0)*u
+ const mag=(z0+(z1-z0)*u)*(clip.zoom??1)
  const panX=(phone?[0,.22-.44*u,0,0,0,.24-.46*u,0,-.17+.28*u,.09-.24*u,0,.14*(1-u),0]:
   [.16*(1-u),.69-1.32*u,0,.14-.23*u,.13*(1-u),-.44+.86*u,0,.37-.61*u,.39-.96*u,-.15+.24*u,-.52*(1-u),0])[id]
  const panY=(phone?[.24*(1-u),.68-.24*u,.08*u,0,.16*(1-u),.68+.13*u,.12,.32+.1*u,.4-.62*u,-.28+.58*u,.69*(1-u),.13*(1-u)]:
@@ -42,7 +42,7 @@ export function lens(model,angle,clip,f){
  const portrait=phone?1.12:tall
  const defocus=id===4?Math.max(0,1-f*3.1):id===1?.35*Math.max(0,1-f*5):id===5?.58*(1-u)**3:
   id===6?.54*Math.exp(-((f-.52)**2)*85):id===8?.84*u**4:id===10?1.28*(1-smooth)**5:0
- return {deg:angle+start+arc*u,tilt:(low+(high-low)*u)*(phone&&[3,7].includes(id)?.56:1),mag,panX,panY,portrait,defocus,id,u}
+ return {deg:angle+start+(clip.azimuth??0)+arc*u*(clip.arc??1),tilt:(low+(high-low)*u)*(phone&&[3,7].includes(id)?.56:1),mag,panX,panY,portrait,defocus,id,u}
 }
 export function light(v,s){
  const [,,,main,fill]=sets[s.id]
