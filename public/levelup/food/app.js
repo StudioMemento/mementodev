@@ -1177,7 +1177,18 @@ document.addEventListener('contextmenu', (e) => {if (!editable(e.target)) e.prev
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==parent||!byId.has(e.data?.id))return
  const {type,id}=e.data
- if(type==='levelup:show')openPlayer(id,false)
+ // Choosing a printed dish browses the actual list. Only a tap inside
+ // the phone may open the layered product view.
+ if(type==='levelup:browse'){
+  const card=document.getElementById('card-'+id)
+  if(!card)return
+  if(active)closePlayer(false)
+  const rect=card.getBoundingClientRect()
+  const top=scrollY+rect.top-(innerHeight-rect.height)*.48
+  window.scrollTo({top,behavior:reduced.matches||Math.abs(top-scrollY)>innerHeight*3?'instant':'smooth'})
+  if(!reduced.matches)card.animate?.([{filter:'brightness(1)'},{filter:'brightness(1.38)'},{filter:'brightness(1)'}],{duration:860})
+  parent.postMessage({type:'food:browsed',id},location.origin)
+ }
  if(type==='levelup:add'){if(active?.id!==id)openPlayer(id,false);addItem(id)}
 })
 

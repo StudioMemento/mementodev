@@ -5,11 +5,20 @@ https://creativecommons.org/licenses/by/4.0/
 Studio lighting, framing, stills, and animation by Memento.
 OFF · Memento Design Studio. White sneaker and box from the supplied FBX.
 DEF32 simplified geometry, baked UVs and five WebP atlases.
-GR86 · Independent exterior concept, modelled by Memento for this demonstration.
-Reference dimensions and body kit photographs
-https://media.toyota.co.uk/wp-content/uploads/sites/5/pdf/230123M-GR86-Tech-Spec.pdf
-https://pandemusa.com/products/pandem-gr86-aero-kit-1
-No third-party car mesh, texture or official endorsement.
+
+Gigabyte TRX40 AORUS XTREME by Blue Lantern (https://sketchfab.com/genoris2)
+https://sketchfab.com/3d-models/gigabyte-trx40-aorus-xtreme-ce8276877171468c808ad93aaf1d5111
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+
+Porsche 918 Spyder 2015 | www.vecarz.com by vecarz (https://sketchfab.com/heynic)
+https://sketchfab.com/3d-models/porsche-918-spyder-2015-wwwvecarzcom-9fb9a088d0704a06ba69a8a6de100f10
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+
+RTX 3090 Asus ROG STRIX White Edition videocard by Marcseus (https://sketchfab.com/Marcseus)
+https://sketchfab.com/3d-models/rtx-3090-asus-rog-strix-white-edition-videocard-506b1c68d24f4a9088ea0eaef41f7dd9
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+Geometry simplified and batched, textures transcoded, materials, colours, staging, views and animation adapted for LevelUp by Memento.
+
 Phone mesh simplified, grouped by material and compressed with meshoptimizer.
 Phone shell adapted in five colourways. The back glass was rebuilt without an emblem. Studio lighting palettes from ProductVis V015.
 

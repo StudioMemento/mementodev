@@ -36,7 +36,7 @@ export function lens(model,angle,clip,f){
  const u=[.72*out+.28*f,f,.58*f+.42*smooth,Math.sin(f*Math.PI*.5),.64*smooth+.36*f,
   .42*smooth+.58*f,.17*f+.83*(.5+.5*Math.tanh((f-.52)*6)),.6*f+.4*out,f,smooth,out,smooth][id]
  const mix=(a,b)=>a+(b-a)*u
- const phone=model.profile==='phone',car=model.profile==='gr86'
+ const phone=model.profile==='phone',car=model.profile==='porsche'
  const full=[0,2,3,4,11].includes(id)
  const base=phone?1.06:car?.63:.86
  const drift=clip.azimuth||0
@@ -53,6 +53,15 @@ export function lens(model,angle,clip,f){
    })[id]
    scale=({1:.72,5:.58,6:.86,7:.63,8:.79,9:.8,10:.8})[id]
    if(id===5||id===1||id===7)az=179
+  }else if(['gpu','aorus'].includes(model.profile)){
+   const wide=model.profile==='gpu',run=wide?1.5:.48
+   target=({
+    1:[mix(-run,run),1.08,.32],5:[mix(-run,-run*.72),mix(.94,1.3),wide?.34:.12],
+    6:[0,mix(.68,1.34),0],7:[mix(-run*.6,run*.6),1.86,0],
+    8:[mix(.18,-.34),1.14,-.17],9:[-run,mix(.62,1.38),0],10:[mix(run,0),1.08,.16]
+   })[id]
+   scale=wide?1.12:.9
+   if(id===1||id===5)az=0
   }else if(car){
    target=({
     1:[mix(-1.26,.9),.48,.9],5:[mix(-1.51,-1.03),.36,.96],
@@ -116,11 +125,11 @@ export function compose(canvas,source,s,tall=false){
  const blur=s.defocus>.025
  if(blur)g.filter='blur('+s.defocus*h*.007+'px)'
  if(s.fallback){
-  const factor=s.profile==='phone'?4.63:s.profile==='gr86'?1.04:1.97
-  const dw=(tall?w*factor:h*(s.profile==='gr86'?1.84:2.16))*s.mag
+  const factor=({phone:4.63,porsche:1.17,gpu:1.22,aorus:2.86})[s.profile]||1.97
+  const dw=(tall?w*factor:h*(s.profile==='porsche'?1.84:2.16))*s.mag
   const dh=dw*source.height/source.width
-  const x=(s.target[0]/(s.profile==='gr86'?4.46:2.54))*.36
-  const y=(s.target[1]-(s.profile==='phone'?1.06:s.profile==='gr86'?.63:.86))*.28
+  const x=(s.target[0]/(s.profile==='porsche'?4.46:2.54))*.36
+  const y=(s.target[1]-(s.profile==='phone'?1.06:s.profile==='porsche'?.63:.86))*.28
   g.save();g.translate(w*.5,h*.5);g.rotate(-s.roll*Math.PI/180)
   g.drawImage(source,(-.5-x)*dw,(-.54+y)*dh,dw,dh);g.restore()
  }else if(tall){

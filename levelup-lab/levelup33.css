@@ -67,26 +67,6 @@
 #lu-layout .layout .controlset button{width:100%;height:44px;aspect-ratio:auto}
 #lu-layout .layout .controlset button .i{width:22px}
 @media (max-width:767px){#lu-layout .lu-stage{height:calc(min(148cqw,49svh) + 164px)}}
-/* Projected extrema for 360 degrees in the 2:1 camera. The shallow
-   view uses a 6 degree elevation. Its 15 degree WebP proxy has its own bounds. */
-#lu-modello .lu-stage{
- --turn-h:min(86cqw,max(400px,100svh - var(--bar) - 158px));height:calc(var(--turn-h) + var(--bar) + 14px);
- scroll-margin-block-end:112px
-}
-@media(max-width:767px){
- #lu-modello .lu-stage{--turn-h:max(86cqw,min(118cqw,42svh));scroll-margin-block-end:46px}
-}
-#lu-modello .lu-viewer .lu-turn{bottom:calc(var(--bar) + 14px)}
-#lu-modello .product-stack .lu-viewer .lu-stand{width:min(226.8%,var(--turn-h) * 2.67);top:calc(50% - min(7.5cqw,var(--turn-h) * .088));pointer-events:none}
-#lu-modello .product-stack [data-low-view] .lu-stand{width:min(226.8%,var(--turn-h) * 2.96);top:43.5%}
-#lu-modello .product-stack [data-low-view] .lu-stand img{width:min(100%,var(--turn-h) * 2.65);top:48.58%}
-#lu-modello .product-stack [data-product=phone] .lu-stand{width:calc(var(--turn-h) * 2.67);top:49%}
-#lu-modello .product-stack [data-product=gr86] .lu-stand{width:min(118.7%,var(--turn-h) * 3);top:calc(50% - min(4.45cqw,var(--turn-h) * .112))}
-#lu-modello [data-product] .lu-big{inset:50% auto auto 50%;transform:translate(-50%,-50%);text-indent:0}
-#lu-modello [data-product=off] .lu-big{font-size:51.6cqw;top:38%}
-#lu-modello [data-product=phone] .lu-big{font-size:31.9cqw}
-#lu-modello .lu-viewer .lu-scents,#lu-modello .lu-viewer .lu-tools{z-index:6}
-#lu-modello .lu-viewer[aria-hidden=true] :is(button,.lu-turn){pointer-events:none}
 /* A shared edition index and small imprint link the two campaign formats. */
 #lu-campagna .lu-print{background:linear-gradient(142deg,#f6f5f1 12%,color-mix(in srgb,var(--paper) 34%,#f2ede4) 63%,#bdb9b6)}
 #lu-campagna .print-id{left:7%;right:7%;top:4.4%;display:flex;justify-content:space-between;font:610 3.45cqw/1.05 var(--font-sans);letter-spacing:.06em;border-bottom:.56cqw solid;padding-bottom:2.6cqw}
@@ -103,12 +83,12 @@
 #lu-campagna [data-product=phone] :is(.lu-print,.lu-social) b{font-size:26cqw}
 #lu-campagna [data-product=phone] .lu-print img:not(.lu-client-logo){width:203%;top:51%}
 #lu-campagna [data-product=phone] .lu-social img:not(.lu-client-logo){width:233%}
-#lu-campagna [data-product=gr86] :is(.lu-print,.lu-social) b{font-size:34cqw}
-#lu-campagna [data-product=gr86] :is(.lu-print,.lu-social) img:not(.lu-client-logo){width:115%}
+#lu-campagna [data-product=porsche] :is(.lu-print,.lu-social) b{font-size:34cqw}
+#lu-campagna [data-product=porsche] :is(.lu-print,.lu-social) img:not(.lu-client-logo){width:115%}
 #lu-packaging .shoe-pack{grid-template-rows:minmax(0,1fr) 92px}
-#lu-packaging .pack-dock .pack-tools{display:grid;grid-template-columns:100%;grid-template-rows:44px 40px;place-items:center;gap:2px;width:min(100%,410px)}
-#lu-packaging .pack-presets{width:100%;display:flex;justify-content:space-between}
-#lu-packaging .pack-tools .lu-scrub{width:calc(100% - 33px)}
+#lu-packaging .pack-dock .pack-tools{display:grid;grid-template-columns:100%;grid-template-rows:38px 44px;place-items:center;gap:2px;width:min(100%,410px)}
+#lu-packaging .pack-presets{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#lu-packaging .pack-tools .lu-scrub{width:100%}
 #lu-packaging .pack-tools button.lu-btn,#lu-shorts .short-gallery .short-audio{
  position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;cursor:pointer;isolation:isolate;
  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
@@ -164,7 +144,7 @@
  .film-window{--ends:linear-gradient(to right,transparent 0,#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),transparent 100%);-webkit-mask-image:var(--ends);mask-image:var(--ends)}
 }
 
-/* Menu. The book has a centre fold on wide screens and a single page on touch. */
+/* The printed menu and the embedded phone stay on the same stage. */
 #lu-menu-food .lu-stage{height:56cqw;--mist:transparent}
 #lu-menu-food .lu-stage .tasting{
  --gold:#ffcd8b;--cream:#fff5e3;--hand:LuKaushan,Georgia,serif;
@@ -179,7 +159,7 @@
 .tasting-book:before{background-image:var(--grain);background-size:230px;mix-blend-mode:soft-light;filter:grayscale(1) contrast(2);opacity:.28}
 .tasting-book:after{background:linear-gradient(90deg,transparent 39%,#ffdec709 45%,#0007 49.8%,#0009 50%,#fff1 51%,transparent 55%);box-shadow:inset 0 0 0 1px #ffefce24}
 .tasting-list,.tasting-feature{min-width:0;position:relative;overflow:hidden;padding:7% 9%}
-.tasting-list{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(144deg,#30241e,#171412 55%,#161413)}
+.tasting-list{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(144deg,#1d1b19,#10100f 55%,#100f0e)}
 .tasting-sign{width:63%;align-self:center}
 .tasting-course{display:grid;gap:.45cqw}
 .tasting-course h3{display:flex;align-items:center;gap:1em;font:550 1.01cqw/1.35 Inter,sans-serif;color:var(--gold);letter-spacing:.18em;text-transform:uppercase;margin:0 0 .45cqw}
@@ -196,12 +176,12 @@
 .tasting .tasting-dish[aria-pressed=true]{color:var(--gold)}
 .tasting-dish[aria-pressed=true]:before{content:'';position:absolute;top:34%;left:-1.45cqw;transform:rotate(45deg);width:.52cqw;aspect-ratio:1;background:currentColor}
 .tasting :is(button,a):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.tasting-feature{padding:10% 8%;background:radial-gradient(ellipse at 75% 62%,#542c19,transparent 60%),linear-gradient(140deg,#291b13,#100e0d 76%);isolation:isolate}
+.tasting-feature{padding:8% 8%;background:radial-gradient(ellipse at 66% 50%,#382618,transparent 62%),linear-gradient(140deg,#1b1715,#0d0c0b 76%);isolation:isolate}
 .tasting-heading{display:flex;align-items:baseline;justify-content:space-between;gap:.6em;line-height:1.25;color:var(--gold);font-size:1.7cqw;letter-spacing:-.03em}
 .tasting-heading b{font:400 min(3.65cqw,2.1em)/1.2 var(--hand);text-wrap:balance}
 .tasting-heading span{white-space:nowrap}
 .tasting-feature p{font:400 1.3cqw/1.52 Inter,sans-serif;letter-spacing:-.014em;text-wrap:pretty;margin:1.5cqw 0 0;border-top:1px solid #ffcd8b50;padding-top:1.35cqw}
-.tasting-plate{position:absolute;bottom:7%;width:98%;left:1%;z-index:-1;mix-blend-mode:screen;animation:taste-in .36s var(--lu-ease) both}
+.tasting-plate{position:absolute;bottom:18%;width:96%;left:2%;max-height:51%;object-fit:contain;z-index:-1;mix-blend-mode:screen;animation:taste-in .36s var(--lu-ease) both}
 @keyframes taste-in{from{opacity:0;translate:0 3%}}
 .tasting-pocket{position:absolute;top:3%;right:1.25%;width:25%;transform:rotate(3deg)}
 .tasting .menu-device{width:100%}
@@ -210,39 +190,8 @@
 .tasting .tasting-pocket[data-ready=true] iframe{opacity:1;pointer-events:auto}
 .tasting-mark{position:absolute;left:15%;top:44%;width:70%;transition:opacity .18s}
 .tasting-pocket[data-ready=true] .tasting-mark{opacity:0}
-.tasting-switch{display:none}
-.tasting-link{position:absolute;z-index:2;bottom:1%;right:24.6%;transform:rotate(6deg);color:#fff;text-decoration:none}
-.tasting-link img{width:9cqw;padding:.36cqw;background:#181614;outline:1px solid #ffffff3d;box-shadow:0 1cqw 1cqw #0009}
-.tasting-link span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-@media (hover:hover) and (pointer:fine){
- .tasting .tasting-dish:hover,.tasting-link:hover{color:#ffd39e}
- .tasting-link img{transition:scale .28s var(--lu-ease)}
- .tasting-link:hover img{scale:1.14}
-}
-@media (max-width:767px),(max-width:1023px) and (pointer:coarse){
- #lu-menu-food .lu-stage{--food-h:clamp(437px,min(178cqw,66svh),660px);height:calc(var(--food-h) + 115px)}
- .tasting-switch{position:absolute;inset:0 0 auto;display:flex;gap:6px;justify-content:center}
- #lu-menu-food .tasting-switch .lu-btn{display:flex;gap:.65em;font-size:clamp(13px,4.35cqw,17px);letter-spacing:-.024em;width:min(48%,180px);height:45px;aspect-ratio:auto}
- .tasting-book{left:50%;top:59px;width:min(100%,var(--food-h) * .685);height:var(--food-h);transform:translateX(-50%);grid-template-columns:1fr}
- .tasting-book:after{background:none;inset:2.4% 3.4%;box-shadow:inset 0 0 0 1px #ffe2b337}
- .tasting-feature{display:none}
- .tasting-list{padding:calc(var(--food-h)*.05) 8%;background:radial-gradient(ellipse at 106% -5%,#5f3820,transparent 52%),linear-gradient(143deg,#261f1b,#191615 60%,#151312)}
- .tasting-sign{width:68%}
- .tasting-course{gap:0}
- .tasting-course h3{font-size:clamp(10px,calc(var(--food-h)*.0215),14px);margin-bottom:3px}
- .tasting .tasting-dish{min-height:calc(var(--food-h)*.132);font-size:clamp(13px,min(4.8cqw,var(--food-h)*.029),19px)}
- .tasting-dish b{font-size:1.36em}
- .tasting-dish small{font-size:clamp(11px,.815em,16px);line-height:1.2}
- .tasting-dish[aria-pressed=true]:before{display:none}
- .tasting-pocket{right:50%;top:59px;width:calc(var(--food-h)*.47794);transform:translateX(50%)}
- .tasting[data-digital=true] .tasting-book,.tasting[data-digital=false] .tasting-pocket{visibility:hidden;pointer-events:none}
- .tasting-link{inset:auto 0 0;transform:none;display:flex;align-items:center;justify-content:center;height:45px;color:var(--gold)}
- .tasting-link span{clip-path:none;position:relative;display:flex;align-items:center;gap:.6em;width:auto;height:auto;font-size:clamp(14px,4.55cqw,18px)}
- .tasting-link .lu-i{width:1.1em}
- #lu-menu-food .tasting-link img{display:none}
-}
 @media(prefers-reduced-motion:reduce){.tasting-plate{animation:none}.tasting .menu-device iframe,.tasting-mark{transition:none}}
-#lu-menu-food .tasting-switch button.glass-key svg.lu-i{width:21px;height:21px;flex-shrink:0}
+
 @media (prefers-reduced-motion:reduce){
  #levelup .lu-halo{transition:none}
  #lu-montaggio .clip-island,#lu-merch .samples[data-open=true]>div{animation:none}

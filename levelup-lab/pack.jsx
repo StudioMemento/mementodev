@@ -1,65 +1,20 @@
 import {useEffect,useRef,useState} from 'react'
 import {useStageResize,Button,Scrub,clamp,still,tr} from './ui'
 import {horizontal,grip} from './mobile'
-import {fold,viewWidth,assembly,openPose,timelineToPose,poseToTimeline} from './carton'
+import {fold,viewWidth,assembly,openPose} from './carton'
 import {layIn} from './inlay-flat'
 
-function mark(ctx,x,y,w){
- const el=document.getElementById('lu-s-mmt')
- ctx.save();ctx.translate(x,y);ctx.scale(w/121,w/121);ctx.translate(-49.5,-49.5)
- ctx.fill(new Path2D(el.querySelector('path').getAttribute('d')))
- ctx.fill(new Path2D('M'+el.querySelector('polygon').getAttribute('points')+'Z'))
- ctx.restore()
-}
-import {kraft,offMaps,inlays} from './media'
+import {branding as printPanel} from './print'
+import {kraft,inlays} from './media'
 const stock={}
+function branding(ctx,w,h,face,inside,tone){
+ printPanel(ctx,w,h,face,inside,tone,stock)
+}
 async function loadStock(){
- await Promise.all([kraft,offMaps[1],offMaps[2]].map(async(url,i)=>{
-  const img=new Image()
-  img.src=url;await img.decode()
-  stock[['kraft','lid','base'][i]]=img
- }))
+ const img=new Image()
+ img.src=kraft;await img.decode();stock.kraft=img
 }
-function branding(ctx,w,h,face,inside=false){
- const {id,lid}=face
- ctx.save()
- if(inside){
-  if(stock.kraft)ctx.drawImage(stock.kraft,0,0,stock.kraft.width,Math.min(stock.kraft.height,stock.kraft.height*h/w),0,0,w,h)
-  if(lid&&id==='main'){
-   ctx.globalCompositeOperation='multiply'
-   ctx.fillStyle='#59463b';mark(ctx,w*.395,h*.255,w*.21)
-   ctx.fillStyle='#9a7863'
-   for(const x of [.072,.663])ctx.fillRect(x*w,.492*h,.265*w,.006*h)
-  }
- }else if(!lid&&id==='label'&&stock.base){
-  ctx.translate(0,h);ctx.rotate(-Math.PI/2)
-  ctx.drawImage(stock.base,999,312,115,180,0,0,h,w)
- }else{
-  ctx.globalAlpha=.72
-  const tex=lid?stock.lid:stock.base
-  if(tex)ctx.drawImage(tex,...(lid?[112,837,248,430]:[567,410,262,415]),0,0,w,h)
-  ctx.globalAlpha=1
-  if(id==='main'&&lid||id==='lock'){
-   const band=id==='lock'
-   ctx.fillStyle=band?'#e1dcd5':'#efece5'
-   mark(ctx,band?w*.292:w*.412,band?h*.21:h*.238,band?h*.50:w*.176)
-   ctx.save();ctx.translate(w*(band?.414:.26),h*(band?.412:.751));const ratio=w*(band?.302:.48)/1418
-   ctx.scale(ratio,ratio);ctx.translate(-113.2,-113.2)
-   for(const n of document.querySelectorAll('#lu-s-word polygon,#lu-s-word path,#lu-s-word rect')){
-    if(n.localName==='rect')ctx.fillRect(...['x','y','width','height'].map(k=>Number(n.getAttribute(k))))
-    else ctx.fill(new Path2D(n.localName==='path'?n.getAttribute('d'):'M'+n.getAttribute('points')+'Z'),'evenodd')
-   }
-   ctx.restore()
-  }
- }
- ctx.restore()
- if(stock.kraft&&!inside){
-  ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.43
-  ctx.drawImage(stock.kraft,0,0,stock.kraft.width,Math.min(stock.kraft.height,stock.kraft.height*h/w),0,0,w,h)
-  ctx.restore()
- }
-}
-function draw(canvas,p,print,yaw,pitch,printShoe){
+function draw(canvas,p,print,yaw,pitch,printShoe,tone){
  const pose=assembly(p),t=pose.fold
  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height
  const faces=fold(t,yaw,false,pitch)
@@ -82,11 +37,15 @@ function draw(canvas,p,print,yaw,pitch,printShoe){
   ctx.lineWidth=Math.max(.85,W/1200);ctx.strokeStyle='#ffffff31';ctx.stroke(path)
   if(!ear){
    ctx.save();ctx.clip(path)
-   const h=f.id==='main'?500:f.id==='lock'?195:f.id==='label'||f.id==='right'?2350:210
+   const h=f.id==='main'?500:f.id==='label'||f.id==='right'?1550:300
    ctx.setTransform(u[0]/1000,u[1]/1000,v[0]/h,v[1]/h,...a)
    if(det<0){ctx.translate(0,h);ctx.scale(1,-1)}
-   if(f.id==='label'){ctx.translate(0,h);ctx.rotate(-Math.PI/2);ctx.scale(h/1000,1000/h)}
-   branding(ctx,1000,h,f,inside);ctx.restore()
+   if(!inside&&['label','right'].includes(f.id)){
+    if(f.id==='label'){ctx.translate(1000,0);ctx.rotate(Math.PI/2)}
+    else{ctx.translate(0,h);ctx.rotate(-Math.PI/2)}
+    branding(ctx,h,1000,f,false,tone)
+   }else branding(ctx,1000,h,f,inside)
+   ctx.restore()
   }
   if(f.key===0)layIn(ctx,f,pose,scale,project,printShoe)
  }
@@ -126,7 +85,7 @@ export default function Pack({active,selected}){
    const drawNow=()=>{
     scheduled=0
     const p=value.current
-    const faces=view?view.render(p,yaw.current,pitch.current):draw(el,p,false,yaw.current,pitch.current,side.current)
+    const faces=view?view.render(p,yaw.current,pitch.current):draw(el,p,false,yaw.current,pitch.current,side.current,Math.max(0,applied.current))
     if(faces||plane.current.dataset.ink){
       dieline(plane.current,faces,assembly(p).fold)
       plane.current.dataset.ink=faces?'on':''
@@ -189,9 +148,9 @@ export default function Pack({active,selected}){
  function update(p){value.current=p;set(p);paint.current()}
  function animate(to){
    cancel();goal.current=to
-   const origin=value.current,a=yaw.current,b=pitch.current,start=performance.now(),duration=still.matches?0:Math.abs(to-origin)*2750+295
+   const origin=value.current,a=yaw.current,b=pitch.current,start=performance.now(),duration=still.matches?0:Math.abs(to-origin)*1880+430
    function tick(now){
-    const u=duration?clamp((now-start)/duration):1,f=u*u*(3-2*u)
+    const u=duration?clamp((now-start)/duration):1,f=u*u*u*(10+u*(-15+6*u))
     yaw.current=a*(1-f);pitch.current=b*(1-f);update(origin+(to-origin)*f)
     if(u<1)frame.current=requestAnimationFrame(tick)
     else goal.current=null
@@ -227,12 +186,12 @@ export default function Pack({active,selected}){
   <canvas ref={plane} className="die-ink" aria-hidden="true"/>
   <div className="pack-dock">
    <div className="pack-tools">
+    <Scrub min={0} max={1} step={.001} value={progress} style={{'--pos':progress*100+'%'}} aria-label={tr('Monta la scatola','Assemble box')} aria-valuetext={status+' · '+Math.round(progress*100)+'%'} onValue={p=>{cancel();update(p)}}/>
     <div className="pack-presets">
      <Button id="flat" label={tr('Fustella stampata','Printed dieline')} active={progress<.03} on={()=>animate(0)}/>
      <Button id="openbox" label={tr('Confezione aperta con le due scarpe','Open box with both shoes')} active={latched} on={()=>animate(openPose)}/>
      <Button id="cube" label={tr('Scatola chiusa','Closed box')} active={progress>.97} on={()=>animate(1)}/>
     </div>
-    <Scrub min={0} max={1} step={.001} value={poseToTimeline(progress)} style={{'--pos':poseToTimeline(progress)*100+'%'}} aria-label={tr('Monta la scatola','Assemble box')} aria-valuetext={status+' · '+Math.round(poseToTimeline(progress)*100)+'%'} onValue={p=>{cancel();update(timelineToPose(p))}}/>
   </div></div>
  </div>
 }

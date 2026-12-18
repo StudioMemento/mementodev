@@ -119,5 +119,3 @@ export const pair=[1,-1].map(sign=>{
  return {sign,x,y,socket}
 })
 export const trayHeight=.39
-export const timelineToPose=v=>v<.5?2*v*openPose:openPose+2*(v-.5)*(1-openPose)
-export const poseToTimeline=p=>p<openPose?p/(2*openPose):.5+(p-openPose)/(2*(1-openPose))

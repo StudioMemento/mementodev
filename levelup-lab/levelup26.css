@@ -41,7 +41,7 @@
  .cut-arrows{inset-inline:23px}.cut-arrows button{width:36px;height:43px}
 }
 /* A one-pixel contour follows the two mitred corners on every tool. */
-.lu-stage :is(.workbar .btn,.glass-key,.upload-logo,.lead-reset,.pack-tools button){--bevel:clamp(6px,.78cqw,10px);position:relative;isolation:isolate;border:0;border-radius:0;clip-path:polygon(var(--bevel) 0,100% 0,100% calc(100% - var(--bevel)),calc(100% - var(--bevel)) 100%,0 100%,0 var(--bevel));background:linear-gradient(135deg,#fff8,#fff2 44%,#fff2 65%,#fff6);transition:color .22s,filter .25s}
+.lu-stage :is(.workbar .btn,.glass-key,.upload-logo,.pack-tools button){--bevel:clamp(6px,.78cqw,10px);position:relative;isolation:isolate;border:0;border-radius:0;clip-path:polygon(var(--bevel) 0,100% 0,100% calc(100% - var(--bevel)),calc(100% - var(--bevel)) 100%,0 100%,0 var(--bevel));background:linear-gradient(135deg,#fff8,#fff2 44%,#fff2 65%,#fff6);transition:color .22s,filter .25s}
 .lu-stage .lu-kit .workbar .btn,.lu-stage .lu-kit .lu-upload .upload-logo{border:0;border-radius:0;position:relative;isolation:isolate;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);background:linear-gradient(135deg,#fff7,#fff2 42%,#fff2 65%,#fff5)}
 .lu-stage .lu-kit .workbar .btn::before,.lu-stage .lu-kit .lu-upload .upload-logo::before{content:'';position:absolute;inset:1px;z-index:-1;clip-path:inherit;background:linear-gradient(140deg,#2c2d2e,#101011 60%,#222);transform:none;border:0;opacity:1;border-radius:0;width:auto;height:auto}
 .lu-stage .lu-kit .workbar .btn:is([aria-pressed=true],:hover,:focus-visible),.lu-stage .lu-kit .lu-upload .upload-logo:is(:hover,:focus-visible){background:linear-gradient(135deg,#ffd7b3,#ff834b99,#ff915a);color:#ff9974;box-shadow:none}

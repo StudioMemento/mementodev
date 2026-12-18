@@ -1,3 +1,4 @@
+import {boxAtlas} from './print'
 import {trimShoe} from './shoe'
 import {offMaps,lines} from "./media.js"
 import * as T from 'three'
@@ -38,15 +39,21 @@ function buildMap(){
   return {w,h,data}
 }
 
-export async function makeView(canvas,model,studio=false) {
+export function createStudio(canvas) {
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
   if(!gl) throw Error('WebGL2')
   const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true})
   renderer.setClearColor(0,0)
+  const env=softboxes(renderer)
+  return {renderer,env,gl,dispose(){env.dispose();renderer.dispose()}}
+}
+
+export async function makeView(canvas,model,studio=false,shared=null) {
+  const hardware=shared||createStudio(canvas)
+  const {gl,renderer,env}=hardware
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(18,2,.1,65)
   const rig=new T.Group()
   const key=new T.DirectionalLight('#fff9f3',1.56),rim=new T.DirectionalLight('#e4efff',3.8)
-  const env=softboxes(renderer)
   if(env)scene.environment=env.texture
   renderer.toneMapping=T.ACESFilmicToneMapping
   renderer.toneMappingExposure=1.08
@@ -74,10 +81,10 @@ export async function makeView(canvas,model,studio=false) {
       if(r.isTexture)r.image?.close?.()
       r.dispose()
     }
-    env?.dispose();renderer.dispose()
+    if(!shared)hardware.dispose()
   }
-  // Decode the mesh and the initial finish concurrently. No other edition
-  // or product is requested until the visitor chooses it.
+  // A scene keeps only its current finish. The turntable shares one
+  // WebGL context and one reflection map across the five products.
   const loading=new Set()
   async function fetchTexture(url,normal=false){
    const tex=await new T.TextureLoader().loadAsync(url)
@@ -97,29 +104,66 @@ export async function makeView(canvas,model,studio=false) {
    first=result.pop();maps=result
   }catch(e){destroy();loading.forEach(t=>t.dispose());throw e}
   loading.clear()
-  const bodywork=[],textile=[],anodized=[],coatings=[],screens=[]
+  const shells=[],accents=[],bodywork=[],textile=[],anodized=[],coatings=[],screens=[]
   const rubber={value:0}
-  let currentMap=null,applied=-1
+  let currentMap=null,carton,applied=-1
   const texture=async path=>{
    if(first){const ready=first;first=null;return ready}
    return fetchTexture(path)
   }
   if(model.profile==='off'){
-   const [normal,top,bottom]=maps
+   const [normal,top]=maps
+   const sheet=document.createElement('canvas')
+   sheet.width=sheet.height=studio?1536:1024
+   carton=new T.CanvasTexture(sheet)
+   carton.colorSpace=T.SRGBColorSpace;carton.flipY=false
+   carton.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
    object.traverse(o=>{
     if(!o.isMesh)return
     const m=o.material,k=m.name.split('_')[0]
     m.color.set(0xffffff);m.side=T.DoubleSide
     if(!trimShoe(o,rubber)){
-     m.map=k==='BoxTop1'?top:bottom;m.roughness=.76
+     m.map=k==='BoxTop1'?top:carton;m.roughness=.76
      return
     }
     m.normalMap=normal;m.normalScale.set(.46,.46)
     textile.push(m)
    })
 
-  }else if(model.profile==='gr86'){
-   object.traverse(o=>{if(o.isMesh&&o.material.name==='paint')bodywork.push(o.material)})
+  }else if(model.profile==='porsche'){
+   object.rotation.y=-Math.PI/2
+   object.traverse(o=>{
+    if(!o.isMesh)return
+    const m=o.material
+    if(m.name.startsWith('Body_Paint')){
+     m.metalness=.68;m.roughness=.235
+     bodywork.push(m)
+    }
+    if(m.transparent)m.forceSinglePass=true
+   })
+  }else if(model.profile==='gpu'){
+   // The tab at x=-1.38655 and the far corner at x=1.38018 sit on y=0.
+   object.rotation.set(-Math.PI/2,0,-.06953,'ZYX')
+   object.traverse(o=>{
+    if(!o.isMesh)return
+    const m=o.material
+    if(['Case','PLATE'].includes(m.name)){
+     shells.push(m);m.metalness=.57;m.roughness=.32
+    }else if(m.name==='Fan'){m.color.set('#33343c');m.metalness=.46;m.roughness=.38
+    }else if(m.name==='radiator'||m.name==='metalbolt'){
+     m.color.set('#a9aeb7');m.roughness=.35;m.metalness=.83
+    }else if(m.name==='ROGtextur'){m.color.set('#9da2aa');m.metalness=.85;m.roughness=.25
+    }else if(m.name==='RGBplate'||m.name==='ROGlogo1'){
+     accents.push(m)
+    }else if(m.name==='Plastic'){m.roughness=.47;m.metalness=.24}
+   })
+  }else if(model.profile==='aorus'){
+   object.traverse(o=>{
+    if(!o.isMesh)return
+    const m=o.material
+    if(['Material.035','Material.036','Material.184'].includes(m.name))shells.push(m)
+    if(['Material.002','Material.458','Material.017'].includes(m.name))accents.push(m)
+   })
   }else if(model.profile==='phone'){
    const seen=new Set()
    object.traverse(o=>{
@@ -154,6 +198,7 @@ export async function makeView(canvas,model,studio=false) {
    if(model.profile==='off'){
     const next=await texture(lines[0][i].map)
     if(ticket!==serial){next.dispose();return false}
+    boxAtlas(carton.image,i);carton.needsUpdate=true
     rubber.value=lines[0][i].rubber
     textile.forEach(m=>{if(!m.map)m.needsUpdate=true;m.map=next})
     currentMap?.dispose();currentMap=next
@@ -168,14 +213,29 @@ export async function makeView(canvas,model,studio=false) {
     else m.color.set(lines[1][i].light).multiplyScalar(.3+.81*c.r)
    }
    for(const [tone,coat] of coatings){tone.value.set(lines[1][i].light);coat.value=i?1:0}
-   if(model.profile==='gr86')for(const paint of bodywork)paint.color.set(lines[2][i].light)
+   for(const paint of bodywork)paint.color.set(lines[2][i].light)
+   if(shells.length){
+    const board=model.profile==='aorus',finish=lines[board?4:3][i]
+    for(const m of shells){
+     m.color.set(board&&!i?'#ffffff':finish.light)
+     if(board){
+      m.color.lerp(new T.Color(0xffffff),.15)
+      m.emissiveMap=m.map
+      m.emissive.set(finish.light);m.emissiveIntensity=i?.38:.12
+     }
+    }
+    for(const m of accents){
+     m.color.set(finish.light)
+     m.emissive.set(finish.light);m.emissiveIntensity=board&&i?.32:.08
+    }
+   }
    applied=i;return true
   }
   object.traverse(o=>{if(o.isMesh)for(const m of [o.material].flat())m.dithering=!m.transparent})
   await tint(model.id)
   const bounds=new T.Box3().setFromObject(object,true),size=bounds.getSize(new T.Vector3())
   const mid=bounds.getCenter(new T.Vector3())
-  const unit=Math.min((model.profile==='gr86'?4.46:4.7)/Math.max(size.x,size.z),(model.profile==='off'?1.72:2.12)/size.y)
+  const unit=Math.min((model.profile==='porsche'?4.46:4.7)/Math.max(size.x,size.z),(model.profile==='off'?1.72:2.12)/size.y)
   object.position.sub(new T.Vector3(mid.x,bounds.min.y,mid.z))
   if(model.profile==='off'){
    // An ambient contact patch on the actual lid, rotating with the geometry.
@@ -194,8 +254,8 @@ export async function makeView(canvas,model,studio=false) {
   // Contact on the base in object space. The sole of the phone and the
   // rotated footprint of BoxBottom stay locked to the same plane at every angle.
   {
-    const box=model.profile==='off',car=model.profile==='gr86'
-    const width=box?4.225:car?4.21:size.x,depth=box?2.633:car?1.86:size.z
+    const box=model.profile==='off',car=model.profile==='porsche'
+    const width=box?4.225:size.x,depth=box?2.633:size.z
     const map=document.createElement('canvas')
     map.width=640;map.height=432
     const ctx=map.getContext('2d')
@@ -206,14 +266,14 @@ export async function makeView(canvas,model,studio=false) {
     if(car){
       // Four fixed contact patches underneath the wheels.
       ctx.filter='blur(3px)';ctx.fillStyle='#060608'
-      for(const x of [-1.28,1.295])for(const z of [-.83,.83]){
-        ctx.beginPath();ctx.ellipse(320+(x-mid.x)*320/width,216+z*216/depth,14,16,0,0,Math.PI*2);ctx.fill()
+      for(const x of [-1.35,1.38])for(const z of [-.83,.83]){
+        ctx.beginPath();ctx.ellipse(320+x*320/width,216+z*216/depth,14,16,0,0,Math.PI*2);ctx.fill()
       }
     }
     const tex=new T.CanvasTexture(map)
     const plane=new T.Mesh(new T.PlaneGeometry(2*width,2*depth),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,opacity:.94}))
     plane.rotation.order='YXZ';plane.rotation.set(-Math.PI/2,box?.285:0,0)
-    plane.position.set(box?-.028:car?-mid.x:0,-.0002,box?-.039:0)
+    plane.position.set(box?-.028:0,-.0002,box?-.039:0)
     const contact=new T.Group()
     contact.add(plane)
     contact.name='floor';rig.add(contact)
@@ -304,6 +364,14 @@ export async function makeView(canvas,model,studio=false) {
   }
   try{
     if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,camera)
+    if(shared){
+      // Upload decoded maps and geometry without touching the displayed frame.
+      const probe=new T.WebGLRenderTarget(4,4)
+      try{
+        renderer.setRenderTarget(probe)
+        render(model.angle,model.tilt,model.zoom)
+      }finally{renderer.setRenderTarget(null);probe.dispose()}
+    }
   }catch(error){destroy();throw error}
   return {get tone(){return applied},profile:model.profile,renderer,render,film,resize,destroy,pending,rig,scene,camera,key,rim,centerY,tint}
 }

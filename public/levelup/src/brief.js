@@ -23,15 +23,14 @@ export function mountBrief(list){
  const addr=section.dataset.mail.trim(),digits=section.dataset.wa.replace(/\D/g,'')
  const phone='+'+digits.replace(/^(39)(\d{3})(\d{3})(\d{4})$/,'$1 $2 $3 $4')
  const links=el('div','lead-links'),wa=el('a','lead-whatsapp'),mail=el('a','lead-mail')
- const reset=el('button','lead-reset')
- reset.title=t('Azzera le scelte e conserva le tue note','Reset choices and keep your notes')
+ const paste=el('button','lead-paste')
  const status=el('div','lead-status');status.setAttribute('aria-live','polite')
  const copy=el('button','lead-copy')
  const notice=el('span','lead-notice')
  notice.setAttribute('role','status')
  const svg=path=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45" aria-hidden="true"><path d="'+path+'"/></svg>'
- reset.setAttribute('aria-label',reset.title)
- reset.innerHTML=svg('M4 4v6h6M4 10a8.3 8.3 0 1 1 1.7 7.3')
+ paste.setAttribute('aria-label',paste.title=t('Incolla dagli appunti','Paste from clipboard'))
+ paste.innerHTML=svg('M8 5H5v16h14V5h-3M9 3h6v4H9zM9 12h6M9 16h4')
  copy.setAttribute('aria-label',copy.title=t('Copia il messaggio','Copy message'))
  copy.innerHTML=svg('M8.5 8.5h12v12h-12zM15.5 5.5V3H3v12.5h2.5')+svg('m4 12 5 5L20 6')
  wa.target='_blank';wa.rel='noopener noreferrer'
@@ -41,10 +40,9 @@ export function mountBrief(list){
    a.append(label);a.insertAdjacentHTML('beforeend',sharpChevron('right','lead-arrow'))
  }
  mail.target='_self'
- const head=el('div','lead-head'),label=el('label','',t('Il tuo messaggio','Your message'))
- label.htmlFor=text.id
- head.append(label,copy,reset)
- pad.append(head,text,notice);links.append(mail,wa)
+ const head=el('div','lead-head')
+ head.append(copy,paste)
+ pad.append(text,notice);links.append(head,mail,wa)
  draft.append(pad,links);list.after(status,draft)
  if('IntersectionObserver' in window){
   const show=new IntersectionObserver(rows=>{for(const r of rows)r.target.classList.toggle('onstage',r.isIntersecting)})
@@ -164,9 +162,34 @@ export function mountBrief(list){
   previous=body;sync()
  }
  text.addEventListener('input',()=>{custom=true;sync()})
- reset.onclick=()=>{clearTimeout(revealTimer);picks.fill(-1);example=null;bag='';update();reset.focus({preventScroll:true})
-  notice.textContent=t('Scelte azzerate','Choices cleared')
-  revert=setTimeout(restoreCopy,1800)}
+ // Read the clipboard exclusively after an explicit click. Preserve the
+ // composed brief and insert at a user-selected range or append a new note.
+ let hasCaret=false
+ text.addEventListener('focus',()=>{hasCaret=true})
+ paste.onclick=async()=>{
+  const version=revision
+  const start=hasCaret?text.selectionStart:text.value.length,end=hasCaret?text.selectionEnd:start
+  const feedback=msg=>{
+   restoreCopy();notice.textContent=msg;revert=setTimeout(restoreCopy,2800)
+  }
+  try{
+   const incoming=(await navigator.clipboard.readText()).replace(/\r\n?/g,'\n')
+   if(version!==revision)return
+   if(!incoming){feedback(t('Appunti vuoti','Clipboard is empty'));return}
+   const value=(!hasCaret&&start?'\n\n':'')+incoming
+   if(text.value.length-(end-start)+value.length>text.maxLength){
+    feedback(t('Testo troppo lungo per la bozza','Text is too long for the draft'));return
+   }
+   text.setRangeText(value,start,end,'end')
+   hasCaret=true;custom=true;sync()
+   text.scrollTop=text.scrollHeight
+   feedback(t('Testo incollato','Text pasted'))
+  }catch{
+   if(version!==revision)return
+   text.focus({preventScroll:true});text.setSelectionRange(start,end)
+   feedback(t('Usa Incolla nel campo di testo','Use Paste in the text field'))
+  }
+ }
  document.addEventListener('levelup:brief',e=>{
   e.preventDefault();bag=e.detail
   if(picks[0]===-1)picks[0]=0

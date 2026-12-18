@@ -27,9 +27,9 @@ function Mounted({node,children}){
  return children
 }
 function Island({node,...props}){
- const {active,near}=useVisibility(node)
+ const {active,near,approaching}=useVisibility(node)
  const name=node.dataset.lab,Part=parts[name]
- return near?<Suspense fallback={null}><Mounted node={node}><Part key={name==='campagna'?props.model.profile:name} {...props} name={name} active={active}/></Mounted></Suspense>:null
+ return near?<Suspense fallback={null}><Mounted node={node}><Part key={name==='campagna'?props.model.profile:name} {...props} name={name} active={active} approaching={approaching}/></Mounted></Suspense>:null
 }
 function Lab({nodes,retry}){
  const [product,pick]=useState(0)

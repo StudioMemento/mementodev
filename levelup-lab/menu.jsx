@@ -1,24 +1,28 @@
 import {useState,useRef,useLayoutEffect} from 'react'
 import {menu,kraft,signature,foodQR,foodBase} from './media'
-import {Phone,Icon,tr,en} from './ui'
+import {Phone,Icon,tr,en,still} from './ui'
 const euros=new Intl.NumberFormat(en?'en-IE':'it-IT',{style:'currency',currency:'EUR'})
 const price=n=>euros.format(n)
 const title=d=>tr(d.it,d.en)
-const source=foodBase+'?lang='+(en?'en':'it')+'#item/velvet'
+const source=foodBase+'?lang='+(en?'en':'it')
 const url='https://mementofood.vercel.app/'
-const compact=matchMedia('(max-width:767px),(max-width:1023px) and (pointer:coarse)')
+const shortPrice=n=>new Intl.NumberFormat(en?'en-IE':'it-IT',{style:'currency',currency:'EUR',minimumFractionDigits:Number.isInteger(n)?0:2}).format(n)
 const sections=[[tr('Hamburger','Burgers'),menu.slice(0,3)],[tr('Dolci','Desserts'),menu.slice(3)]]
 export default function Food({active}){
  const [dish,pick]=useState(menu[0]),frame=useRef(),pending=useRef(null)
- const [digital,setDigital]=useState(false),[ready,show]=useState(false),digitalKey=useRef()
+ const [ready,show]=useState(false)
  const send=()=>{
-  if(pending.current)frame.current?.contentWindow?.postMessage({type:'levelup:show',id:pending.current},location.origin==='null'?'*':location.origin)
+  if(pending.current)frame.current?.contentWindow?.postMessage({type:'levelup:browse',id:pending.current},location.origin)
  }
- function choose(d,event){
+ function choose(d){
   pending.current=d.key;pick(d);send()
-  if(compact.matches){
-   setDigital(true)
-   if(event.detail===0)digitalKey.current?.focus({preventScroll:true})
+  // On short phones, a tap on paper can leave the dish behind the site dock.
+  // Reveal the device only when necessary and leave manual swipes alone.
+  const phone=frame.current?.closest('.tasting-pocket')
+  if(phone&&matchMedia('(max-width:767px),(max-width:1023px) and (pointer:coarse)').matches){
+   const {top,bottom}=phone.getBoundingClientRect()
+   const offset=Math.min(top-46,bottom-innerHeight+86)
+   if(offset>2)window.scrollBy({top:Math.ceil(offset),behavior:still.matches?'instant':'smooth'})
   }
  }
  useLayoutEffect(()=>{
@@ -39,6 +43,10 @@ export default function Food({active}){
   function receive(e){
    if(e.source!==el.contentWindow||e.origin!==location.origin)return
    if(e.data?.type==='food:ready'){send();reveal();return}
+   if(e.data?.type==='food:browsed'){
+    if(pending.current===e.data.id)pending.current=null
+    return
+   }
    if(e.data?.type!=='food:dish')return
    if(pending.current&&pending.current!==e.data.id)return
    pending.current=null
@@ -54,18 +62,14 @@ export default function Food({active}){
   const timer=setTimeout(reveal,4500)
   return()=>{stopped=true;clearTimeout(timer);cancelAnimationFrame(paint);ro.disconnect();el.removeEventListener('load',load);window.removeEventListener('message',receive)}
  },[])
- return <div className="tasting" data-digital={digital} style={{'--grain':'url('+kraft+')'}}>
-  <div className="tasting-switch" role="group" aria-label={tr('Formato del menù','Menu format')}>
-   <button type="button" className="lu-btn glass-key" aria-pressed={!digital} onClick={()=>setDigital(false)}><Icon id="print"/>{tr('Cartaceo','Print')}</button>
-   <button type="button" className="lu-btn glass-key" ref={digitalKey} aria-pressed={digital} onClick={()=>setDigital(true)}><Icon id="mobile"/>{tr('Digitale','Digital')}</button>
-  </div>
+ return <div className="tasting" style={{'--grain':'url('+kraft+')'}}>
   <div className="tasting-book">
    <div className="tasting-list">
     <img alt="Memento Food" className="tasting-sign" src={signature}/>
     {sections.map(([label,choices])=><div key={label} className="tasting-course">
      <h3>{label}</h3>
-     {choices.map(d=><button type="button" className="tasting-dish" key={d.key} aria-pressed={dish.key===d.key} onClick={e=>choose(d,e)}>
-      <b>{title(d)}</b><span></span><em>{price(d.price)}</em>
+     {choices.map(d=><button type="button" className="tasting-dish" key={d.key} aria-pressed={dish.key===d.key} onClick={()=>choose(d)}>
+      <b>{title(d)}</b><span></span><em className="regular-price">{price(d.price)}</em><em className="small-price">{shortPrice(d.price)}</em>
       <small>{tr(d.ingredients,d.english).slice(0,3).join(' · ')}</small>
      </button>)}
     </div>)}
@@ -75,6 +79,9 @@ export default function Food({active}){
     <p>{tr(dish.ingredients,dish.english).join(' · ')}</p>
     <img className="tasting-plate" key={dish.key} alt="" src={dish.photo} draggable="false"/>
    </div>
+  <a className="tasting-link" href={url} target="_blank" rel="noopener noreferrer">
+    <img draggable="false" alt="" src={foodQR+'?v=34'}/><span>{tr('Apri il menù','Open menu')} <Icon id="r"/></span>
+  </a>
   </div>
   <div className="tasting-pocket" data-ready={ready}>
    <Phone className="menu-device">
@@ -83,8 +90,6 @@ export default function Food({active}){
     <i className="r-home"/>
    </Phone>
   </div>
-  <a className="tasting-link" href={url} target="_blank" rel="noopener noreferrer">
-    <img draggable="false" alt="" src={foodQR}/><span>{tr('Prova il menù digitale!','Try the digital menu!')} <Icon id="r"/></span>
-  </a>
+
  </div>
 }

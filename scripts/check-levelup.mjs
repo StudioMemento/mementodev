@@ -13,16 +13,16 @@ unique(lines[1].map(m=>m.screen),5)
 for (const [i,m] of lines[1].entries()){
  assert.ok(labAssets.includes(m.screen))
  assert.ok(m.screen.endsWith('home-'+i+'.webp'))
- m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-32v'+i+'-'+j+'.webp')))
+ m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-34v'+i+'-'+j+'.webp')))
 }
 assert.deepEqual(lines[0].map(m=>m.rubber),[1,0,1,-1,-1])
-unique(models.map(m=>m.file),3)
+unique(models.map(m=>m.file),5)
 unique(lines[0].map(m=>m.map),5)
 unique(lines[1].map(m=>m.light),5)
 for (const [i,key] of ['decal','tangerine','ocean','obsidian','mint'].entries()){
  const model=lines[0][i]
  assert.ok(model.id===i&&model.map.endsWith('off-32-'+key+'.webp'))
- model.views.forEach((v,j)=>assert.ok(v.endsWith('off-32v'+i+'-'+j+'.webp')))
+ model.views.forEach((v,j)=>assert.ok(v.endsWith('off-34v'+i+'-'+j+'.webp')))
 }
 for(const r of reels){
  const bytes=readFileSync(new URL('../public'+r.video,import.meta.url))
@@ -38,7 +38,7 @@ for(const d of menu){
 }
 for(const item of food.items)assert.equal(item.image,'assets/menu/'+item.id+'-a.webp')
 
-unique(lines.flat().flatMap(m=>m.views),360)
+unique(lines.flat().flatMap(m=>m.views),600)
 for(const m of lines.flat())for(const p of m.views)assert.ok(labAssets.includes(p))
 for (const [i,line] of lines.entries()){
  assert.equal(line.length,5)
@@ -51,13 +51,15 @@ for (const [i,line] of lines.entries()){
  assert.ok(data.extensionsRequired.includes('EXT_meshopt_compression'))
  const primitives=data.meshes.flatMap(m=>m.primitives)
  const faces=primitives.reduce((sum,p)=>sum+data.accessors[p.indices].count/3,0)
- assert.ok(faces>0&&faces<40000)
- assert.ok(primitives.length<=30)
- if(model.profile==='gr86'){
-   assert.equal(data.images?.length??0,0)
-   assert.ok(data.materials.some(m=>m.name==='paint'))
+ assert.ok(faces>0&&faces<[40000,40000,85000,68000,49000][i])
+ assert.ok(primitives.length<=[30,30,44,22,16][i])
+ if(i>=2){
+   assert.ok(buffer.length<1050000)
+   assert.ok(data.asset.extras.license.includes('CC-BY-4.0'))
+   assert.ok(data.images.length>0&&data.images.every(im=>im.mimeType==='image/webp'))
+   assert.ok(data.materials.some(m=>m.name.includes(['Body_Paint','Case','Material.035'][i-2])))
    unique(line.map(v=>v.light),5)
-   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith('gr86-32v'+v.id+'-'+j+'.webp')))
+   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith(model.profile+'-34v'+v.id+'-'+j+'.webp')))
  }
  if(model.profile==='phone')assert.ok(data.materials.some(m=>m.name==='BsXHDwLKqtDOfrW'))
  console.log(model.name+' · '+faces+' triangoli · '+primitives.length+' primitive · '+buffer.length+' byte')
@@ -112,4 +114,4 @@ for(const f of closed.filter(f=>f.id==='tongue')){
   assert.ok(Math.max(...xs)-Math.min(...xs)<1e-6,'Locking tongue must already be folded')
  }
 }
-console.log('LevelUp · 3 modelli, 5 schermi, 360 viste, 8 reel locali, QR, 19 pannelli collegati senza intersezioni in 1.001 posizioni')
+console.log('LevelUp · 5 modelli, 25 varianti, 600 viste, 8 reel locali, QR, 19 pannelli collegati senza intersezioni in 1.001 posizioni')

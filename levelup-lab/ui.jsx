@@ -66,7 +66,7 @@ export function useSwipe(step){
  }
 }
 export function useVisibility(node){
- const [near,arm]=useState(false),[active,show]=useState(false)
+ const [near,arm]=useState(false),[active,show]=useState(false),[approaching,approach]=useState(false)
  useEffect(()=>{
   if(!("IntersectionObserver" in window)){arm(true);show(true);return}
   let inView=false,armed=false,cancel=()=>{}
@@ -90,14 +90,17 @@ export function useVisibility(node){
    inView=hit;update()
   },{threshold:[0,.12,.15,.25,.32,.4,.51,.7,1]})
   visible.observe(node)
-  // Prepare the menu one screen ahead. Never reserve a 3D context this early.
+  // Keep the 3D cache warm while the visitor explores a neighbouring section.
   let preload
-  if(node.dataset.lab==='menu-food'&&!navigator.connection?.saveData){
+  if(['menu-food','modello'].includes(node.dataset.lab)&&!navigator.connection?.saveData){
+   const viewer=node.dataset.lab==='modello'
+   const margin=viewer?Math.min(innerHeight*1.5,1300):Math.min(innerHeight,950)
    preload=new IntersectionObserver(([e])=>{
+    if(viewer)approach(e.isIntersecting)
     if(!e.isIntersecting)return
-    preload.disconnect()
+    if(!viewer)preload.disconnect()
     if(!armed){arm(true);armed=true}
-   },{rootMargin:Math.min(innerHeight,950)+'px 0px'})
+   },{rootMargin:margin+'px 0px'})
    preload.observe(node)
   }
   document.addEventListener('visibilitychange',update)
@@ -105,7 +108,7 @@ export function useVisibility(node){
   node.addEventListener('pointerdown',engage,{passive:true})
   return ()=>{cancel();preload?.disconnect();visible.disconnect();document.removeEventListener('visibilitychange',update);node.removeEventListener('pointerdown',engage)}
  },[node])
- return {near,active}
+ return {near,active,approaching}
 }
 export const goTo=id=>document.getElementById('lu-'+id)?.scrollIntoView({block:'center',behavior:still.matches?'instant':'smooth'})
 

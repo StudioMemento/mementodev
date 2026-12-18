@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import {Vector3,Box3} from 'three'
-import {fold,assembly,openPose,itemTurn,itemScale,pair,trayX,trayY,timelineToPose,poseToTimeline} from '../levelup-lab/carton.js'
+import {fold,assembly,openPose,itemTurn,itemScale,pair,trayX,trayY} from '../levelup-lab/carton.js'
 
 // Use the same geometry and centring as the renderer, in the floor frame.
 export async function checkInsert(bytes){
@@ -52,10 +52,11 @@ export async function checkInsert(bytes){
     for(let k=0;k<=100;k++)assert.ok(!inside(other.socket,a+(c-a)*k/100,b+(d-b)*k/100),'No cavity overlap')
    }
  }
- assert.equal(timelineToPose(.5),openPose)
+ assert.equal(assembly(openPose).fold,.65)
+ assert.equal(assembly(openPose).shoeScale,1)
  for(let i=0;i<=1000;i++){
    const p=assembly(i/1000)
-   assert.ok(Math.abs(poseToTimeline(timelineToPose(i/1000))-i/1000)<1e-6)
+   assert.ok(p.fold>=assembly(Math.max(i-1,0)/1000).fold)
    if(p.trayScale>0)assert.ok(p.fold>=.65)
    if(p.shoeScale>0)assert.equal(p.trayScale,1)
    if(p.fold>.65){
