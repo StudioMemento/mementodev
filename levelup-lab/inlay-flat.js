@@ -5,7 +5,7 @@ export function layIn(ctx,f,pose,scale,project,img){
  const [a,b,,d]=f.p
  const x=b.map((v,i)=>(v-a[i])/5.06),y=d.map((v,i)=>(v-a[i])/2.4)
  const z=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]]
- if(z[2]<.01||!pose.trayScale||pose.fold>=.881)return
+ if(z[2]<.01||!pose.trayAlpha||pose.fold>=.881)return
  const center=a.map((v,i)=>(v+f.p[2][i])/2)
  const place=(lift,size)=>{
   const origin=project(center.map((v,i)=>v+z[i]*lift))
@@ -13,7 +13,8 @@ export function layIn(ctx,f,pose,scale,project,img){
   ctx.setTransform(x[0]*k,x[1]*k,y[0]*k,y[1]*k,...origin)
  }
  ctx.save()
- place(pose.trayZ+trayHeight,pose.trayScale)
+ ctx.globalAlpha=pose.trayAlpha
+ place(pose.trayZ+trayHeight,1)
  ctx.fillStyle='#353336'
  ctx.fillRect(-trayX,-trayY,2*trayX,2*trayY)
  for(const {socket} of pair){
@@ -27,9 +28,10 @@ export function layIn(ctx,f,pose,scale,project,img){
   ctx.fillStyle='#181818';ctx.fillRect(X-.07,Y-.20,.14,.40)
   ctx.fillStyle='#ff7950';ctx.fillRect(X-.024,Y-.16,.048,.32)
  }
- if(pose.shoeScale&&img){
+ if(pose.shoeAlpha&&img){
   for(const {x,y,sign} of pair){
-   place(pose.shoeZ+.63,pose.shoeScale)
+   ctx.globalAlpha=pose.shoeAlpha
+   place(pose.shoeZ+.63,1)
    ctx.translate(x,-y);ctx.scale(sign*pairRatio,sign*pairRatio)
    ctx.drawImage(img,-1.9,-.95,3.8,1.9)
   }

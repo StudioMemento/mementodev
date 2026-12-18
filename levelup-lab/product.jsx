@@ -4,8 +4,8 @@ import {useStageResize,Button,Icon,Phone,Logo,mod,clamp,still,useSwipe,tr,goTo} 
 import {models,lines} from './media'
 
 export const viewAt=(model,d)=>model.views[mod(Math.round((d-model.angle)/360*model.views.length),model.views.length)]
-const modelNames=['OFF · Low Top','iPhone 17 Pro Max','Porsche 918 Spyder','ASUS ROG Strix RTX 3090','Gigabyte TRX40 Aorus Xtreme']
-const labels=['OFF','iPhone','918','GPU','TRX40']
+const modelNames=['OFF · Low Top','iPhone 17 Pro Max','Porsche 918 Spyder','ASUS ROG Strix RTX 3080','Gigabyte TRX40 Aorus Xtreme']
+const displayOrder=[0,2,1,3,4]
 
 // Decode on approach and keep one scene per product. A selection only
 // commits once its scene can replace the last frame in the same canvas.
@@ -192,11 +192,11 @@ export function Turntable({active,approaching,model,tone,editions,variant,pickMo
     </div>
   </div>
   <div className="lu-config">
-  {editions.length>1&&<div className="lu-scents" role="group" aria-label={tr('Colore','Colour')}>
+  {editions.length>1&&<div className="lu-scents" data-count={editions.length} role="group" aria-label={['gpu','aorus'].includes(model.profile)?'RGB':tr('Colore','Colour')}>
     {editions.map((m,i)=><button type="button" className="lu-scent" style={{'--chip':m.light,'--base':m.dark}} key={i} title={tr(m.label.name,m.label.en)} aria-label={tr(m.label.name,m.label.en)} aria-pressed={i===tone} onClick={()=>variant(i)}><i/></button>)}
    </div>}
   <div className="lu-tools">
-    {models.map((m,i)=><button type="button" className="lu-model-select" key={m.profile} aria-pressed={model.profile===m.profile} title={modelNames[i]} aria-label={modelNames[i]} data-pending={waiting===i?"":undefined} onPointerEnter={()=>pool.current?.prepare(i).catch(()=>{})} onClick={()=>switchTo(i)}>{labels[i]}</button>)}
+    {displayOrder.map(i=><button type="button" className="lu-model-select" key={models[i].profile} aria-pressed={model.profile===models[i].profile} title={modelNames[i]} aria-label={modelNames[i]} data-pending={waiting===i?"":undefined} onPointerEnter={()=>pool.current?.prepare(i).catch(()=>{})} onClick={()=>switchTo(i)}><Icon id={"model-"+models[i].profile}/></button>)}
   </div>
   <div className="lu-tools lu-camera-slot">
     <Button id="camera" className="lu-shutter glass-key" label={tr('Scatta e applica ai tre formati','Capture and apply to all three formats')} on={()=>capture(true)}/>
@@ -220,7 +220,7 @@ export function Campaign({shot,model,angle,options}){
  return <div data-product={model.profile} data-edition={model.id} style={{'--paper':model.light,'--ink':model.dark}} className={'lu-examples focus'+focus} onKeyDown={e=>{if(e.key==='Escape')show(-1);else if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}}}>
   <div className="lu-mockups" {...swipe} onClick={e=>{if(!e.target.closest('button'))show(-1)}}>
    <button type="button" className="lu-piece lu-print" aria-label={names[0]} aria-pressed={focus===0} onClick={()=>toggle(0)}>
-    {options.logo?<img className="lu-client-logo" src={options.logo} alt=""/>:<Logo/>}<small className="print-id">MEMENTO / {model.edition}<span>0{model.id+1} — 05</span></small><b>{model.name}</b><img key={shown} alt="" src={shown}/><em>{edition}</em><i/>
+    {options.logo?<img className="lu-client-logo" src={options.logo} alt=""/>:<Logo/>}<small className="print-id">MEMENTO / {model.edition}<span>0{model.id+1} — 0{lines.find(line=>line[0].profile===model.profile).length}</span></small><b>{model.name}</b><img key={shown} alt="" src={shown}/><em>{edition}</em><i/>
    </button>
    <div className="lu-piece lu-laptop">
     <div className="lu-shop">

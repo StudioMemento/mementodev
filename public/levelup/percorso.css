@@ -9,18 +9,18 @@
 .lead-slot{position:relative;min-width:0}
 .lead-slot:nth-child(1){
  --accent-ink:#ffb289;--tint:#ed5926;--hue:-9deg;
- --right:-34%;--top:-22%;--scale:126%;--cycle:14s;--lit:1;
+ --right:-34%;--top:-22%;--scale:126%;--cycle:6.4s;--lit:1;
  --travel:rotate(70deg)
 }
 .lead-slot:nth-child(2){
  --accent-ink:#b8c5ff;--tint:#5848d1;--hue:216deg;
  --right:-27%;--top:-10%;--scale:138%;--lit:1;
- --travel:translate3d(-6%,4%,0) scale(1.13) rotate(-8deg)
+ --travel:translate3d(-10%,7%,0) scale(1.17) rotate(-13deg)
 }
 .lead-slot:nth-child(3){
  --accent-ink:#81f1dc;--tint:#0e987f;--hue:142deg;
- --right:-24%;--top:-17%;--scale:140%;--lit:.95;--cycle:12s;
- --travel:translate3d(4%,-4%,0) scale(1.13) rotate(13deg)
+ --right:-24%;--top:-17%;--scale:140%;--lit:.95;--cycle:5.9s;
+ --travel:translate3d(7%,-6%,0) scale(1.17) rotate(16deg)
 }
 #progetto .lead-card{
  --pad:clamp(16px,1.9cqw,32px);position:relative;overflow:hidden;isolation:isolate;
@@ -40,11 +40,16 @@
 #progetto .lead-ink{
  position:absolute;z-index:-2;pointer-events:none;right:var(--right);top:var(--top);
  width:var(--scale);max-width:none;height:auto;mix-blend-mode:screen;
- opacity:.44;filter:hue-rotate(var(--hue)) saturate(.19) brightness(.77);transform-origin:center;
- transition:opacity .4s,filter .46s;animation:lead-current var(--cycle,10s) ease-in-out alternate infinite paused
+ opacity:.56;filter:hue-rotate(var(--hue)) saturate(.4) brightness(.94);transform-origin:center;
+ transition:opacity .4s,filter .46s;animation:lead-current var(--cycle,5.3s) ease-in-out alternate infinite paused
 }
 #progetto .lead-card.done .lead-ink{opacity:var(--lit);filter:hue-rotate(var(--hue)) saturate(1.44) brightness(1.1)}
-#progetto .lead-card.onstage.done .lead-ink{animation-play-state:running}
+#progetto .lead-card.done .lead-ink{
+ animation-name:lead-current,lead-surge;animation-duration:var(--cycle,5.3s),2.65s;
+ animation-timing-function:ease-in-out;animation-direction:alternate;animation-iteration-count:infinite
+}
+#progetto .lead-card.onstage .lead-ink{animation-play-state:running}
+@keyframes lead-surge{from{translate:0 0;rotate:0deg}to{translate:-6% 5%;rotate:12deg}}
 @keyframes lead-current{from{transform:scale(1.01)}to{transform:var(--travel)}}
 #progetto .lead-card h3{
  min-height:2em;margin:.08em 0 .76em;color:#fffcf9;line-height:1.02;
@@ -80,7 +85,7 @@
 .lead-ref{color:var(--hot);min-height:40px;padding:0 8px}
 .lead-draft{margin-top:var(--g);scroll-margin-block:12svh}
 .lead-pad{grid-column:span 2;display:flex;flex-direction:column;position:relative;gap:.85em;min-width:0;clip-path:var(--notch);background:linear-gradient(130deg,#202023,#131315);padding:clamp(14px,1.75cqw,24px) clamp(17px,2.1cqw,32px) 31px}
-.lead-pad:focus-within{box-shadow:inset 0 -2px 0 var(--hot)}
+
 .lead-head{display:grid;grid-template-columns:repeat(2,1fr);gap:inherit}
 .lead-head button{display:grid;place-items:center;width:100%;height:44px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);color:#e6e5e3;background:linear-gradient(140deg,#28282e,#18181d);cursor:pointer;transition:color .2s,background .2s,transform .22s}
 .lead-copy:not([data-copied]) svg+svg,.lead-copy[data-copied] svg:first-child{display:none}
@@ -132,4 +137,5 @@
 }
 
 .lead-head button:focus-visible{outline:2px solid #ffc09a;outline-offset:-4px}
-.lead-head .lead-paste:hover svg{transform:translateY(1px)}
+.lead-head .lead-reset svg{transition:transform .32s ease}
+.lead-head .lead-reset:hover svg{transform:rotate(-54deg)}

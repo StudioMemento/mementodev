@@ -26,20 +26,18 @@ export function branding(ctx,W,H,face,inside=false,tone=0,stock={}){
   for(let i=0;i<count;i++)fill(color,i*size*.42,0,size*.22,size)
   ctx.restore()
  }
- // Nested contours of a sole, screen-printed across the trim.
- function contours(colour,flip=false){
+ // A single slashed track with open ends, consistent across the dieline and box.
+ function track(colour,side=false){
   ctx.save()
-  ctx.translate(flip?300:736,256);ctx.rotate(flip?-.23:-.52)
-  ctx.strokeStyle=colour
-  for(let i=0;i<32;i++){
-   ctx.beginPath()
-   ctx.moveTo(-320,12)
-   ctx.bezierCurveTo(-319,-134,-170,-175,-14,-191)
-   ctx.bezierCurveTo(127,-205,374,-162,348,-23)
-   ctx.bezierCurveTo(311,169,138,33,-7,154)
-   ctx.bezierCurveTo(-179,286,-332,150,-320,12)
-   ctx.closePath();ctx.lineWidth=2.3;ctx.stroke()
-   ctx.scale(.96,.955);ctx.translate(3,-1.7)
+  ctx.translate(side?495:690,side?319:260)
+  ctx.transform(1,0,-.34,1,0,0)
+  ctx.strokeStyle=colour;ctx.lineWidth=7
+  for(let i=0;i<5;i++){
+   const r=94+i*18,u=side?201:124
+   ctx.beginPath();ctx.moveTo(-u+90,-r)
+   ctx.arc(u,0,r,-Math.PI/2,Math.PI/2)
+   ctx.lineTo(-u-4,r);ctx.arc(-u,0,r,Math.PI/2,Math.PI*1.5)
+   ctx.lineTo(-u+30,-r);ctx.stroke()
   }
   ctx.restore()
  }
@@ -47,7 +45,7 @@ export function branding(ctx,W,H,face,inside=false,tone=0,stock={}){
   if(stock.kraft)ctx.drawImage(stock.kraft,0,0,stock.kraft.width,Math.min(stock.kraft.height,stock.kraft.height*h/w),0,0,w,h)
   if(lid&&id==='main'){
    ctx.globalCompositeOperation='multiply'
-   contours('#bcab98')
+   track('#af9272')
    symbol(73,78,130,'#41352a')
    type('OFF  /  LOW TOP',74,417,34,'#453126',650,true)
    fill('#845936',74,442,853,3)
@@ -57,7 +55,7 @@ export function branding(ctx,W,H,face,inside=false,tone=0,stock={}){
   sheet.addColorStop(0,'#2c2d31');sheet.addColorStop(1,'#101114')
   fill(sheet,0,0,w,h)
   if(lid&&id==='main'){
-   contours('#66676a')
+   track('#626367')
    type('OFF',44,312,246,cream,850)
    type('LOW TOP',61,387,38,cream,520,true)
    fill(orange,63,426,108,10)
@@ -91,8 +89,10 @@ export function branding(ctx,W,H,face,inside=false,tone=0,stock={}){
    }
    fill(orange,58,68,14,514)
   }else if(id==='right'){
-   contours('#545457',true)
-   symbol(396,202,201)
+   track('#595b60',true)
+   symbol(407,231,173)
+   stripes(151,532,3,33,orange)
+   type('OFF  /  01',687,560,31,cream,600,true)
   }else if(id==='back'||id==='main'){
    stripes(82,h*.38,5,74,orange)
    type('OFF     /     01',478,h*.56,49,cream,620,true)

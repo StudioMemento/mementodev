@@ -73,3 +73,8 @@
 
 <symbol id="lu-s-openbox" viewBox="0 0 24 24"><path d="m3 9 9 4 9-4v9l-9 4-9-4zm0 0 4-6h10l4 6M3 9l9-3 9 3m-9 4v9M7 3l5 3 5-3"/></symbol>
 <symbol id="lu-s-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1.4 15h11.2L19 6M10 10v7m4-7v7"/></symbol>
+<symbol id="lu-s-model-off" viewBox="0 0 28 28"><path d="M2.5 17.5V10l2-1c1.7 2.4 4.2 2.4 5.6.1l1.5-2 5.5 5.6c2.6 2 6.4 1 8.4 4.4v2.2l-3.8 1.3H3zM2.6 17.2l16.5.8 6.1-.9m-15-4 2.9-2.8m.3 4.4 2.6-2.3"/></symbol>
+<symbol id="lu-s-model-porsche" viewBox="0 0 28 28"><path d="m3.3 11 2.1 1L8 7.3q6-1.6 12 0l2.7 4.7 2.1-1M5.5 12q-2.8 1-2.8 5v4.1h4v-1.6h14.6v1.6h4V17q0-3.9-2.7-5-8.6-1.1-17.1 0ZM6 14.8l3.3 1m12.7-1-3.3 1M11 17h6"/></symbol>
+<symbol id="lu-s-model-phone" viewBox="0 0 28 28"><rect x="7" y="2.5" width="14" height="23" rx="3"/><path d="M12 5h4m-5 17.5h6"/></symbol>
+<symbol id="lu-s-model-gpu" viewBox="0 0 28 28"><path d="M1 6h2v16M3 8h20.8L26 10v9H3m3 0v2.5h7.5V19"/><circle cx="7.5" cy="13.5" r="2.65"/><circle cx="14.5" cy="13.5" r="2.65"/><circle cx="21.5" cy="13.5" r="2.65"/></symbol>
+<symbol id="lu-s-model-aorus" viewBox="0 0 28 28"><path d="M5 3h18v22H5zM10 6h7v7h-7zM7.5 6v7M20 6v7M8 16h12M8 19h8m-8 3h8m3-3h1.5v3H19z"/></symbol>

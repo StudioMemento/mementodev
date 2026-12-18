@@ -33,7 +33,7 @@
   function paintCue() {
     frame = 0;
     const target = document.activeElement;
-    if (!keyboard || !target || target.tabIndex < 0 || target.matches('html,body,iframe') || !target.matches(':focus-visible')) {
+    if (!keyboard || !target || target.tabIndex < 0 || target.matches('html,body,iframe,[data-no-key-cue]') || !target.matches(':focus-visible')) {
       if (cue) cue.hidden = true;
       return;
     }

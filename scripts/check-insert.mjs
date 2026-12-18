@@ -53,14 +53,17 @@ export async function checkInsert(bytes){
    }
  }
  assert.equal(assembly(openPose).fold,.65)
- assert.equal(assembly(openPose).shoeScale,1)
+ assert.equal(assembly(openPose).shoeAlpha,1)
  for(let i=0;i<=1000;i++){
    const p=assembly(i/1000)
    assert.ok(p.fold>=assembly(Math.max(i-1,0)/1000).fold)
-   if(p.trayScale>0)assert.ok(p.fold>=.65)
-   if(p.shoeScale>0)assert.equal(p.trayScale,1)
+   assert.equal(p.trayZ,.035)
+   assert.ok(p.shoeZ>=.089&&p.shoeZ<=.27)
+   assert.ok(p.trayAlpha>=0&&p.trayAlpha<=1&&p.shoeAlpha>=0&&p.shoeAlpha<=1)
+   if(p.trayAlpha>0)assert.ok(p.fold>=.65)
+   if(p.shoeAlpha>0)assert.equal(p.trayAlpha,1)
    if(p.fold>.65){
-     assert.ok(p.latch===1&&p.shoeScale===1&&p.shoeZ+height<ceiling)
+     assert.ok(p.latch===1&&p.shoeAlpha===1&&p.shoeZ+height<ceiling)
      for(const [, ,z] of fold(p.fold,0,'local')[lid.key].p)assert.ok(z>=ceiling-1e-6)
    }
  }

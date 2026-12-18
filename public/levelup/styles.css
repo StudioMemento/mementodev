@@ -188,3 +188,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 /* Blur the artwork only under the current caption. Side cards are posters. */
 #benefits [data-slide]:not([data-active=true]) .caption-diffusion::before,
 #benefits [data-slide]:not([data-active=true]) .caption-diffusion::after{display:none}
+
+/* Desktop uses the same five-card projection as the portfolio. */
+#benefits[data-mm-slider=x]{--mm-visible-cards:3}
+@media(min-width:1024px){
+ #benefits[data-mm-slider=x]{--mm-visible-cards:5}
+}
+@media(hover:none) and (pointer:coarse){
+ #benefits[data-mm-slider=x]{--mm-visible-cards:3}
+}

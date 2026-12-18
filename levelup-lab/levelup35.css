@@ -1,0 +1,145 @@
+/* Reel controls share a stable footprint, including clips without a soundtrack. */
+#lu-shorts .rail-arrow .rail-chevron{height:clamp(29px,3.8cqw,49px);width:auto;aspect-ratio:.51}
+#lu-shorts .short-controls{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px}
+#lu-shorts .short-gallery .short-controls button{margin:0;width:44px;height:44px;min-width:44px}
+#lu-shorts .short-controls .short-audio:disabled{opacity:.42;cursor:default}
+#lu-shorts .short-skip svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+#lu-shorts .short-gallery .short-controls button:is(:hover:enabled,:focus-visible){color:#ffb284}
+#lu-shorts .short-controls button:active:enabled{scale:.95}
+
+/* Five equal columns. The three iPhone finishes stay centred over the product row. */
+#lu-modello .lu-stage[data-lab]{--square:min(clamp(42px,5.25cqw,52px),calc((100cqw - 5 * var(--space))/6))}
+#lu-modello .lu-config{--key:var(--square)}
+#lu-modello .lu-config .lu-tools.lu-camera-slot{align-self:center;height:var(--square)}
+#lu-modello .lu-config .lu-scents[data-count="3"] button:first-child{grid-column:2}
+#lu-modello .lu-config .lu-scents .lu-scent i{width:69%;height:69%;aspect-ratio:1}
+#lu-modello .lu-config .lu-tools .lu-model-select svg{width:59%;height:59%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+#lu-modello [data-product=phone] .lu-big{width:max-content;max-width:none;padding-inline:.1em;font-size:min(29.3cqw,var(--turn-h)*.619);letter-spacing:-.05em}
+#lu-modello [data-product=phone] .lu-big:after{padding-inline:.1em}
+#lu-modello :is([data-product=gpu],[data-product=aorus]) .lu-scents .lu-scent i{background:linear-gradient(125deg,#fff5,transparent 58%),var(--chip);box-shadow:inset 0 0 7px #fff4}
+#lu-modello :is([data-product=gpu],[data-product=aorus]) .lu-scents .lu-scent:first-child i{background:linear-gradient(123deg,#ff315d,#ff8626,#ffe074,#39f9ad,#10c5ff,#7054ff,#f128cf)}
+
+/* Merch. The colour, graphic and finish blocks use the same four columns. */
+#lu-merch .identity .lu-upload{
+ position:relative;display:grid;grid-template-columns:1fr var(--cell);gap:var(--pad-gap);
+ --cell:36px;--pad-gap:10px;align-items:center
+}
+#lu-merch .identity .lu-upload .upload-logo{height:var(--cell);width:100%;margin:0;padding:0 6px}
+#lu-merch .identity .lu-upload .logo-slot{display:grid;place-items:center;position:relative;width:var(--cell);height:var(--cell);padding:0}
+#lu-merch .default-mark{
+ color:#fff;background:linear-gradient(140deg,#39393c,#161616 65%,#282829);
+ clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)
+}
+#lu-merch .lu-upload .logo-slot svg{width:53%;height:58%;position:static;color:#eee}
+#lu-merch .lu-upload [role=alert]{position:absolute;z-index:4;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);width:240px;padding:8px;background:#1f1512;color:#ffbe9d;font-size:12px}
+#lu-merch .sample-banks .bank2 .sample2 i{background:linear-gradient(139deg,#515154,#161616 68%);box-shadow:inset 2px 2px 1.5px #fff8,inset -2px -2px 1.5px #060609,0 1px 2px #030303}
+#lu-merch .bank2 .sample0 i{background:linear-gradient(135deg,#3b3b40,#242427)}
+#lu-merch .bank1 .sample i{background:#1b1b1e}
+@media(min-width:768px){
+ #lu-merch .lu-stage{--shelf:242px}
+ #lu-merch .identity .lu-decor{
+  --bank-gap:clamp(14px,3.8cqw,38px);--tool-width:min(220px,(100% - 2 * var(--bank-gap))/3);
+  width:100%;row-gap:9px
+ }
+ #lu-merch .identity .sample-banks{width:100%;max-width:calc(660px + 2 * var(--bank-gap));column-gap:var(--bank-gap);grid-template-columns:repeat(3,minmax(0,1fr))}
+ #lu-merch .identity .workbar,#lu-merch .identity .lu-upload{width:var(--tool-width)}
+ #lu-merch .identity .workbar .btn{width:min(36px,18%);aspect-ratio:1;height:auto}
+ #lu-merch .samples>div{gap:6px}
+ #lu-merch .samples small{display:flex;flex-wrap:nowrap;line-height:1.35;align-items:baseline}
+ #lu-merch .samples small span{min-width:0}
+}
+@media(min-width:768px) and (max-width:1023px){
+ #lu-merch .identity .lu-upload{--cell:31px;--pad-gap:4px}
+ #lu-merch .identity .lu-upload .upload-logo{font-size:clamp(10px,1.96cqw,13px)}
+ #lu-merch .samples small{font-size:clamp(9px,1.72cqw,11px);letter-spacing:.025em}
+}
+@media(max-width:767px){
+ #lu-merch .identity .lu-upload{--cell:38px;--pad-gap:9.5px}
+}
+.lu-kit .product .applied .motif.static,.lu-kit.custom-mark .product .applied .motif.static{opacity:.94}
+.lu-kit .product .applied .mark,.lu-kit.custom-mark .product:not(.product2) .applied .client.mark{
+ position:absolute;display:block;left:50%;top:47%;translate:-50% -50%;width:var(--logo-w);height:var(--logo-h);
+ color:var(--ink);object-fit:contain;aspect-ratio:auto;filter:drop-shadow(0 .45px .4px #0006)
+}
+.lu-kit .product.product2 .applied{
+ left:30%;top:19%;width:40%;height:34%;aspect-ratio:auto;
+ transform:perspective(170px) rotateX(-6deg);rotate:0deg
+}
+.lu-kit .product.product2 .cap-print{position:absolute;height:100%;width:100%}
+.lu-kit .product.product2 .applied>.mark{top:50%;height:var(--logo-h);width:var(--logo-w)}
+.lu-kit.custom-mark .product.product2 .applied{left:28%;top:19.8%;width:44%;height:32%}
+.lu-kit.custom-mark .product.product2 .applied .cap-print{display:none}
+.lu-kit.custom-mark .product.product2 .applied>.mark{width:96%;height:86%;object-fit:contain}
+.lu-kit.custom-mark.dark-logo .product .applied .client.mark,.lu-kit.custom-mark.dark-logo :is(.cover,.card) .client{filter:brightness(0) invert(1)}
+.lu-kit.custom-mark .bill .client.mark{width:var(--logo-w);height:var(--logo-h);object-fit:contain}
+
+/* The reversed version of a monochrome upload keeps its alpha on pale stock. */
+.lu-kit.custom-mark.light-logo :is(.letter,.badge) .client.mark{filter:brightness(.13)}
+.lu-kit.custom-mark.light-logo :is(.stamp,.label,.bill) .client.mark{filter:drop-shadow(0 .4px 1px #1009)}
+
+/* Paper, card and phone are three independent physical layers. */
+#lu-menu-food .lu-stage{height:56.2cqw;overflow:visible}
+#lu-menu-food .tasting-book{
+ left:1.8%;top:8%;width:69.8%;height:82.5%;transform:perspective(220cqw) rotateY(4deg) rotateZ(-2.8deg);
+ box-shadow:0 .16cqw #51463d,0 .33cqw #181716,0 1.45cqw 2.4cqw #000c;container-type:inline-size
+}
+.tasting-book:before{opacity:.14}
+.tasting-list{
+ display:grid;grid-template-rows:19% minmax(0,1fr);padding:7.5% 10% 6%;
+ background:radial-gradient(ellipse at 2% 38%,#342219,#161210 50%,#0d0d0d)
+}
+.tasting-sign{width:78%;margin:auto}
+.tasting-course{grid-template-rows:repeat(5,minmax(0,1fr));gap:0}
+.tasting .tasting-dish{
+ grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:0 .35em;
+ min-height:0;font:400 1.95cqw/1.17 Inter,sans-serif;align-content:center;padding:0
+}
+.tasting-dish b{font-size:1.27em;letter-spacing:-.03em}
+.tasting-dish em{font:400 1.06em/1.16 var(--hand);color:var(--gold);white-space:nowrap}
+.tasting-dish small{margin-top:.18em;font-size:.81em;line-height:1.2}
+.tasting .small-price{display:none}
+.tasting-dish[aria-pressed=true] b{text-shadow:0 0 .95em #ffae5673}
+.tasting-feature{
+ padding:10% 9% 0;background:radial-gradient(ellipse at 60% 48%,#29180d 0%,transparent 73%),linear-gradient(125deg,#140f0b,#090807 76%);
+ display:flex;flex-direction:column
+}
+.tasting-heading{font-size:2.61cqw;align-items:baseline;font-family:var(--hand);letter-spacing:-.02em}
+.tasting-heading b{font:400 3.65cqw/1.16 var(--hand)}
+.tasting-feature ul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.22em 1em;color:var(--cream);margin:2.3cqw 0 0;font:400 1.53cqw/1.22 Inter,sans-serif;letter-spacing:-.02em;z-index:1}
+.tasting-feature li{padding-left:.6em;position:relative}
+.tasting-feature li:before{content:'·';position:absolute;left:0;color:var(--gold)}
+.tasting-plate{width:96%;max-height:52%;bottom:12%;left:0;object-position:center bottom}
+.tasting-pocket{width:23.8%;right:1.7%;top:4.7%;transform:rotate(3.55deg)}
+.tasting-link{
+ display:block;position:absolute;z-index:4;width:clamp(83px,11.3%,142px);aspect-ratio:1;right:29.9%;bottom:2.4%;
+ padding:.32%;box-sizing:border-box;transform:rotate(7deg);background:linear-gradient(128deg,#353535,#161615 69%);
+ border:1px solid #fff3;box-shadow:0 1px #55504a,0 .36cqw .38cqw #0007,.55cqw 1cqw 1.25cqw #0009;
+ transition:transform .32s ease,box-shadow .3s
+}
+.tasting-link img{display:block;width:100%;height:auto;background:#fff9ef}
+@media(hover:hover) and (pointer:fine){
+ .tasting-link:hover{transform:translateY(-3%) rotate(5deg);box-shadow:0 1px #666,0 .5cqw 1cqw #0006,.7cqw 1.2cqw 1.6cqw #000b}
+ .tasting .tasting-dish:hover{color:var(--gold)}
+}
+@media(max-width:767px),(max-width:1023px) and (pointer:coarse){
+ #lu-menu-food .lu-stage{
+  --page-h:min(68cqw,348px);--phone-w:min(51cqw,26svh,255px);
+  height:calc(var(--page-h) + 7cqw + var(--phone-w) * 2.16);scroll-margin-block-end:68px
+ }
+ #lu-menu-food .tasting-book{top:1%;width:min(96%,510px);height:var(--page-h);left:50%;transform:translateX(-50%) rotate(-1.9deg)}
+ .tasting-list{padding:7% 7% 12.5% 8%}
+ .tasting-sign{width:87%}
+ .tasting .tasting-dish{font-size:clamp(8px,2.4cqw,13px);letter-spacing:-.02em}
+ .tasting-dish b{font-size:1.26em}
+ .tasting-dish small{font-size:.77em;letter-spacing:-.035em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .tasting .regular-price{display:none}
+ .tasting .small-price{display:block}
+ .tasting-heading{font-size:2.77cqw}
+ .tasting-heading b{font-size:4cqw}
+ .tasting-feature{padding:9% 6% 0 8%}
+ .tasting-feature ul{font-size:clamp(7px,2cqw,11px);margin-top:2.3cqw;gap:.21em .35em}
+ .tasting-plate{bottom:9%;max-height:45%;width:97%}
+ .tasting-pocket{width:var(--phone-w);right:calc(50% - min(45cqw,220px));top:calc(var(--page-h) + 6cqw);transform:rotate(3.5deg)}
+ .tasting-link{width:min(26%,119px);left:calc(50% - min(40.9cqw,190px));right:auto;top:calc(var(--page-h) - min(1.7cqw,9px));bottom:auto;padding:.52%}
+}
+@media(prefers-reduced-motion:reduce){.tasting-link{transition:none}}

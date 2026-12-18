@@ -94,12 +94,20 @@ export function makeInsert(scene,fibre){
   root.position.set(side*2.18,side*.48,trayHeight+.06)
   tray.add(root);return root
  })
+ // No resizing. Keep depth testing and a fixed render order while fading.
+ const insertMaterials=[foam,wall,cushion,hot]
+ function prepare(group,materials,order){
+  group.traverse(o=>{if(o.isMesh)o.renderOrder=order})
+  for(const m of materials){m.transparent=true;m.forceSinglePass=true}
+ }
+ prepare(tray,insertMaterials,1)
  let shoe=null,version=0
  async function dress(tone,cancelled){
   const token=++version
   const next=await makeShoe(tone)
   if(version!==token||cancelled?.()){next.dispose();return false}
   if(shoe){goods.remove(shoe.mount);shoe.dispose()}
+  prepare(next.mount,next.materials,2)
   goods.add(next.mount);shoe=next
   return true
  }
@@ -113,13 +121,13 @@ export function makeInsert(scene,fibre){
   origin.lerpVectors(p[0],p[2],.5)
   local.matrix.copy(matrix.makeBasis(xAxis,yAxis,zAxis).setPosition(origin))
   local.matrixWorldNeedsUpdate=true
-  local.visible=pose.trayScale>0&&pose.fold<.893
+  local.visible=pose.trayAlpha>0&&pose.fold<.893
   if(!local.visible)return
-  tray.scale.setScalar(pose.trayScale)
+  for(const m of insertMaterials)m.opacity=pose.trayAlpha
   tray.position.z=pose.trayZ
-  goods.visible=pose.shoeScale>0
+  goods.visible=pose.shoeAlpha>0
   goods.position.z=pose.shoeZ
-  goods.scale.setScalar(pose.shoeScale)
+  if(shoe)for(const m of shoe.materials)m.opacity=pose.shoeAlpha
   clips[0].position.x=-2.18+.102*pose.latch
   clips[1].position.x=2.18-.102*pose.latch
   hot.emissiveIntensity=.08+.51*pose.latch+1.6*pose.shine

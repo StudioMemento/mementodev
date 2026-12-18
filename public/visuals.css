@@ -116,41 +116,42 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
     calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),
     calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) 1px,calc(var(--c) + .414px) 1px);
 }
-/* The dock uses the same glass, inlay and moving highlight as the app
-   picker, with a planar bevel on the two diagonal cuts. */
+/* Clear, rounded glass with two specular rims and a recessed symbol. */
 .mm-dock .mm-nav-tile{
- --c:clamp(6px,17%,8px);--gel:176 182 192;--base:29 30 35;
- --rim:linear-gradient(134deg,#fff 2%,#fff5 16%,#fff1 42%,#fff6 70%,#fff 98%);
- color:#f6f7fa;overflow:hidden;
- background:
-  linear-gradient(154deg,#fffffff0 -23%,#ffffff43 8%,transparent 23%),
-  radial-gradient(ellipse at 63% 112%,rgb(var(--gel) / .86),transparent 51%),
-  radial-gradient(ellipse at 40% -19%,rgb(var(--gel) / .65),transparent 50%),
-  linear-gradient(145deg,rgb(var(--base)),rgb(var(--base) / .86) 67%,rgb(var(--gel) / .6));
- box-shadow:inset 0 1px 3px #ffffffd6,inset 0 -2px 3px #fff4,inset 1px -1px 5px #000d;
- transition:transform .28s var(--ease-out),filter .24s;filter:grayscale(1) brightness(.84)
+ --gel:213 218 231;--body:32 34 39;--edge:107 119 133;
+ clip-path:none;isolation:isolate;border-radius:22%;overflow:hidden;
+ color:#d5d9df;background:
+  radial-gradient(ellipse at 18% 0%,#ffffffe6,transparent 11%),
+  radial-gradient(ellipse at 86% 100%,#fff9,transparent 12%),
+  radial-gradient(ellipse at 64% 115%,rgb(var(--gel) / .56),transparent 54%),
+  linear-gradient(147deg,rgb(var(--edge)) -22%,rgb(var(--body)) 43%,rgb(var(--body)) 67%,rgb(var(--edge)) 130%);
+ box-shadow:inset 0 0 0 .75px #fff7,inset 0 1px 3px #fff8,inset 0 -1px 2px #fff5,inset 0 0 4px 2px #060711b8;
+ transition:transform .28s var(--ease-out),filter .24s;filter:grayscale(1) brightness(.85)
+}
+.mm-dock .mm-nav-tile:before{
+ inset:2px;clip-path:none;border-radius:19%;background:linear-gradient(155deg,#fffa -20%,transparent 23%,#0001 68%,#fff2);
+ box-shadow:inset 1px 1px 1px #fff5,inset -1px -1px 1px #fff4,0 0 2px #000b
 }
 .mm-dock .mm-nav-tile:after{
- content:"";position:absolute;inset:2px;clip-path:polygon(15% 0,100% 0,100% 85%,85% 100%,0 100%,0 15%);
- background:linear-gradient(145deg,#ffffff47,transparent 25%,#0003 69%,#fff2 101%);
- box-shadow:inset 0 1px 1px #fff4,inset 1px 0 2px #fff4,inset -1px -1px 2px #0006;pointer-events:none
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
+ background:radial-gradient(ellipse at 0% 26%,#fff9,transparent 7%),radial-gradient(ellipse at 100% 72%,#fffb,transparent 6%),radial-gradient(ellipse at 24% 100%,#fffb,transparent 9%),radial-gradient(ellipse at 84% 3%,#fff8,transparent 9%)
 }
 .mm-dock .mm-nav-symbol{
- position:relative;display:block;width:77%;height:77%;z-index:2;pointer-events:none;
- stroke:currentColor;fill:rgb(255 255 255 / .14);stroke-linecap:round;stroke-linejoin:round;stroke-width:2.08;
- filter:drop-shadow(0 1px 1px #0009) drop-shadow(0 0 2px #fff5)
+ position:relative;display:block;width:79%;height:79%;z-index:2;pointer-events:none;
+ stroke:currentColor;fill:rgb(255 255 255 / .09);stroke-linecap:round;stroke-linejoin:round;stroke-width:2.35;
+ filter:drop-shadow(0 1px 1px #030309bc) drop-shadow(0 0 1px #fffa)
 }
 .mm-dock .mm-lens{
- position:absolute;z-index:3;inset:0;pointer-events:none;clip-path:inherit;
- background:linear-gradient(118deg,transparent 30%,#fff5 38%,#fff1 42%,transparent 52%) 60% 0/250% 100%;
+ position:absolute;z-index:4;inset:0;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(118deg,transparent 30%,#fff4 38%,#fff1 42%,transparent 52%) 60% 0/250% 100%;
  transition:background-position .58s var(--ease-out)
 }
 .mm-dock .mm-link[aria-current]{filter:drop-shadow(0 1px 6px #ff692e56)}
 .mm-dock .mm-link[aria-current] .mm-nav-tile{
- --gel:255 136 53;--base:149 46 12;filter:none;color:#fff4df;
- --rim:linear-gradient(130deg,#fff8e4,#ffdcc0 11%,#f98438 29%,#fd5d16 63%,#ffb96a 78%,#fff8dd);
- box-shadow:inset 0 1px 3px #fff8cc,inset -1px -2px 4px #ffb037,inset 0 0 5px #ff5e1a
+ --gel:255 192 82;--edge:255 111 33;--body:155 45 4;filter:none;color:#fff4e8;
+ box-shadow:inset 0 0 0 1px #ffcc9a,inset 0 1px 3px #fff8cc,inset -1px -2px 4px #ffb037,inset 0 0 7px 3px #ff5e1a
 }
+.mm-dock .mm-link[aria-current] .mm-nav-symbol{filter:drop-shadow(0 1px 1px #4c1004aa) drop-shadow(0 0 2px #fff9)}
 @media (--fine-hover){
  .mm-dock .mm-link:is(:hover,:focus-visible) .mm-nav-tile{transform:translateY(-2px) scale(1.055)}
  .mm-dock .mm-link:is(:hover,:focus-visible):not([aria-current]) .mm-nav-tile{filter:grayscale(1) brightness(1.18)}

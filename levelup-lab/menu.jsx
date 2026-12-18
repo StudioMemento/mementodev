@@ -1,15 +1,14 @@
 import {useState,useRef,useLayoutEffect} from 'react'
 import {menu,kraft,signature,foodQR,foodBase} from './media'
-import {Phone,Icon,tr,en,still} from './ui'
+import {Phone,tr,en,still} from './ui'
 const euros=new Intl.NumberFormat(en?'en-IE':'it-IT',{style:'currency',currency:'EUR'})
 const price=n=>euros.format(n)
 const title=d=>tr(d.it,d.en)
 const source=foodBase+'?lang='+(en?'en':'it')
 const url='https://mementofood.vercel.app/'
 const shortPrice=n=>new Intl.NumberFormat(en?'en-IE':'it-IT',{style:'currency',currency:'EUR',minimumFractionDigits:Number.isInteger(n)?0:2}).format(n)
-const sections=[[tr('Hamburger','Burgers'),menu.slice(0,3)],[tr('Dolci','Desserts'),menu.slice(3)]]
 export default function Food({active}){
- const [dish,pick]=useState(menu[0]),frame=useRef(),pending=useRef(null)
+ const [dish,pick]=useState(menu[3]),frame=useRef(),pending=useRef(menu[3].key)
  const [ready,show]=useState(false)
  const send=()=>{
   if(pending.current)frame.current?.contentWindow?.postMessage({type:'levelup:browse',id:pending.current},location.origin)
@@ -66,23 +65,23 @@ export default function Food({active}){
   <div className="tasting-book">
    <div className="tasting-list">
     <img alt="Memento Food" className="tasting-sign" src={signature}/>
-    {sections.map(([label,choices])=><div key={label} className="tasting-course">
-     <h3>{label}</h3>
-     {choices.map(d=><button type="button" className="tasting-dish" key={d.key} aria-pressed={dish.key===d.key} onClick={()=>choose(d)}>
-      <b>{title(d)}</b><span></span><em className="regular-price">{price(d.price)}</em><em className="small-price">{shortPrice(d.price)}</em>
+    <div className="tasting-course">
+     {menu.map(d=><button type="button" className="tasting-dish" key={d.key} aria-pressed={dish.key===d.key} onClick={()=>choose(d)}>
+      <b>{title(d)}</b><em className="regular-price">{price(d.price)}</em><em className="small-price">{shortPrice(d.price)}</em>
       <small>{tr(d.ingredients,d.english).slice(0,3).join(' · ')}</small>
      </button>)}
-    </div>)}
+    </div>
    </div>
    <div className="tasting-feature" aria-live="polite">
     <div className="tasting-heading"><b>{title(dish)}</b><span>{price(dish.price)}</span></div>
-    <p>{tr(dish.ingredients,dish.english).join(' · ')}</p>
+    <ul>{tr(dish.ingredients,dish.english).map(item=><li key={item}>{item}</li>)}</ul>
     <img className="tasting-plate" key={dish.key} alt="" src={dish.photo} draggable="false"/>
    </div>
-  <a className="tasting-link" href={url} target="_blank" rel="noopener noreferrer">
-    <img draggable="false" alt="" src={foodQR+'?v=34'}/><span>{tr('Apri il menù','Open menu')} <Icon id="r"/></span>
-  </a>
   </div>
+  <a className="tasting-link" href={url} target="_blank" rel="noopener noreferrer"
+   aria-label={tr('Apri il menù di Memento Food','Open the Memento Food menu')}>
+    <img draggable="false" alt="" src={foodQR+'?v=35'}/>
+  </a>
   <div className="tasting-pocket" data-ready={ready}>
    <Phone className="menu-device">
     <img className="tasting-mark" src={signature} alt=""/>

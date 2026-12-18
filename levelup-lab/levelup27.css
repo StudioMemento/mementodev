@@ -48,7 +48,6 @@
 /* One plate for every garment, including the curved front of the cap. */
 .lu-stage .lu-kit .product2 .applied{left:32%;top:19%;width:36%;height:auto;aspect-ratio:1;transform:perspective(120px) rotateX(-7deg) scaleX(.95)}
 .lu-kit .cap-print{width:100%;height:100%}
-.lu-kit.custom-mark .product2 .applied .motif.static{opacity:1;mask-image:var(--client-ink);-webkit-mask-image:var(--client-ink)}
 .lu-stage .lu-kit .product .applied{mix-blend-mode:normal;opacity:.97}
 .lu-kit.fx0 .product .motif.static{background:var(--ink)}
 .lu-kit.fx1 .product .motif.static,.lu-stage .lu-kit .bank2 .sample1 i{background:linear-gradient(122deg,var(--mid) 6%,var(--ink) 16%,white 25%,var(--mid) 38%,#25140b 45%,var(--ink) 53%,#fff5db 64%,var(--mid) 69%,var(--ink) 89%)}
@@ -100,7 +99,6 @@
 .lu-kit .device .sizer{contain:layout paint style}
 
 .lu-section .lu-stage>.lu-preview img{mask-image:none;-webkit-mask-image:none}
-.lu-kit .product2 .applied>.client.mark{position:absolute;inset:0;object-fit:contain}
 @media (max-width:767px),(pointer:coarse){
  html[data-memento-native=levelup] .lu-section .lu-stage>div:not(.lu-preview){animation:none}
 }

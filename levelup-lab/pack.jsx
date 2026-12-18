@@ -71,7 +71,7 @@ export default function Pack({active,selected}){
  const tone=selected[0]
  const [board,attach]=useState(null),[loaded,mark]=useState(false)
  const goal=useRef(null),side=useRef(),applied=useRef(-1),first=useRef(true)
- const plane=useRef(),pitch=useRef(0),ref=useRef(),hand=useRef(),value=useRef(openPose),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{}),[progress,set]=useState(openPose)
+ const plane=useRef(),pitch=useRef(0),ref=useRef(),hand=useRef(),value=useRef(still.matches?openPose:.416),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{}),[progress,set]=useState(value.current)
  const [fallback,switchTo2D]=useState(()=>!!navigator.connection?.saveData)
  useEffect(()=>{
   let dead=false,view,ro,scheduled=0
@@ -124,9 +124,10 @@ export default function Pack({active,selected}){
      if(stale)return
      applied.current=tone;mark(true)
      if(first.current&&!still.matches&&!navigator.connection?.saveData){
-       value.current=.541
+       value.current=.416
        animate(openPose)
      }
+     if(first.current&&(still.matches||navigator.connection?.saveData))update(openPose)
      first.current=false
      paint.current()
    }
@@ -148,9 +149,9 @@ export default function Pack({active,selected}){
  function update(p){value.current=p;set(p);paint.current()}
  function animate(to){
    cancel();goal.current=to
-   const origin=value.current,a=yaw.current,b=pitch.current,start=performance.now(),duration=still.matches?0:Math.abs(to-origin)*1880+430
+   const origin=value.current,a=yaw.current,b=pitch.current,start=performance.now(),duration=still.matches?0:Math.abs(to-origin)*3030+520
    function tick(now){
-    const u=duration?clamp((now-start)/duration):1,f=u*u*u*(10+u*(-15+6*u))
+    const u=duration?clamp((now-start)/duration):1,f=.26*u+.74*u*u*(3-2*u)
     yaw.current=a*(1-f);pitch.current=b*(1-f);update(origin+(to-origin)*f)
     if(u<1)frame.current=requestAnimationFrame(tick)
     else goal.current=null
@@ -159,7 +160,7 @@ export default function Pack({active,selected}){
  }
  const latched=progress>=.735&&progress<=.76
  const status=progress<.02?tr('Fustella','Dieline'):progress<.416?tr('Montaggio','Assembly'):
-  progress<.545?tr('Inserto sagomato','Fitted insert'):progress<.689?tr('Inserimento','Insertion'):
+  progress<.554?tr('Inserto sagomato','Fitted insert'):progress<.689?tr('Inserimento','Insertion'):
   latched?tr('Paio inserito','Pair in place'):progress<.735?tr('Fissaggio','Securing'):progress<.98?tr('Chiusura','Closing'):tr('Confezione chiusa','Box closed')
  return <div className="shoe-pack" data-drawn={loaded?'':undefined}>
   <canvas key={String(fallback)} ref={ref} aria-label={tr('Scatola automontante Memento OFF in 3D','Memento OFF self-locking mailer in 3D')} tabIndex={0}

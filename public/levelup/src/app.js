@@ -27,7 +27,7 @@ benefitDots.innerHTML = benefits.map((item, index) =>
   `<button type="button" data-index="${index}" aria-current="${index === 0}" aria-label="${escape(benefitLabel(item))}"><span></span></button>`
 ).join('');
 const benefitsCarousel = new Slider(benefitsRail,{
-  threeVisible: true,
+
   onSettle:index => {
     markBenefit(index);
     $('#announcement').textContent=benefitLabel(benefits[index]);

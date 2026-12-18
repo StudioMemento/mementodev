@@ -1,3 +1,4 @@
+import {strix,aorus} from './hardware'
 import {boxAtlas} from './print'
 import {trimShoe} from './shoe'
 import {offMaps,lines} from "./media.js"
@@ -104,7 +105,8 @@ export async function makeView(canvas,model,studio=false,shared=null) {
    first=result.pop();maps=result
   }catch(e){destroy();loading.forEach(t=>t.dispose());throw e}
   loading.clear()
-  const shells=[],accents=[],bodywork=[],textile=[],anodized=[],coatings=[],screens=[]
+  let setLED
+  const bodywork=[],textile=[],anodized=[],coatings=[],screens=[]
   const rubber={value:0}
   let currentMap=null,carton,applied=-1
   const texture=async path=>{
@@ -132,38 +134,26 @@ export async function makeView(canvas,model,studio=false,shared=null) {
 
   }else if(model.profile==='porsche'){
    object.rotation.y=-Math.PI/2
+   scene.environmentIntensity=.47
+   key.intensity=1.07;rim.intensity=1.36
    object.traverse(o=>{
     if(!o.isMesh)return
     const m=o.material
     if(m.name.startsWith('Body_Paint')){
-     m.metalness=.68;m.roughness=.235
+     m.metalness=.51;m.roughness=.42
      bodywork.push(m)
     }
+    if(m.name==='Metal_-_Chrome'){m.color.set('#73767c');m.roughness=.32}
+    if(m.name==='material_42'){m.color.set('#646871');m.roughness=.37}
+    if(m.name==='Caliper')m.color.set('#adc747')
     if(m.transparent)m.forceSinglePass=true
    })
   }else if(model.profile==='gpu'){
    // The tab at x=-1.38655 and the far corner at x=1.38018 sit on y=0.
    object.rotation.set(-Math.PI/2,0,-.06953,'ZYX')
-   object.traverse(o=>{
-    if(!o.isMesh)return
-    const m=o.material
-    if(['Case','PLATE'].includes(m.name)){
-     shells.push(m);m.metalness=.57;m.roughness=.32
-    }else if(m.name==='Fan'){m.color.set('#33343c');m.metalness=.46;m.roughness=.38
-    }else if(m.name==='radiator'||m.name==='metalbolt'){
-     m.color.set('#a9aeb7');m.roughness=.35;m.metalness=.83
-    }else if(m.name==='ROGtextur'){m.color.set('#9da2aa');m.metalness=.85;m.roughness=.25
-    }else if(m.name==='RGBplate'||m.name==='ROGlogo1'){
-     accents.push(m)
-    }else if(m.name==='Plastic'){m.roughness=.47;m.metalness=.24}
-   })
+   setLED=strix(object)
   }else if(model.profile==='aorus'){
-   object.traverse(o=>{
-    if(!o.isMesh)return
-    const m=o.material
-    if(['Material.035','Material.036','Material.184'].includes(m.name))shells.push(m)
-    if(['Material.002','Material.458','Material.017'].includes(m.name))accents.push(m)
-   })
+   setLED=aorus(object)
   }else if(model.profile==='phone'){
    const seen=new Set()
    object.traverse(o=>{
@@ -171,6 +161,10 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     const m=o.material
     seen.add(m)
     if(m.transparent)m.forceSinglePass=true
+    if(m.name==='SLmJkLdkhbbuEfG'){
+     m.roughness=.61;m.metalness=.64
+     m.roughnessMap?.dispose();m.metalnessMap=m.roughnessMap=null
+    }
     if(m.name==='BsXHDwLKqtDOfrW'){
      screens.push(m)
      m.emissiveIntensity=1.18
@@ -209,31 +203,19 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     for(const m of screens){if(!m.emissiveMap)m.needsUpdate=true;m.emissiveMap?.dispose();m.emissiveMap=wallpaper}
    }
    if(model.profile==='phone')for(const [m,c] of anodized){
-    if(i===0)m.color.copy(c)
-    else m.color.set(lines[1][i].light).multiplyScalar(.3+.81*c.r)
+    m.color.set(lines[1][i].light).multiplyScalar(.2+.75*c.r)
    }
-   for(const [tone,coat] of coatings){tone.value.set(lines[1][i].light);coat.value=i?1:0}
+   for(const [tone,coat] of coatings){tone.value.set(lines[1][i].light);coat.value=1}
    for(const paint of bodywork)paint.color.set(lines[2][i].light)
-   if(shells.length){
-    const board=model.profile==='aorus',finish=lines[board?4:3][i]
-    for(const m of shells){
-     m.color.set(board&&!i?'#ffffff':finish.light)
-     if(board){
-      m.color.lerp(new T.Color(0xffffff),.15)
-      m.emissiveMap=m.map
-      m.emissive.set(finish.light);m.emissiveIntensity=i?.38:.12
-     }
-    }
-    for(const m of accents){
-     m.color.set(finish.light)
-     m.emissive.set(finish.light);m.emissiveIntensity=board&&i?.32:.08
-    }
-   }
+   if(setLED)setLED(lines[model.profile==='gpu'?3:4][i])
    applied=i;return true
   }
   object.traverse(o=>{if(o.isMesh)for(const m of [o.material].flat())m.dithering=!m.transparent})
   await tint(model.id)
-  const bounds=new T.Box3().setFromObject(object,true),size=bounds.getSize(new T.Vector3())
+  const bounds=new T.Box3()
+  object.updateMatrixWorld(true)
+  object.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial)bounds.expandByObject(o,true)})
+  const size=bounds.getSize(new T.Vector3())
   const mid=bounds.getCenter(new T.Vector3())
   const unit=Math.min((model.profile==='porsche'?4.46:4.7)/Math.max(size.x,size.z),(model.profile==='off'?1.72:2.12)/size.y)
   object.position.sub(new T.Vector3(mid.x,bounds.min.y,mid.z))
@@ -348,6 +330,12 @@ export async function makeView(canvas,model,studio=false,shared=null) {
   }
   const up=new T.Vector3(0,1,0),rotation=new T.Matrix4()
   function render(deg, tilt=13, zoom=1, panX=0, panY=0, isolated=false){
+    // Ease toward the horizon as the I/O plate projects toward the lens.
+    // The full-length light bar stays legible at the front and back.
+    if(model.profile==='gpu'){
+      const side=Math.sin(T.MathUtils.degToRad(deg))**2
+      tilt-=12*side;panY-=.085*side
+    }
     const ang=T.MathUtils.degToRad(tilt),r=9.35/zoom
     camera.position.set(panX,centerY+r*Math.sin(ang)+panY,r*Math.cos(ang))
     camera.lookAt(panX,centerY+panY,0)

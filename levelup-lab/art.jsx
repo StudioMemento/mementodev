@@ -9,82 +9,65 @@ export function ArtDefs() {
  
  </defs></svg>;
 }
-// Build the eight ink plates from the two actual master symbols.
-function symbol(id){
- const path=new Path2D()
- for(const n of document.querySelectorAll('#lu-s-'+id+' :is(path,polygon,rect)')){
-  if(n.localName==='rect')path.rect(...['x','y','width','height'].map(k=>Number(n.getAttribute(k))))
-  else path.addPath(new Path2D(n.localName==='path'?n.getAttribute('d'):'M'+n.getAttribute('points')+'Z'))
- }
- return path
-}
-export function bakeMotif(theme,{t},size=576){
+// Neutral plates have no embedded wordmark. The centre is sized for the
+// uploaded artwork, so an elongated logotype gets a wider clear area.
+export function bakeMotif({t},size=576,ratio=1){
  const el=document.createElement('canvas');el.width=el.height=size
- const c=el.getContext('2d'),mark=symbol('mmt'),type=symbol('word'),mini=size<200
- c.scale(size/1000,size/1000);c.fillStyle=c.strokeStyle='#fff'
- function glyph(x,y,w,alpha=1,line=0){
-  c.save();c.translate(x,y);c.scale(w/120.68,w/120.68);c.translate(-109.84,-120.47);c.globalAlpha=alpha
-  if(line){c.lineWidth=line*120.68/w;c.stroke(mark)}else c.fill(mark)
-  c.restore()
- }
- function word(x,y,w){
-  c.save();c.translate(x,y);c.scale(w/1417.7,w/1417.7);c.translate(-822.05,-141.75);c.fill(type,'evenodd');c.restore()
- }
+ const c=el.getContext('2d'),mini=size<200
+ c.scale(size/1000,size/1000);c.translate(500,500)
+ c.fillStyle=c.strokeStyle='#fff'
+ const tau=2*Math.PI
  function contour(f,count=36){
   for(let i=0;i<count;i++){
    c.save();const q=i/(count-1)
-   c.globalAlpha=.4+.6*q;c.lineWidth=mini?5:3.3;c.beginPath();f(q,i);c.stroke();c.restore()
+   c.globalAlpha=.46+.54*q;c.lineWidth=mini?9:4;c.beginPath();f(q,i);c.stroke();c.restore()
   }
  }
  if(t===0){
-  contour(q=>{c.translate(500,448);c.rotate(-1.22+q*2.15);c.ellipse(0,0,226+54*q,408+38*Math.sin(q*6.28),0,0,Math.PI*2)},mini?21:48)
-  glyph(500,448,254)
+  contour(q=>{c.rotate(-1.22+q*2.15);c.ellipse(0,0,239+50*q,422+39*Math.sin(q*tau),0,0,tau)},mini?19:43)
  }else if(t===1){
-  for(let i=0;i<4;i++)for(let j=0;j<4;j++)glyph(172+218*i,118+j*216,142,1-.115*((j+4-i)%4))
+  for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){
+   const r=22+14*Math.cos((x-y)*.77)
+   c.save();c.translate(x*102,y*102);c.rotate(Math.PI*.25)
+   c.fillRect(-r,-r,r*2,r*2);c.restore()
+  }
  }else if(t===2){
-  glyph(500,431,652)
+  for(let q=0;q<4;q++){
+   c.rotate(Math.PI/2)
+   for(let j=0;j<3;j++){
+    const d=416-j*48
+    c.lineWidth=19;c.beginPath();c.moveTo(d-214,d);c.lineTo(d,d);c.lineTo(d,d-214);c.stroke()
+   }
+  }
  }else if(t===3){
   for(let i=0;i<48;i++){
-   c.save();c.translate(500,444);c.rotate(Math.PI*i/24)
-   c.transform(1,0,.17,1,0,0)
-   c.fillRect(-8,215,i%4===0?19:10,132+72*(.5+.5*Math.cos(i*Math.PI/2)))
+   c.save();c.rotate(tau*i/48);c.transform(1,0,.17,1,0,0)
+   c.fillRect(-8,231,i%4===0?22:12,113+76*(1+Math.cos(i*Math.PI/2))*.75);c.restore()
+  }
+ }else if(t===4){
+  c.beginPath()
+  for(let n=0;n<48;n++){const q=tau*n/48,r=n%2?375:446;c.lineTo(Math.cos(q)*r,Math.sin(q)*r)}
+  c.closePath();c.arc(0,0,315,0,tau,true);c.fill('evenodd')
+  c.beginPath();c.arc(0,0,281,0,tau);c.lineWidth=12;c.stroke()
+ }else if(t===5){
+  for(const d of [-1,1]){
+   c.save();c.translate(0,d*310);c.transform(1,0,-.52,1,0,0)
+   for(let i=0;i<6;i++)c.fillRect(-355+i*124,-84,90,168)
    c.restore()
   }
-  glyph(500,444,225)
- }else if(t===4){
-  c.save();c.translate(500,444)
-  c.beginPath()
-  for(let n=0;n<40;n++){const q=n*Math.PI/20,r=n%2?354:420;c.lineTo(Math.cos(q)*r,Math.sin(q)*r)}
-  c.closePath();c.fill()
-  c.globalCompositeOperation='destination-out'
-  c.beginPath();c.arc(0,0,317,0,Math.PI*2);c.lineWidth=11;c.stroke()
-  glyph(0,0,340);c.restore()
- }else if(t===5){
-  c.save();c.translate(500,435);c.transform(1,0,-.41,1,0,0)
-  for(let i=0;i<4;i++)c.fillRect(-324+i*177,-342,130,684)
-  c.restore();c.save();c.globalCompositeOperation='destination-out'
-  c.fillRect(0,280,1000,329);c.restore()
-  glyph(497,445,229)
-  for(let i=0;i<3;i++){c.fillRect(89-i*26,391+i*39,235+i*22,18);c.fillRect(684-i*26,391+i*39,235+i*22,18)}
  }else if(t===6){
   contour(q=>{
    for(let i=0;i<=100;i++){
-    const u=i/100,x=59+882*u,y=161+q*566+Math.sin(7*u+3*q)*86+Math.cos(6*q-3*u)*58
+    const u=i/100,x=-442+884*u,y=-300+q*595+Math.sin(7*u+3*q)*91+Math.cos(6*q-3*u)*58
     if(i===0)c.moveTo(x,y);else c.lineTo(x,y)
    }
-  },mini?23:49)
-  c.save();c.globalCompositeOperation='destination-out';c.beginPath();c.arc(500,437,189,0,7);c.fill();c.restore()
-  glyph(500,437,203)
+  },mini?23:46)
  }else{
-  c.save();c.translate(500,465);c.rotate(-.16)
-  for(let i=-2;i<3;i++){
-   c.save();c.translate(0,i*158);c.scale(1,2.1)
-   if(i===0){c.fillRect(-445,-33,890,66);c.globalCompositeOperation='destination-out'}
-   word(0,0,818);c.restore()
-  }
-  c.restore()
+  contour(q=>{c.rotate(q*1.1);const a=219+122*q;c.roundRect(-a,-a,a*2,a*2,36)},mini?14:28)
  }
- if(!mini&&t!==7){word(500,951,705)}
+ const x=Math.min(306,Math.max(156,187*Math.sqrt(ratio))),y=Math.min(258,Math.max(125,194/Math.sqrt(ratio)))
+ c.globalCompositeOperation='destination-out';c.globalAlpha=1
+ c.beginPath();c.roundRect(-x,-y,x*2,y*2,Math.min(x,y)*.42);c.fill()
  return 'url('+el.toDataURL()+')'
 }
 export function makeGrain() {
@@ -107,13 +90,13 @@ export function Relief() {
   if(logo)return <img className="relief client" alt="" src={logo}/>
   return <svg className="relief"  viewBox="-4 -4 131 154" aria-hidden="true">{[5, 4, 3, 2, 1, 0].map((v) => <use key={v} href="#lu-s-mmt" x={v * 0.53} y={v} width="121" height="142" stroke={v ? "none" : "#ffffff98"} strokeWidth=".7" fill={v ? "url(#lu-relief)" : "url(#lu-foil)"} />)}</svg>;
 }
-export function Print({ d, cls = "" }) {
-  const {logo}=useKit()
-  return <span className={"screenprint " + cls}><Motif d={d} />{logo&&<Mark />}<i /><i /></span>;
+export function Print({cls=''}) {
+ return <span className={'screenprint '+cls}><Motif/><Mark/><i/><i/></span>
 }
-export function Product({ id, cls = "", d }) {
-  const { transparent,logo } = useKit();
-  return <span className={`product product${id} ${cls}`}><span className="photo" /><span className="applied">{id === 2 ? (logo&&!transparent?<Mark/>:<Motif cls="cap-print"/>) : id === 3 ? <><Motif d={d} />{logo&&<Mark />}</> : <Print d={d} />}</span></span>;
+export function Product({id,cls=''}){
+ return <span className={`product product${id} ${cls}`}><span className="photo"/><span className="applied">
+  {id===2?<><Motif cls="cap-print"/><Mark/></>:id===3?<><Motif/><Mark/></>:<Print/>}
+ </span></span>
 }
 const strip = <span className="braid"><i /><i /><i /><i /></span>;
 export function Paper({ id }) {

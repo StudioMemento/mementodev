@@ -97,8 +97,8 @@ export function assembly(p){
  const latch=ramp(p,.691,.747)
  return {
   fold:p<=.416?p/.416*.65:p<.75?.65:.65+.35*((p-.75)/.25),
-  trayScale:ramp(p,.416,.453),trayZ:.035+2.35*(1-tray),
-  shoeScale:ramp(p,.545,.585),shoeZ:.089+2.64*(1-item),
+  trayAlpha:tray,trayZ:.035,
+  shoeAlpha:item,shoeZ:.089+.18*(1-item),
   latch,shine:ramp(p,.666,.723)*(1-ramp(p,.73,.789))
  }
 }
