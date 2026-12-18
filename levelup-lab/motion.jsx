@@ -1,6 +1,6 @@
-import {handheld,scrolling,horizontal,grip} from './mobile'
+import {handheld,scrolling,whenRested,horizontal,grip} from './mobile'
 import {useState,useEffect,useRef,useLayoutEffect} from 'react'
-import {useStageResize,tr,mod,clamp,Button,lite,Scrub,Icon} from './ui'
+import {useRendererLifetime,useStageResize,tr,mod,clamp,Button,lite,Scrub,Icon} from './ui'
 import {viewAt} from './product'
 import {sets,cuts,lens,light,compose} from './scene'
 
@@ -96,11 +96,8 @@ export function Edit({active,model,angle}){
  const seek=n=>{clock.current=clamp(n,0,total-.001);draw.current()}
  // Keep the current material program between viewport entries. A product
  // change off screen is resolved once, when the visitor reaches the editor.
- useEffect(()=>{
-  if(active){bind(model.profile);return}
-  const release=setTimeout(()=>bind(null),handheld.matches?1450:5700)
-  return ()=>clearTimeout(release)
- },[active,model.profile])
+ useEffect(()=>{if(active)bind(model.profile)},[active,model.profile])
+ useRendererLifetime(active,()=>bind(null))
  useEffect(()=>{
   mark(false);applied(null)
   if(!bound)return
@@ -109,8 +106,8 @@ export function Edit({active,model,angle}){
   const monitors=el.parentElement
   const resize=()=>{
    const wide=wideMonitor.current=el.clientWidth>0
-   const density=Math.min(devicePixelRatio,wide?1.35:1.55)
-   const h=Math.round(clamp(vertical.current.clientHeight*density,wide?210:390,wide?608:800))
+   const density=Math.min(devicePixelRatio,wide?1.24:1.38)
+   const h=Math.round(clamp(vertical.current.clientHeight*density,wide?210:390,wide?510:672))
    const w=Math.round(h*16/9),portraitWidth=Math.round(h*9/16)
    const renderWidth=wide?w:portraitWidth
    if(el.height!==h||v&&(v.renderer.domElement.width!==renderWidth||v.renderer.domElement.height!==h)){
@@ -121,13 +118,16 @@ export function Edit({active,model,angle}){
   ro=watch(resize);ro.observe(monitors);resize()
   function lost(e){e.preventDefault();mark(false);v?.destroy();v=null;scene.current=null;draw.current()}
   canvas.addEventListener('webglcontextlost',lost)
-  if(!navigator.connection?.saveData)import('./turntable').then(m=>m.makeView(canvas,model,true)).then(async next=>{
+  const cancelStart=navigator.connection?.saveData?null:whenRested(()=>{
+   import('./turntable').then(m=>dead?null:m.makeView(canvas,model,true)).then(async next=>{
+   if(!next)return
    if(dead){next.destroy();next.renderer.forceContextLoss();return}
    v=next;if(latest.current.profile===bound)await v.tint(latest.current.id)
    if(dead)return
    scene.current=v;resize();mark(true);draw.current()
-  }).catch(()=>{})
-  return ()=>{dead=true;ro.disconnect();canvas.removeEventListener('webglcontextlost',lost);v?.destroy();v?.renderer.forceContextLoss();scene.current=null}
+   }).catch(()=>{})
+  })
+  return ()=>{dead=true;cancelStart?.();ro.disconnect();canvas.removeEventListener('webglcontextlost',lost);v?.destroy();v?.renderer.forceContextLoss();scene.current=null}
  },[bound])
  useEffect(()=>{
   let dead=false
@@ -145,11 +145,11 @@ export function Edit({active,model,angle}){
  },[model,angle])
  useEffect(()=>{
   if(!active||!rendered)return
-  let frame
+  let cancelNext
   const queue=list.slice()
   const next=()=>{
    if(!queue.length)return
-   if(scrolling()){frame=requestAnimationFrame(next);return}
+   if(scene.current?.pending()){cancelNext=whenRested(next);return}
    const c=queue.shift(),v=scene.current
    if(!v||v.tone!==model.id||v.profile!==model.profile)return
    const dest=track.current.querySelector('[data-uid="'+c.uid+'"] canvas')
@@ -159,6 +159,8 @@ export function Edit({active,model,angle}){
     if(!bitmap){
      const pose=lens(model,angle,c,.32)
      pose.defocus=0
+     const w=Math.min(v.renderer.domElement.width,320)
+     pose.thumbnail={w,h:Math.round(w*9/16)};pose.monitor=true
      bitmap=document.createElement('canvas');bitmap.width=320;bitmap.height=180
      light(v,pose);compose(bitmap,v.renderer.domElement,pose)
      if(previews.current.size>14)previews.current.delete(previews.current.keys().next().value)
@@ -166,10 +168,10 @@ export function Edit({active,model,angle}){
     }
     dest.getContext('2d').drawImage(bitmap,0,0);dest.style.visibility='visible'
    }
-   if(queue.length)frame=requestAnimationFrame(next)
+   if(queue.length)cancelNext=whenRested(next)
   }
-  frame=requestAnimationFrame(next)
-  return ()=>cancelAnimationFrame(frame)
+  cancelNext=whenRested(next)
+  return ()=>cancelNext?.()
  },[list,angle,model,active,rendered])
  useEffect(()=>{
   let id,last,dead=false
@@ -191,7 +193,7 @@ export function Edit({active,model,angle}){
    if(v&&rendered&&v.profile===model.profile&&v.tone===model.id){
     src=v.renderer.domElement
     if(src.width>src.height){light(v,s);compose(surface.current,src,s)}
-    light(v,s,true)
+    s.monitor=true;light(v,s,true)
     compose(vertical.current,src,s,true)
     return
    }
@@ -209,15 +211,19 @@ export function Edit({active,model,angle}){
    compose(vertical.current,src,s,true)
   }
   draw.current()
+  let resume
   const tick=now=>{
-   if(!last||scrolling())last=now
-   if(now-last>=(loaded?(handheld.matches?40:32):78)){
+   if(scrolling()){
+    last=0;resume=whenRested(()=>{if(!dead)id=requestAnimationFrame(tick)});return
+   }
+   if(!last)last=now
+   if(now-last>=(loaded?(handheld.matches?40:32):78)&&!scene.current?.pending()){
     clock.current+=Math.min(.18,(now-last)/1000);last=now;draw.current()
    }
    id=requestAnimationFrame(tick)
   }
   if(active&&playing)id=requestAnimationFrame(tick)
-  return()=>{dead=true;cancelAnimationFrame(id)}
+  return()=>{dead=true;resume?.();cancelAnimationFrame(id)}
  },[list,playing,active,angle,model,loaded,rendered,bound])
  function edit(i,key,x){
   run(false)

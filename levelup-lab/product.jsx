@@ -1,28 +1,25 @@
 import {handheld,horizontal,grip} from './mobile'
 import {useEffect,useRef,useState,useLayoutEffect} from 'react'
-import {useStageResize,Button,Icon,Phone,Logo,mod,clamp,still,useSwipe,tr,goTo} from './ui'
+import {useRendererLifetime,useStageResize,Button,Icon,Phone,Logo,mod,clamp,still,useSwipe,tr,goTo} from './ui'
 import {models,lines} from './media'
 
 export const viewAt=(model,d)=>model.views[mod(Math.round((d-model.angle)/360*model.views.length),model.views.length)]
-const modelNames=['OFF · Low Top','iPhone 17 Pro Max','Porsche 918 Spyder','ASUS ROG Strix RTX 3080','Gigabyte TRX40 Aorus Xtreme']
+const modelNames=['OFF · Low Top','iPhone 17 Pro Max','Porsche 918 Spyder','ASUS ROG Strix RTX 3090','Gigabyte TRX40 Aorus Xtreme']
 const displayOrder=[0,2,1,3,4]
 
-// Decode on approach and keep one scene per product. A selection only
+// Build a scene only for a product the visitor selects. A selection only
 // commits once its scene can replace the last frame in the same canvas.
-export function Turntable({active,approaching,model,tone,editions,variant,pickModel,angle:initial,setShot,selected}){
+export function Turntable({active,model,tone,editions,variant,pickModel,angle:initial,setShot,selected}){
  const cn=useRef(),card=useRef(),fallback=useRef(),stage=useRef(),hand=useRef(),draw=useRef(()=>{}),angle=useRef(initial),frame=useRef()
  const [ready,readyToSee]=useState(false),[supported,support]=useState(!navigator.connection?.saveData),[flash,blink]=useState(false)
  const current=useRef(model),choices=useRef(selected),pool=useRef(),switchId=useRef(0)
  current.current=model;choices.current=selected
  const rendered=useRef(null),force=useRef(),generation=useRef(0)
  const [visibleTint,showTint]=useState(-1),[waiting,wait]=useState(-1)
- const [warm,load]=useState(true)
- useEffect(()=>{
-   if(active||approaching){load(true);return}
-   if(!warm)return
-   const timeout=setTimeout(()=>{readyToSee(false);showTint(-1);load(false)},handheld.matches?15000:30000)
-   return ()=>clearTimeout(timeout)
- },[active,approaching,warm])
+ const watch=useStageResize(active)
+ const [warm,load]=useState(active)
+ useEffect(()=>{if(active)load(true)},[active])
+ useRendererLifetime(active,()=>{readyToSee(false);showTint(-1);load(false)})
  function paint(v){
    const m=current.current
    v.render(angle.current,m.tilt,m.zoom)
@@ -32,7 +29,8 @@ export function Turntable({active,approaching,model,tone,editions,variant,pickMo
    if(v.profile!==current.current.profile)return
    stage.current=v
    const width=card.current.querySelector('.lu-stand').clientWidth
-   const w=2*Math.round(clamp(width*Math.min(devicePixelRatio,handheld.matches?1.65:2),480,handheld.matches?1536:2560)/2)
+   v.containerWidth=width
+   const w=2*Math.round(clamp(width*Math.min(devicePixelRatio,handheld.matches?1.65:1.75),480,handheld.matches?1200:1840)/2)
    if(cn.current.width!==w||v.viewportWidth!==w){
     v.resize(w,w/2)
     v.viewportWidth=w
@@ -41,57 +39,64 @@ export function Turntable({active,approaching,model,tone,editions,variant,pickMo
  }
  useEffect(()=>{
    if(!warm||!supported)return
-   let dead=false,shared,timer,observer,idle
+   let dead=false,shared,observer,requested
    const el=cn.current,cache=new Map(),jobs=new Map()
    const lost=e=>{e.preventDefault();support(false);readyToSee(false)}
    el.addEventListener('webglcontextlost',lost)
-   const setup=import('./turntable').then(mod=>{
-    if(!dead)shared=mod.createStudio(el)
+   const setup=import('./turntable').then(async mod=>{
+    if(dead)return
+    const gpu=await mod.createStudio(el)
+    if(dead){gpu.dispose();gpu.renderer.forceContextLoss();return}
+    shared=gpu
     return mod
    })
+   // Keep one view on phones. Larger devices can retain the previous one.
+   // Preserve the currently visible frame until the replacement is ready.
+   const limit=handheld.matches||navigator.deviceMemory<=4?1:2
+   const trim=()=>{
+    for(const [key,v] of cache){
+     if(cache.size<=limit)break
+     if(key===requested||key===current.current.profile||v===stage.current)continue
+     cache.delete(key);v.destroy()
+    }
+   }
    const prepare=i=>{
     const m=lines[i][choices.current[i]]
-    if(cache.has(m.profile))return Promise.resolve(cache.get(m.profile))
+    requested=m.profile
+    const saved=cache.get(requested)
+    if(saved){
+     cache.delete(m.profile);cache.set(m.profile,saved)
+     return Promise.resolve(saved)
+    }
     if(!jobs.has(i)){
-     const task=setup.then(mod=>dead?null:mod.makeView(el,m,false,shared)).then(v=>{
-       jobs.delete(i)
+     const bytes=import('./loader').then(({preloadModel})=>preloadModel(m.file,'high'))
+     const task=Promise.all([setup,bytes]).then(([mod])=>{
+       if(dead||requested!==m.profile&&current.current.profile!==m.profile)return
+       return mod.makeView(el,m,false,shared)
+     }).then(v=>{
        if(!v)return
        if(dead){v.destroy();return}
-       cache.set(m.profile,v);return v
-     }).catch(e=>{jobs.delete(i);throw e})
+       cache.set(m.profile,v);trim();return v
+     }).finally(()=>jobs.delete(i))
      jobs.set(i,task)
     }
     return jobs.get(i)
    }
-   pool.current={prepare,cache}
+   pool.current={prepare,cache,trim}
    const first=models.findIndex(x=>x.profile===current.current.profile)
-   const queue=models.map((_,i)=>i).filter(i=>i!==first)
-   const preload=!/2g/.test(navigator.connection?.effectiveType||'')
-   // Start the GLB transfers in parallel with environment and shader setup.
-   import('./loader').then(({preloadModel})=>{
-    if(dead)return
-    preloadModel(models[first].file,'high').catch(()=>{})
-    if(preload)for(const i of queue)preloadModel(models[i].file,'low').catch(()=>{})
-   }).catch(()=>{})
-   const background=()=>{
-    if(dead||!queue.length)return
-    const next=()=>{if(!dead)prepare(queue.shift()).catch(()=>{}).then(background)}
-    if(window.requestIdleCallback)idle=requestIdleCallback(next,{timeout:500})
-    else timer=setTimeout(next,85)
-   }
    prepare(first).then(v=>{
-    if(dead||!v)return
-    display(v)
-    observer=new ResizeObserver(()=>{if(stage.current)display(stage.current)})
-    observer.observe(card.current)
-    if(preload)background()
-   }).catch(()=>{if(!dead)support(false)})
+    if(!dead&&v&&cache.has(v.profile)){display(v);trim()}
+   }).catch(()=>{if(!dead&&current.current.profile===models[first].profile)support(false)})
+   observer=watch(()=>{
+    const v=stage.current
+    if(v&&card.current.querySelector('.lu-stand').clientWidth!==v.containerWidth)display(v)
+   })
+   observer.observe(card.current)
    return ()=>{
     dead=true;switchId.current++;wait(-1)
     el.removeEventListener('webglcontextlost',lost);observer?.disconnect()
-    clearTimeout(timer);if(idle!=null)cancelIdleCallback(idle)
     for(const v of cache.values())v.destroy()
-    shared?.dispose();pool.current=stage.current=null
+    shared?.dispose();shared?.renderer.forceContextLoss();pool.current=stage.current=null
    }
  },[supported,warm])
  useEffect(()=>()=>{clearTimeout(force.current)},[])
@@ -100,14 +105,14 @@ export function Turntable({active,approaching,model,tone,editions,variant,pickMo
   if(models[i].profile===model.profile){wait(-1);return}
   if(!pool.current||!supported){wait(-1);pickModel(i);return}
   const commit=()=>{if(switchId.current===id){wait(-1);pickModel(i)}}
-  if(pool.current.cache.has(models[i].profile)){commit();return}
+  if(pool.current.cache.has(models[i].profile)){pool.current.prepare(i);commit();return}
   wait(i)
   pool.current.prepare(i).then(commit).catch(()=>{if(switchId.current===id){support(false);readyToSee(false);commit()}})
  }
  useLayoutEffect(()=>{
    angle.current=initial;hand.current=null;rendered.current=null
    const v=pool.current?.cache.get(model.profile)
-   if(v)display(v)
+   if(v){display(v);pool.current.trim()}
    else {stage.current=null;readyToSee(false);showTint(-1)}
  },[model.profile])
  useEffect(()=>{
@@ -196,7 +201,7 @@ export function Turntable({active,approaching,model,tone,editions,variant,pickMo
     {editions.map((m,i)=><button type="button" className="lu-scent" style={{'--chip':m.light,'--base':m.dark}} key={i} title={tr(m.label.name,m.label.en)} aria-label={tr(m.label.name,m.label.en)} aria-pressed={i===tone} onClick={()=>variant(i)}><i/></button>)}
    </div>}
   <div className="lu-tools">
-    {displayOrder.map(i=><button type="button" className="lu-model-select" key={models[i].profile} aria-pressed={model.profile===models[i].profile} title={modelNames[i]} aria-label={modelNames[i]} data-pending={waiting===i?"":undefined} onPointerEnter={()=>pool.current?.prepare(i).catch(()=>{})} onClick={()=>switchTo(i)}><Icon id={"model-"+models[i].profile}/></button>)}
+    {displayOrder.map(i=><button type="button" className="lu-model-select" key={models[i].profile} aria-pressed={model.profile===models[i].profile} title={modelNames[i]} aria-label={modelNames[i]} data-pending={waiting===i?"":undefined} onClick={()=>switchTo(i)}><Icon id={"model-"+models[i].profile}/></button>)}
   </div>
   <div className="lu-tools lu-camera-slot">
     <Button id="camera" className="lu-shutter glass-key" label={tr('Scatta e applica ai tre formati','Capture and apply to all three formats')} on={()=>capture(true)}/>

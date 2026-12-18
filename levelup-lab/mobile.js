@@ -3,7 +3,7 @@
 export const handheld=matchMedia('(pointer:coarse), (max-width:767px)')
 const jobs=new Set()
 let timer=0,frame=0,last=-Infinity
-export const scrolling=()=>handheld.matches&&performance.now()-last<145
+export const scrolling=()=>performance.now()-last<(handheld.matches?145:105)
 function flush(){
  frame=0
  if(scrolling()||document.hidden||!jobs.size)return
@@ -13,15 +13,21 @@ function flush(){
 }
 function schedule(){if(!frame&&jobs.size)frame=requestAnimationFrame(flush)}
 export function whenRested(fn){
- if(!handheld.matches){fn();return ()=>{}}
  jobs.add(fn);schedule()
  return ()=>jobs.delete(fn)
 }
+// Avoid resampling the moving scene four times underneath the two edge fades.
+const page=document.documentElement
+function settled(){
+ page.removeAttribute('data-mm-coasting')
+ schedule()
+}
 function moved(){
- if(!handheld.matches)return
  last=performance.now()
+ const touch=handheld.matches
+ if(touch&&!page.hasAttribute('data-mm-coasting'))page.setAttribute('data-mm-coasting','')
  clearTimeout(timer)
- timer=setTimeout(schedule,165)
+ timer=setTimeout(settled,touch?165:120)
 }
 window.addEventListener('scroll',moved,{passive:true})
 document.addEventListener('visibilitychange',schedule)

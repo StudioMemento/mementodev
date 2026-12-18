@@ -410,7 +410,7 @@ export function mountGlyphField(layer) {
     if (movingDeck) stop(); else start();
   });
   if (!home) window.addEventListener('scroll', () => {
-    if (!coarse.matches || still()) return;
+    if ((!coarse.matches && document.documentElement.dataset.mementoNative!=='levelup') || still()) return;
     if (!scrollTimer) stop();
     clearTimeout(scrollTimer);
     scrollTimer=setTimeout(()=>{scrollTimer=0;start();},105);

@@ -80,7 +80,7 @@ export default function Food({active}){
   </div>
   <a className="tasting-link" href={url} target="_blank" rel="noopener noreferrer"
    aria-label={tr('Apri il menù di Memento Food','Open the Memento Food menu')}>
-    <img draggable="false" alt="" src={foodQR+'?v=35'}/>
+    <img draggable="false" alt="" src={foodQR+'?v=36'}/>
   </a>
   <div className="tasting-pocket" data-ready={ready}>
    <Phone className="menu-device">

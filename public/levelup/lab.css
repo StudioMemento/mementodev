@@ -3130,6 +3130,10 @@
  html[data-memento-native=levelup] .mm-blur:after{
    background:linear-gradient(var(--toward-edge),transparent 5%,rgb(9 9 9 / .2) 40%,rgb(9 9 9 / .57) 80%,rgb(9 9 9 / .81))
  }
+ html[data-memento-native=levelup][data-mm-coasting] .mm-blur i{visibility:hidden}
+ html[data-memento-native=levelup][data-mm-coasting] .mm-blur::after{
+   background:linear-gradient(var(--toward-edge),transparent 2%,rgb(9 9 9 / .49) 45%,rgb(9 9 9 / .83) 78%,rgb(9 9 9 / .94))
+ }
  #benefits{--mm-focus-saturation:0}
  #benefits:is([data-scroll-focus],.is-moving){--mm-focus-saturation:1}
  #benefits .card-art,#benefits .caption-diffusion{transition:filter .35s ease}
@@ -3496,9 +3500,26 @@
 #lu-shorts .short-controls button:active:enabled{scale:.95}
 
 /* Five equal columns. The three iPhone finishes stay centred over the product row. */
-#lu-modello .lu-stage[data-lab]{--square:min(clamp(42px,5.25cqw,52px),calc((100cqw - 5 * var(--space))/6))}
-#lu-modello .lu-config{--key:var(--square)}
-#lu-modello .lu-config .lu-tools.lu-camera-slot{align-self:center;height:var(--square)}
+#lu-modello .lu-stage[data-lab]{--square:min(clamp(42px,5.25cqw,52px),calc((100cqw - 6 * var(--space))/7))}
+#lu-modello .lu-config{
+ --key:var(--square);--shutter:calc(2 * var(--square) + var(--space));
+ grid-template-columns:1fr var(--shutter);
+ width:min(100%,calc(7 * var(--square) + 6 * var(--space)))
+}
+#lu-modello .lu-config .lu-tools.lu-camera-slot{
+ grid-column:2;grid-row:1/3;grid-template-rows:1fr;width:var(--shutter);height:var(--shutter)
+}
+#lu-modello .lu-config .lu-shutter{width:100%;height:100%;aspect-ratio:1}
+#lu-modello .lu-config .lu-shutter .lu-i{width:41%;height:auto}
+#lu-modello [data-product=porsche] .lu-scents .lu-scent i{
+ background:linear-gradient(133deg,#fff1,transparent 35%,#fff5 49%,#0002 57%,transparent),
+   linear-gradient(155deg,var(--flake),var(--chip) 60%,var(--base));box-shadow:inset 0 0 5px #fff3
+}
+#lu-modello [data-product=porsche] .lu-scent:nth-child(1){--flake:#fbfeff}
+#lu-modello [data-product=porsche] .lu-scent:nth-child(2){--flake:#f45039}
+#lu-modello [data-product=porsche] .lu-scent:nth-child(3){--flake:#b861ff}
+#lu-modello [data-product=porsche] .lu-scent:nth-child(4){--flake:#ffdbad}
+#lu-modello [data-product=porsche] .lu-scent:nth-child(5){--flake:#c3b75b}
 #lu-modello .lu-config .lu-scents[data-count="3"] button:first-child{grid-column:2}
 #lu-modello .lu-config .lu-scents .lu-scent i{width:69%;height:69%;aspect-ratio:1}
 #lu-modello .lu-config .lu-tools .lu-model-select svg{width:59%;height:59%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
@@ -3600,11 +3621,11 @@
 .tasting-pocket{width:23.8%;right:1.7%;top:4.7%;transform:rotate(3.55deg)}
 .tasting-link{
  display:block;position:absolute;z-index:4;width:clamp(83px,11.3%,142px);aspect-ratio:1;right:29.9%;bottom:2.4%;
- padding:.32%;box-sizing:border-box;transform:rotate(7deg);background:linear-gradient(128deg,#353535,#161615 69%);
+ padding:.32%;box-sizing:border-box;transform:rotate(7deg);background:linear-gradient(133deg,#242426,#101011 56%,#080809);
  border:1px solid #fff3;box-shadow:0 1px #55504a,0 .36cqw .38cqw #0007,.55cqw 1cqw 1.25cqw #0009;
  transition:transform .32s ease,box-shadow .3s
 }
-.tasting-link img{display:block;width:100%;height:auto;background:#fff9ef}
+.tasting-link img{display:block;width:100%;height:auto;background:transparent}
 @media(hover:hover) and (pointer:fine){
  .tasting-link:hover{transform:translateY(-3%) rotate(5deg);box-shadow:0 1px #666,0 .5cqw 1cqw #0006,.7cqw 1.2cqw 1.6cqw #000b}
  .tasting .tasting-dish:hover{color:var(--gold)}

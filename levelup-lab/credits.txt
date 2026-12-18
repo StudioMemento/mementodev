@@ -17,7 +17,7 @@ CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
 RTX 3090 Asus ROG STRIX White Edition videocard by Marcseus (https://sketchfab.com/Marcseus)
 https://sketchfab.com/3d-models/rtx-3090-asus-rog-strix-white-edition-videocard-506b1c68d24f4a9088ea0eaef41f7dd9
 CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
-DEF35 GPU is a visual adaptation of this 3090 source for the black Strix 3080 presentation, with a redesigned light diffuser, black housing and RGB treatment. The AORUS RGB mask isolates illuminated inlays.
+DEF36 uses the ROG Strix 3090 geometry with a rebuilt backplate, separate graphite fan logos, dark housing and custom RGB light maps. The AORUS RGB mask isolates illuminated inlays.
 Geometry simplified and batched, textures transcoded, materials, colours, staging, views and animation adapted for LevelUp by Memento.
 
 Phone mesh simplified, grouped by material and compressed with meshoptimizer.

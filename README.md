@@ -1,14 +1,14 @@
-# Memento Design Studio · DEF35
+# Memento Design Studio · DEF36
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-Dopo aver estratto DEF35, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
+Dopo aver estratto DEF36, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
 ## Studio 3D · V30
 
 Le pagine `/studio/` e `/en/studio/` usano la scena V30, la città, gli avatar di Nuru e Gian, il pannello Azioni e l’audio locale. Il template è in `templates/studio.html` e i file del visore sono in `public/studio/v30/`. Il modulo `studio-stream.mjs` controlla la lunghezza dei modelli GLB sia compressi sia decompressi. Aggiorna entrambe le misure se cambi i modelli.
 
-## LevelUp · DEF35
+## LevelUp · DEF36
 
 Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `templates/levelup.html`. I testi provengono da `public/levelup/src/content.js`, `public/levelup/src/strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
 
@@ -19,28 +19,43 @@ Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `template
 - Memento Reel usa lo stesso componente di scorrimento del catalogo, in `public/js/slider.mjs`. Ci sono otto video locali 9∶16 in `public/levelup/assets/lab/reels/`. Il video attivo e le anteprime laterali restano tra i margini della pagina. Si vedono tre schede su telefono e cinque sui formati più ampi. Scorri di lato o tocca una freccia. Le anteprime laterali sono sfocate. Sotto il video, i tasti precedente e successivo affiancano il comando audio. Se manca la traccia, il tasto audio resta disattivato. Un tocco sul video mette in pausa o riprende la riproduzione. Solo il video centrale viene riprodotto e l’audio parte disattivato. OFF è muto.
 - Il player e la barra delle esperienze occupano insieme 80 svh. La sfocatura si applica alla copertina e scompare avviando la demo. Solo l’icona selezionata è a colori. Le otto esperienze usano icone in vetro WebP in `public/levelup/assets/icons/` e cinque proporzioni di copertina per ogni progetto in `preview/`. Le demo esterne richiedono una connessione. Le immagini in `stills/` mostrano il contenuto durante il caricamento dei componenti. Campagna, merch, layout e menù hanno anteprime distinte per lingua. Il packaging usa le stesse icone nelle due versioni.
 
-### Modelli 360° · DEF35
+### Modelli 360° · DEF36
 
-I pulsanti quadrati mostrano le icone di OFF, 918, iPhone, RTX e TRX40. La fila superiore cambia in base al prodotto. La fotocamera applica la vista corrente ai tre formati della campagna. Angolo e finitura vengono conservati per ciascun modello. L’area 3D mantiene la stessa altezza al cambio prodotto. Su desktop usa al massimo il 47% dell’altezza stabile del viewport, con limite di 640 px, più lo spazio dei comandi. La GPU poggia sulla staffa e sul bordo opposto. La scheda madre è verticale.
+I pulsanti quadrati mostrano le icone di OFF, 918, iPhone, RTX e TRX40. La fila superiore cambia in base al prodotto. Il tasto della fotocamera occupa due righe e due colonne e applica la vista corrente ai tre formati della campagna. Angolo e finitura vengono conservati per ciascun modello. L’area 3D mantiene la stessa altezza al cambio prodotto. Su desktop usa al massimo il 47% dell’altezza stabile del viewport, con limite di 640 px, più lo spazio dei comandi. La GPU ruota attorno a un asse verticale fisso, con la stessa altezza e inclinazione della camera per tutto il giro. La scheda madre è verticale.
 
 | Prodotto | Triangoli | File GLB | GLB con texture della prima finitura |
 | --- | ---: | ---: | ---: |
-| OFF con scatola | 27.271 | 304.180 B | 824.546 B |
+| OFF con scatola | 27.271 | 304.180 B | 815.632 B |
 | iPhone 17 Pro Max | 30.155 | 743.404 B | 826.544 B |
 | Porsche 918 Spyder | 84.341 | 1.022.384 B | 1.022.384 B |
-| ROG Strix RTX 3080 · adattamento visivo | 67.414 | 413.532 B | 413.532 B |
+| ROG Strix RTX 3090 | 64.556 | 431.612 B | 431.612 B |
 | Gigabyte TRX40 Aorus Xtreme | 48.352 | 1.034.468 B | 1.034.468 B |
 
-La Strix nera è un adattamento della mesh 3090 White Edition di Marcseus già presente nel progetto. La geometria di partenza resta quella della 3090. Per la Strix e la TRX40, il codice in `levelup-lab/hardware.js` applica le cinque varianti RGB soltanto alle zone illuminate.
+La Strix nera è un adattamento della mesh 3090 White Edition di Marcseus già presente nel progetto. La piastra ha una nuova triangolazione. Le alette interne sono semplificate, i tre mozzi sono neri con lo stemma in grafite e il logo ROG posteriore ha la propria mappa emissiva sfumata. Per la Strix e la TRX40, il codice in `levelup-lab/hardware.js` applica le cinque varianti RGB soltanto alle zone illuminate.
 
-I pesi escludono codice del visore, elementi comuni e immagini di attesa. I cinque GLB usano Meshopt. Il browser richiede le texture di OFF e il display di iPhone da WebP separati. Le altre texture sono incorporate. Per i modelli adattati da terzi si vedano gli autori, i collegamenti alle opere e le condizioni di licenza in `levelup-lab/credits.txt`, pubblicato anche in `/levelup/lab/credits.txt`.
+I pesi escludono codice del visore, elementi comuni e immagini di attesa. I cinque GLB usano Meshopt. Il browser richiede le texture di OFF e il display di iPhone da WebP separati. I materiali della carrozzeria e le luci RGB vengono configurati a runtime. Per i modelli adattati da terzi si vedano gli autori, i collegamenti alle opere e le condizioni di licenza in `levelup-lab/credits.txt`, pubblicato anche in `/levelup/lab/credits.txt`.
 
-Avvicinandosi al configuratore, il browser dà priorità alla selezione attuale e prepara gli altri prodotti in background quando la connessione lo consente. I cinque modelli condividono il contesto WebGL e l’illuminazione. Durante il cambio resta in vista l’ultima scena finché la nuova è pronta. La velocità iniziale varia con il dispositivo e la connessione. Allontanandosi dal visore le scene vengono rilasciate dopo 15 secondi sui telefoni e 30 sugli altri schermi. In modalità risparmio dati o senza WebGL il sito usa le viste WebP su richiesta. Il controllo `scripts/check-levelup.mjs` verifica il catalogo di 552 viste e i limiti di peso e geometria.
+### Carico del visore
+
+Il configuratore scarica il prodotto selezionato. Al primo cambio la vista precedente rimane visibile durante il caricamento. I file GLB richiesti restano disponibili come dati compressi per il riuso. Dopo il cambio, il visore mantiene una scena 3D sui telefoni e sui dispositivi che segnalano fino a 4 GB di RAM. Sugli altri dispositivi può conservare anche la scena precedente. Senza WebGL o con risparmio dati sono disponibili 24 viste WebP per variante.
+
+Le sezioni interattive si attivano quando rallenta lo scorrimento. Se una nuova sezione 3D si attiva, quella uscita dallo schermo libera il contesto grafico. Altrimenti la pausa consente di tornare indietro entro 2,4 secondi su mobile e 5 su desktop. Il montaggio limita la risoluzione delle anteprime e aspetta che la GPU completi un fotogramma prima di accodare il successivo. Il filmato esportato resta 720 × 1280 a 24 fotogrammi al secondo.
+
+| Ingresso nel 360 con OFF | DEF35 | DEF36 |
+| --- | ---: | ---: |
+| Modelli GLB trasferiti | 5 | 1 |
+| Byte dei soli GLB | 3.517.968 | 304.180 |
+| Programmi WebGL creati | 40 | 4 |
+| Chiamate di disegno WebGL | 159 | 7 |
+
+Prova locale su Chromium con SwiftShader a 390 × 844 e 1280 × 840. Apertura diretta di LevelUp con cache vuota, ingresso nel configuratore e attesa di 9 secondi senza cambiare selezione. Le misure usano Resource Timing per i GLB e contatori sulle chiamate WebGL a createProgram, drawArrays e drawElements. Il risparmio del 91,4% riguarda i soli GLB durante questa prova. Il peso di tutta la pagina e la fluidità su un dispositivo fisico dipendono anche dalle altre risorse, dalla connessione e dal display.
+
+Il file lossless `studio-light-36.webp` (101.026 byte) contiene la mappa di riflessione già calcolata in formato CubeUV. Le due metà codificano separatamente i byte alti e bassi dei colori HDR. Conservare il file originale se si ottimizzano le immagini. Se la decodifica fallisce, il visore rigenera la mappa dalle luci descritte in `levelup-lab/turntable.js`. Le miniature della grafica, il primo motivo e la grana del merch sono precalcolati. L’adattamento al rapporto del logo caricato avviene nel browser.
 
 ### Configuratore, montaggio e scatola
 
-- La suola di OFF è bianca per White · Decal e Oltremare, nera per Ossidiana e Menta, beige per Mandarino. Ogni finitura di iPhone mostra una diversa slide della home. Il 17 Pro Max ha tre finiture, Arancione cosmico, Argento e Blu profondo. La 918 usa cinque vernici satinate. Le 23 varianti hanno 24 viste WebP ciascuna per i dispositivi senza WebGL. I modelli, gli atlanti OFF e il cartone sono in `public/levelup/assets/lab/model/`. Le attribuzioni sono in `levelup-lab/credits.txt`.
-- Il codice in `levelup-lab/print.js` applica la stessa grafica della confezione anche al supporto della scarpa e aggiorna l’etichetta quando si cambia finitura. Il GLB di OFF raggruppa le superfici per materiale e contiene già le coordinate UV degli atlanti. Durante la rotazione il visore tiene in coda solo l’angolo più recente. Al rilascio, poster, negozio e storia ricevono la vista più vicina fra le 24 disponibili. Con WebGL attivo la fotocamera crea in modo asincrono lo scatto dell’angolo preciso. Senza WebGL rimane disponibile la vista più vicina. Seleziona un’inquadratura nel negozio per applicarla ai tre formati.
+- La suola di OFF è bianca per White · Decal e Oltremare, nera per Ossidiana e Menta, beige per Mandarino. Ogni finitura di iPhone mostra una diversa slide della home. Il 17 Pro Max ha tre finiture, Arancione cosmico, Argento e Blu profondo. La 918 usa cromo liquido, rubino candy, aurora bicolore, perla champagne e smeraldo dorato. In `levelup-lab/paint.js` ogni vernice combina pigmento, riflesso radente, grana metallica e trasparente. Le 23 varianti hanno 24 viste WebP ciascuna per i dispositivi senza WebGL. I modelli, gli atlanti OFF e il cartone sono in `public/levelup/assets/lab/model/`. Le attribuzioni sono in `levelup-lab/credits.txt`.
+- Il codice in `levelup-lab/print.js` applica la stessa grafica della confezione anche al supporto della scarpa e aggiorna l’etichetta quando si cambia finitura. La fustella e il modello usano la stessa stampa. Il visore rimappa il coperchio e le quattro facce della scatola su un unico atlante. Durante la rotazione il visore tiene in coda solo l’angolo più recente. Al rilascio, poster, negozio e storia ricevono la vista più vicina fra le 24 disponibili. Con WebGL attivo la fotocamera crea in modo asincrono lo scatto dell’angolo preciso. Senza WebGL rimane disponibile la vista più vicina. Seleziona un’inquadratura nel negozio per applicarla ai tre formati.
 - `levelup-lab/scene.js` definisce dodici riprese. La sequenza iniziale ha cinque clip da due secondi. I campi larghi usano l’ingombro del modello in prospettiva. Le macro seguono dettagli distinti per prodotto e possono tagliare intenzionalmente i bordi. Sul telefono si vede solo l’anteprima verticale. In modalità risparmio dati o senza WebGL le viste WebP approssimano il movimento.
 - Tocca una clip per mettere in pausa e aprire i comandi. Le due maniglie regolano la durata da 0,75 a 4,5 secondi, le frecce spostano la clip, la scintilla cambia la ripresa e il cestino la elimina. Su tastiera usa i tasti freccia e Canc. Il pulsante “+” aggiunge una ripresa. Mescola rispetta il numero di clip e la durata di ciascuna. L’esportazione locale richiede WebGL 2 e WebCodecs. Il video è verticale e senza audio, a 720 × 1280 e 24 fps, in MP4 o WebM secondo il browser.
 - Il packaging usa la variante di OFF selezionata nel 360. Tre pulsanti portano alla fustella, alla scatola aperta con le due scarpe e alla confezione chiusa. La timeline è sopra i tre pulsanti. Il cursore segue il montaggio reale e si ferma al 74,5% per la scatola aperta. Il supporto compare in dissolvenza nella posizione finale. Le scarpe scendono leggermente e diventano visibili dopo il supporto. La stampa usa il monogramma e una pista ovale inclinata. La stampa sul fianco riporta il campione, la finitura e il codice della variante. Le scarpe sono speculari e disposte in versi opposti in due incavi. Trascina orizzontalmente per ruotare il modello. Un doppio tocco o il tasto Home ricentrano la vista. Se il browser non supporta WebGL viene usato un disegno Canvas con lo stesso movimento e una vista della variante scelta.
@@ -48,7 +63,7 @@ Avvicinandosi al configuratore, il browser dà priorità alla selezione attuale 
 
 ### Merch, layout, menù e richieste
 
-- Il telefono mostra il menù Memento Food V18 della cartella `public/levelup/food/`. Carta e telefono restano nella stessa vista. Il cartaceo mostra tre hamburger, millefoglie e tiramisù. La selezione iniziale è la millefoglie. Un tocco sul menù aggiorna sia la pagina a destra sia l’esploso nel telefono. Il biglietto quadrato appoggiato sul menù porta a [Memento Food](https://mementofood.vercel.app/). Le dimensioni del telefono sono riservate prima del caricamento.
+- Il telefono mostra il menù Memento Food V18 della cartella `public/levelup/food/`. Carta e telefono restano nella stessa vista. Il cartaceo mostra tre hamburger, millefoglie e tiramisù. La selezione iniziale è la millefoglie. Un tocco sul menù aggiorna sia la pagina a destra sia l’esploso nel telefono. Il cartoncino quadrato nero con QR bianco è appoggiato sul menù, resta separato dal telefono ed è anche un link a [Memento Food](https://mementofood.vercel.app/). Le dimensioni del telefono sono riservate prima del caricamento.
 - Colore, grafica e finitura hanno otto opzioni ciascuno. Su telefono si apre una sola palette alla volta. I tre comandi mostrano sempre i valori selezionati. La personalizzazione passa anche a Responsive Layout. I tre comandi di confronto sono nella prima riga, i cinque formati nella seconda. Il browser elabora localmente loghi fino a 5 MB in PNG, JPG, WebP, AVIF o SVG. Gli SVG sono rasterizzati per la stampa. Le aree esterne trasparenti sono rifilate, conservando il rapporto tra larghezza e altezza del disegno. La X rimuove il logo e ripristina il marchio Memento mantenendo le scelte di stile. Il carrello del merch serve a preparare una richiesta e non acquisisce ordini o pagamenti.
 - Le tre domande sono facoltative. Le grafiche Orb, Threads e Silk di React Bits sono in `public/levelup/assets/brief/`. Le trame si muovono a riposo. Alla selezione, il movimento si accentua, la scheda si illumina e accanto alla risposta compare una spunta. Tocca nuovamente per deselezionarla. Le trame restano ferme con movimento ridotto. La bozza conserva le note personali mentre cambiano le opzioni. Copia trasferisce il messaggio negli appunti. Azzera ripristina il testo iniziale e cancella le risposte, i riferimenti e le note personali. L’invio va confermato nel programma di posta o in WhatsApp.
 - Il banner condiviso “Ready to start?” usa tre risoluzioni della nuova immagine `ignition` in `public/assets/ready/`.

@@ -66,7 +66,7 @@ export function useSwipe(step){
  }
 }
 export function useVisibility(node){
- const [near,arm]=useState(false),[active,show]=useState(false),[approaching,approach]=useState(false)
+ const [near,arm]=useState(false),[active,show]=useState(false)
  useEffect(()=>{
   if(!("IntersectionObserver" in window)){arm(true);show(true);return}
   let inView=false,armed=false,cancel=()=>{}
@@ -90,25 +90,12 @@ export function useVisibility(node){
    inView=hit;update()
   },{threshold:[0,.12,.15,.25,.32,.4,.51,.7,1]})
   visible.observe(node)
-  // Keep the 3D cache warm while the visitor explores a neighbouring section.
-  let preload
-  if(['menu-food','modello'].includes(node.dataset.lab)&&!navigator.connection?.saveData){
-   const viewer=node.dataset.lab==='modello'
-   const margin=viewer?Math.min(innerHeight*1.5,1300):Math.min(innerHeight,950)
-   preload=new IntersectionObserver(([e])=>{
-    if(viewer)approach(e.isIntersecting)
-    if(!e.isIntersecting)return
-    if(!viewer)preload.disconnect()
-    if(!armed){arm(true);armed=true}
-   },{rootMargin:margin+'px 0px'})
-   preload.observe(node)
-  }
   document.addEventListener('visibilitychange',update)
   function engage(){if(!scrolling()&&inView)activate()}
   node.addEventListener('pointerdown',engage,{passive:true})
-  return ()=>{cancel();preload?.disconnect();visible.disconnect();document.removeEventListener('visibilitychange',update);node.removeEventListener('pointerdown',engage)}
+  return ()=>{cancel();visible.disconnect();document.removeEventListener('visibilitychange',update);node.removeEventListener('pointerdown',engage)}
  },[node])
- return {near,active,approaching}
+ return {near,active}
 }
 export const goTo=id=>document.getElementById('lu-'+id)?.scrollIntoView({block:'center',behavior:still.matches?'instant':'smooth'})
 
@@ -127,4 +114,29 @@ export function useStageResize(active){
    })
    return {observe:el=>observer.observe(el),disconnect:()=>{pending.current=null;observer.disconnect()}}
  }
+}
+
+// A short trip to a neighbouring chapter can reuse the display. If a
+// different 3D chapter is actually entered, retire hidden contexts first.
+// Two simultaneously visible sections keep their independent controls.
+const waitingForRelease=new Set(),inView3D=new Set()
+export function useRendererLifetime(active,release){
+ const last=useRef(release)
+ last.current=release
+ useEffect(()=>{
+  if(active){
+   for(const free of waitingForRelease)free()
+   inView3D.add(last)
+   return ()=>{inView3D.delete(last)}
+  }
+  if(inView3D.size||document.hidden){last.current();return}
+  let timer
+  function cancel(){
+   clearTimeout(timer);waitingForRelease.delete(free)
+  }
+  function free(){cancel();last.current()}
+  waitingForRelease.add(free)
+  timer=setTimeout(free,handheld.matches?2400:5000)
+  return cancel
+ },[active])
 }

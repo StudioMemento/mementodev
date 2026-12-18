@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {checkPanels} from './check-carton.mjs'
 import {fold} from '../levelup-lab/carton.js'
-import {models,lines,reels,menu,labAssets,foodQR} from '../levelup-lab/media.js'
+import {models,lines,reels,menu,labAssets,foodQR,printPlates,studioLight} from '../levelup-lab/media.js'
 const unique=(items,count)=>assert.equal(new Set(items).size,count)
 unique(reels.map(r=>r.video),8)
 unique(reels.map(r=>r.cover),reels.length)
@@ -17,15 +17,22 @@ for (const [i,m] of lines[1].entries()){
 }
 assert.deepEqual(lines[0].map(m=>m.rubber),[1,0,1,-1,-1])
 assert.deepEqual(lines[1].map(m=>m.label.name),['Arancione cosmico','Argento','Blu profondo'])
-assert.equal(models[3].edition,'3080 ROG STRIX')
+assert.equal(models[3].edition,'3090 ROG STRIX')
 assert.deepEqual(lines[3].map(m=>m.light),lines[4].map(m=>m.light))
+assert.equal(models[3].file,'/levelup/assets/lab/model/gpu-36.glb')
+assert.ok(lines[3].every(m=>m.zoom===models[3].zoom&&m.tilt===models[3].tilt))
+unique(printPlates,10)
+for(const file of [studioLight,...printPlates])assert.ok(labAssets.includes(file))
+const env=readFileSync(new URL('../public'+studioLight,import.meta.url))
+assert.equal(env.toString('ascii',12,16),'VP8L','Studio HDR atlas requires lossless WebP')
+assert.match(readFileSync(new URL('../public'+foodQR,import.meta.url),'utf8'),/stroke="#ffffff"/)
 unique(models.map(m=>m.file),5)
 unique(lines[0].map(m=>m.map),5)
 unique(lines[1].map(m=>m.light),3)
 for (const [i,key] of ['decal','tangerine','ocean','obsidian','mint'].entries()){
  const model=lines[0][i]
  assert.ok(model.id===i&&model.map.endsWith('off-32-'+key+'.webp'))
- model.views.forEach((v,j)=>assert.ok(v.endsWith('off-35v'+i+'-'+j+'.webp')))
+ model.views.forEach((v,j)=>assert.ok(v.endsWith('off-36v'+i+'-'+j+'.webp')))
 }
 for(const r of reels){
  const bytes=readFileSync(new URL('../public'+r.video,import.meta.url))
@@ -62,7 +69,7 @@ for (const [i,line] of lines.entries()){
    assert.ok(data.images.length>0&&data.images.every(im=>im.mimeType==='image/webp'))
    assert.ok(data.materials.some(m=>m.name.includes(['Body_Paint','Case','Material.035'][i-2])))
    unique(line.map(v=>v.light),5)
-   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith(model.profile+'-35v'+v.id+'-'+j+'.webp')))
+   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith(model.profile+(i===4?'-35v':'-36v')+v.id+'-'+j+'.webp')))
  }
  if(model.profile==='phone')assert.ok(data.materials.some(m=>m.name==='BsXHDwLKqtDOfrW'))
  console.log(model.name+' · '+faces+' triangoli · '+primitives.length+' primitive · '+buffer.length+' byte')

@@ -170,7 +170,7 @@ export function mountSurfaces(field) {
     changed();
   });
   document.addEventListener('scroll',event => {
-    if(quietScroll&&(touchInput||innerWidth<=767)){
+    if(quietScroll){
       if(!settleTimer)glyphs?.release()
       clearTimeout(settleTimer)
       settleTimer=setTimeout(()=>{settleTimer=0;schedule()},155)

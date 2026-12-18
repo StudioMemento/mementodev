@@ -79,6 +79,9 @@ export function makeBoard(canvas,branding,stock){
      pos.setXYZ(i,v.x,v.y,v.z)
      pos.setXYZ(i+4,v.x-n.x*.016,v.y-n.y*.016,v.z-n.z*.016)
     }
+    // Orthographic projection and flat panels let us skip the hidden print.
+    mesh.geometry.groups[0].count=n.z>=0?6:0
+    mesh.geometry.groups[1].count=n.z<=0?6:0
     pos.needsUpdate=true
     mesh.geometry.computeVertexNormals()
   }
@@ -101,6 +104,6 @@ export function makeBoard(canvas,branding,stock){
    insert.dispose()
    for(const {mesh} of panels.values())mesh.geometry.dispose()
    for(const m of maps.values()){m.map.dispose();m.dispose()}
-   lightEdge.dispose();fibres?.dispose();renderer.dispose()
+   lightEdge.dispose();fibres?.dispose();renderer.dispose();renderer.forceContextLoss()
  }}
 }

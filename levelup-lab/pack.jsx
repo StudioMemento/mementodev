@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
-import {useStageResize,Button,Scrub,clamp,still,tr} from './ui'
-import {horizontal,grip} from './mobile'
+import {useRendererLifetime,useStageResize,Button,Scrub,clamp,still,tr} from './ui'
+import {horizontal,grip,whenRested} from './mobile'
 import {fold,viewWidth,assembly,openPose} from './carton'
 import {layIn} from './inlay-flat'
 
@@ -11,6 +11,7 @@ function branding(ctx,w,h,face,inside,tone){
  printPanel(ctx,w,h,face,inside,tone,stock)
 }
 async function loadStock(){
+ if(stock.kraft)return
  const img=new Image()
  img.src=kraft;await img.decode();stock.kraft=img
 }
@@ -73,7 +74,11 @@ export default function Pack({active,selected}){
  const goal=useRef(null),side=useRef(),applied=useRef(-1),first=useRef(true)
  const plane=useRef(),pitch=useRef(0),ref=useRef(),hand=useRef(),value=useRef(still.matches?openPose:.416),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{}),[progress,set]=useState(value.current)
  const [fallback,switchTo2D]=useState(()=>!!navigator.connection?.saveData)
+ const [resident,keep]=useState(active)
+ useEffect(()=>{if(active)keep(true)},[active])
+ useRendererLifetime(active,()=>{attach(null);mark(false);keep(false)})
  useEffect(()=>{
+  if(!resident)return
   let dead=false,view,ro,scheduled=0
   const el=ref.current
   const lost=e=>{e.preventDefault();switchTo2D(true)}
@@ -101,14 +106,14 @@ export default function Pack({active,selected}){
    }
    ro=watch(resize);ro.observe(el);resize()
   }
-  loadStock().catch(()=>{}).then(async()=>{
+  const cancelStart=whenRested(()=>loadStock().catch(()=>{}).then(async()=>{
     if(dead)return
     if(fallback){init(null);return}
     const m=await import('./board')
     if(!dead)init(m.makeBoard(el,branding,stock.kraft))
-  }).catch(()=>{if(!dead)switchTo2D(true)})
-  return ()=>{dead=true;el.removeEventListener('webglcontextlost',lost);ro?.disconnect();view?.destroy();cancelAnimationFrame(scheduled);paint.current=()=>{}}
- },[fallback])
+  }).catch(()=>{if(!dead)switchTo2D(true)}))
+  return ()=>{dead=true;cancelStart();el.removeEventListener('webglcontextlost',lost);ro?.disconnect();view?.destroy();cancelAnimationFrame(scheduled);paint.current=()=>{}}
+ },[fallback,resident])
  useEffect(()=>{
    if(!board||!active||applied.current===tone)return
    let stale=false
@@ -163,7 +168,7 @@ export default function Pack({active,selected}){
   progress<.554?tr('Inserto sagomato','Fitted insert'):progress<.689?tr('Inserimento','Insertion'):
   latched?tr('Paio inserito','Pair in place'):progress<.735?tr('Fissaggio','Securing'):progress<.98?tr('Chiusura','Closing'):tr('Confezione chiusa','Box closed')
  return <div className="shoe-pack" data-drawn={loaded?'':undefined}>
-  <canvas key={String(fallback)} ref={ref} aria-label={tr('Scatola automontante Memento OFF in 3D','Memento OFF self-locking mailer in 3D')} tabIndex={0}
+  <canvas key={String(fallback)+String(resident)} ref={ref} aria-label={tr('Scatola automontante Memento OFF in 3D','Memento OFF self-locking mailer in 3D')} tabIndex={0}
    onDoubleClick={()=>animate(value.current)}
    onKeyDown={e=>{
     if(e.key==='Home'){e.preventDefault();animate(value.current);return}

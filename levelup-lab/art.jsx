@@ -70,18 +70,6 @@ export function bakeMotif({t},size=576,ratio=1){
  c.beginPath();c.roundRect(-x,-y,x*2,y*2,Math.min(x,y)*.42);c.fill()
  return 'url('+el.toDataURL()+')'
 }
-export function makeGrain() {
-  const e = document.createElement("canvas");
-  e.width = e.height = 144;
-  const c = e.getContext("2d"), rgba = c.createImageData(144, 144);
-  for (let i = 0; i < rgba.data.length; i += 4) {
-    const g = Math.random() * 255;
-    rgba.data[i] = rgba.data[i + 1] = rgba.data[i + 2] = g;
-    rgba.data[i + 3] = 255;
-  }
-  c.putImageData(rgba, 0, 0);
-  return "url(" + e.toDataURL() + ")";
-}
 export function Motif({cls=''}) {
  return <span className={'motif static '+cls} aria-hidden="true"/>
 }

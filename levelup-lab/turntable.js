@@ -1,7 +1,8 @@
+import {carPaint} from './paint'
 import {strix,aorus} from './hardware'
-import {boxAtlas} from './print'
+import {boxAtlas,panels} from './print'
 import {trimShoe} from './shoe'
-import {offMaps,lines} from "./media.js"
+import {offMaps,lines,studioLight} from "./media.js"
 import * as T from 'three'
 import {readModel} from './loader'
 
@@ -25,13 +26,24 @@ function buildMap(){
     [-.59,.77,.56,.14,4.8],[.16,.52,.15,.25,3],[1.56,1.08,1.3,.17,3.8],
     [1.71,.19,.28,.044,3.3],[2.46,.65,.38,.065,7],[2.46,.53,.38,.022,5],[2.96,.21,.03,.35,4],[-1.85,.19,.04,.48,5.1],[2.12,.2,.043,.78,7.8],[-.96,.16,.026,.64,9],[.87,.15,.036,.75,5],[.86,.13,.092,.66,1.3]
   ]
-  for(let i=0;i<w*h;i++) {
-    const x=(i%w/w-.5)*Math.PI*2,y=(Math.floor(i/w)/h-.5)*Math.PI
-    let l=.045+.14*Math.max(y,0)+.13*Math.exp(-((y+.05)**2)*25)
-    for(const [a,b,xr,yr,power] of panels) {
-      const t=Math.max(Math.abs(x-a)/xr,Math.abs(y-b)/yr)
-      if(t<1.12) l+=power*Math.min(1,(1.12-t)*6)
+  // The rectangular softboxes are separable. Compute each edge falloff
+  // once per column or row, without evaluating all 17 lamps at every texel.
+  const energy=new Float32Array(w*h)
+  for(let row=0;row<h;row++){
+    const y=(row/h-.5)*Math.PI
+    energy.fill(.045+.14*Math.max(y,0)+.13*Math.exp(-((y+.05)**2)*25),row*w,row*w+w)
+  }
+  const xWeight=new Float32Array(w)
+  for(const [a,b,xr,yr,power] of panels){
+    for(let i=0;i<w;i++)xWeight[i]=Math.max(0,Math.min(1,(1.12-Math.abs((i/w-.5)*Math.PI*2-a)/xr)*6))
+    for(let row=0;row<h;row++){
+      const weight=(1.12-Math.abs((row/h-.5)*Math.PI-b)/yr)*6
+      if(weight<=0)continue
+      for(let i=0;i<w;i++)energy[row*w+i]+=power*Math.min(weight,xWeight[i])
     }
+  }
+  for(let i=0;i<w*h;i++){
+    const l=energy[i]
     data[4*i]=T.DataUtils.toHalfFloat(l*1.04)
     data[4*i+1]=T.DataUtils.toHalfFloat(l)
     data[4*i+2]=T.DataUtils.toHalfFloat(l*.977)
@@ -40,19 +52,90 @@ function buildMap(){
   return {w,h,data}
 }
 
-export function createStudio(canvas) {
+// Fixed studio lamps. The left and right halves of a lossless image hold
+// the high and low bytes of the half-float RGB CubeUV atlas, respectively.
+// The data is immutable and shared across the viewer, editor and exporter.
+let atlas
+async function decodeAtlas(){
+ const image=new Image()
+ image.src=studioLight;await image.decode()
+ const c=document.createElement('canvas'),w=image.naturalWidth/2,h=image.naturalHeight
+ if(w!==384||h!==512)throw Error('Studio map')
+ c.width=2*w;c.height=h
+ const g=c.getContext('2d',{willReadFrequently:true})
+ g.drawImage(image,0,0)
+ const src=g.getImageData(0,0,2*w,h).data
+ const data=new Uint16Array(w*h*4)
+ for(let row=0;row<h;row++){
+  for(let col=0;col<w;col++){
+   const k=4*(row*w+col),a=k+4*row*w,b=a+4*w
+   data[k]=src[a]*256+src[b]
+   data[k+1]=src[a+1]*256+src[b+1]
+   data[k+2]=src[a+2]*256+src[b+2]
+   data[k+3]=15360
+  }
+ }
+ c.width=c.height=1
+ return {w,h,data}
+}
+async function reflections(renderer){
+ try{
+  atlas??=decodeAtlas()
+  const {w,h,data}=await atlas
+  const texture=new T.DataTexture(data,w,h,T.RGBAFormat,T.HalfFloatType)
+  texture.mapping=T.CubeUVReflectionMapping
+  texture.minFilter=texture.magFilter=T.LinearFilter
+  texture.colorSpace=T.LinearSRGBColorSpace
+  texture.needsUpdate=true
+  return {texture,dispose(){texture.dispose()}}
+ }catch{
+  // Preserve the original material response if WebP decoding fails.
+  return softboxes(renderer)
+ }
+}
+
+export async function createStudio(canvas) {
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
   if(!gl) throw Error('WebGL2')
   const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true})
   renderer.setClearColor(0,0)
-  const env=softboxes(renderer)
+  const env=await reflections(renderer)
   return {renderer,env,gl,dispose(){env.dispose();renderer.dispose()}}
 }
 
+// The scan uses discontinuous, partly mirrored UV islands. Map each
+// paper face in carton space and retain the original curved tabs and rim.
+function cartonUV(mesh,lid){
+ const geo=mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry
+ if(geo!==mesh.geometry){mesh.geometry.dispose();mesh.geometry=geo}
+ const pos=geo.attributes.position,uv=new T.BufferAttribute(new Float32Array(pos.count*2),2)
+ const tri=[new T.Vector3(),new T.Vector3(),new T.Vector3()]
+ const turn=new T.Matrix4().makeRotationY(-.289)
+ const norm=new T.Vector3(),edge=new T.Vector3()
+ for(let k=0;k<pos.count;k+=3){
+  tri.forEach((v,i)=>v.fromBufferAttribute(pos,k+i).applyMatrix4(turn))
+  norm.subVectors(tri[1],tri[0]).cross(edge.subVectors(tri[2],tri[0])).normalize()
+  const cap=lid&&Math.abs(norm.y)>.78&&tri[0].y>1.536
+  const side=Math.abs(norm.x)>Math.abs(norm.z),end=tri[0].x>0
+  const [x,y,w,h]=panels[cap?'lid':side?(end?'right':'label'):'front']
+  for(let i=0;i<3;i++){
+   const p=tri[i]
+   if(!cap&&(lid||Math.abs(norm.y)>.8)){uv.setXY(k+i,.5,.683);continue}
+   const u=cap?.5+p.x/4.32:side?.5+(p.z+.047)*(end?-1:1)/2.65:.5+(p.x+.016)*(p.z>0?1:-1)/4.26
+   const v=cap?.5+p.z/2.705:1-p.y/1.187
+   uv.setXY(k+i,x+w*T.MathUtils.clamp(u,0,1),y+h*T.MathUtils.clamp(v,0,1))
+  }
+ }
+ geo.setAttribute('uv',uv)
+}
+
 export async function makeView(canvas,model,studio=false,shared=null) {
-  const hardware=shared||createStudio(canvas)
+  const hardware=shared||await createStudio(canvas)
   const {gl,renderer,env}=hardware
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(18,2,.1,65)
+  // The interactive camera never moves into the model. A tighter
+  // depth range keeps the embossed lettering clear of the backplate.
+  if(!studio){camera.near=2.2;camera.far=24;camera.updateProjectionMatrix()}
   const rig=new T.Group()
   const key=new T.DirectionalLight('#fff9f3',1.56),rim=new T.DirectionalLight('#e4efff',3.8)
   if(env)scene.environment=env.texture
@@ -69,6 +152,10 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return true
     gl.deleteSync(fence);fence=null
     return false
+  }
+  function submitted(){
+    if(fence)gl.deleteSync(fence)
+    fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
   }
   function destroy(){
     if(disposed)return
@@ -114,7 +201,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
    return fetchTexture(path)
   }
   if(model.profile==='off'){
-   const [normal,top]=maps
+   const [normal]=maps
    const sheet=document.createElement('canvas')
    sheet.width=sheet.height=studio?1536:1024
    carton=new T.CanvasTexture(sheet)
@@ -125,7 +212,8 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     const m=o.material,k=m.name.split('_')[0]
     m.color.set(0xffffff);m.side=T.DoubleSide
     if(!trimShoe(o,rubber)){
-     m.map=k==='BoxTop1'?top:carton;m.roughness=.76
+     cartonUV(o,k==='BoxTop1')
+     m.map=carton;m.roughness=.76
      return
     }
     m.normalMap=normal;m.normalScale.set(.46,.46)
@@ -140,8 +228,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     if(!o.isMesh)return
     const m=o.material
     if(m.name.startsWith('Body_Paint')){
-     m.metalness=.51;m.roughness=.42
-     bodywork.push(m)
+     bodywork.push(carPaint(m))
     }
     if(m.name==='Metal_-_Chrome'){m.color.set('#73767c');m.roughness=.32}
     if(m.name==='material_42'){m.color.set('#646871');m.roughness=.37}
@@ -149,8 +236,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     if(m.transparent)m.forceSinglePass=true
    })
   }else if(model.profile==='gpu'){
-   // The tab at x=-1.38655 and the far corner at x=1.38018 sit on y=0.
-   object.rotation.set(-Math.PI/2,0,-.06953,'ZYX')
+   object.rotation.x=-Math.PI/2
    setLED=strix(object)
   }else if(model.profile==='aorus'){
    setLED=aorus(object)
@@ -206,7 +292,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     m.color.set(lines[1][i].light).multiplyScalar(.2+.75*c.r)
    }
    for(const [tone,coat] of coatings){tone.value.set(lines[1][i].light);coat.value=1}
-   for(const paint of bodywork)paint.color.set(lines[2][i].light)
+   for(const paint of bodywork)paint(i)
    if(setLED)setLED(lines[model.profile==='gpu'?3:4][i])
    applied=i;return true
   }
@@ -288,9 +374,11 @@ export async function makeView(canvas,model,studio=false,shared=null) {
   }
   const floor=rig.getObjectByName('floor')
   function film(s,tall){
-   const h=canvas.height,w=tall?Math.round(h*9/16):canvas.width
+   const preview=s.thumbnail
+   const h=preview?preview.h:canvas.height,w=preview?preview.w:tall?Math.round(h*9/16):canvas.width
    const aspect=tall?w/h:16/9
-   renderer.setViewport(0,0,w,h)
+   renderer.setViewport(0,canvas.height-h,w,h)
+   if(preview){renderer.setScissor(0,canvas.height-h,w,h);renderer.setScissorTest(true)}
    const tilt=T.MathUtils.degToRad(s.tilt),rot=T.MathUtils.degToRad(s.deg)
    const r=s.radius
    rig.rotation.y=rot
@@ -327,23 +415,19 @@ export async function makeView(canvas,model,studio=false,shared=null) {
    camera.projectionMatrix.elements[9]=2*cy/span-s.offset[1]
    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
    renderer.render(scene,camera)
+   if(preview)renderer.setScissorTest(false)
+   if(s.monitor)submitted()
   }
   const up=new T.Vector3(0,1,0),rotation=new T.Matrix4()
   function render(deg, tilt=13, zoom=1, panX=0, panY=0, isolated=false){
-    // Ease toward the horizon as the I/O plate projects toward the lens.
-    // The full-length light bar stays legible at the front and back.
-    if(model.profile==='gpu'){
-      const side=Math.sin(T.MathUtils.degToRad(deg))**2
-      tilt-=12*side;panY-=.085*side
-    }
+    // Only the product rotates. The camera, pivot and focal length remain fixed.
     const ang=T.MathUtils.degToRad(tilt),r=9.35/zoom
     camera.position.set(panX,centerY+r*Math.sin(ang)+panY,r*Math.cos(ang))
     camera.lookAt(panX,centerY+panY,0)
     rig.rotation.y=T.MathUtils.degToRad(deg)
     floor.visible=!isolated
     renderer.render(scene,camera)
-    if(fence)gl.deleteSync(fence)
-    fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+    submitted()
   }
   function resize(w,h,framing=w/h){
     renderer.setSize(w,h,false);camera.aspect=w/h
@@ -352,14 +436,6 @@ export async function makeView(canvas,model,studio=false,shared=null) {
   }
   try{
     if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,camera)
-    if(shared){
-      // Upload decoded maps and geometry without touching the displayed frame.
-      const probe=new T.WebGLRenderTarget(4,4)
-      try{
-        renderer.setRenderTarget(probe)
-        render(model.angle,model.tilt,model.zoom)
-      }finally{renderer.setRenderTarget(null);probe.dispose()}
-    }
   }catch(error){destroy();throw error}
   return {get tone(){return applied},profile:model.profile,renderer,render,film,resize,destroy,pending,rig,scene,camera,key,rim,centerY,tint}
 }

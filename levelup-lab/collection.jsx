@@ -2,16 +2,22 @@ import {useState,useMemo,useRef} from 'react'
 import {Brand} from './brand'
 import {Layout} from './layout'
 import {themes,Kit,tx,I,Mark} from './common'
-import {ArtDefs,bakeMotif,makeGrain} from './art'
+import {printPlates} from './media'
+import {ArtDefs,bakeMotif} from './art'
 import {decodeLogo} from './logo'
 import {tr,Button,Logo} from './ui'
 
 const motifOptions=Array.from({length:8},(_,id)=>({t:id}))
 const maskCache=new Map()
 function maskFor(id,thumb=false,ratio=1){
- const key=thumb?'small'+id:id+'-'+ratio
- if(maskCache.size>30)maskCache.clear()
- if(!maskCache.has(key))maskCache.set(key,bakeMotif(motifOptions[id],thumb?128:640,ratio))
+ // Pre-render the initial artwork and gallery once. Only a change of
+ // design or custom aspect ratio needs a new, locally generated mask.
+ if(thumb||id===0&&ratio===1)return 'url("'+printPlates[thumb?id:8]+'")'
+ const key=id+'-'+ratio
+ if(!maskCache.has(key)){
+  if(maskCache.size>=8)maskCache.delete(maskCache.keys().next().value)
+  maskCache.set(key,bakeMotif(motifOptions[id],640,ratio))
+ }
  return maskCache.get(key)
 }
 const choices=[
@@ -60,10 +66,9 @@ function Decor({options,change}){
   </div>
  </Brand>
 }
-let grain
+const grain='url("'+printPlates[9]+'")'
 export default function Collection({name,options,change,active}){
  const {theme,motif,vfx}=options,colors=themes[theme],brand=name==='merch'
- if(!grain)grain=makeGrain()
  const texture=useMemo(()=>maskFor(motif,false,options.ratio),[motif,options.ratio])
  return <Kit.Provider value={{theme,motif,colors,active,transparent:options.transparent,logo:options.logo,prefix:brand?"lu":"lu-layout"}}>
   <div className={'lu-kit fx'+vfx+(options.logo?' custom-mark':'')+(options.darkLogo?' dark-logo':options.lightLogo?' light-logo':'')} style={{'--ink':colors.ink,'--paper':colors.paper,'--hi':colors.hi,'--mid':colors.mid,'--pattern':texture,'--logo-w':Math.min(54,30*Math.sqrt(options.ratio||1))+'%','--logo-h':Math.min(44,32/Math.sqrt(options.ratio||1))+'%','--grain':grain}}>

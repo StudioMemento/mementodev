@@ -132,6 +132,8 @@ export function compose(canvas,source,s,tall=false){
   const y=(s.target[1]-(s.profile==='phone'?1.06:s.profile==='porsche'?.63:.86))*.28
   g.save();g.translate(w*.5,h*.5);g.rotate(-s.roll*Math.PI/180)
   g.drawImage(source,(-.5-x)*dw,(-.54+y)*dh,dw,dh);g.restore()
+ }else if(s.thumbnail){
+  g.drawImage(source,0,0,s.thumbnail.w,s.thumbnail.h,0,0,w,h)
  }else if(tall){
   const width=Math.round(source.height*9/16)
   g.drawImage(source,0,0,width,source.height,0,0,w,h)

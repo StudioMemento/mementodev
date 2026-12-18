@@ -38,7 +38,7 @@ function diffuse(map,color,offset=0){
 }
 export function strix(object){
  const bar=texture(1024,64),halo=texture(512,96)
- let mark
+ const emblem=texture(256,4)
  object.traverse(o=>{
   if(!o.isMesh)return
   const m=o.material
@@ -48,9 +48,19 @@ export function strix(object){
    case 'Fan':m.color.set('#202328');m.metalness=.33;m.roughness=.45;break
    case 'radiator':case 'metalbolt':
     m.color.set('#565b63');m.roughness=.4;m.metalness=.8;break
-   case 'ROGtextur':m.color.set('#575b63');m.roughness=.34;m.metalness=.84;break
+   case 'ROGtextur':m.color.set('#52565d');m.roughness=.51;m.metalness=.39;break
+   case 'Blackmetal':m.color.set('#0b0c0f');m.roughness=.59;m.metalness=.34;break
    case 'Plastic':m.roughness=.47;m.metalness=.24;break
-   case 'ROGlogo':mark=m;m.color.set('#474852');m.emissiveIntensity=1.6;break
+   case 'ROGlogo':{
+    // One light run across the whole cut-out, including its separated strokes.
+    const g=o.geometry,pos=g.getAttribute('position'),uv=[]
+    g.computeBoundingBox()
+    const {min,max}=g.boundingBox
+    for(let i=0;i<pos.count;i++)uv.push(.01+.98*(max.x-pos.getX(i))/(max.x-min.x),.5)
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+    m.color.set('#1a1b20');m.emissive.set(0xffffff);m.emissiveIntensity=1.65;m.emissiveMap=emblem
+    break
+   }
    case 'RGBplate':{
     o.geometry.setAttribute('uv',new T.Float32BufferAttribute([0,1,1,1,1,0,0,0],2))
     m.color.set('#08090d');m.roughness=.52;m.emissiveMap=bar
@@ -72,7 +82,9 @@ export function strix(object){
   ctx.fillStyle='#ffffff45';ctx.fillRect(0,5,1024,4);ctx.fillRect(0,55,1024,3)
   bar.needsUpdate=true
   diffuse(halo,color)
-  mark?.emissive.set(color||'#eb285c')
+  const badge=emblem.image.getContext('2d')
+  badge.fillStyle=spectrum(badge,256,color,0);badge.fillRect(0,0,256,4)
+  emblem.needsUpdate=true
  }
 }
 

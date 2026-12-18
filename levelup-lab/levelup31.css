@@ -22,6 +22,10 @@
  html[data-memento-native=levelup] .mm-blur:after{
    background:linear-gradient(var(--toward-edge),transparent 5%,rgb(9 9 9 / .2) 40%,rgb(9 9 9 / .57) 80%,rgb(9 9 9 / .81))
  }
+ html[data-memento-native=levelup][data-mm-coasting] .mm-blur i{visibility:hidden}
+ html[data-memento-native=levelup][data-mm-coasting] .mm-blur::after{
+   background:linear-gradient(var(--toward-edge),transparent 2%,rgb(9 9 9 / .49) 45%,rgb(9 9 9 / .83) 78%,rgb(9 9 9 / .94))
+ }
  #benefits{--mm-focus-saturation:0}
  #benefits:is([data-scroll-focus],.is-moving){--mm-focus-saturation:1}
  #benefits .card-art,#benefits .caption-diffusion{transition:filter .35s ease}
