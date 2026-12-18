@@ -1,0 +1,17 @@
+/* Three labels, with the shutter aligned under the last swatch. */
+#lu-modello .product-stack .lu-viewer .lu-tools{
+ grid-template-columns:repeat(3,minmax(0,1fr)) var(--square);
+}
+#lu-modello .lu-viewer .lu-tools button.lu-model-select{
+ grid-column:auto;font-size:clamp(12.5px,1.53cqw,15px);letter-spacing:-.04em
+}
+#lu-modello [data-product=gr86] .lu-stand{width:111%;top:51%}
+#lu-modello [data-product=gr86] .lu-big{font-size:38.2cqw;letter-spacing:-.053em}
+#lu-modello [data-product=gr86] .lu-turn{--floor:70.3%}
+.lu-examples[data-product=gr86] :is(.lu-print,.lu-social) b{font-size:32cqw}
+.lu-examples[data-product=gr86] :is(.lu-print,.lu-social) img:not(.lu-client-logo){width:116%;left:50%;top:53%;transform:none}
+.lu-examples[data-product=gr86] .lu-shop-car img{width:114%;top:54%}
+.lu-examples[data-product=gr86] .lu-shop-car b{font-size:21cqw}
+@media(max-width:767px){
+ #lu-modello [data-product=gr86] .lu-stand{width:113%;top:51%}
+}

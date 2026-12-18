@@ -18,6 +18,7 @@ const choices=[
  {field:'vfx',name:tr('Finitura','Finish'),options:[tr('Opaca','Matte'),tr('Lamina','Foil'),tr('Rilievo','Emboss'),tr('Olografica','Holographic'),tr('Retino','Halftone'),tr('Vernice UV','Spot UV'),tr('Floccato','Flock'),tr('Due tinte','Two inks')]}
 ]
 function Decor({options,change}){
+ const [panel,setPanel]=useState(0)
  const input=useRef(),generation=useRef(0),[error,setError]=useState('')
  function reset(){generation.current++;setError('');change(o=>({...o,logo:''}))}
  async function upload(e){
@@ -52,7 +53,13 @@ function Decor({options,change}){
  return <Brand resetKit={()=>{generation.current++;setError('');change({theme:4,motif:0,vfx:0,logo:''})}}>
   {uploadPanel}
   <div className="sample-banks">
-  {choices.map((current,tab)=><div key={current.field} id={'merch-'+current.field} className={'samples bank'+tab} role="group" aria-label={current.name}>
+   <div className="merch-switch">
+    {choices.map(({name,field,options:labels},i)=><button type="button" key={field}
+     aria-controls={'merch-'+field} aria-expanded={panel===i} onClick={()=>setPanel(i)}>
+     <small>{name}</small><span>{labels[options[field]]}</span>
+    </button>)}
+   </div>
+  {choices.map((current,tab)=><div key={current.field} id={'merch-'+current.field} className={'samples bank'+tab} data-open={panel===tab} role="group" aria-label={current.name}>
    <small>{current.name}<span>{current.options[options[current.field]]}</span></small>
    <div>{current.options.map((title,i)=><button type="button" className={'sample sample'+i} key={title} aria-label={title} aria-pressed={i===options[current.field]} title={title}
     onClick={()=>change(prev=>({...prev,[current.field]:i}))}>
@@ -60,9 +67,6 @@ function Decor({options,change}){
    </button>)}</div>
   </div>)}
   </div>
-  <output className="merch-recap" aria-live="polite" aria-atomic="true">
-   {choices.map(({field,name,options:labels})=><span key={field}>{name} <i>–</i> <b>{labels[options[field]]}</b></span>)}
-  </output>
  </Brand>
 }
 let grain

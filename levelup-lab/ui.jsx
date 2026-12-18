@@ -90,10 +90,20 @@ export function useVisibility(node){
    inView=hit;update()
   },{threshold:[0,.12,.15,.25,.32,.4,.51,.7,1]})
   visible.observe(node)
+  // Prepare the menu one screen ahead. Never reserve a 3D context this early.
+  let preload
+  if(node.dataset.lab==='menu-food'&&!navigator.connection?.saveData){
+   preload=new IntersectionObserver(([e])=>{
+    if(!e.isIntersecting)return
+    preload.disconnect()
+    if(!armed){arm(true);armed=true}
+   },{rootMargin:Math.min(innerHeight,950)+'px 0px'})
+   preload.observe(node)
+  }
   document.addEventListener('visibilitychange',update)
   function engage(){if(!scrolling()&&inView)activate()}
   node.addEventListener('pointerdown',engage,{passive:true})
-  return ()=>{cancel();visible.disconnect();document.removeEventListener('visibilitychange',update);node.removeEventListener('pointerdown',engage)}
+  return ()=>{cancel();preload?.disconnect();visible.disconnect();document.removeEventListener('visibilitychange',update);node.removeEventListener('pointerdown',engage)}
  },[node])
  return {near,active}
 }

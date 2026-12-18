@@ -8,12 +8,12 @@ export const START_URL = localPath('/start/');
 export const SERVICES_URL = localPath('/services/');
 
 export const benefits = localize([
-  { id: 'web', domain: 'WEB DESIGN', title: ['Un sito che', 'parla di te!'], copy: 'Racconta ciò che fai.\nSemplifica il prossimo passo.', asset: 'domain-web-28', alt: 'Interfacce in vetro si adattano a tre schermi.' },
-  { id: '3d', domain: '3D DESIGN', title: ['Ogni dettaglio,', 'da esplorare!'], copy: 'Dai forma ai tuoi prodotti.\nEsplorali da ogni angolo.', asset: 'domain-3d-28', alt: 'Una sneaker passa dalla rete di poligoni al materiale finito.' },
-  { id: 'video', domain: 'VIDEO', title: ['La tua storia,', 'in movimento!'], copy: 'Dai ritmo al tuo messaggio.\nDal primo all’ultimo frame.', asset: 'domain-video-28', alt: 'Fotogrammi in vetro attraversati da un’onda di luce.' },
-  { id: 'visual', domain: 'VISUAL', title: ['Immagini che', 'parlano per te!'], copy: 'Mostra ciò che ti distingue.\nCon luce e dettagli.', asset: 'domain-visual-28', alt: 'Le lenti di un obiettivo scompongono la luce.' },
-  { id: 'design', domain: 'DESIGN', title: ['Il tuo messaggio', 'prende forma!'], copy: 'Dai ordine alle tue idee.\nDal digitale alla stampa.', asset: 'domain-design-28', alt: 'Il simbolo Memento scomposto in griglia, tracciati e metallo.' },
-  { id: 'branding', domain: 'BRANDING', title: ['Un’identità', 'che si riconosce!'], copy: 'Il carattere del tuo brand.\nSu carta e schermo.', asset: 'domain-branding-28', alt: 'Il simbolo Memento su un coordinato di carte e lastre traslucide.' },
+  { id: 'web', domain: 'WEB DESIGN', title: ['Un sito che', 'parla di te!'], copy: 'Chi ti cerca scopre cosa fai.\nE sa subito come contattarti.', asset: 'domain-web-28', alt: 'Interfacce in vetro si adattano a tre schermi.' },
+  { id: '3d', domain: '3D DESIGN', title: ['Ogni dettaglio,', 'da esplorare!'], copy: 'Il tuo prodotto in 3D.\nDa girare, provare, personalizzare.', asset: 'domain-3d-28', alt: 'Una sneaker passa dalla rete di poligoni al materiale finito.' },
+  { id: 'video', domain: 'VIDEO', title: ['La tua storia,', 'in movimento!'], copy: 'Scegliamo il ritmo e le immagini.\nDalla prima scena al montaggio.', asset: 'domain-video-28', alt: 'Fotogrammi in vetro attraversati da un’onda di luce.' },
+  { id: 'visual', domain: 'VISUAL', title: ['Immagini che', 'parlano per te!'], copy: 'Scegliamo la luce e il punto di vista.\nTu scegli cosa raccontare.', asset: 'domain-visual-28', alt: 'Le lenti di un obiettivo scompongono la luce.' },
+  { id: 'design', domain: 'DESIGN', title: ['Il tuo messaggio', 'prende forma!'], copy: 'Uniamo colori, caratteri e immagini.\nDal manifesto alla confezione.', asset: 'domain-design-28', alt: 'Il simbolo Memento scomposto in griglia, tracciati e metallo.' },
+  { id: 'branding', domain: 'BRANDING', title: ['Un’identità,', 'che si riconosce!'], copy: 'Sviluppiamo il carattere del tuo brand.\nDal cartaceo al digitale.', asset: 'domain-branding-28', alt: 'Il simbolo Memento su un coordinato di carte e lastre traslucide.' },
 ]);
 
 export const serviceUrl = item => `${SERVICES_URL}#${item.id}`;

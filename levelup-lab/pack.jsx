@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {useStageResize,Button,Scrub,clamp,still,tr} from './ui'
 import {horizontal,grip} from './mobile'
-import {fold,viewWidth,assembly,openPose} from './carton'
+import {fold,viewWidth,assembly,openPose,timelineToPose,poseToTimeline} from './carton'
 import {layIn} from './inlay-flat'
 
 function mark(ctx,x,y,w){
@@ -11,7 +11,7 @@ function mark(ctx,x,y,w){
  ctx.fill(new Path2D('M'+el.querySelector('polygon').getAttribute('points')+'Z'))
  ctx.restore()
 }
-import {kraft,offMaps,lines,inlays} from './media'
+import {kraft,offMaps,inlays} from './media'
 const stock={}
 async function loadStock(){
  await Promise.all([kraft,offMaps[1],offMaps[2]].map(async(url,i)=>{
@@ -109,11 +109,11 @@ function dieline(el,faces,progress){
 }
 export default function Pack({active,selected}){
  const watch=useStageResize(active)
- const tone=selected[0],name=lines[0][tone].label
+ const tone=selected[0]
  const [board,attach]=useState(null),[loaded,mark]=useState(false)
  const goal=useRef(null),side=useRef(),applied=useRef(-1),first=useRef(true)
  const plane=useRef(),pitch=useRef(0),ref=useRef(),hand=useRef(),value=useRef(openPose),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{}),[progress,set]=useState(openPose)
- const [fallback,switchTo2D]=useState(false)
+ const [fallback,switchTo2D]=useState(()=>!!navigator.connection?.saveData)
  useEffect(()=>{
   let dead=false,view,ro,scheduled=0
   const el=ref.current
@@ -189,7 +189,7 @@ export default function Pack({active,selected}){
  function update(p){value.current=p;set(p);paint.current()}
  function animate(to){
    cancel();goal.current=to
-   const origin=value.current,a=yaw.current,b=pitch.current,start=performance.now(),duration=still.matches?0:Math.abs(to-origin)*5050+335
+   const origin=value.current,a=yaw.current,b=pitch.current,start=performance.now(),duration=still.matches?0:Math.abs(to-origin)*2750+295
    function tick(now){
     const u=duration?clamp((now-start)/duration):1,f=u*u*(3-2*u)
     yaw.current=a*(1-f);pitch.current=b*(1-f);update(origin+(to-origin)*f)
@@ -201,13 +201,13 @@ export default function Pack({active,selected}){
  const latched=progress>=.735&&progress<=.76
  const status=progress<.02?tr('Fustella','Dieline'):progress<.416?tr('Montaggio','Assembly'):
   progress<.545?tr('Inserto sagomato','Fitted insert'):progress<.689?tr('Inserimento','Insertion'):
-  latched?tr('Scarpa fissata','Shoe secured'):progress<.735?tr('Fissaggio','Securing'):progress<.98?tr('Chiusura','Closing'):tr('Confezione chiusa','Box closed')
+  latched?tr('Paio inserito','Pair in place'):progress<.735?tr('Fissaggio','Securing'):progress<.98?tr('Chiusura','Closing'):tr('Confezione chiusa','Box closed')
  return <div className="shoe-pack" data-drawn={loaded?'':undefined}>
   <canvas key={String(fallback)} ref={ref} aria-label={tr('Scatola automontante Memento OFF in 3D','Memento OFF self-locking mailer in 3D')} tabIndex={0}
    onDoubleClick={()=>animate(value.current)}
    onKeyDown={e=>{
     if(e.key==='Home'){e.preventDefault();animate(value.current);return}
-    const dir={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.2],ArrowDown:[0,-.2]}[e.key]
+    const dir={ArrowLeft:[.2,0],ArrowRight:[-.2,0],ArrowUp:[0,.2],ArrowDown:[0,-.2]}[e.key]
     if(dir){e.preventDefault();cancel();yaw.current+=dir[0];pitch.current+=dir[1];paint.current()}
    }}
    onPointerDown={e=>{if(e.isPrimary&&!e.button){hand.current={id:e.pointerId,x:e.clientX,y:e.clientY,a:yaw.current,b:pitch.current};grip(e)}}}
@@ -218,7 +218,7 @@ export default function Pack({active,selected}){
      if(Math.hypot(e.clientX-h.x,e.clientY-h.y)<3)return
      cancel();h.orbit=true;h.a=yaw.current;h.b=pitch.current
     }
-    yaw.current=h.a+(e.clientX-h.x)*Math.PI*2/e.currentTarget.clientWidth
+    yaw.current=h.a-(e.clientX-h.x)*Math.PI*2/e.currentTarget.clientWidth
     pitch.current=h.b-(e.clientY-h.y)*Math.PI/e.currentTarget.clientHeight
     paint.current()
    }}
@@ -226,14 +226,13 @@ export default function Pack({active,selected}){
    onPointerCancel={()=>hand.current=null} onPointerUp={()=>hand.current=null}/>
   <canvas ref={plane} className="die-ink" aria-hidden="true"/>
   <div className="pack-dock">
-   <small className="pack-status">{status} <span> · OFF / {tr(name.name,name.en)}</span></small>
    <div className="pack-tools">
-   <Button id="flat" label={tr('Fustella stampata','Printed dieline')} active={progress<.03} on={()=>animate(0)}/>
-   <Scrub min={0} max={1} step={.001} value={progress} style={{'--pos':progress*100+'%'}} aria-label={tr('Monta la scatola','Assemble box')} aria-valuetext={status+' · '+Math.round(progress*100)+'%'} onValue={p=>{cancel();update(p)}}/>
-   <Button id={latched?'lock':'unlock'} data-clasp="" active={latched}
-    label={latched?tr('Sblocca ed estrai OFF','Unlock and remove OFF'):tr('Apri e blocca OFF nell’inserto','Open and secure OFF in the insert')}
-    on={()=>animate(latched?.541:openPose)}/>
-   <Button id="cube" label={tr('Scatola montata','Assembled box')} active={progress>.97} on={()=>animate(1)}/>
+    <div className="pack-presets">
+     <Button id="flat" label={tr('Fustella stampata','Printed dieline')} active={progress<.03} on={()=>animate(0)}/>
+     <Button id="openbox" label={tr('Confezione aperta con le due scarpe','Open box with both shoes')} active={latched} on={()=>animate(openPose)}/>
+     <Button id="cube" label={tr('Scatola chiusa','Closed box')} active={progress>.97} on={()=>animate(1)}/>
+    </div>
+    <Scrub min={0} max={1} step={.001} value={poseToTimeline(progress)} style={{'--pos':poseToTimeline(progress)*100+'%'}} aria-label={tr('Monta la scatola','Assemble box')} aria-valuetext={status+' · '+Math.round(poseToTimeline(progress)*100)+'%'} onValue={p=>{cancel();update(timelineToPose(p))}}/>
   </div></div>
  </div>
 }

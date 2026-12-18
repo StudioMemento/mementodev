@@ -1,17 +1,7 @@
-import * as T from 'three'
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-
-  // UV cells have fixed borders. Only the base colour atlas changes with the edition.
-  const layout={UPPER:[0,0,3],SOLE:[3,0,3],TONGUE:[0,3,2],CERNIERA:[2,3,2],LACES:[4,3,2],LOGODX:[0,5,1],LOGOSX:[1,5,1],TIP:[2,5,1],BACK:[3,5,1],INNER:[4,5,1]}
-
-export function trimShoe(o,remapped,rubber){
+// UVs and batches are baked into the GLB and shared with packaging.
+export function trimShoe(o,rubber){
     const m=o.material,k=m.name.split('_')[0]
-    if(!layout[k])return false
-    const uv=o.geometry.attributes.uv,[x,y,w]=layout[k]
-    if(!remapped.has(uv)){
-     for(let i=0;i<uv.count;i++)uv.setXY(i,(x+uv.getX(i)*w)/6,(y+uv.getY(i)*w)/6)
-     uv.needsUpdate=true;remapped.add(uv)
-    }
+    if(!['UPPER','SOLE','LOGOSX'].includes(k))return false
     // Replace just the gum rubber on the sole. The stitched edge, grain,
     // normal map, coloured uppers and the metallic emblems keep their detail.
     if(k==='SOLE'){
@@ -33,34 +23,3 @@ export function trimShoe(o,remapped,rubber){
     return true
 }
 
-// Only the unskinned OFF groups in the fixed atlas share a draw. Translate
-// into the root's coordinate system before merging, ignoring the carton.
-export function batchShoe(root){
- const bins=new Map(),materials=[]
- root.updateWorldMatrix(true,true)
- const inverse=root.matrixWorld.clone().invert()
- root.traverse(o=>{
-  if(!o.isMesh||!layout[o.material.name.split('_')[0]])return
-  const key=o.material.roughness
-  if(!bins.has(key))bins.set(key,[])
-  bins.get(key).push(o)
- })
- for(const group of bins.values()){
-   const m=group[0].material
-   if(group.length>1){
-    const geometries=group.map(o=>o.geometry.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld)))
-    const joined=mergeGeometries(geometries,false)
-    geometries.forEach(g=>g.dispose())
-    if(!joined){materials.push(...group.map(o=>o.material));continue}
-    const mesh=new T.Mesh(joined,m)
-    mesh.name='OFF_'+m.name;root.add(mesh)
-    for(const o of group){
-      o.removeFromParent()
-      o.geometry.dispose()
-      if(o.material!==m)o.material.dispose()
-    }
-   }
-   materials.push(m)
- }
- return materials
-}

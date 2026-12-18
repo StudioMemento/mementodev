@@ -28,7 +28,7 @@ export function fold(t=0,yaw=0,ordered=false,pitch=0){
  // Track the hinge and ease over the rim. Keep the orthographic lens fixed.
  const lift=ramp(t,.025,.245),seal=ramp(t,.72,.90)
  const spin=yaw-.43*ramp(t,.045,.36)-.145*ramp(t,.62,.94)
- const tilt=pi+pitch-.532*ramp(t,.50,.65)*(1-ramp(t,.72,.865))-1.95*ramp(t,.04,.47)-.34*ramp(t,.48,.76)+.13*ramp(t,.78,1)
+ const tilt=pi+pitch-.68*ramp(t,.50,.65)*(1-ramp(t,.72,.865))-1.95*ramp(t,.04,.47)-.34*ramp(t,.48,.76)+.13*ramp(t,.78,1)
  const cy=-(D+(apron+.032)/2)*(1-lift)-.52*lift*(1-seal)+.33*ramp(t,.73,.85)*(1-ramp(t,.87,1))
  const cz=lift*(1.74-1.23*seal)-.23*ramp(t,.74,.80)*(1-ramp(t,.80,.88))
  function P([x,y,z]){
@@ -103,11 +103,21 @@ export function assembly(p){
  }
 }
 // Offset of the foam cut from the measured side profile of OFF.
-export const socket=[
+const profile=[
  [-1.97,-.66],[-1.95,.36],[-1.84,.56],[-1.55,.61],[-1.22,.39],[-1.06,.39],
  [-.91,.86],[-.75,.98],[-.51,.99],[-.23,.87],[.29,.53],[.86,.24],
  [1.35,.04],[1.77,-.15],[1.96,-.3],[1.96,-.61],[1.72,-.8],[1.18,-.9],
  [.23,-.976],[-1.71,-.953],[-1.94,-.86]
 ]
 export const trayX=2.255,trayY=1.122
-export const itemTurn=13*pi/180,itemScale=.95
+// Both parts use the same local datum. Rotate the shorter toe into the
+// opposite shoe's arch, and mirror thickness to get the opposite foot.
+export const pairRatio=.738,itemTurn=13*pi/180,itemScale=.95*pairRatio
+export const pair=[1,-1].map(sign=>{
+ const x=-.6*sign,y=-.32*sign
+ const socket=profile.map(([u,v])=>[x+sign*pairRatio*u,y+sign*pairRatio*v])
+ return {sign,x,y,socket}
+})
+export const trayHeight=.39
+export const timelineToPose=v=>v<.5?2*v*openPose:openPose+2*(v-.5)*(1-openPose)
+export const poseToTimeline=p=>p<openPose?p/(2*openPose):.5+(p-openPose)/(2*(1-openPose))

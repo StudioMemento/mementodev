@@ -14,6 +14,7 @@ export function makeBoard(canvas,branding,stock){
  scene.add(new T.HemisphereLight('#fff','#ece7e2',1.38),main,rim)
  const lightEdge=new T.MeshStandardMaterial({color:'#695f57',roughness:.83,side:T.DoubleSide})
  const maps=new Map(),panels=new Map()
+ const density=canvas.clientWidth<600?.625:1
  const fibres=stock?new T.Texture(stock):null
  if(fibres){fibres.wrapS=fibres.wrapT=T.RepeatWrapping;fibres.needsUpdate=true}
  function ink(f,inside){
@@ -21,8 +22,8 @@ export function makeBoard(canvas,branding,stock){
    if(maps.has(key))return maps.get(key)
    const {id,lid}=f,side=id==='label'||id==='right',ear=['ear','dust','tongue'].includes(id)
    const paper=document.createElement('canvas'),ctx=paper.getContext('2d')
-   const W=paper.width=ear?96:side?400:960
-   const H=paper.height=ear?142:id==='main'?484:side?950:id==='lock'?187:200
+   const W=paper.width=Math.round(density*(ear?96:side?400:960))
+   const H=paper.height=Math.round(density*(ear?142:id==='main'?484:side?950:id==='lock'?187:200))
    const grad=ctx.createLinearGradient(0,0,W,H)
    const [base,to]=inside?['#b89979','#967458']:id==='main'?['#343436','#141416']:lid?['#212123','#101012']:['#38383a','#252527']
    grad.addColorStop(0,base);grad.addColorStop(1,to);ctx.fillStyle=grad;ctx.fillRect(0,0,W,H)

@@ -18,7 +18,7 @@ export function benefitMarkup() {
         <span class="caption-diffusion" aria-hidden="true"></span>
         <span class="benefit-domain mm-type">${escape(item.domain)}</span>${openChevron}
         <div class="benefit-copy"><h2 class="gradient-text mm-type">${lines(item.title)}</h2><p>${lines(item.copy.split('\n'))}</p></div>
-      </div></a>`;
+      </div><span class="lu-halo" aria-hidden="true"></span></a>`;
   }).join('');
 }
 

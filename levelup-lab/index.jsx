@@ -33,7 +33,7 @@ function Island({node,...props}){
 }
 function Lab({nodes,retry}){
  const [product,pick]=useState(0)
- const [selected,choose]=useState([0,0])
+ const [selected,choose]=useState(()=>models.map(()=>0))
  const tone=selected[product]
  const model=lines[product][tone]
  const [captures,save]=useState(()=>models.map(m=>({edition:0,url:m.views[0],angle:m.angle})))

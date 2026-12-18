@@ -13,16 +13,16 @@ unique(lines[1].map(m=>m.screen),5)
 for (const [i,m] of lines[1].entries()){
  assert.ok(labAssets.includes(m.screen))
  assert.ok(m.screen.endsWith('home-'+i+'.webp'))
- m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-28v'+i+'-'+j+'.webp')))
+ m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-32v'+i+'-'+j+'.webp')))
 }
 assert.deepEqual(lines[0].map(m=>m.rubber),[1,0,1,-1,-1])
-unique(models.map(m=>m.file),2)
+unique(models.map(m=>m.file),3)
 unique(lines[0].map(m=>m.map),5)
 unique(lines[1].map(m=>m.light),5)
 for (const [i,key] of ['decal','tangerine','ocean','obsidian','mint'].entries()){
  const model=lines[0][i]
- assert.ok(model.id===i&&model.map.endsWith('off-28-'+key+'.webp'))
- model.views.forEach((v,j)=>assert.ok(v.endsWith((i===1?'off-28v':'off-30v')+i+'-'+j+'.webp')))
+ assert.ok(model.id===i&&model.map.endsWith('off-32-'+key+'.webp'))
+ model.views.forEach((v,j)=>assert.ok(v.endsWith('off-32v'+i+'-'+j+'.webp')))
 }
 for(const r of reels){
  const bytes=readFileSync(new URL('../public'+r.video,import.meta.url))
@@ -38,14 +38,36 @@ for(const d of menu){
 }
 for(const item of food.items)assert.equal(item.image,'assets/menu/'+item.id+'-a.webp')
 
-unique(lines.flat().flatMap(m=>m.views),240)
+unique(lines.flat().flatMap(m=>m.views),360)
 for(const m of lines.flat())for(const p of m.views)assert.ok(labAssets.includes(p))
+for (const [i,line] of lines.entries()){
+ assert.equal(line.length,5)
+ const model=models[i]
+ assert.equal(new Set(line.map(v=>v.file)).size,1)
+ const buffer=readFileSync(new URL('../public'+model.file,import.meta.url))
+ assert.equal(buffer.toString('ascii',0,4),'glTF')
+ assert.equal(buffer.readUInt32LE(8),buffer.length)
+ const data=JSON.parse(buffer.toString('utf8',20,20+buffer.readUInt32LE(12)))
+ assert.ok(data.extensionsRequired.includes('EXT_meshopt_compression'))
+ const primitives=data.meshes.flatMap(m=>m.primitives)
+ const faces=primitives.reduce((sum,p)=>sum+data.accessors[p.indices].count/3,0)
+ assert.ok(faces>0&&faces<40000)
+ assert.ok(primitives.length<=30)
+ if(model.profile==='gr86'){
+   assert.equal(data.images?.length??0,0)
+   assert.ok(data.materials.some(m=>m.name==='paint'))
+   unique(line.map(v=>v.light),5)
+   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith('gr86-32v'+v.id+'-'+j+'.webp')))
+ }
+ if(model.profile==='phone')assert.ok(data.materials.some(m=>m.name==='BsXHDwLKqtDOfrW'))
+ console.log(model.name+' · '+faces+' triangoli · '+primitives.length+' primitive · '+buffer.length+' byte')
+}
 const glb=readFileSync(new URL('../public'+models[0].file,import.meta.url))
 assert.equal(glb.toString('ascii',0,4),'glTF')
 assert.equal(glb.readUInt32LE(8),glb.length)
 await checkInsert(glb)
 const scene=JSON.parse(glb.toString('utf8',20,20+glb.readUInt32LE(12)))
-assert.deepEqual(scene.nodes.map(n=>n.name).sort(),['BoxBottom','BoxTop','OFF_Emblems','OFF_White'])
+assert.deepEqual(scene.nodes.map(n=>n.name).sort(),['BoxBottom','BoxTop','OFF_Emblems','OFF_Outsole','OFF_White'])
 assert.equal(foodQR,'/levelup/assets/lab/food/memento-food.svg')
 for(const dish of menu)assert.ok(labAssets.includes(dish.photo))
 const distances=f=>f.p.map((p,i)=>Math.hypot(...p.map((x,j)=>x-f.p[(i+1)%4][j])))
@@ -90,4 +112,4 @@ for(const f of closed.filter(f=>f.id==='tongue')){
   assert.ok(Math.max(...xs)-Math.min(...xs)<1e-6,'Locking tongue must already be folded')
  }
 }
-console.log('LevelUp · 5 schermi, 240 viste, 8 reel locali, QR, 19 pannelli collegati senza intersezioni in 1.001 posizioni')
+console.log('LevelUp · 3 modelli, 5 schermi, 360 viste, 8 reel locali, QR, 19 pannelli collegati senza intersezioni in 1.001 posizioni')

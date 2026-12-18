@@ -4,7 +4,7 @@ import {useStageResize,Button,Icon,Phone,Logo,mod,clamp,still,useSwipe,tr,goTo} 
 import {models,lines} from './media'
 
 export const viewAt=(model,d)=>model.views[mod(Math.round((d-model.angle)/360*model.views.length),model.views.length)]
-// Both views use their own projection-matched poster. Cache the GPU context
+// Each view has a projection-matched poster. Cache the GPU context
 // after first use, keeping the previous frame available during crossfades.
 export function Turntable(props){
  return <div className="product-stack">{models.map((m,i)=>{
@@ -21,6 +21,7 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
  current.current=model
  const rendered=useRef(null),force=useRef(),generation=useRef(0)
  const [visibleTint,showTint]=useState(-1)
+ const lowView=useRef(false)
  const [warm,load]=useState(false)
  useEffect(()=>{
    if(!active||warm||!supported)return
@@ -33,13 +34,13 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
    return ()=>clearTimeout(key)
  },[active,supported,warm])
  useEffect(()=>{
-   if(active||!warm||!handheld.matches)return
-   const timeout=setTimeout(()=>{readyToSee(false);showTint(-1);load(false)},16000)
+   if(active||!warm)return
+   const timeout=setTimeout(()=>{readyToSee(false);showTint(-1);load(false)},shown?(handheld.matches?1800:6000):420)
    return ()=>clearTimeout(timeout)
- },[active,warm])
+ },[active,warm,shown])
  function paint(v){
    const m=current.current
-   v.render(angle.current,m.tilt,m.zoom,0,0)
+   v.render(angle.current,lowView.current?6:m.tilt,m.zoom,0,0)
    rendered.current=angle.current
  }
  useEffect(()=>{
@@ -48,12 +49,19 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
   const lost=e=>{e.preventDefault();readyToSee(false);support(false)}
   el.addEventListener('webglcontextlost',lost)
   if(supported&&warm)import('./turntable').then(({makeView})=>makeView(el,model)).then(v=>{
-   if(dead)return v.destroy()
+   if(dead){v.destroy();v.renderer.forceContextLoss();return}
    stage.current=v
    let size=0
    const resize=()=>{
-    const w=clamp(Math.round(card.current.querySelector(".lu-stand").clientWidth*Math.min(devicePixelRatio,handheld.matches?1.35:2)),400,handheld.matches?704:1600)
-    if(w===size)return
+    // A lower eye line on shallow screens keeps the box against the
+    // side guides. Neither the turntable nor its controls move on selection.
+    const host=card.current
+    const low=model.profile==='off' && host.clientHeight<host.clientWidth*.845
+    const changed=lowView.current!==low
+    lowView.current=low
+    host.toggleAttribute('data-low-view',low)
+    const w=clamp(Math.round(card.current.querySelector(".lu-stand").clientWidth*Math.min(devicePixelRatio,handheld.matches?1.35:2)),400,handheld.matches?1152:2400)
+    if(w===size&&!changed)return
     size=w
     v.resize(w,Math.round(w*.5))
     paint(v)
@@ -61,7 +69,7 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
    }
    observer=watch(resize);observer.observe(card.current);resize()
   }).catch(()=>{if(!dead)support(false)})
-  return ()=>{dead=true;el.removeEventListener('webglcontextlost',lost);observer?.disconnect();stage.current?.destroy();stage.current=null;clearTimeout(force.current)}
+  return ()=>{dead=true;lowView.current=false;el.closest(".lu-turn")?.removeAttribute("data-low-view");el.removeEventListener('webglcontextlost',lost);observer?.disconnect();stage.current?.destroy();stage.current?.renderer.forceContextLoss();stage.current=null;clearTimeout(force.current)}
  },[supported,warm])
  useEffect(()=>{
   const step=()=>{
@@ -102,7 +110,7 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
   if(ready&&visibleTint===tone&&v?.tone===tone){
    try{
     rendered.current=null
-    v.render(theta,model.tilt,model.zoom,0,0,true)
+    v.render(theta,lowView.current?6:model.tilt,model.zoom,0,0,true)
     cn.current.toBlob(blob=>{
       if(ticket!==generation.current)return
       if(!blob){poster();return}
@@ -142,7 +150,7 @@ function Item({active,shown,model,tone,editions,variant,pickModel,angle:initial,
      <b className="lu-big" aria-hidden="true" data-text={model.name}>{model.name}</b>
 
     <img key={model.id} alt="" src={shown?viewAt(model,initial):undefined} ref={fallback} style={{opacity:ready&&visibleTint===tone?0:1}}/>
-    <canvas ref={cn} data-finish={visibleTint} style={{opacity:ready&&visibleTint===tone?1:0}}/>
+    <canvas key={String(warm&&supported)} ref={cn} data-finish={visibleTint} style={{opacity:ready&&visibleTint===tone?1:0}}/>
     </div>
   </div>
   {editions.length>1&&<div className="lu-scents" role="group" aria-label={tr('Colore','Colour')}>
@@ -160,7 +168,7 @@ export function Campaign({shot,model,angle,options}){
  const [focus,show]=useState(-1),[choice,pick]=useState(0),[prev,remember]=useState(shot)
  if(prev!==shot){remember(shot);pick(0);show(-1)}
  const edition=model.label?tr(model.label.name,model.label.en).toUpperCase():model.edition
- const price=model.profile==='phone'?'1.299 €':'149 €'
+ const price=model.profile==='phone'?'1.299 €':model.profile==='gr86'?'GT Edition':'149 €'
  const angles=[angle,...[75,180].map(d=>model.angle+15*Math.round((angle+d-model.angle)/15))]
  const choices=[shot,viewAt(model,angles[1]),viewAt(model,angles[2])]
  const shown=choices[choice]??shot
@@ -170,20 +178,20 @@ export function Campaign({shot,model,angle,options}){
  return <div data-product={model.profile} data-edition={model.id} style={{'--paper':model.light,'--ink':model.dark}} className={'lu-examples focus'+focus} onKeyDown={e=>{if(e.key==='Escape')show(-1);else if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}}}>
   <div className="lu-mockups" {...swipe} onClick={e=>{if(!e.target.closest('button'))show(-1)}}>
    <button type="button" className="lu-piece lu-print" aria-label={names[0]} aria-pressed={focus===0} onClick={()=>toggle(0)}>
-    {options.logo?<img className="lu-client-logo" src={options.logo} alt=""/>:<Logo/>}<small className="print-id">MEMENTO &nbsp;/&nbsp; STUDIO SERIES &nbsp; 0{model.id+1}</small><b>{model.name}</b><img key={shown} alt="" src={shown}/><em>{edition}</em><i/>
+    {options.logo?<img className="lu-client-logo" src={options.logo} alt=""/>:<Logo/>}<small className="print-id">MEMENTO / {model.edition}<span>0{model.id+1} — 05</span></small><b>{model.name}</b><img key={shown} alt="" src={shown}/><em>{edition}</em><i/>
    </button>
    <div className="lu-piece lu-laptop">
     <div className="lu-shop">
       <button className="lu-shop-main" type="button" aria-label={names[1]} aria-pressed={focus===1} onClick={()=>toggle(1)}>
        <span className="lu-shop-head">{options.logo?<img className="lu-client-logo" src={options.logo} alt=""/>:<Logo/>}<strong>MEMENTO &nbsp; / &nbsp; STORE</strong><small>COLLECTION &nbsp; &nbsp; LOOKBOOK</small><Icon id="bag"/></span>
        <span className="lu-shop-car"><b>{model.name}</b><img key={shown} alt="" src={shown}/></span>
-       <span className="lu-shop-side"><b>{model.name}</b><small>{model.edition} · {edition}</small><strong>{price}</strong><i/><span className="lu-order">{tr('Acquista','Shop now')} <Icon id="bag"/></span></span>
+       <span className="lu-shop-side"><b>{model.name}</b><small>{model.edition} · {edition}</small><strong>{price}</strong><i/><span className="lu-order">{model.profile==='gr86'?tr('Scopri','Explore'):tr('Acquista','Shop now')} <Icon id="bag"/></span></span>
       </button>
       <div className="lu-shop-views">{choices.map((url,i)=><button type="button"  key={url} aria-pressed={i===choice} aria-label={[tr('Il tuo scatto','Your shot'),tr('Profilo','Profile'),tr('Retro','Rear')][i]} onClick={()=>{pick(i);show(1)}}><img src={url} alt=""/></button>)}</div>
     </div>
    </div>
    <button type="button" className="lu-piece lu-social" aria-label={names[2]} aria-pressed={focus===2} onClick={()=>toggle(2)}>
-    <Phone><div className="lu-story"/><small className="social-id">mementostudio.it</small>{options.logo?<img className="lu-client-logo" src={options.logo} alt=""/>:<Logo/>}<b>{model.name}</b><img key={shown} src={shown} alt=""/><em>{edition}</em><small className="social-cta">{tr("Scopri la collezione","Explore the collection")} ↗</small><span className="lu-share"><Icon id="heart"/><Icon id="share"/></span></Phone>
+    <Phone><div className="lu-story"/><small className="social-id">mementostudio.it</small>{options.logo?<img className="lu-client-logo" src={options.logo} alt=""/>:<Logo/>}<b>{model.name}</b><img key={shown} src={shown} alt=""/><em>{edition}</em><small className="story-series">{model.edition} / 0{model.id+1}</small><small className="social-cta">{tr("Scopri la collezione","Explore the collection")} ↗</small><span className="lu-share"><Icon id="heart"/><Icon id="share"/></span></Phone>
    </button>
   </div>
   <div className="lu-tools">

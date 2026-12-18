@@ -47,31 +47,6 @@
 .lu-kit .device .lu-shop-dialog .lu-quantity button:is(:hover,:focus-visible){color:#ff935c;background:#ff985818}
 .lu-kit .device .lu-shop-dialog .lu-quantity button svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.35;fill:none}
 .lu-kit .device .lu-shop-dialog .lu-quantity span{line-height:1;text-align:center;padding:0 3px}
-.food25 .menu-book{pointer-events:auto;isolation:isolate}
-.food25 .menu-book:after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.22;background-image:var(--paper-grain);background-size:230px;mix-blend-mode:soft-light;filter:grayscale(1) contrast(2.4)}
-.food25 .menu-book :is(.menu-left,.menu-right){outline:0;border:0}
-.food25 .menu-left:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(101deg,#0006,transparent 11%,#fff1 14.8%,#0004 15.1%,transparent 23%),linear-gradient(90deg,transparent 82%,#fff1 93%,#000a);opacity:.37}
-.food25 .menu-left .dish-choice{pointer-events:auto;cursor:pointer;background:none;border:0;width:100%;color:#fbf6ef}
-.food25 .menu-left .dish-choice b{transition:color .22s}
-.food25 .menu-left .dish-choice[aria-pressed=true] b{color:#ffd49c}
-.food25 .menu-left .dish-choice[aria-pressed=true]:before{
- content:'';position:absolute;inset:0 -4%;pointer-events:none;
- background:radial-gradient(ellipse at 30% 50%,#ffb25f16,transparent 65%)
-}
-@media(hover:hover){.food25 .menu-left .dish-choice:hover b{color:#ffe0a6}}
-.food25 .menu-left .dish-choice:focus-visible{outline:1px solid #eead66;outline-offset:-1px}
-.food25 .menu-right .plate-caption{z-index:2;inset:6.8% 8% auto}
-.food25 .menu-right .paper-ingredients{position:absolute;inset:17% 8% auto;z-index:1;list-style:none;margin:0;padding:0;font:400 clamp(10px,1.08cqw,17px)/1.52 Inter,sans-serif;letter-spacing:-.02em;color:#e1d8ce;text-align:left;columns:2;column-gap:1em}
-.food25 .paper-ingredients li{break-inside:avoid;padding-left:.8em;position:relative}
-.food25 .paper-ingredients li:before{content:'·';position:absolute;left:0;color:#ffbe72}
-.food25 .menu-right .paper-plate{position:absolute;inset:auto 5% 8%;aspect-ratio:1;overflow:visible;mix-blend-mode:screen;z-index:0}
-.food25 .menu-right .paper-plate img{width:100%;height:100%;object-fit:contain;scale:1;transform:none;mix-blend-mode:normal}
-@media(max-width:767px){
- .food25 .menu-right .paper-ingredients{font-size:clamp(8px,2.38cqw,12px);line-height:1.32;inset:18% 6% auto;column-gap:.6em}
- .food25 .menu-right .plate-caption{inset:6% 6% auto;gap:3%}
- .food25 .menu-right .plate-caption b{font-size:1.25em}
- .food25 .menu-right .paper-plate{bottom:8%}
-}
 /* Fixed units per page column, extra space for the corners during rotation. */
 .lu-section .lu-stage[data-lab=packaging]{height:calc(85cqw + 72px);overflow:visible}
 #lu-packaging .section-heading{position:relative;z-index:5;pointer-events:none}

@@ -253,8 +253,8 @@ export function Layout() {
  </div>
  </div>
  <div className="workbar">
- <div className="controlset" role="group" aria-label={tr("Larghezza dello schermo","Screen width")}>{devices.map(([icon, name], i) => <B key={i} id={icon} label={name} on={() => preset(i)} active={i === activeSize} />)}</div>
  <div className="controlset" role="group" aria-label={tr("Stato del progetto","Design stage")}>{layouts.map(([icon, name], i) => <B key={i} id={icon} label={name} on={() => compare(i)} active={i === (split === 100 ? 0 : split === 0 ? 2 : 1)} />)}</div>
+ <div className="controlset" role="group" aria-label={tr("Larghezza dello schermo","Screen width")}>{devices.map(([icon, name], i) => <B key={i} id={icon} label={name} on={() => preset(i)} active={i === activeSize} />)}</div>
  </div>
  </div>;
 }

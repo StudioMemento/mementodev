@@ -3,7 +3,14 @@ iPhone 17 Pro Max Cosmic Orange by TechFreak (https://sketchfab.com/Tech_Freak-2
 https://sketchfab.com/3d-models/iphone-17-pro-max-cosmic-orange-1b9ed381921445a08f5c75d79f21b23c
 https://creativecommons.org/licenses/by/4.0/
 Studio lighting, framing, stills, and animation by Memento.
-OFF · Memento Design Studio. White sneaker and box from the supplied FBX, five WebP atlases.
+OFF · Memento Design Studio. White sneaker and box from the supplied FBX.
+DEF32 simplified geometry, baked UVs and five WebP atlases.
+GR86 · Independent exterior concept, modelled by Memento for this demonstration.
+Reference dimensions and body kit photographs
+https://media.toyota.co.uk/wp-content/uploads/sites/5/pdf/230123M-GR86-Tech-Spec.pdf
+https://pandemusa.com/products/pandem-gr86-aero-kit-1
+No third-party car mesh, texture or official endorsement.
+Phone mesh simplified, grouped by material and compressed with meshoptimizer.
 Phone shell adapted in five colourways. The back glass was rebuilt without an emblem. Studio lighting palettes from ProductVis V015.
 
 Manrope, Kaushan Script and Inter

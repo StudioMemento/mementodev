@@ -13,53 +13,88 @@ export const sets=[
  ['Quartz','#c4c6ce','#f7f7ff','#faffff','#afbae7'],
  ['Eclipse','#070707','#101010','#ffaa62','#fff2dd']
 ]
-// azimuth, arc, tilt in/out, optical zoom in/out
+// Each preset describes one physical move. Entries in the last two columns
+// are either coverage of a full shot, or a detail field in world units.
+//                   az   arc  elevation  roll     distance   coverage/field
 export const cuts=[
- [-53,66,8,14,1.56,1.005],
- [15,-23,18,26,2.52,2.86],
- [125,103,7,9,1.08,1.30],
- [36,-77,66,40,1.37,1.12],
- [-42,60,8,11,1.32,1.01],
- [-16,36,3,7,3.8,3.05],     // embossed side detail
- [62,-120,12,27,1.82,1.32], // speed ramp
- [-22,55,77,51,2.1,1.76],   // lace and camera island overhead
- [190,-34,5,19,2.26,3.45], // reverse macro
- [-72,49,6,36,1.22,1.91],  // rising dolly
- [34,-50,21,5,3.05,1.24],  // focus pull to full shot
- [123,-132,16,11,1.18,1.01] // backlit reveal
+ /* 0 push-in    */[-58, 42,  8, 24,  -3,  0, 12,  5.2, .68,.915],
+ /* 1 track      */[ 21,-25, 16, 25,   7, -4,  6,  6,   1.15,.88],
+ /* 2 arc        */[128,120,  4, 13,  -9,  6,  6, 10,   .9,.69],
+ /* 3 jib        */[ 28,-48, 80, 31,  -2,  8,  9,  4.8, .72,.91],
+ /* 4 pull focus */[-26, 29,  4, 10,   0,  0,  7, 11.5, .92,.78],
+ /* 5 macro pan  */[ -7,  9,  6, 10, -14, -6,  4,  3.2, .79,.59],
+ /* 6 whip       */[135,119,  5, 23,  11, -9,  4.5,7.8, 1.52,2.38],
+ /* 7 overhead   */[-29, 16, 84, 69, -25, 29,  8,  5.4, 2.12,1.52],
+ /* 8 reverse    */[170, 29, 12,  3,  -7,-13,  5,  3.8, .97,.51],
+ /* 9 crane      */[-82, 20,  1, 53,   4, -5,  6,  9.5, 1.38,2.42],
+ /*10 lens pull  */[ 37,-15, 20, 13,  18,  0,  7,  7,    .7,2.64],
+ /*11 silhouette */[102,-83,  5,  9,   0,  0, 13,  7.5, .71,.92]
 ]
 export function lens(model,angle,clip,f){
- const id=clip.id,[start,arc,low,high,z0,z1]=cuts[id]
+ const id=clip.id,[start,arc,low,high,r0,r1,d0,d1,z0,z1]=cuts[id]
  const smooth=f*f*(3-2*f),out=1-(1-f)**3
- const u=[.78*out+.22*f,f,.6*f+.4*smooth,Math.sin(f*Math.PI*.5),.64*smooth+.36*f,
-  smooth,.14*f+.86*(.5+.5*Math.tanh((f-.52)*6)),.6*f+.4*out,f,smooth,out,smooth][id]
- const phone=model.profile==='phone'
- const mag=(z0+(z1-z0)*u)*(clip.zoom??1)
- const panX=(phone?[0,.22-.44*u,0,0,0,.24-.46*u,0,-.17+.28*u,.09-.24*u,0,.14*(1-u),0]:
-  [.16*(1-u),.69-1.32*u,0,.14-.23*u,.13*(1-u),-.44+.86*u,0,.37-.61*u,.39-.96*u,-.15+.24*u,-.52*(1-u),0])[id]
- const panY=(phone?[.24*(1-u),.68-.24*u,.08*u,0,.16*(1-u),.68+.13*u,.12,.32+.1*u,.4-.62*u,-.28+.58*u,.69*(1-u),.13*(1-u)]:
-  [.39*(1-u),.335+.22*u,.04+.16*u,.12,.19*(1-u),.3+.16*u,.25-.17*u,.08,.28+.13*u,-.12+.48*u,.4*(1-u),.06])[id]
- const defocus=id===4?Math.max(0,1-f*3.1):id===1?.35*Math.max(0,1-f*5):id===5?.58*(1-u)**3:
-  id===6?.54*Math.exp(-((f-.52)**2)*85):id===8?.84*u**4:id===10?1.28*(1-smooth)**5:0
- return {deg:angle+start+(clip.azimuth??0)+arc*u*(clip.arc??1),tilt:(low+(high-low)*u)*(phone&&[3,7].includes(id)?.56:1),mag,panX,panY,defocus,id,u}
+ const u=[.72*out+.28*f,f,.58*f+.42*smooth,Math.sin(f*Math.PI*.5),.64*smooth+.36*f,
+  .42*smooth+.58*f,.17*f+.83*(.5+.5*Math.tanh((f-.52)*6)),.6*f+.4*out,f,smooth,out,smooth][id]
+ const mix=(a,b)=>a+(b-a)*u
+ const phone=model.profile==='phone',car=model.profile==='gr86'
+ const full=[0,2,3,4,11].includes(id)
+ const base=phone?1.06:car?.63:.86
+ const drift=clip.azimuth||0
+ // Close shots have their own marks so spinning the product 180 degrees
+ // first can never point a macro at the empty side of the object.
+ let target=[0,base,0],az=full?angle:model.angle
+ let scale=1
+ if(!full){
+  if(phone){
+   target=({
+    1:[mix(.32,-.32),1.81,-.04],5:[mix(.05,.33),mix(1.76,1.89),-.08],
+    6:[0,mix(.92,1.23),0],7:[.08,mix(1.19,1.77),-.05],
+    8:[mix(-.22,.13),1.85,.08],9:[0,mix(.34,1.34),0],10:[.19,mix(1.82,1.05),-.06]
+   })[id]
+   scale=({1:.72,5:.58,6:.86,7:.63,8:.79,9:.8,10:.8})[id]
+   if(id===5||id===1||id===7)az=179
+  }else if(car){
+   target=({
+    1:[mix(-1.26,.9),.48,.9],5:[mix(-1.51,-1.03),.36,.96],
+    6:[.19,.67,0],7:[mix(-.88,-1.37),.71,.12],8:[1.96,.71,mix(-.69,.2)],
+    9:[-1.6,mix(.44,.9),.15],10:[mix(-1.83,-.4),.6,mix(.69,0)]
+   })[id]
+   scale=({1:1,5:1.04,6:1.39,7:1.08,8:1,9:1.13,10:1.56})[id]
+   if(id===5||id===1||id===8)az=9
+   if(id===9)az=161
+  }else{
+   target=({
+    1:[mix(.61,-.53),1.14,.28],5:[mix(-.4,.39),mix(1.24,1.13),.29],
+    6:[0,1.13,0],7:[mix(-.14,.24),1.25,0],8:[mix(.32,-.53),1.15,-.28],
+    9:[-.41,mix(.57,1.21),.05],10:[mix(.31,.02),mix(1.18,.88),.19]
+   })[id]
+  }
+ }
+ const z=mix(z0,z1),speed=Math.sin(Math.PI*u),zoom=clip.zoom??1
+ const defocus=id===4?1.07*Math.max(0,1-f*3.1)**2:id===1?.4*Math.max(0,1-f*4):
+  id===5?.63*(1-u)**4:id===6?.67*Math.exp(-((f-.52)**2)*85):id===8?.84*u**5:id===10?1.04*(1-smooth)**6:0
+ const offset=full?[id===0?-.1*(1-u):0,id===2?.06*u:id===4?-.07*u:-.01]:
+  [id===1||id===5?.14-.28*u:id===7?-.09:.02,id===6?.08:id===9?.19-.36*u:id===7?.13*speed:0]
+ return {deg:az+start+drift+arc*u*(clip.arc??1),tilt:mix(low,high)*(phone&&[3,7].includes(id)?.47:1),
+  radius:mix(d0,d1)+(id===6?-.78*speed:0),roll:mix(r0,r1)+(id===6?12*speed:0),target,
+  id,u,defocus,offset,full,showFloor:![1,5,7,8].includes(id),
+  fill:Math.min(.924,z*zoom),field:z*scale/zoom,minimum:phone?1.94:car?1.32:1.5,
+  mag:full?z/.87:Math.min(3.9,1.97/z),profile:model.profile}
 }
 export function light(v,s,portrait=false){
  const [,,,main,fill]=sets[s.id]
  v.rim.color.set(main);v.key.color.set(fill)
  const [key,rim,env,exposure]=[
-  [2.5,9.4,.57,1.11],[1.45,2.8,.83,1.01],[1.5,7.8,.44,1.01],[1.65,3,.7,1.03],[1.86,5.1,.52,1.1],
-  [1.34,6.9,.52,1.12],[2.5,8,.47,1.12],[1.44,2.8,.71,1],[1.6,7.3,.46,1.02],
+  [2.4,9.4,.56,1.09],[1.45,3.8,.83,1.01],[1.5,7.8,.44,1.01],[1.65,3,.7,1.03],[1.86,5.1,.52,1.1],
+  [1.32,6.9,.45,1.09],[2.5,8,.47,1.12],[1.44,2.8,.71,1],[1.6,7.3,.46,1.02],
   [1.5,6.9,.62,1.06],[1.83,3.3,.78,1],[.21+2.6*s.u,8,.06+.59*s.u,1.12]
  ][s.id]
- v.key.intensity=key;v.rim.intensity=rim
- v.key.position.set(6-9*s.u,2+1.5*s.u,3.8)
- v.rim.position.set(-4+6*s.u,3.25,-3.3)
+ const a=s.id*2.39,b=s.u*(s.id%2?-1:1)
+ v.key.intensity=key*(s.id===5?.64+s.u*.78:1);v.rim.intensity=rim
+ v.key.position.set(5*Math.cos(a)-b*3,1.4+(s.id%4)+s.u,2.6+Math.sin(a)*1.6)
+ v.rim.position.set(Math.sin(a)*5+b*4,2.8+Math.cos(a)*2,-3.3)
  v.scene.environmentIntensity=env;v.renderer.toneMappingExposure=exposure
- if(portrait){
-  // The original camera moves drive both formats, including exported frames.
-  const mag=1+Math.tanh((s.mag-1)*.84)*.54
-  v.render(s.deg,s.tilt,mag,s.panX*.17,s.panY*.14,false,true)
- }else v.render(s.deg,s.tilt,s.mag,s.panX,s.panY)
+ v.film(s,portrait)
 }
 export function compose(canvas,source,s,tall=false){
  const g=canvas.getContext('2d',{alpha:false}),w=canvas.width,h=canvas.height
@@ -81,9 +116,13 @@ export function compose(canvas,source,s,tall=false){
  const blur=s.defocus>.025
  if(blur)g.filter='blur('+s.defocus*h*.007+'px)'
  if(s.fallback){
-  const dw=tall?w*(1.68+.13*Math.tanh(s.mag-1)):h*2*s.mag
+  const factor=s.profile==='phone'?4.63:s.profile==='gr86'?1.04:1.97
+  const dw=(tall?w*factor:h*(s.profile==='gr86'?1.84:2.16))*s.mag
   const dh=dw*source.height/source.width
-  g.drawImage(source,(w-dw)/2,(h-dh)/2,dw,dh)
+  const x=(s.target[0]/(s.profile==='gr86'?4.46:2.54))*.36
+  const y=(s.target[1]-(s.profile==='phone'?1.06:s.profile==='gr86'?.63:.86))*.28
+  g.save();g.translate(w*.5,h*.5);g.rotate(-s.roll*Math.PI/180)
+  g.drawImage(source,(-.5-x)*dw,(-.54+y)*dh,dw,dh);g.restore()
  }else if(tall){
   const width=Math.round(source.height*9/16)
   g.drawImage(source,0,0,width,source.height,0,0,w,h)

@@ -40,29 +40,6 @@
  .cut-editor .cut-main{touch-action:pan-x pan-y pinch-zoom}
  .cut-arrows{inset-inline:23px}.cut-arrows button{width:36px;height:43px}
 }
-/* V18 menu. Copy on the page has the same hierarchy as the live player. */
-.menu-device .lu-glass{background:#000}
-.menu-device .lu-glass iframe{position:absolute;inset:5% auto auto 0;border:none;width:390px;height:793px;max-width:none;transform-origin:top left;color-scheme:dark;pointer-events:auto}
-.menu-device .lu-glass .lu-island{pointer-events:none}
-.menu-qr{cursor:pointer;right:24.6%;bottom:1%;width:9cqw}
-.menu-left>div{grid-template-rows:repeat(5,1fr);position:relative}
-.menu-book .menu-left{background:radial-gradient(ellipse at -19% 46%,#7f361a66,transparent 42%),linear-gradient(100deg,#15100e,#090808 39%,#0d0b0a 87%,#000)}
-.menu-left>img{width:63%;margin:1cqw auto 1.5cqw}
-.food25 .menu-left .dish-choice{font-size:1.39cqw;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
-.menu-left .dish-choice b{font:400 1.3em/1.26 var(--script)}
-.menu-left .dish-choice small{font-size:.77em;letter-spacing:-.01em}
-.menu-left .dish-choice[aria-pressed=true]:before{left:0}
-.food25 .menu-right{padding:0;display:block;background:radial-gradient(ellipse at -12% 66%,#ea692626,transparent 30%),radial-gradient(ellipse at 115% 36%,#ba541137,transparent 36%),linear-gradient(90deg,#010101,#0c0b09 6%,#030302 18%,black)}
-@media(max-width:767px){
- .lu-section .lu-stage[data-lab=menu-food]{height:181cqw}
- .food25 .menu-book{height:69cqw}
- .food25 .menu-left>img{width:86%}
- .food25 .menu-left .dish-choice{font-size:clamp(9px,2.7cqw,14px);padding:.1em .3em}
- .food25 .menu-left .dish-choice b{font-size:1.12em}
- .food25 .menu-left .dish-choice em{white-space:nowrap;font-size:1em}
- .menu-mobile{top:42%;right:7%;width:48%}
- .menu-qr{width:26%;left:10%;bottom:24%}
-}
 /* A one-pixel contour follows the two mitred corners on every tool. */
 .lu-stage :is(.workbar .btn,.glass-key,.upload-logo,.lead-reset,.pack-tools button){--bevel:clamp(6px,.78cqw,10px);position:relative;isolation:isolate;border:0;border-radius:0;clip-path:polygon(var(--bevel) 0,100% 0,100% calc(100% - var(--bevel)),calc(100% - var(--bevel)) 100%,0 100%,0 var(--bevel));background:linear-gradient(135deg,#fff8,#fff2 44%,#fff2 65%,#fff6);transition:color .22s,filter .25s}
 .lu-stage .lu-kit .workbar .btn,.lu-stage .lu-kit .lu-upload .upload-logo{border:0;border-radius:0;position:relative;isolation:isolate;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);background:linear-gradient(135deg,#fff7,#fff2 42%,#fff2 65%,#fff5)}

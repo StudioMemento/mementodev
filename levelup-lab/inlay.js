@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {readModel} from './loader'
-import {trimShoe,batchShoe} from './shoe'
+import {trimShoe} from './shoe'
 import {offMaps,lines} from './media'
-import {socket,trayX,trayY,itemTurn,itemScale} from './carton'
+import {pair,trayX,trayY,itemTurn,itemScale,trayHeight} from './carton'
 
 const vec=(x,y,z=0)=>new T.Vector3(x,y,z)
 function dispose(root){
@@ -22,23 +22,34 @@ export async function makeShoe(id){
  const [{scene},map,normal]=await Promise.all([
    readModel(style.file),loader.loadAsync(style.map),loader.loadAsync(offMaps[0])
  ])
- const skipped=[],remapped=new Set(),rubber={value:style.rubber}
+ const skipped=[],materials=[],rubber={value:style.rubber}
  normal.flipY=map.flipY=false;map.colorSpace=T.SRGBColorSpace
  scene.traverse(o=>{
   if(!o.isMesh)return
-  if(!trimShoe(o,remapped,rubber)){skipped.push(o);return}
-  const m=o.material
+  if(!trimShoe(o,rubber)){skipped.push(o);return}
+  const m=o.material;materials.push(m)
   m.color.set(0xffffff);m.side=T.DoubleSide
   m.map=map;m.normalMap=normal;m.normalScale.set(.44,.44)
  })
  for(const o of skipped){o.removeFromParent();dispose(o)}
- const materials=batchShoe(scene)
+
  scene.rotation.y=itemTurn
  scene.scale.setScalar(itemScale)
  const box=new T.Box3().setFromObject(scene,true),mid=box.getCenter(vec())
  scene.position.set(-mid.x,-mid.y,-box.min.z)
  const mount=new T.Group()
- mount.add(scene)
+ const sole=new T.Group()
+ sole.add(scene)
+ const opposite=sole.clone(true)
+ // Reuse every geometry, texture and material. Three reverses winding
+ // on the mirrored instance. Bounding depths meet the same foam floor.
+ for(const [k,obj] of [sole,opposite].entries()){
+  const {x,y,sign}=pair[k]
+  obj.position.set(x,y,sign<0?box.max.z-box.min.z:0)
+  obj.rotation.z=k*Math.PI
+  obj.scale.z=sign
+  mount.add(obj)
+ }
  return {mount,materials,dispose:()=>dispose(mount)}
 }
 const chamfer=(x,y,k)=>[[-x,-y],[-x,y-k],[-x+k,y],[x,y],[x,-y+k],[x-k,-y]]
@@ -61,24 +72,26 @@ export function makeInsert(scene,fibre){
  const outer=chamfer(trayX,trayY,.115)
  extrude(shape(outer),.034,cushion,tray,0,.009)
  const rim=shape(outer)
- rim.holes.push(shape(socket))
- extrude(rim,.52,[foam,wall],tray,.042)
+ for(const {socket} of pair)rim.holes.push(shape(socket))
+ extrude(rim,trayHeight-.06,[foam,wall],tray,.042)
  // A copper keyline follows the cavity. Two stops slide against the heel and toe.
- const path=socket.map(([x,y])=>vec(x*1.018,y*1.04,.581))
+ for(const slot of pair){
+ const path=slot.socket.map(([x,y])=>vec(x+(x-slot.x)*.016,y+(y-slot.y)*.028,trayHeight+.005))
  path.push(path[0])
  const curve=new T.CurvePath()
  for(let i=1;i<path.length;i++)curve.add(new T.LineCurve3(path[i-1],path[i]))
  const seam=new T.Mesh(new T.TubeGeometry(curve,path.length*6,.012,4,true),hot)
  tray.add(seam)
+ }
  const clips=[-1,1].map(side=>{
   const root=new T.Group()
-  const block=new T.Mesh(new T.BoxGeometry(.24,.45,.118),wall)
+  const block=new T.Mesh(new T.BoxGeometry(.14,.41,.118),wall)
   root.add(block)
   for(const x of [-.04,.035]){
    const stripe=new T.Mesh(new T.BoxGeometry(.026,.32,.01),hot)
    stripe.position.set(x,0,.063);root.add(stripe)
   }
-  root.position.set(side*2.15,side>0?-.456:-.23,.644)
+  root.position.set(side*2.18,side*.48,trayHeight+.06)
   tray.add(root);return root
  })
  let shoe=null,version=0
@@ -107,8 +120,8 @@ export function makeInsert(scene,fibre){
   goods.visible=pose.shoeScale>0
   goods.position.z=pose.shoeZ
   goods.scale.setScalar(pose.shoeScale)
-  clips[0].position.x=-2.15+.167*pose.latch
-  clips[1].position.x=2.15-.167*pose.latch
+  clips[0].position.x=-2.18+.102*pose.latch
+  clips[1].position.x=2.18-.102*pose.latch
   hot.emissiveIntensity=.08+.51*pose.latch+1.6*pose.shine
  }
  return {update,dress,dispose(){version++;dispose(local);scene.remove(local)}}

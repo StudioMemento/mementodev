@@ -1,13 +1,13 @@
 import {useEffect,useRef,useState,useLayoutEffect} from 'react'
 import {tr,lite} from './ui'
 import {reels} from './media'
-import {Slider,bindDots} from '../public/js/slider.mjs'
+import {Slider} from '../public/js/slider.mjs'
 
 // The same deck as Services and Portfolio. Stick to posters while the deck
 // is moving and only change the movie when the spring comes to rest.
 export function Shorts({active}){
  const [index,select]=useState(0),[sound,audio]=useState(false),[paused,pause]=useState(lite)
- const clip=useRef(),rail=useRef(),dots=useRef(),deck=useRef(),last=useRef(0)
+ const clip=useRef(),rail=useRef(),deck=useRef(),last=useRef(0)
  const item=reels[index],audible=sound&&item.hasAudio
  useLayoutEffect(()=>{
    const slider=new Slider(rail.current,{
@@ -18,7 +18,6 @@ export function Shorts({active}){
      last.current=i;select(i);pause(lite)
     }
    })
-   slider.onSettle=bindDots(dots.current,slider,{state:'aria-current',signal:slider.controller.signal})
    deck.current=slider
    return ()=>{slider.destroy();deck.current=null}
  },[])
@@ -46,13 +45,8 @@ export function Shorts({active}){
       {i===index&&<>
        <video ref={clip} poster={item.cover} src={item.video} playsInline loop muted={!audible} preload={active?'metadata':'none'} aria-label={item.title}/>
        {paused&&<span className="short-play" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M8 3 28 16 8 29Z"/></svg></span>}
-       {item.hasAudio&&<button type="button" data-no-swipe="" className="short-audio" aria-pressed={sound}
-        aria-label={sound?tr('Disattiva audio','Mute'):tr('Attiva audio','Unmute')} onClick={()=>{
-         const v=clip.current;v.muted=sound;audio(!sound)
-         if(!sound){pause(false);v.play().catch(()=>audio(false))}
-       }}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d={sound?'M15 8q4 4 0 8M18 5q7 7 0 14':'m16 9 6 6m0-6-6 6'}/></svg></button>}
       </>}
-     </div>
+     </div><span className="lu-halo" aria-hidden="true"/>
     </div>
    )}</div>
    {[-1,1].map(n=><button key={n} type="button" className="rail-arrow" data-step={n} data-no-swipe="" aria-controls="shorts-deck"
@@ -61,9 +55,11 @@ export function Shorts({active}){
      <span className="mm-chevron mm-ink-mark rail-chevron" data-chevron={n<0?'left':'right'} aria-hidden="true"/>
     </button>)}
   </div>
-  <nav ref={dots} className="carousel-controls" aria-label={tr('Scegli un reel','Choose a reel')}>
-   {reels.map((r,i)=><button key={r.key} type="button" data-dot={i} aria-label={r.title} aria-current={i===index} aria-controls="shorts-deck"><span/></button>)}
-  </nav>
+  {item.hasAudio&&<button type="button" data-no-swipe="" className="short-audio lu-btn glass-key" aria-pressed={sound}
+        aria-label={sound?tr('Disattiva audio','Mute'):tr('Attiva audio','Unmute')} onClick={()=>{
+         const v=clip.current;v.muted=sound;audio(!sound)
+         if(!sound){pause(false);v.play().catch(()=>audio(false))}
+       }}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d={sound?'M15 8q4 4 0 8M18 5q7 7 0 14':'m16 9 6 6m0-6-6 6'}/></svg></button>}
   <span className="sr-only" aria-live="polite" aria-atomic="true">{item.title} · {index+1} / {reels.length}</span>
  </div>
 }

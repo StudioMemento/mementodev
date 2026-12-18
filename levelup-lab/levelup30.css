@@ -69,23 +69,6 @@
  #lu-merch .samples .sample{min-height:0}
 }
 
-/* Soft falloff on the paper. Keep the centre fold and the corners clean. */
-#lu-menu-food .menu-left{
- background:radial-gradient(ellipse 52% 55% at 11% 37%,#75381635,transparent 100%),
- linear-gradient(98deg,#14100f,#090808 44%,#0d0b0a 85%,#020201)
-}
-#lu-menu-food .menu-left:before{
- opacity:.54;background:linear-gradient(102deg,#0003,transparent 6%,#ffe8cd12 14%,transparent 24%),
- linear-gradient(90deg,transparent 84%,#fff1 92%,#000a)
-}
-#lu-menu-food .menu-left .dish-choice[aria-pressed=true]:before{
- inset:-28% -4%;background:radial-gradient(ellipse 49% 46% at 50% 50%,#ffb6651d,transparent 100%);pointer-events:none
-}
-#lu-menu-food .menu-left .dish-choice[aria-pressed=true] b{text-shadow:0 0 .58em #ff953c73}
-#lu-menu-food .menu-left>div{grid-template-rows:repeat(5,minmax(0,1fr))}
-#lu-menu-food .menu-right{
- background:radial-gradient(ellipse 43% 47% at 20% 62%,#8c431427,transparent),radial-gradient(ellipse 46% 50% at 88% 40%,#ae45141e,transparent),linear-gradient(90deg,#010101,#0c0b09 6%,#030302 18%,#020201)
-}
 
 #lu-packaging .lu-stage{height:calc(min(84cqw,68svh) + 72px)}
 #lu-packaging .shoe-pack{grid-template-rows:minmax(0,1fr) 64px}
