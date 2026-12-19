@@ -10,10 +10,10 @@ export function filtersMarkup() {
 
 export function tileMarkup(project, eager) {
   const {id,title,layout,domains:tags} = project;
-  return `<a class="project-tile ${layout}${project.mobileWide ? ' mobile-wide' : ''} mm-tab" id="tile-${id}" href="/portfolio/${id}/" data-action="open-project" data-id="${id}" data-domains="${tags.join(' ')}" aria-label="Apri progetto ${escapeHTML(title)}" aria-describedby="domain-${id}" aria-haspopup="dialog" aria-controls="project-view">
+  return `<a class="project-tile ${layout}${project.mobileWide ? ' mobile-wide' : ''} mm-tab" id="tile-${id}" href="/portfolio/${id}/" data-action="open-project" data-id="${id}" data-domains="${tags.join(' ')}" aria-label="Apri progetto ${escapeHTML(title)}" aria-haspopup="dialog" aria-controls="project-view">
     <span class="tile-frame"><span class="tile-visual">${coverPicture(project,eager)}</span></span>
     ${chevronMark('diagonal','tile-arrow')}
-    <span class="tile-caption"><span class="tile-domains" id="domain-${id}">${tags.map(key=>domains[key]).join(' · ')}</span><span class="tile-name mm-type">${escapeHTML(title)}</span></span></a>`;
+    <span class="tile-caption"><span class="tile-name mm-type">${escapeHTML(title)}</span></span></a>`;
 }
 
 // Keep consecutive editions of a series on one row, even in a filtered grid.

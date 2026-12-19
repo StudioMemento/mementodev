@@ -1,10 +1,10 @@
-import { clamp, EDGE, deckGeometry, deckPose, deckTransform } from './effects/deck-pose.mjs';
+import { clamp, EDGE, deckGeometry, deckPose, deckTransform, horizontalFold } from './effects/deck-pose.mjs';
 import { setDeckMoving, setDeckFrame } from './effects/surface-targets.mjs';
 import { MEDIA } from './media.mjs';
 
 const wrap = (value, length) => ((value % length) + length) % length;
 const shortest = (value, length) => wrap(value + length / 2, length) - length / 2;
-const SPRING = .025; // critically damped, in inverse milliseconds
+const SPRING = .019; // critically damped, in inverse milliseconds
 const fields = 'input,textarea,select,[contenteditable=true],[data-no-swipe]';
 
 function inputTime(event) {
@@ -64,6 +64,7 @@ export class Slider {
     this.cards = [...element.querySelectorAll(cards)];
     this.count = this.cards.length;
     this.vertical = axis === 'y';
+    this.planar = !this.vertical && matchMedia(MEDIA.touchAny).matches;
     this.threeVisible = threeVisible;
     this.loop = loop && this.count > 1;
     this.fit = fit;
@@ -113,6 +114,16 @@ export class Slider {
       return item;
     });
     element.dataset.mmSlider = axis;
+    // Keep a stable set of compositing layers near the viewport. Changing
+    // will-change at pointer-up can discard the WebKit tile backing mid-frame.
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.proximity = new IntersectionObserver(([entry])=>{
+        this.near = entry.isIntersecting;
+        element.toggleAttribute('data-mm-near',this.near);
+        if(this.near) this.render();
+      },{rootMargin:'240px 0px'});
+      this.proximity.observe(element);
+    }
     this.measure();
     element.querySelector('.carousel-stage')?.setAttribute('data-positioned', '');
     this.resizeFrame = 0;
@@ -185,7 +196,7 @@ export class Slider {
       if (!this.loop && (slot < 0 || slot >= length)) continue;
       const item = this.items[this.loop ? wrap(slot, length) : slot];
       const front = slot === nearest;
-      const quality = front || (!this.saveData && (this.vertical || amount < 1.65)) ? 2 : 1;
+      const quality = front || (!this.saveData && (this.vertical || amount < (this.near ? 2.45 : 1.65))) ? 2 : 1;
       if (item.loaded < quality && (amount < edge || (!this.saveData && amount <= edge + .5))) {
         // On Home the two folded photographs are visible on first paint.
         // Fetch them at low priority while leaving hidden images for idle time.
@@ -197,7 +208,7 @@ export class Slider {
           }
           hydrateImages(item, quality === 2);
           item.loaded = quality;
-          if (this.vertical && quality===2) {
+          if ((this.vertical || this.near) && quality===2) {
             for (const image of item.images) image.decode?.().catch(()=>{});
           }
         }
@@ -211,10 +222,10 @@ export class Slider {
       if (item.active !== front || item.card.dataset.active === undefined) this.mark(item, front);
       const pose = deckPose(distance, this.geometry), style = item.card.style;
       // The outside face is transparent at the instant its slot changes sides.
-      if (this.threeVisible) {
-        const t = clamp((1.5 - amount) * 2, 0, 1);
-        style.opacity = String(t * t * (3 - 2 * t));
-      }
+      const fadeEnd = this.threeVisible ? 1.5 : edge;
+      const t = clamp((fadeEnd - amount) * 2, 0, 1);
+      const alpha = t * t * (3 - 2 * t);
+      if (alpha !== item.alpha) { item.alpha=alpha; style.opacity=String(alpha); }
       style.zIndex = String(front ? 4 : amount < 1.5 ? 3 : 2);
       const side = pose.sign < 0 ? 'before' : 'after';
       if (item.card.dataset.depthSide !== side) item.card.dataset.depthSide = side;
@@ -224,7 +235,9 @@ export class Slider {
         style.setProperty('--slide-focus',pose.focus.toFixed(3));
         if(!this.vertical) style.setProperty('--mm-depth-alpha',pose.shadow.toFixed(3));
       }
-      style.transform = this.paintCard?.(item.card, pose, this.geometry) ?? deckTransform(pose, this.geometry, this.vertical);
+      style.transform = this.planar
+        ? horizontalFold(item.card, pose, this.geometry, this.height)
+        : this.paintCard?.(item.card, pose, this.geometry) ?? deckTransform(pose, this.geometry, this.vertical);
 
     }
     for (const item of this.visible) {
@@ -264,32 +277,28 @@ export class Slider {
   }
   frame(time) {
     this.raf = 0;
-    if (this.motion === 'wheel') {
-      const dt = Math.min(48,Math.max(1,time-this.previous));
-      this.previous = time;
-      const previous = this.current;
-      this.current += (this.target-this.current) * (1-Math.exp(-dt/32));
-      this.velocity = (this.current-previous)/dt;
+    // Coalesce input to one paint. Late frames (image decode, background
+    // tabs) must pass through the same intermediate poses as normal frames.
+    const dt = clamp(time - this.previous, 1, 30);
+    this.previous = time;
+    const gap = this.target - this.current;
+    if (this.motion === 'drag' || this.motion === 'wheel') {
+      const travel = this.motion === 'wheel' ? gap * (1-Math.exp(-dt/36)) : gap;
+      const delta = clamp(travel, -.18, .18);
+      this.current += delta;
+      this.velocity = delta / dt;
       this.render();
       if (Math.abs(this.target-this.current) * this.geometry.size > .12)
         this.raf=requestAnimationFrame(stamp=>this.frame(stamp));
       return;
     }
-    if (this.motion !== 'settle') {
-      if (this.motion) {
-        this.current = this.target;
-        this.render();
-      }
-      return;
-    }
-    // Bound a late frame after decoding or resuming a tab. Never skip
-    // directly from the first fold to a fully exposed photograph.
-    const dt = Math.min(this.vertical ? 34 : Infinity, Math.max(0, time - this.previous));
-    this.previous = time;
+    if (this.motion !== 'settle') return;
+    // Keep the angular speed bounded when the user jumps several dots.
+    const step = Math.min(dt, .2 / Math.max(.001, Math.abs(this.velocity), Math.abs(gap)*SPRING*.45));
     const offset = this.current - this.target;
-    const blend = this.velocity + SPRING * offset, decay = Math.exp(-SPRING * dt);
-    this.current = this.target + (offset + blend * dt) * decay;
-    this.velocity = (this.velocity - SPRING * blend * dt) * decay;
+    const blend = this.velocity + SPRING * offset, decay = Math.exp(-SPRING * step);
+    this.current = this.target + (offset + blend * step) * decay;
+    this.velocity = (this.velocity - SPRING * blend * step) * decay;
     if (Math.abs(this.current - this.target) * this.geometry.size < .35 && Math.abs(this.velocity) * this.geometry.size < .006) {
       this.finish();
       return;
@@ -440,7 +449,6 @@ export class Slider {
   }
   move(point, time) {
     const p = this.pointer, along = this.coordinate(point), travel = along - p.along;
-    const first = !p.lock;
     if (p.lock === 'page') return false;
     if (!p.lock) {
       const cross = Math.abs(this.cross(point) - p.across);
@@ -456,13 +464,9 @@ export class Slider {
     p.last = {clientX:point.clientX, clientY:point.clientY};
     p.time = time;
     const position = p.start - travel / this.stride;
-    this.target = this.limitDrag(this.vertical || (this.element.id==='benefits'||this.element.id==='shorts-deck') ? clamp(position, p.origin - 1, p.origin + 1) : position);
+    this.target = this.limitDrag(clamp(position, p.origin - 1, p.origin + 1));
     this.motion = 'drag';
-    if ((!this.vertical && first) || this.element.hasAttribute('data-direct-drag')) {
-      setDeckMoving(this.element, true);
-      this.current = this.target;
-      this.render();
-    } else this.requestFrame();
+    this.requestFrame();
     return true;
   }
   limitDrag(value) {
@@ -489,30 +493,12 @@ export class Slider {
     }
     const idle = time - p.time;
     const speed = clamp(p.speed * Math.exp(-Math.max(0, idle - 22) / 48), -.016, .016);
-    const position = p.start - travel / this.stride;
-    // A flick can end before a paint. Start a vertical spring from the
-    // last displayed position, not from an unpainted final touch sample.
-    if ((this.element.id==='benefits'||this.element.id==='shorts-deck')) {
-      this.current = this.limitDrag(clamp(position,p.origin-1,p.origin+1));
-      const change = Math.abs(travel)>Math.min(52,this.stride*.19) || (Math.abs(travel)>17 && (Math.abs(speed)>.0011||!p.lock));
-      this.settle(p.origin-(change?Math.sign(travel):0),clamp(speed,-.005,.005));
-      return
-    }
-    if (!this.vertical) this.current = this.limitDrag(position);
-    if (this.vertical) {
-      const deliberate = Math.abs(travel) >= clamp(this.stride * .16, 23, 48);
-      const flick = Math.abs(travel) >= 15 && (Math.abs(speed) > .001 || !p.lock);
-      const choice = deliberate || flick ? p.origin - Math.sign(travel) : p.origin;
-      this.settle(choice, speed);
-      return;
-    }
-    const drift = clamp(speed * 125, -1.38, 1.38);
-    let to = Math.round(this.current + drift);
-    const progress = this.current - p.start;
-    if (to === p.origin && (Math.abs(progress) > .26 || (Math.abs(travel) >= 16 && (Math.abs(speed) > .001 || !p.lock)))) {
-      to += Math.sign(Math.abs(speed) > .001 ? speed : progress);
-    }
-    this.settle(to, speed, false);
+    // A flick may finish before its last sample is displayed. The gesture
+    // chooses a destination, while the spring starts at the last painted pose.
+    const deliberate = Math.abs(travel) >= clamp(this.stride * .17, 23, 52);
+    const flick = Math.abs(travel) >= 16 && (Math.abs(speed) > .0011 || !p.lock);
+    const choice = deliberate || flick ? p.origin - Math.sign(travel) : p.origin;
+    this.settle(choice, clamp(speed,-.006,.006));
   }
   cancelInput() {
     if (this.pointer) this.end(this.pointer.last, true);
@@ -556,6 +542,10 @@ export class Slider {
   }
   destroy() {
     this.controller.abort();
+    waitingSliders.delete(this);
+    this.proximity?.disconnect();
+    this.element.removeAttribute('data-mm-near');
+    if(this.planar) for(const card of this.cards) card.style.removeProperty('clip-path');
     this.observer.disconnect();
     cancelAnimationFrame(this.resizeFrame);
     this.stopFrame();

@@ -15,8 +15,3 @@ export function contactEnding({section, id, href, footer}) {
     ${footer}
   </div>`;
 }
-
-export function readyCard({href, id}) {
-  const action = '<span class="mm-ready-action"><span class="mm-type"><span>Ready to</span> <span>start?</span></span></span>';
-  return `<a class="mm-ready mm-tab" id="${escape(id)}" href="${escape(href)}"><div class="mm-ready-face">${bannerArt}${action}</div>${electric}${bannerChevron}</a>`;
-}

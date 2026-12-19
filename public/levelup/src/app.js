@@ -1,6 +1,6 @@
 import { mountBrief } from './brief.js';
 
-import { fitInk, fitOnResize } from '../../js/fit-ink.mjs';
+import { mountChapterTitles } from '../../js/chapter-titles.mjs';
 import { escape, benefitMarkup, benefitArrows } from './benefit-markup.js';
 import { benefits, experiences } from './content.js';
 
@@ -8,7 +8,6 @@ import { benefits, experiences } from './content.js';
 import { Slider, bindDots } from '../../js/slider.mjs';
 import { mountPhoneFocus } from './focus.js';
 import { mountExperiencePlayer } from './player.js';
-import { MEDIA } from '../../js/media.mjs';
 
 const $ = selector => document.querySelector(selector);
 const initialBenefits = $('#benefits .carousel-stage');
@@ -46,29 +45,4 @@ init('experiences',()=>mountExperiencePlayer($('.experience-player'), experience
 
 
 init("touch focus",mountPhoneFocus);
-const headings = [...document.querySelectorAll('[data-fit]')];
-const phone = matchMedia(MEDIA.phone);
-function fitHeading(heading, width) {
-  const phrase=heading.querySelector('.chapter-phrase');
-  if (phrase) {
-    // All three boxes use the same tracking, bearings and face as the opening.
-    const lines=[...phrase.children];
-    const visible=phone.matches?lines:[phrase];
-    for(const node of phone.matches?[phrase]:lines)node.removeAttribute('style');
-    for(const line of visible)fitInk(line,width);
-    return;
-  }
-  for (const line of heading.querySelectorAll('.fit-line')) {
-    if (line.clientWidth > 1) fitInk(line, width);
-  }
-}
-// The first paint already has its final line breaks and approximate ink widths.
-// Refine the lettering after Inter is ready, including subsequent layout changes.
-document.fonts.ready.then(() => {
-  fitOnResize(headings, fitHeading);
-  phone.addEventListener('change', () => {
-    for (const heading of headings) fitHeading(heading, heading.clientWidth);
-  });
-});
-
-
+mountChapterTitles();

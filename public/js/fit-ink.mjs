@@ -46,7 +46,7 @@ export function measureInk(text,size,weight,family,tracking=0) {
   return {advance,left,right,width:left+right};
 }
 
-export function fitInk(line,width) {
+export function fitInk(line,width,maximum=width) {
   const text=line.textContent.trim();
   if (!text || width<2 || line.clientWidth<2) return;
   const css=getComputedStyle(line), tracking=parseFloat(css.getPropertyValue('--fit-tracking')) || 0;
@@ -54,7 +54,7 @@ export function fitInk(line,width) {
   if (!Number.isFinite(ink.width) || ink.width<.2) return;
   // Leave paint room on both edges even at fractional DPR and Safari page zoom.
   const pad=Math.max(2,width*.004), target=width-2*pad;
-  let size=Math.min(width,target/ink.width);
+  let size=Math.min(maximum,width,target/ink.width);
   if (!(size>0)) return;
   line.style.letterSpacing=tracking+'em';
   line.style.textIndent='0px';

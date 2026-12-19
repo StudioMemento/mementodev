@@ -1,21 +1,21 @@
-# Memento Design Studio · DEF36
+# Memento Design Studio · DEF37
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-Dopo aver estratto DEF36, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
+Dopo aver estratto DEF37, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
 ## Studio 3D · V30
 
 Le pagine `/studio/` e `/en/studio/` usano la scena V30, la città, gli avatar di Nuru e Gian, il pannello Azioni e l’audio locale. Il template è in `templates/studio.html` e i file del visore sono in `public/studio/v30/`. Il modulo `studio-stream.mjs` controlla la lunghezza dei modelli GLB sia compressi sia decompressi. Aggiorna entrambe le misure se cambi i modelli.
 
-## LevelUp · DEF36
+## LevelUp · DEF37
 
 Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `templates/levelup.html`. I testi provengono da `public/levelup/src/content.js`, `public/levelup/src/strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
 
 ### Contenuti e interazioni
 
 - I dieci titoli si adattano alla larghezza di “Cosa ti rende speciale?” con lo stesso carattere Inter. Su telefono ogni titolo è diviso in due righe. La prima galleria mostra cinque schede su desktop e tre sui dispositivi touch. Le nuove icone in vetro della barra e la scritta “Ready to start?” sono condivise con il resto del sito.
-- Su touch, `public/levelup/src/focus.js` attiva i riflessi al centro del viewport. Lo scorrimento mantiene il controllo della pagina. Questa luce non sposta il focus della tastiera e non seleziona mai una risposta. La sfocatura progressiva usa due maschere sotto il marchio e altre due sopra la barra. Per la copertina iniziale si sfoca solo il fondo della didascalia attiva.
+- Su touch, `public/levelup/src/focus.js` attiva i riflessi al centro del viewport. Lo scorrimento mantiene il controllo della pagina. Questa luce non sposta il focus della tastiera e non seleziona mai una risposta. La sfocatura progressiva usa due maschere sotto il marchio e altre due sopra la barra. La diffusione dietro le didascalie varia con la posizione delle schede.
 - Memento Reel usa lo stesso componente di scorrimento del catalogo, in `public/js/slider.mjs`. Ci sono otto video locali 9∶16 in `public/levelup/assets/lab/reels/`. Il video attivo e le anteprime laterali restano tra i margini della pagina. Si vedono tre schede su telefono e cinque sui formati più ampi. Scorri di lato o tocca una freccia. Le anteprime laterali sono sfocate. Sotto il video, i tasti precedente e successivo affiancano il comando audio. Se manca la traccia, il tasto audio resta disattivato. Un tocco sul video mette in pausa o riprende la riproduzione. Solo il video centrale viene riprodotto e l’audio parte disattivato. OFF è muto.
 - Il player e la barra delle esperienze occupano insieme 80 svh. La sfocatura si applica alla copertina e scompare avviando la demo. Solo l’icona selezionata è a colori. Le otto esperienze usano icone in vetro WebP in `public/levelup/assets/icons/` e cinque proporzioni di copertina per ogni progetto in `preview/`. Le demo esterne richiedono una connessione. Le immagini in `stills/` mostrano il contenuto durante il caricamento dei componenti. Campagna, merch, layout e menù hanno anteprime distinte per lingua. Il packaging usa le stesse icone nelle due versioni.
 
@@ -68,7 +68,10 @@ Il file lossless `studio-light-36.webp` (101.026 byte) contiene la mappa di rifl
 - Le tre domande sono facoltative. Le grafiche Orb, Threads e Silk di React Bits sono in `public/levelup/assets/brief/`. Le trame si muovono a riposo. Alla selezione, il movimento si accentua, la scheda si illumina e accanto alla risposta compare una spunta. Tocca nuovamente per deselezionarla. Le trame restano ferme con movimento ridotto. La bozza conserva le note personali mentre cambiano le opzioni. Copia trasferisce il messaggio negli appunti. Azzera ripristina il testo iniziale e cancella le risposte, i riferimenti e le note personali. L’invio va confermato nel programma di posta o in WhatsApp.
 - Il banner condiviso “Ready to start?” usa tre risoluzioni della nuova immagine `ignition` in `public/assets/ready/`.
 
-## Portfolio · DEF30
+## Portfolio · DEF37
+
+- La pagina si apre con “Ecco alcuni progetti!”. Le copertine mostrano il nome. I domini compaiono sotto il titolo del progetto e restano disponibili per filtrare il catalogo.
+- Il dettaglio mantiene le due fasce di sfocatura. Su telefono il pulsante di chiusura resta in basso al centro, con spazio dedicato dopo Vision e con il margine di sicurezza del dispositivo.
 
 - Portfolio Hero V2 aggiorna 52 WebP per 23 progetti. I percorsi delle immagini aggiornate usano il parametro `v=30` per rinnovare la cache in entrambe le lingue. Le gallerie e le altre 50 copertine restano invariate.
 
@@ -77,13 +80,17 @@ Il file lossless `studio-light-36.webp` (101.026 byte) contiene la mappa di rifl
 - I nomi cambiano senza modificare gli indirizzi delle schede esistenti. `pairNext` accosta le fotografie dello studio. `mobileWide` assegna due colonne anche su telefono alle schede Coricama Dark e HyperKnife Chaos.
 - Nella galleria il lato della scheda intermedia a contatto con quella esterna rimane libero da ombre interne.
 
-## Navigazione e interazioni · DEF16
+## Navigazione e interazioni · DEF37
+
+- La barra usa cinque simboli di vetro senza riquadri. Il simbolo attivo è più grande e ambra. Le fasce ai bordi usano due sfocature progressive trasparenti con raggi di 3,6 e 16 px.
+- La scheda finale “Ready to start?” di Servizi, Portfolio e LevelUp è generata da `templates/ready-card.mjs`. Le pagine condividono la misura dei titoli in `public/js/chapter-titles.mjs`.
+- “Meglio insieme!” introduce i sei bundle. Aprendo ciascun dettaglio si leggono i servizi inclusi e le note sotto “Cosa ottieni?”. I nomi nel catalogo hanno una sfocatura locale dietro al testo.
 
 - In Servizi i sei domini hanno altezza minima di una schermata stabile (`100svh`). La distanza interna tra titolo, immagine e indicatori resta indipendente da quella fra le sezioni. Su telefono i due titoli del catalogo sono sempre su due righe.
 - Le misure dei titoli usano il font Inter del sito e tengono conto dello spazio necessario a dipingere anche l’ultima lettera. Il calcolo si aggiorna al caricamento del font e al cambio di larghezza.
 - In Home la foto e il titolo condividono la stessa maschera. Sui telefoni il movimento viene calcolato una volta per fotogramma, con la stessa geometria di piega su WebKit e Chromium. Dopo il caricamento delle foto visibili, le altre due vengono preparate a bassa priorità se il risparmio dati è disattivato.
 - Sui dispositivi touch la luce diffusa del bordo viene disegnata una volta per sagoma. Durante lo scorrimento variano la posizione della maschera e l’intensità.
-- La X dei Servizi mantiene un tratto neutro, anche al focus. La X nel dettaglio Portfolio si trova sopra il titolo, sul margine destro del contenuto. Scorrendo resta sotto il marchio.
+- La X dei Servizi mantiene un tratto neutro, anche al focus. Su desktop la X di Portfolio resta in alto a destra mentre si scorre il progetto.
 - Il passaggio luminoso di Ready to Start attraversa una griglia fissa. Il ciclo automatico dura 7,8 secondi inclusa la pausa. A riposo il puntatore e il focus da tastiera avviano un passaggio più rapido. L’effetto si ferma fuori campo e con la preferenza di movimento ridotto.
 
 ## Funzioni conservate dalla DEF15
@@ -105,7 +112,7 @@ npm run dev
 
 Apri `http://localhost:5173/levelup/#lu-shorts`. Con `npm run build` il generatore aggiorna le pagine e controlla i riferimenti alle risorse. `npm run preview` serve la build. Su Vercel la directory di output è `dist/` (generata dalla build, non va modificata a mano).
 
-Le destinazioni della navbar sono in `templates/home-config.mjs`, le cinque icone in `public/navigation/glass-31.svg` e lo stile dei box in `public/visuals.css`.
+Le destinazioni della navbar sono in `templates/home-config.mjs`. Lo shader in `scripts/dock-glass.mjs` calcola luci, trasparenze e mappe di rifrazione durante la build. Nei browser compatibili il filtro SVG in `templates/navigation.mjs` rifrange anche il contenuto sottostante. Lo stile e il fallback sono in `public/visuals.css`.
 
 ## Contenuti
 
@@ -142,10 +149,10 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
 
 - Intro: le superfici partono da opacità 0,01 (non 0), così l'LCP non aspetta l'animazione.
 - `scripts/module-preload.mjs`: la build aggiunge a ogni pagina i `<link rel="modulepreload">` di tutto il grafo degli import (in inglese anche i dizionari). `document-input.js` è in `defer`; il flag dell'intro è un piccolo script inline nell'`<head>`.
-- Studio: foto-poster durante il caricamento. Su telefoni, dispositivi con poca memoria e risparmio dati il modello (circa 5 MB) parte solo con il pulsante "Esplora lo studio in 3D", e le texture arrivano nelle copie `surface-…-2048.webp` (circa 1 MB in tutto invece di 22 MB). Il preload del modello vale solo per desktop.
+- Lo Studio V30 avvia subito il caricamento del modello esterno, circa 4,9 MB, anche su telefono. La barra di avanzamento è nel marchio. Il visore conserva le texture ridotte e l’opzione per riprovare in caso di errore.
 - Cache (`vercel.json`): un anno `immutable` per i file con hash nel nome (texture dello Studio, chunk, font); un giorno + stale-while-revalidate per `.glb`, `.gz`, `.bin`, `.wasm`, video, PDF e immagini.
 - Font: `InterVariable-<hash>.woff2` è un subset (stessi caratteri e assi, solo le funzioni tipografiche usate): da 98 a 62 KB. Se cambiate font, rigenerate il nome con l'hash.
-- Carosello Home e slider: subito solo la slide in primo piano; le vicine dopo il caricamento della pagina.
+- Gli slider preparano le immagini vicine e aggiornano le schede una volta per fotogramma. Il rilascio del dito prosegue dalla posizione visualizzata. Nei Reel, la copertina resta sotto al video fino al primo fotogramma.
 - Le etichette della barra sono sempre leggibili. Le frecce hanno un’area di tocco larga almeno 44 px.
 
 ## Sprint 3 (DEF4)

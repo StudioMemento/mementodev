@@ -68,7 +68,9 @@ export function mountExperiencePlayer(root, items, onChoose) {
     if (focusWhenReady) stop.focus({preventScroll:true});
   }
 
-  const media=poster.closest('picture').querySelector('source');
+  let requested='', generation=0, outgoing=null
+  const picture=poster.closest('picture'), media=picture.querySelector('source')
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)')
   function fitCover() {
     const rect = find('demo-viewport').getBoundingClientRect();
     const art = experienceArt(selected.id);
@@ -79,12 +81,33 @@ export function mountExperiencePlayer(root, items, onChoose) {
     const options=[[art.phone,512/982],[art.srcset,564/843],[art.mid,722/672],[art.desk,950/708],[art.source,1060/640]]
     const distance=item=>Math.abs(Math.log(ratio/item[1]))
     const best=options.reduce((a,b)=>distance(a)<=distance(b)?a:b)[0]
-    if(poster.getAttribute('src')===best&&!media.hasAttribute('srcset'))return
-    poster.src=best
-    media.removeAttribute('srcset')
-    poster.decoding='async'
-    poster.dataset.variant=['phone','tall','mid','desk','wide'][options.findIndex(x=>x[0]===best)]
-
+    if(best===requested)return
+    requested=best
+    const token=++generation
+    const variant=['phone','tall','mid','desk','wide'][options.findIndex(x=>x[0]===best)]
+    // Decode offscreen. A second swipe can invalidate an outstanding decode.
+    const next=new Image()
+    next.decoding='async'
+    const ready=next.decode ? null : new Promise((resolve,reject)=>{next.onload=resolve;next.onerror=reject})
+    next.src=best
+    ;(ready || next.decode()).then(()=>{
+      if(token!==generation)return
+      const old=poster.currentSrc
+      outgoing?.remove()
+      if(old&&old!==next.src&&poster.naturalWidth&&!reduced.matches&&typeof poster.animate==='function'){
+        const layer=new Image()
+        layer.className='demo-previous'
+        layer.alt=''
+        layer.src=old
+        picture.after(layer)
+        outgoing=layer
+        const fade=layer.animate([{opacity:1},{opacity:0}],{duration:235,easing:'ease-out',fill:'forwards'})
+        fade.onfinish=()=>{layer.remove();if(outgoing===layer)outgoing=null}
+      }
+      poster.src=best
+      media.removeAttribute('srcset')
+      poster.dataset.variant=variant
+    }).catch(()=>{if(token===generation)requested=''})
   }
   new ResizeObserver(fitCover).observe(find('demo-viewport'));
   fitCover();

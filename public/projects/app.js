@@ -6,13 +6,12 @@ import {Slider} from '../js/slider.mjs';
 import {fitProjectTitle} from './title-fit.js';
 import {ExperiencePlayer} from './experience.js';
 import { MEDIA } from '../js/media.mjs';
-import { fitInk, fitOnResize } from '../js/fit-ink.mjs';
+import { mountChapterTitles } from '../js/chapter-titles.mjs';
 
 const view = document.querySelector('#project-view'), stack = view.querySelector('.project-stack');
 const siteChrome = document.querySelector('.mm-site-chrome');
 const pageTitle = document.title;
-const chromeAnchor = document.createComment('Navigazione del sito');
-siteChrome.before(chromeAnchor);
+const blurBands = [...siteChrome.querySelectorAll('.mm-blur')];
 const filters = document.querySelector('#filters'), grid = document.querySelector('#project-grid');
 const announce = text => { document.querySelector('#announcement').textContent = text; };
 const player = new ExperiencePlayer();
@@ -62,8 +61,8 @@ function openProject(project) {
   stack.innerHTML = detailMarkup(project);
   if (!view.open) {
     document.documentElement.setAttribute('data-project-open', '');
-    // Native dialogs make everything outside their top layer inert.
-    view.prepend(siteChrome);
+    // Move only the two masks to the native top layer. All site navigation stays inert.
+    view.prepend(...blurBands);
     view.showModal();
   }
   view.scrollTop = 0;
@@ -112,7 +111,7 @@ function hideProject() {
   clearProject();
   active = null;
   if (view.open) view.close();
-  chromeAnchor.after(siteChrome);
+  siteChrome.prepend(...blurBands);
   stack.replaceChildren();
   document.documentElement.removeAttribute('data-project-open');
   document.title = pageTitle;
@@ -228,7 +227,6 @@ view.addEventListener('click', event => {
     dismiss();
     return;
   }
-  if (el.closest('.mm-site-chrome')) return;
   const action = el.closest('[data-action]')?.dataset.action;
   if (action === 'close-project') {if (player.expanded) player.collapse();dismiss();return;}
   if (action === 'experience-start') {player.start();return;}
@@ -245,6 +243,4 @@ if (saved?.domain) updateCatalogue(saved.domain);
 route();
 document.fonts?.ready.then(checkTitle);
 
-// PORTFOLIO runs edge to edge across the content padding, at every width.
-const catalogueTitle = document.querySelector('#catalogue-title'), catalogueHeading = catalogueTitle?.parentElement;
-if (catalogueTitle) document.fonts.ready.then(() => fitOnResize([catalogueHeading], (_, width) => fitInk(catalogueTitle, width)));
+mountChapterTitles();

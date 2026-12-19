@@ -10,9 +10,9 @@
 }
 #levelup #demo-panel>.lu-halo{position:relative;grid-area:1/1;align-self:stretch;justify-self:stretch}
 #levelup #demo-panel[data-scroll-focus]>.lu-halo,
-#levelup #benefits[data-scroll-focus] [data-active=true]>.lu-halo,
-#levelup #lu-shorts [data-scroll-focus] [data-active=true]>.lu-halo,
 #levelup #lu-shorts [data-active=true]:focus-within>.lu-halo {opacity:1}
+#levelup #benefits[data-scroll-focus] [data-slider-card]>.lu-halo,
+#levelup #lu-shorts [data-scroll-focus] [data-slider-card]>.lu-halo {opacity:var(--slide-focus,0);transition:none}
 #levelup #lu-shorts [data-active=true][data-mm-hover]>.lu-halo{opacity:.86}
 @media (hover:hover) and (pointer:fine){
  #levelup #lu-shorts [data-active=true]:hover>.lu-halo{opacity:.86}
@@ -33,8 +33,14 @@
 #lu-shorts .short-loop{overflow:visible}
 #lu-shorts .short-rail{inset:-38px 0;overflow:visible;pointer-events:none}
 #lu-shorts .short-frame{height:var(--movie);pointer-events:auto}
-#lu-shorts .short-frame[data-active=false] .short-front :is(img,video){filter:grayscale(.93) brightness(.85) blur(clamp(3px,.54cqw,7px));transform:scale(1.065)}
-#lu-shorts .short-frame[data-active=false] .mm-slide-blur{display:none}
+/* The same poster remains under the movie. Only crossfade opacities while
+   moving, never reconfigure the video filter at a half step. */
+#lu-shorts .short-front .short-diffuse{filter:grayscale(.93) brightness(.85) blur(clamp(3px,.54cqw,7px));transform:scale(1.065)}
+#lu-shorts .short-front .short-sharp,#lu-shorts .short-play{opacity:var(--slide-focus,0)}
+#lu-shorts .short-front video{opacity:calc(var(--slide-focus,0) * var(--mm-video-ready,0));transition:--mm-video-ready .18s ease-out}
+@property --mm-video-ready {syntax:'<number>';inherits:false;initial-value:0}
+#lu-shorts .short-front video[data-frame]{--mm-video-ready:1}
+@media (prefers-reduced-motion:reduce){#lu-shorts .short-front video{transition:none}}
 #lu-shorts .short-frame[data-active=true] .short-front:before{opacity:0}
 #lu-shorts .short-gallery .short-audio{width:44px;height:44px;display:grid;place-items:center;margin:14px auto 0;color:#ffefe8;cursor:pointer}
 #lu-shorts .short-audio[aria-pressed=true]{color:#ffb284}

@@ -156,7 +156,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 }
 
 @media (pointer:coarse),(max-width:767px){
- html[data-memento-native=levelup] main .mm-ready-section{min-height:100svh}
  html[data-memento-native=levelup] .mm-glyph-field{height:100lvh}
  .comparison-control,.comparison input{touch-action:pan-y pinch-zoom}
  #benefits .mm-slide-face{backdrop-filter:none}
@@ -186,8 +185,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
  .lu-stage .mm-static-edge,#progetto .mm-static-edge{overflow:clip;overflow-clip-margin:21px}
 }
 /* Blur the artwork only under the current caption. Side cards are posters. */
-#benefits [data-slide]:not([data-active=true]) .caption-diffusion::before,
-#benefits [data-slide]:not([data-active=true]) .caption-diffusion::after{display:none}
+#benefits [data-slide] .caption-diffusion{opacity:var(--slide-focus,1)}
 
 /* Desktop uses the same five-card projection as the portfolio. */
 #benefits[data-mm-slider=x]{--mm-visible-cards:3}

@@ -40,10 +40,10 @@
   --z-chrome:1000;--z-chrome-top:1001;--z-skip:1010;--z-overlay:1100;--z-top:2147483647;
   color-scheme:dark;--memento-orange:var(--accent);--ground:var(--color-ground);--paper:var(--color-ink);
   --brand-top:max(16px,env(safe-area-inset-top,0px));
-  --brand-height:44px;--lang-height:34px;
+  --brand-height:34px;--lang-height:32px;
   --lang-top:calc(var(--brand-top) + var(--brand-height));
-  --memento-safe-top:calc(var(--lang-top) + var(--lang-height) + clamp(24px,3.2svh,42px));
-  --memento-safe-bottom:max(88px, calc(env(safe-area-inset-bottom, 0px) + 72px));
+  --memento-safe-top:calc(var(--lang-top) + var(--lang-height) + clamp(15px,2.1svh,27px));
+  --memento-safe-bottom:calc(env(safe-area-inset-bottom, 0px) + clamp(65px,9.3svh,96px));
 }
 html[data-memento-native],html[data-memento-native] * {-webkit-touch-callout:none;-webkit-user-select:none!important;user-select:none!important;-webkit-tap-highlight-color:transparent;}
 html[data-memento-native] ::selection,html[data-memento-native]::selection {background:transparent;text-shadow:none;}
@@ -55,7 +55,7 @@ html[data-memento-native] :is(input,textarea,[contenteditable=true]) {-webkit-us
 html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable,input,textarea) ::selection,
 html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable,input,textarea)::selection {background:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--color-white);}
 @media (max-height:480px) {
-  :root {--brand-top:max(10px,env(safe-area-inset-top,0px));--brand-height:34px;--lang-height:30px;}
+  :root {--brand-top:max(10px,env(safe-area-inset-top,0px));--brand-height:28px;--lang-height:30px;}
 }
 /* A long press on a link offers the system menu: open in a new tab, copy, share. */
 html[data-memento-native] a[href] {-webkit-touch-callout:default;}
@@ -109,8 +109,6 @@ html[data-memento-native] .catalogue-frame .mm-ready-section {width:100%;}
 .mm-ready-face .mm-ready-art {z-index:auto;object-position:center;object-fit:contain;background:var(--ground);}
 html[data-memento-native] .mm-ready.mm-tab .mm-ready-art {filter:none;}
 .mm-ready-face::before {content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(0deg,rgb(9 9 9 / .7),rgb(9 9 9 / 0) 60%);}
-.mm-ready-action {display:grid;grid-template-columns:minmax(0,1fr);align-items:center;width:100%;min-height:44px;color:var(--paper);text-decoration:none;font-size:10.5cqw;font-weight:var(--weight-book);line-height:1.05;}
-.mm-ready-action .mm-type {--fit-tracking:-.04;display:block;width:100%;min-width:0;white-space:nowrap;letter-spacing:var(--tracking-display);line-height:1;}
 @media (--phone) {
   .mm-ready-face {min-height:57cqw;}
   html[data-memento-native=levelup] main#levelup,html[data-memento-native=services] main#memento-catalogo,html[data-memento-native=projects] main#main {padding-bottom:50vh;padding-bottom:50svh;}
@@ -119,7 +117,7 @@ html[data-memento-native] .mm-ready.mm-tab .mm-ready-art {filter:none;}
 @media (--forced-colors) {
   .mm-ready,.answer-frame {outline:1px solid CanvasText;}
   .mm-ready-art,.answer-photo {visibility:hidden;}
-  .mm-ready-face,.answer-face,.mm-ready-action {background:Canvas;color:CanvasText;}
+  .mm-ready-face,.answer-face {background:Canvas;color:CanvasText;}
 }
 
 .campaign-photo {display:contents;}
@@ -187,11 +185,12 @@ html[data-memento-native=projects] #catalogue,html[data-memento-native=projects]
 #hub[data-mm-slider="y"] {touch-action:pan-x;touch-action:pan-x pinch-zoom;}
 [data-mm-slider="x"] :is(.carousel-stage,[data-slider-card],.mm-slide-face) {touch-action:pan-y;touch-action:pan-y pinch-zoom;}
 [data-mm-slider="y"] [data-slider-card] {touch-action:pan-x;touch-action:pan-x pinch-zoom;}
-[data-mm-slider].is-moving [data-slide-visible] {will-change:transform;}
+[data-mm-slider] [data-slider-card] {-webkit-backface-visibility:hidden;backface-visibility:hidden;transform-style:flat;}
+[data-mm-slider][data-mm-near] [data-slide-visible] {will-change:transform;}
 
 /* The footer follows the same outer guides as the dock. */
 html[data-memento-native] {
-  --footer-clearance:calc(env(safe-area-inset-bottom,0px) + clamp(7px,1.25svh,15px) + 46px + clamp(22px,3.8svh,42px));
+  --footer-clearance:calc(var(--memento-safe-bottom) + 6px);
 }
 .legal-foot {
   position:relative;z-index:1;display:grid;gap:3px;box-sizing:border-box;width:var(--mm-rail);max-width:100%;container-type:inline-size;
@@ -247,9 +246,6 @@ html[data-memento-native=services] main#memento-catalogo,html[data-memento-nativ
 .mm-ready-face .mm-ready-art {object-fit:cover;object-position:center;}
 @media (--phone) {
  .mm-ready-section .mm-ready-face {min-height:64cqw;justify-content:stretch;}
- .mm-ready-section .mm-ready-action {flex:1;align-self:stretch;width:100%;display:flex;align-items:stretch;}
- .mm-ready-section .mm-ready-action .mm-type {display:flex;flex-direction:column;justify-content:space-between;font-size:clamp(24px,15cqw,82px);letter-spacing:var(--tracking-display);line-height:1;}
- .mm-ready-section .mm-ready-action .mm-type span:last-child {align-self:flex-end;}
 }
 
 /* The link and its visible destination arrow share one hit target. */
@@ -279,12 +275,13 @@ html[data-memento-native] main .mm-ending > .mm-ready-section {
   min-height:var(--ready-height);justify-content:flex-end;align-items:flex-start;
 }
 .mm-ready-label {
-  font-size:clamp(22px,7.5cqw,102px);font-weight:var(--weight-light);letter-spacing:var(--tracking-display);line-height:1.12;
+  font-size:13.9cqw;font-weight:var(--weight-book);letter-spacing:-.055em;line-height:1.1;
+  white-space:nowrap;padding:.04em .065em .12em .01em;margin:-.04em -.065em -.12em -.01em;
 }
 .mm-ending .legal-foot {grid-row:2;align-self:end;justify-self:center;}
 @media (--phone) {
   .mm-ending .mm-ready-face {--ready-height:64cqw;}
-  .mm-ready-label {font-size:clamp(19px,9.4cqw,58px);}
+  .mm-ready-label {font-size:13.9cqw;}
 }
 @media (--short-landscape) {
   .mm-ending {padding-top:clamp(22px,6svh,36px);}

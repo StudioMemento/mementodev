@@ -1,10 +1,9 @@
 import { measureInk, fitOnResize } from '../../js/fit-ink.mjs';
-import { mountSectionTitles } from '../../js/section-title.mjs';
+import { mountChapterTitles } from '../../js/chapter-titles.mjs';
 import { catalogue } from './content.js';
 import { getItem, boards, categories, grid, dots } from './render.js';
 import { Slider, bindDots } from '../../js/slider.mjs';
 import { createDialogs } from './dialogs.js';
-import { MEDIA } from '../../js/media.mjs';
 
 const $ = (selector) => document.querySelector(selector);
 const announce = (text) => {
@@ -73,40 +72,8 @@ function fitSlideTitles() {
   }
 }
 
-const desktopGrid=matchMedia(MEDIA.desktop);
-function sizeLabels() {
-  if(!desktopGrid.matches) return;
-  for(const label of document.querySelectorAll('.service-title')) {
-    const css=getComputedStyle(label);
-    const available=label.parentElement.getBoundingClientRect().width-1;
-    const tile=label.closest('.service-grid').querySelector('.service-card').getBoundingClientRect().width;
-    if(available<=0)continue;
-    let tracking=-.015;
-    const widthAt=size=>measureInk(label.textContent,size,css.fontWeight,css.fontFamily,size*tracking)?.advance || 1;
-    let high=Math.min(23,tile*.08),low=13;
-    const excess=widthAt(low)-available;
-    if(excess>0)tracking=Math.max(-.037,tracking-(excess+.25)/(low*label.textContent.length));
-    label.style.setProperty('--name-tracking',tracking.toFixed(5)+'em');
-    if(widthAt(high)>available) {
-      for(let i=0;i<7;i++) {
-        const mid=(low+high)/2;
-        if(widthAt(mid)<=available)low=mid;else high=mid;
-      }
-      high=low;
-    }
-    label.style.setProperty('--name-size',high.toFixed(3)+'px');
-    // On the narrowest ultrawide rail, keep a long name legible at 13 px.
-    const scale=Math.min(1,available/widthAt(high));
-    label.toggleAttribute('data-compact-name',scale<.998 && scale>=.87);
-    label.style.setProperty('--name-scale',scale.toFixed(4));
-  }
-}
 if (!$('#catalogue-groups').firstElementChild) $('#catalogue-groups').innerHTML = grid('digital').html + grid('physical').html;
-fitOnResize([$('#catalogo')], () => {
-  fitSlideTitles();
-  sizeLabels();
-});
-desktopGrid.addEventListener('change',sizeLabels);
-mountSectionTitles();
+fitOnResize([$('#catalogo')], fitSlideTitles);
+mountChapterTitles();
 $('#start-link').href = catalogue.config.startUrl;
 dialogs.route();

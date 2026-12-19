@@ -10,7 +10,7 @@ html[data-memento-native] {
   --chevron-nav-cross:clamp(48px,5vw,68px);
   --chevron-corner-size:clamp(16px,1.45vw,26px);
   --mm-rail:min(320px,calc(100vw - 40px));
-  --mm-nav-plate:40px;
+  --mm-nav-plate:34px;
   --mm-nav-gap:calc((var(--mm-rail) - 5 * var(--mm-nav-plate)) / 4);
   --mm-amber:var(--accent);
   /* At rest the site is monochrome; amber lives only where the pointer is. */
@@ -25,7 +25,7 @@ html[data-memento-native] {
   --title-gradient-warm:var(--mm-title-lit);
   --category-gradient:var(--mm-title-ink);
 }
-@media (--phone) { html[data-memento-native] {--mm-rail:80vw;--mm-nav-plate:min(37px,12.5vw);} }
+@media (--phone) { html[data-memento-native] {--mm-rail:80vw;--mm-nav-plate:min(32px,10vw);} }
 /* Clip only at the two viewport edges. A transformed halo must never
    inflate the mobile layout viewport, which would shift fixed navigation. */
 html:where([data-memento-native]),html[data-memento-native] body {overflow-x:clip;}
@@ -92,11 +92,10 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 }
 .mm-letter-row {display:flex;align-items:center;justify-content:space-between;width:100%;height:11px;}
 .mm-glyph {display:block;flex:none;height:11px;width:calc(11px * var(--glyph-aspect));fill:currentColor;overflow:visible;}
-/* The outer satin edges sit on the same two guides as the first and last logotype glyphs. */
+/* Keep full-height targets. Only the optical size of the glass changes. */
 .mm-dock {
   --plate-size:var(--mm-nav-plate);--hit-size:48px;
-  /* Room underneath for the names, which sit below the plates. */
-  bottom:calc(env(safe-area-inset-bottom,0px) + clamp(7px,1.25svh,15px) + 14px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + clamp(6px,1svh,12px));
   display:flex;align-items:center;justify-content:space-between;width:var(--mm-rail);
   margin:0;padding:0;pointer-events:none;
 }
@@ -116,56 +115,51 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
     calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),
     calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) 1px,calc(var(--c) + .414px) 1px);
 }
-/* Clear, rounded glass with two specular rims and a recessed symbol. */
-.mm-dock .mm-nav-tile{
- --gel:213 218 231;--body:32 34 39;--edge:107 119 133;
- clip-path:none;isolation:isolate;border-radius:22%;overflow:hidden;
- color:#d5d9df;background:
-  radial-gradient(ellipse at 18% 0%,#ffffffe6,transparent 11%),
-  radial-gradient(ellipse at 86% 100%,#fff9,transparent 12%),
-  radial-gradient(ellipse at 64% 115%,rgb(var(--gel) / .56),transparent 54%),
-  linear-gradient(147deg,rgb(var(--edge)) -22%,rgb(var(--body)) 43%,rgb(var(--body)) 67%,rgb(var(--edge)) 130%);
- box-shadow:inset 0 0 0 .75px #fff7,inset 0 1px 3px #fff8,inset 0 -1px 2px #fff5,inset 0 0 4px 2px #060711b8;
- transition:transform .28s var(--ease-out),filter .24s;filter:grayscale(1) brightness(.85)
+/* The glyph is the lens. Transparent pixels do not blur the rest of the rail. */
+.mm-dock .mm-nav-symbol {
+  position:absolute;bottom:13px;width:var(--plate-size);aspect-ratio:1;pointer-events:none;
+  transform:scale(.72);transform-origin:50% 70%;transition:transform .32s var(--ease-out);
+  --glass-ink:var(--glass-clear);
 }
-.mm-dock .mm-nav-tile:before{
- inset:2px;clip-path:none;border-radius:19%;background:linear-gradient(155deg,#fffa -20%,transparent 23%,#0001 68%,#fff2);
- box-shadow:inset 1px 1px 1px #fff5,inset -1px -1px 1px #fff4,0 0 2px #000b
+.mm-dock .mm-nav-symbol svg {position:absolute;display:block;}
+.mm-dock .mm-nav-symbol::before,.mm-dock .mm-nav-symbol::after,.mm-dock .mm-lens {
+  position:absolute;inset:0;content:"";pointer-events:none;
 }
-.mm-dock .mm-nav-tile:after{
- content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
- background:radial-gradient(ellipse at 0% 26%,#fff9,transparent 7%),radial-gradient(ellipse at 100% 72%,#fffb,transparent 6%),radial-gradient(ellipse at 24% 100%,#fffb,transparent 9%),radial-gradient(ellipse at 84% 3%,#fff8,transparent 9%)
+.mm-dock .mm-nav-symbol::before,.mm-dock .mm-lens {
+  -webkit-mask:var(--glass-clear) center/contain no-repeat;mask:var(--glass-clear) center/contain no-repeat;
 }
-.mm-dock .mm-nav-symbol{
- position:relative;display:block;width:79%;height:79%;z-index:2;pointer-events:none;
- stroke:currentColor;fill:rgb(255 255 255 / .09);stroke-linecap:round;stroke-linejoin:round;stroke-width:2.35;
- filter:drop-shadow(0 1px 1px #030309bc) drop-shadow(0 0 1px #fffa)
+.mm-dock .mm-nav-symbol:before {
+  -webkit-backdrop-filter:blur(1px) saturate(1.35);backdrop-filter:blur(1px) saturate(1.35);
 }
-.mm-dock .mm-lens{
- position:absolute;z-index:4;inset:0;pointer-events:none;border-radius:inherit;
- background:linear-gradient(118deg,transparent 30%,#fff4 38%,#fff1 42%,transparent 52%) 60% 0/250% 100%;
- transition:background-position .58s var(--ease-out)
+@supports (backdrop-filter:url(#glass-memento)) {
+  .mm-dock .mm-nav-symbol:before {backdrop-filter:var(--refract) saturate(1.4);}
 }
-.mm-dock .mm-link[aria-current]{filter:drop-shadow(0 1px 6px #ff692e56)}
-.mm-dock .mm-link[aria-current] .mm-nav-tile{
- --gel:255 192 82;--edge:255 111 33;--body:155 45 4;filter:none;color:#fff4e8;
- box-shadow:inset 0 0 0 1px #ffcc9a,inset 0 1px 3px #fff8cc,inset -1px -2px 4px #ffb037,inset 0 0 7px 3px #ff5e1a
+.mm-dock .mm-nav-symbol:after {
+  background:var(--glass-ink) center/contain no-repeat;
+  filter:drop-shadow(0 1px 1.6px #000d) drop-shadow(0 0 2px #fff2);
 }
-.mm-dock .mm-link[aria-current] .mm-nav-symbol{filter:drop-shadow(0 1px 1px #4c1004aa) drop-shadow(0 0 2px #fff9)}
-@media (--fine-hover){
- .mm-dock .mm-link:is(:hover,:focus-visible) .mm-nav-tile{transform:translateY(-2px) scale(1.055)}
- .mm-dock .mm-link:is(:hover,:focus-visible):not([aria-current]) .mm-nav-tile{filter:grayscale(1) brightness(1.18)}
- .mm-link:is(:hover,:focus-visible) .mm-lens{background-position:0 0}
+.mm-dock .mm-lens {
+  z-index:1;background:linear-gradient(120deg,transparent 39%,#fffc 49%,transparent 58%) 108% 0 / 300% 100% no-repeat;
+  transition:background-position .54s var(--ease-out);
 }
-.mm-dock .mm-link:active .mm-nav-tile{transform:scale(.94)}
-@media (--reduced-motion){.mm-dock :is(.mm-lens,.mm-nav-tile){transition:none!important}}
-@media (--forced-colors){.mm-dock .mm-link .mm-nav-tile{color:LinkText;background:Canvas;filter:none}.mm-dock .mm-lens{display:none}}
+.mm-dock .mm-link[aria-current] .mm-nav-symbol {--glass-ink:var(--glass-warm);transform:scale(1.04);}
+.mm-dock .mm-link[aria-current] .mm-nav-symbol:after {filter:drop-shadow(0 1px 1.2px #160600) drop-shadow(0 0 4px #ff692e92);}
+@media (--fine-hover) {
+  .mm-dock .mm-link:is(:hover,:focus-visible):not([aria-current]) .mm-nav-symbol {transform:translateY(-1px) scale(.9);}
+  .mm-dock .mm-link:is(:hover,:focus-visible) .mm-lens {background-position:-8% 0;}
+}
+.mm-dock .mm-link:active .mm-nav-symbol {translate:0 1px;}
+@media (--reduced-motion){.mm-dock :is(.mm-lens,.mm-nav-symbol){transition:none!important}}
+@media (--forced-colors){
+  .mm-dock .mm-nav-symbol:after{background:LinkText;mask:var(--glass-clear) center/contain no-repeat;filter:none;forced-color-adjust:none}
+  .mm-dock .mm-lens,.mm-dock .mm-nav-symbol:before{display:none}
+}
 @media (--phone) {
   .mm-dock {--hit-size:44px;}
 }
 /* The five section names stay readable between taps and pointer moves. */
 .mm-nav-label {
-  position:absolute;top:calc(50% + var(--plate-size) / 2 + 6px);left:50%;transform:translateX(-50%);
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
   font:var(--weight-medium) clamp(7.5px,2.12vw,9px)/1.12 var(--font-sans);
   letter-spacing:.11em;text-indent:.11em;text-transform:uppercase;white-space:nowrap;
   color:var(--color-ink);text-shadow:0 1px 3px #000,0 0 7px #000;
@@ -184,30 +178,18 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
   -webkit-backdrop-filter:blur(var(--radius));backdrop-filter:blur(var(--radius));
   -webkit-mask-image:var(--ramp);mask-image:var(--ramp);
 }
-.mm-blur i:nth-child(1) {--radius:1.75px;--lo:0;--hi:.86;}
-.mm-blur i:nth-child(2) {--radius:7.5px;--lo:.32;--hi:1;--ramp:linear-gradient(var(--toward-edge),transparent,#0004 27%,#000 85%);}
-.mm-blur::after {
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(var(--toward-edge),transparent 14%,rgb(9 9 9 / .16) 50%,rgb(9 9 9 / .56) 91%,rgb(9 9 9 / .64));
-}
-.mm-blur-top {top:-1px;--band:clamp(82px,15svh,151px);--toward-edge:to top;}
+.mm-blur i:nth-child(1) {--radius:3.6px;--lo:0;--hi:.90;}
+.mm-blur i:nth-child(2) {--radius:16px;--lo:.26;--hi:1;--ramp:linear-gradient(var(--toward-edge),transparent,#0007 24%,#000 66%);}
+/* No tint. Both bands share the same mask on touch and desktop, even in motion. */
+.mm-blur-top {top:-1px;--band:calc(env(safe-area-inset-top,0px) + clamp(48px,7.6svh,82px));--toward-edge:to top;}
 .mm-blur-top i {top:calc((1 - var(--hi)) * 100%);}
-.mm-blur-bottom {bottom:-1px;--band:clamp(88px,16svh,160px);--toward-edge:to bottom;}
+.mm-blur-bottom {bottom:-1px;--band:calc(env(safe-area-inset-bottom,0px) + clamp(65px,9.3svh,96px));--toward-edge:to bottom;}
 .mm-blur-bottom i {bottom:calc((1 - var(--hi)) * 100%);}
-@media (--phone) {
-  .mm-blur-top {--band:clamp(74px,14svh,116px);}
-  .mm-blur-bottom {--band:clamp(78px,15svh,124px);}
+@media (max-height:520px) {
+  .mm-blur-top {--band:calc(40px + env(safe-area-inset-top,0px));}
+  .mm-blur-bottom {--band:calc(56px + env(safe-area-inset-bottom,0px));}
 }
-@media (--coarse) {
-  /* One masked sample per edge on touch devices. */
-  .mm-blur i:first-child {--radius:4px;--lo:.06;--hi:1;--ramp:linear-gradient(var(--toward-edge),transparent,#0005 36%,#000 83%);}
-  .mm-blur i:nth-child(2) {display:none;}
-  .mm-blur::after {background:linear-gradient(var(--toward-edge),transparent 4%,rgb(9 9 9 / .42) 48%,rgb(9 9 9 / .74) 80%,rgb(9 9 9 / .86));}
-}
-@media (max-height:520px) { .mm-blur {--band:clamp(40px,13svh,67px);} }
-
-html[data-experiences-in-view] .mm-blur {--band:9dvh;}
-
+.mm-glyph {filter:drop-shadow(0 1px 2px #000a);}
 html[data-memento-native] dialog[open]::backdrop {background:color-mix(in srgb,var(--color-ground) 68%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);}
 /* Preserve the dark gaps between project sections on mobile renderers
    that suspend backdrop blur while a dialog is scrolling. */
@@ -244,7 +226,7 @@ html[data-memento-native] .mm-type {
 }
 .mm-type:is(h1,h2,h3,p),.mm-spread-line,.fit-line,.explore-line,.hero-line,.legal-line {min-width:0;}
 /* The actual glyphs carry the pigment and the light, including inside transformed slides. */
-.home-card h2,#catalogue-title {font-weight:var(--weight-light);letter-spacing:var(--tracking-display);line-height:1.04;}
+.home-card h2 {font-weight:var(--weight-light);letter-spacing:var(--tracking-display);line-height:1.04;}
 @supports ((background-clip:text) or (-webkit-background-clip:text)) {
   html[data-memento-native] .mm-type {
     background:var(--mm-title-ink) 0 0/100% 100% no-repeat;
@@ -382,7 +364,7 @@ svg.mm-edge,span.mm-edge {
 [data-mm-slider=y] [data-depth-side=before] {--contact-side:to top;}
 [data-mm-slider=y] [data-depth-side=after] {--contact-side:to bottom;}
 @media (--fine-hover) {
-  [data-mm-slider]:not(.is-moving) [data-active=false]>.mm-edge {opacity:.74;}
+  [data-mm-slider=x] [data-slider-card]>.mm-edge {opacity:calc(.74 + .26 * var(--slide-focus,0));}
 }
 [data-slider-card] > .mm-edge.mm-edge-band {opacity:calc(.30 + .70 * var(--slide-focus,0));}
 /* A translucent idle bevel cannot leave a black keyline on light artwork. */
@@ -408,17 +390,17 @@ svg.mm-edge,span.mm-edge {
     transition:none;
   }
 }
+@property --mm-deck-saturation {syntax:'<number>';inherits:true;initial-value:1;}
 [data-mm-slider] [data-slider-card] :is(.slide-visual,.bundle-visual,.card-art,.caption-diffusion,.gallery-photo,.gallery-fill-img,.home-photo) {
-  filter:grayscale(calc(1 - var(--slide-focus,1) * var(--mm-focus-saturation,1)));
+  filter:grayscale(calc(1 - var(--slide-focus,1) * var(--mm-focus-saturation,1) * var(--mm-deck-saturation,1)));
 }
 @media (--fine-hover) {
-  .carousel[data-mm-slider=x] {--mm-focus-saturation:0;}
-  .carousel[data-mm-slider=x]:is(:has([data-mm-hover]),:focus-within,.is-moving) {--mm-focus-saturation:1;}
-  .carousel[data-mm-slider=x]:not(.is-moving) :is(.slide-visual,.bundle-visual,.caption-diffusion,.card-art) {transition:filter var(--dur-fast) ease-out;}
+  .carousel[data-mm-slider=x] {--mm-deck-saturation:0;transition:--mm-deck-saturation 160ms ease-out;}
+  .carousel[data-mm-slider=x]:is(:has([data-mm-hover]),:focus-within,.is-moving) {--mm-deck-saturation:1;}
 }
 /* The copy of a hovered surface takes a little of its warmth, as light, never as ink. */
-.mm-tab :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {transition:text-shadow var(--dur-slow) ease-out;}
-.mm-tab[data-mm-hover] :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {text-shadow:0 0 12px rgba(255,130,16,.3);}
+.mm-tab :is(p,li,dd,dt,address,small,time):not(.mm-type,.mm-type *) {transition:text-shadow var(--dur-slow) ease-out;}
+.mm-tab[data-mm-hover] :is(p,li,dd,dt,address,small,time):not(.mm-type,.mm-type *) {text-shadow:0 0 12px rgba(255,130,16,.3);}
 
 /* Opening a page: surfaces wait for the front of glyphs, only on the first page of a visit.
    The gate opens by itself if the script never runs. */
@@ -575,3 +557,20 @@ html[data-memento-native] .mm-chevron-glow {
   filter:drop-shadow(0 1px 2px rgb(9 9 9 / .84)) drop-shadow(0 0 4px color-mix(in oklab,var(--amber-500) 75%,transparent)) drop-shadow(0 0 12px color-mix(in oklab,var(--amber-500) 35%,transparent));
 }
 @media (forced-colors:active) { .mm-chevron-glow {display:none;} :is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.home-arrow,.demo-direction) {filter:none;} }
+
+/* The display face and line metrics used by the LevelUp chapters. */
+.mm-chapter {
+  width:100%;margin:0;padding:0 0 .11em;container-type:inline-size;
+  font:var(--weight-light) clamp(28px,7vw,150px)/1.11 var(--font-sans);
+  letter-spacing:var(--tracking-display);text-align:left;text-transform:none;
+}
+.mm-chapter .chapter-phrase,.mm-chapter .chapter-phrase>span {
+  --fit-tracking:-.055;letter-spacing:-.055em;white-space:nowrap;
+}
+.mm-chapter .chapter-phrase {display:block;font-size:9cqw;}
+.mm-chapter .chapter-phrase>span {letter-spacing:inherit;}
+@media (--phone) {
+  .mm-chapter .chapter-phrase {white-space:normal;}
+  .mm-chapter .chapter-phrase>span {display:block;font-size:15cqw;}
+}
+

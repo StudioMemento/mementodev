@@ -1,8 +1,8 @@
 html[data-service-detail] {overflow:hidden;overscroll-behavior:none;}
 dialog.mm-detail-dialog {
   position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;
-  border:0;padding:0;background:transparent;color:var(--ink);overflow:hidden;overflow:clip;
-  overscroll-behavior:none;touch-action:pinch-zoom;
+  border:0;padding:0;background:transparent;color:var(--ink);overflow-x:clip;overflow-y:auto;scrollbar-width:none;
+  overscroll-behavior:contain;touch-action:pan-y pinch-zoom;
 }
 html[data-memento-native] .mm-detail-dialog::backdrop {
   background:color-mix(in srgb,var(--color-ground) 48%,transparent);-webkit-backdrop-filter:blur(11px);backdrop-filter:blur(11px);
@@ -12,12 +12,13 @@ html[data-memento-native] .mm-detail-dialog::backdrop {
 .mm-detail-dialog .detail-stack {display:grid;box-sizing:border-box;gap:clamp(10px,2.1dvh,22px);}
 dialog.mm-detail-dialog .detail-stack {
   --detail-gap:clamp(7px,2.1dvh,22px);
-  width:100%;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));
+  width:100%;min-height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(min-content,1fr));
   padding-inline:calc((100% - var(--page-content))/2);
   padding-block:calc(var(--detail-gap) + env(safe-area-inset-top)) calc(var(--detail-gap) + env(safe-area-inset-bottom));
-  gap:var(--detail-gap);overflow:clip;
+  gap:var(--detail-gap);
 }
-dialog.mm-detail-dialog .answer-frame,dialog.mm-detail-dialog .answer-face {height:100%;min-height:0;}
+dialog.mm-detail-dialog .answer-frame {display:grid;min-width:0;}
+dialog.mm-detail-dialog .answer-face {min-width:0;}
 dialog.mm-detail-dialog .mm-scrollbar {display:none;}
 .mm-detail-dialog .answer-face {
   --panel-inset:clamp(14px,min(3.2cqw,2.9dvh),38px);--art-focus:50% 50%;
@@ -34,7 +35,8 @@ dialog.mm-detail-dialog .mm-scrollbar {display:none;}
 .detail-close:focus-visible svg {stroke-width:1.8;}
 .mm-detail-dialog .detail-question {
   width:fit-content;max-width:100%;padding-inline-end:.15em;margin:0;
-  font-size:clamp(23px,min(5.6cqw,5.9dvh),74px);font-weight:var(--weight-book);letter-spacing:var(--tracking-display);line-height:1.1;
+  font-size:clamp(24px,min(8.7cqw,7.3dvh),96px);font-weight:var(--weight-light);letter-spacing:-.055em;line-height:1.11;
+  padding-block:.02em .13em;white-space:nowrap;
 }
 .mm-detail-dialog .answer-copy {
   display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;width:100%;max-width:65%;color:var(--color-ink-2);
@@ -57,37 +59,40 @@ html[data-memento-native] .mm-detail-dialog .answer-face :is(.answer-photo,.answ
   content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(90deg,#090909cb 0%,#090909b3 22%,#09090983 38%,#09090934 55%,transparent 72%),linear-gradient(0deg,#09090954,transparent 36%);
 }
-.mm-detail-dialog .detail-start-action {width:100%;margin-top:auto;}
-.mm-detail-dialog .answer-start .detail-question {font-weight:var(--weight-light);letter-spacing:var(--tracking-caps);font-size:clamp(19px,min(4.5cqw,5.1dvh),58px);}
+.mm-detail-dialog .answer-copy {text-shadow:0 1px 5px #090909bd;}
+.mm-detail-dialog .bundle-scope {
+  margin:clamp(5px,1.05dvh,12px) 0 0;font-size:.92em;line-height:1.26;
+  color:var(--color-ink-soft);text-wrap:pretty;
+}
+.mm-detail-dialog .bundle-includes {gap:.22em;}
+.mm-detail-dialog .answer-list li::before {background:var(--accent-hover);}
 @media (--phone) {
   .mm-detail-dialog .answer-face {--art-focus:64% 50%;}
-  .mm-detail-dialog .answer-copy {max-width:88%;font-size:clamp(12px,3.8cqw,16px);}
+  .mm-detail-dialog .answer-copy {max-width:94%;font-size:clamp(12px,3.8cqw,16px);}
   .mm-detail-dialog .answer-face::before {background:linear-gradient(90deg,#090909d6,#090909b5 26%,#09090949 58%,transparent 82%),linear-gradient(0deg,#090909a6,transparent 61%);}
-  .mm-detail-dialog .answer-start .answer-face::before {background:linear-gradient(90deg,#090909d6,#090909a8 28%,#09090940 59%,transparent 82%),linear-gradient(180deg,#09090980,transparent 42%,#09090985);}
 }
 dialog.mm-detail-dialog .answer-face {gap:min(1dvh,10px);--panel-inset:clamp(9px,min(4cqw,2.2dvh),38px);}
-dialog.mm-detail-dialog .answer-copy {max-width:90%;font-size:clamp(11px,min(4.15cqw,1.98dvh),21px);}
+dialog.mm-detail-dialog .answer-copy {max-width:96%;font-size:clamp(13px,min(4.45cqw,2.12dvh),23px);}
 dialog.mm-detail-dialog .answer-copy :is(.answer-list,.answer-lines) {font-size:inherit;}
 @media (min-width:768px) {
   dialog.mm-detail-dialog .answer-copy {max-width:72%;}
 }
 @media (max-height:680px) {
-  dialog.mm-detail-dialog .detail-question {font-size:clamp(18px,3.55dvh,24px);}
-  dialog.mm-detail-dialog .answer-start .detail-question {font-size:clamp(16px,3dvh,21px);}
+  dialog.mm-detail-dialog .detail-question {font-size:clamp(21px,min(8.7cqw,4.7dvh),31px);}
   dialog.mm-detail-dialog .answer-copy {max-width:100%;line-height:1.22;}
   dialog.mm-detail-dialog .answer-list {gap:.22em;}
   dialog.mm-detail-dialog .detail-close {margin:-9px -9px -9px 0;}
 }
 @media (max-height:500px) and (orientation:landscape) {
   dialog.mm-detail-dialog .answer-face {
-    display:grid;grid-template-columns:37% minmax(0,1fr);align-items:center;gap:1vw;
+    display:grid;grid-template-columns:39% minmax(0,1fr);align-items:start;gap:1vw;
     --panel-inset:clamp(7px,2.6dvh,13px);
   }
   dialog.mm-detail-dialog .answer-face::before {background:linear-gradient(90deg,#090909da,#0909098a);}
   dialog.mm-detail-dialog .detail-close {position:absolute;top:7px;right:7px;}
   dialog.mm-detail-dialog .detail-heading + .answer-copy {padding-inline-end:30px;}
-  dialog.mm-detail-dialog .detail-start-action {order:-1;margin:0;}
-  dialog.mm-detail-dialog .detail-question,dialog.mm-detail-dialog .answer-start .detail-question {font-size:clamp(13px,3.3cqw,22px);}
+  dialog.mm-detail-dialog .answer-copy {align-self:end;}
+  dialog.mm-detail-dialog .detail-question {font-size:clamp(15px,4.8cqw,28px);}
   dialog.mm-detail-dialog .answer-copy {font-size:clamp(11px,2.35cqw,14px);}
   dialog.mm-detail-dialog .answer-list {gap:.08em;}
 }

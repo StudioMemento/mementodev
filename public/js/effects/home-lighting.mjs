@@ -54,7 +54,7 @@ export function homeLighting(cards) {
         for(const v of e.points) v.x=width/2+(v.baseX-width/2)/(1-(v.y-pivot)*slope);
         const shape='polygon('+e.points.map(v=>v.x.toFixed(2)+'px '+v.y.toFixed(2)+'px').join(',')+')';
         e.face.style.clipPath=shape;
-        return 'translate(-50%,-50%) translateY('+centre.toFixed(3)+'px) scaleY('+scale.toFixed(6)+')';
+        return 'translate3d(-50%,-50%,0) translateY('+centre.toFixed(3)+'px) scaleY('+scale.toFixed(6)+')';
       }
     }
   }

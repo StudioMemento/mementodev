@@ -8,32 +8,12 @@
  .chapter-title .chapter-phrase>span{display:block;white-space:nowrap;letter-spacing:var(--tracking-display);font-size:15cqw}
  #levelup .section-heading{margin-bottom:23px}
 }
-/* Two short, progressively masked samples. The shade is independent of blur. */
 @media (pointer:coarse),(max-width:767px){
- html[data-memento-native=levelup] .mm-blur-top{--band:calc(env(safe-area-inset-top,0px) + clamp(63px,11svh,110px))}
- html[data-memento-native=levelup] .mm-blur-bottom{--band:calc(env(safe-area-inset-bottom,0px) + clamp(89px,14.4svh,136px))}
- html[data-memento-native=levelup] .mm-blur i:first-child{
-   --lo:0;--hi:.88;--radius:2.1px;--ramp:linear-gradient(var(--toward-edge),transparent,#000 58%,transparent)
- }
- html[data-memento-native=levelup] .mm-blur i:nth-child(2){
-   display:block;--lo:.3;--hi:1;--radius:8px;
-   --ramp:linear-gradient(var(--toward-edge),transparent,#0008 40%,#000 85%)
- }
- html[data-memento-native=levelup] .mm-blur:after{
-   background:linear-gradient(var(--toward-edge),transparent 5%,rgb(9 9 9 / .2) 40%,rgb(9 9 9 / .57) 80%,rgb(9 9 9 / .81))
- }
- html[data-memento-native=levelup][data-mm-coasting] .mm-blur i{visibility:hidden}
- html[data-memento-native=levelup][data-mm-coasting] .mm-blur::after{
-   background:linear-gradient(var(--toward-edge),transparent 2%,rgb(9 9 9 / .49) 45%,rgb(9 9 9 / .83) 78%,rgb(9 9 9 / .94))
- }
- #benefits{--mm-focus-saturation:0}
- #benefits:is([data-scroll-focus],.is-moving){--mm-focus-saturation:1}
- #benefits .card-art,#benefits .caption-diffusion{transition:filter .35s ease}
- #benefits.is-moving .card-art,#benefits.is-moving .caption-diffusion{transition:none}
+ #benefits{--mm-deck-saturation:0;transition:--mm-deck-saturation 240ms ease-out}
+ #benefits:is([data-scroll-focus],.is-moving){--mm-deck-saturation:1}
  html[data-memento-native=levelup] #levelup .mm-type[data-lit]{filter:none}
  #levelup [data-scroll-focus] .mm-chevron-glow{opacity:.9}
  #levelup [data-scroll-focus] .mm-chevron{--mm-warm:1}
- #levelup [data-scroll-focus] .short-frame[data-active=true] .short-front:before{opacity:1}
  #demo-panel[data-scroll-focus] #play-demo span{filter:drop-shadow(0 0 12px #ff8c56bb)}
  #demo-panel[data-scroll-focus] .experience-app[data-selected] .app-symbol{filter:drop-shadow(0 2px 8px rgb(var(--gel) / .64))}
  #levelup .lu-stage[data-scroll-focus] :is(.lu-scents,.lu-tools,.cut-tools,.workbar,.pack-tools,.sample-banks,.controlset) :is(button[aria-pressed=true],.lu-shutter,.cut-play){
@@ -46,13 +26,6 @@
  .lead-links[data-scroll-focus] .lead-arrow{transform:translateX(2px)}
  #levelup .mm-ready[data-scroll-focus] .mm-ready-next{filter:drop-shadow(0 0 6px #ff935e)}
  #levelup .mm-ready[data-scroll-focus] .mm-ready-face:after{opacity:1;background:linear-gradient(132deg,#ffdfb4,#ff731d,#f9c29d)}
-}
-@media (max-height:520px) and (pointer:coarse){
- html[data-memento-native=levelup] .mm-blur-top{--band:54px}
- html[data-memento-native=levelup] .mm-blur-bottom{--band:77px}
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
- html[data-memento-native=levelup] .mm-blur:after{background:linear-gradient(var(--toward-edge),transparent,#090909be 60%,#090909)}
 }
 /* Small-screen swatch groups. */
 .merch-recap{display:none}
@@ -107,8 +80,6 @@
 .short-frame .short-audio{z-index:5}
 .short-frame[data-active=false] .short-audio{visibility:hidden}
 .short-loop:active .short-toggle{cursor:grabbing}
-.short-frame[data-active=false] img{filter:grayscale(1)}
-.short-loop:not(.is-moving) img{transition:filter .25s}
 #lu-shorts .carousel-controls{margin:4px auto 0}
 #lu-shorts .rail-arrow{--anchor:min(calc(50% - 22px),calc(var(--slide-width) / 2 + clamp(21px,4cqw,48px)));padding:0}
 #lu-shorts .rail-chevron{height:clamp(17px,2.4cqw,30px)}

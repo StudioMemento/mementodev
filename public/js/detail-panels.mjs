@@ -9,7 +9,7 @@ export function detailPanels(panels, href) {
     const copy = '<div class="answer-copy">'+content+'</div>';
     if (index === panels.length - 1) {
       return '<a class="answer-frame answer-start mm-tab" href="'+href+'"><div class="answer-face">'
-        + media + copy + '<div class="detail-start-action">'+heading+'</div></div>'+readyChevron()+'</a>';
+        + media + '<header class="detail-heading">'+heading+'</header>'+copy+'</div>'+readyChevron()+'</a>';
     }
     return '<section class="answer-frame mm-tab"><div class="answer-face">'+media
       + '<header class="detail-heading">'+(index === 0 ? close : '')+heading+'</header>'+copy+'</div></section>';

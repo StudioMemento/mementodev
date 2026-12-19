@@ -1,3 +1,4 @@
+import { domains } from './catalogue.js';
 import { t, isEnglish, localPath } from '../js/lang.mjs';
 import {escapeHTML, photo} from './media.js';
 import {icon, chevronMark} from '../js/interface-icons.mjs';
@@ -41,7 +42,7 @@ function galleryMarkup({gallery, title}) {
     const fill = Math.abs(relative - 1) > .001 ? `<span class="gallery-fill" aria-hidden="true">${photo(item,{gallery:true,className:'gallery-fill-img'})}</span>` : '';
     return `<button type="button" class="gallery-slide mm-tab" aria-label="${isEnglish ? `Image ${index+1} of ${count}` : `Immagine ${index+1} di ${count}`}" data-photo="${index}" style="--art-width:${(Math.min(1,relative)*100).toFixed(3)}%;--art-height:${(Math.min(1,1/relative)*100).toFixed(3)}%"><span class="mm-slide-face cut-frame">${fill}${photo(item,{alt:item.alt,gallery:true,className:item.alpha?'gallery-photo art-alpha':'gallery-photo'})}</span></button>`;
   }).join('');
-  return `<section class="project-gallery" style="--gallery-aspect:${aspect.toFixed(5)}" aria-label="${t('Immagini di')} ${escapeHTML(title)}"><div class="gallery-carousel" data-direct-drag role="region" aria-roledescription="${t('carosello')}" aria-label="${t('Immagini del progetto')}"><div class="carousel-stage">${slides}</div></div>${count>1?[[-1,'left',t('Immagine precedente')],[1,'right',t('Immagine successiva')]].map(([step,side,label])=>`<button class="gallery-arrow" type="button" data-step="${step}" data-no-swipe aria-label="${label}">${chevronMark(side,'gallery-chevron')}</button>`).join(''):''}<span class="mm-sr" data-gallery-status aria-live="polite" aria-atomic="true"></span></section>`;
+  return `<section class="project-gallery" style="--gallery-aspect:${aspect.toFixed(5)}" aria-label="${t('Immagini di')} ${escapeHTML(title)}"><div class="gallery-carousel" role="region" aria-roledescription="${t('carosello')}" aria-label="${t('Immagini del progetto')}"><div class="carousel-stage">${slides}</div></div>${count>1?[[-1,'left',t('Immagine precedente')],[1,'right',t('Immagine successiva')]].map(([step,side,label])=>`<button class="gallery-arrow" type="button" data-step="${step}" data-no-swipe aria-label="${label}">${chevronMark(side,'gallery-chevron')}</button>`).join(''):''}<span class="mm-sr" data-gallery-status aria-live="polite" aria-atomic="true"></span></section>`;
 }
 
 export function detailMarkup(project) {
@@ -49,7 +50,8 @@ export function detailMarkup(project) {
   const vision = project.vision;
   const visionImage = (vision.useWideCover && project.cover?.wide) || project.gallery[vision.index];
   return `<header class="project-heading content-width">
-    <h2 id="selected-title" class="mm-type" aria-label="${name}">${name}</h2></header>
+    <h2 id="selected-title" class="mm-type" aria-label="${name}">${name}</h2>
+    <p class="project-domains">${project.domains.map(key=>escapeHTML(domains[key])).join(' · ')}</p></header>
     ${project.players.length ? `<section class="experience-section content-width" aria-label="${t('Player di')} ${name}">${playerMarkup(project)}</section>` : ''}
     ${galleryMarkup(project)}
     <section class="vision-section content-width cut-frame mm-tab" aria-labelledby="vision-heading">

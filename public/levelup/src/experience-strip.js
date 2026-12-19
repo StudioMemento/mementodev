@@ -43,6 +43,8 @@ export function mountExperienceStrip(bar, items, onSelect, onPlay) {
   pos=x
   buttons.forEach((b,i)=>{
    const d=distance(i-pos)
+   // Fully fade the outermost slot before the cyclic position wraps.
+   b.style.opacity=String(Math.max(0,Math.min(1,(n/2-Math.abs(d))*2)))
    b.style.transform='translate3d('+((d-.5)*100).toFixed(3)+'%,0,0)'
    const shine=(-23.684+11.842*Math.max(-1,Math.min(1,d))).toFixed(2)
    if(offsets[i]!==shine){offsets[i]=shine;lenses[i].style.transform='translate3d('+shine+'%,0,0)'}
@@ -63,14 +65,17 @@ export function mountExperienceStrip(bar, items, onSelect, onPlay) {
   select(index)
   if(old!==selected)onSelect(selected)
   if(keyboard)buttons[selected].focus({preventScroll:true})
-  const time=performance.now(),duration=190+Math.min(150,Math.abs(move)*66)
+  let previous=performance.now(), elapsed=0
+  const duration=210+Math.min(240,Math.abs(move)*70)
   function tick(now){
-   const f=reduced.matches||Math.abs(move)<.001?1:Math.min(1,(now-time)/duration)
+   elapsed+=Math.max(0,Math.min(30,now-previous))
+   previous=now
+   const f=reduced.matches||Math.abs(move)<.001?1:Math.min(1,elapsed/duration)
    if(f===1){paint(selected);raf=0;return}
    paint(start+move*(1-(1-f)**3))
    raf=requestAnimationFrame(tick)
   }
-  tick(time)
+  tick(previous)
  }
  function bind(el,isCover){
   el.addEventListener('pointerdown',e=>{
@@ -92,11 +97,14 @@ export function mountExperienceStrip(bar, items, onSelect, onPlay) {
     try{el.setPointerCapture(a.id)}catch{}
    }
    a.delta=dx
-   if(!a.paint)a.paint=requestAnimationFrame(()=>{
+   function move(){
     a.paint=0
     const u=a.delta/Math.max(1,a.stride)
-    paint(a.base-Math.sign(u)*Math.min(1.055,Math.abs(u)))
-   })
+    const gap=a.base-Math.sign(u)*Math.min(1,Math.abs(u))-pos
+    paint(pos+Math.max(-.20,Math.min(.20,gap)))
+    if(Math.abs(gap)>.20)a.paint=requestAnimationFrame(move)
+   }
+   if(!a.paint)a.paint=requestAnimationFrame(move)
   },{passive:true})
   function end(e){
    const a=drag

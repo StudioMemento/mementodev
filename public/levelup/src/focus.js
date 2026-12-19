@@ -1,5 +1,5 @@
 // A crossing of the middle of the viewport is the touch equivalent of hovering.
-// Only decorate the visible item. Never move DOM focus, activate a control,
+// Captions stay warm across the fold. Never move DOM focus, activate a control,
 // synthesize a click, or read a list of bounding boxes during scrolling.
 export function mountPhoneFocus(){
  if(!('IntersectionObserver' in window))return
@@ -14,10 +14,10 @@ export function mountPhoneFocus(){
   el.toggleAttribute('data-scroll-focus',on)
   if(el.matches('#demo-panel,.mm-ready'))(el.querySelector('.demo-screen')||el).toggleAttribute('data-mm-hover',on)
   const cards=el.id==='benefits'?[...el.querySelectorAll('[data-slide]')]:[]
-  for(const card of cards)card.toggleAttribute('data-mm-hover',on&&card.dataset.active==='true')
+  for(const card of cards)card.toggleAttribute('data-mm-hover',on)
   const labels=el.matches('.mm-type')?[el]:el.querySelectorAll('.mm-type')
   for(const title of labels){
-   const active=on&&!title.closest('[data-active=false]')
+   const active=on&&(el.id==='benefits'||!title.closest('[data-active=false]'))
    title.toggleAttribute('data-lit',active)
    if(active){
     title.style.setProperty('--mm-warm','.95')
@@ -47,8 +47,5 @@ export function mountPhoneFocus(){
  touch.addEventListener('change',resize)
  contrast.addEventListener('change',resize)
  addEventListener('resize',resize,{passive:true})
- document.addEventListener('memento:slide-active',({target})=>{
-  if(target.id==='benefits'&&lit.has(target))light(target,true)
- })
  update()
 }

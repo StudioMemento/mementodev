@@ -7,6 +7,7 @@ const root = new URL('../', import.meta.url);
 const run = (script, lang) => execFileSync(process.execPath, [script], {cwd: root, stdio: 'inherit', env: {...process.env, MEMENTO_LANG: lang}});
 await import('./check-levelup.mjs');
 await import('./check-studio.mjs');
+await import('./dock-glass.mjs');
 await writeDictionaries();
 await import('./levelup-lab.mjs');
 await rm(new URL('public/en/', root), {recursive: true, force: true});

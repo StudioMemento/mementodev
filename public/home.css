@@ -17,11 +17,6 @@ html[data-memento-native=home] .mm-glyph-field::before {background-image:url('/n
 }
 #home-viewport,#scene {position:absolute;inset:0;pointer-events:none;}
 #home-viewport {z-index:0;}
-/* Keep the upper wing in the scene without shining through IT / EN. */
-#home-viewport::after {
-  content:"";position:absolute;z-index:6;inset:0 0 auto;height:calc(var(--lang-top) + var(--lang-height) + 52px);
-  background:linear-gradient(#090909 0%,rgb(9 9 9 / .87) var(--lang-top),rgb(9 9 9 / .75) calc(var(--lang-top) + var(--lang-height) - 6px),transparent);
-}
 .home-card {
   --rim:1px;--diagonal:.414px;
   --cut-shape:polygon(var(--cut,15px) 0,100% 0,100% calc(100% - var(--cut,15px)),calc(100% - var(--cut,15px)) 100%,0 100%,0 var(--cut,15px));
@@ -171,9 +166,8 @@ html[data-memento-native=home] #hub #next {top:calc(50% + var(--card-h) / 2);mar
   position:absolute;inset:0;pointer-events:none;display:block;
   background:var(--color-ground) var(--home-photo-image,none) center/cover no-repeat;filter:grayscale(1);
 }
-html[data-mm-field-economy] .mm-blur i {display:none;}
 @media (--coarse) {
-  html[data-memento-native=home] .mm-blur i,#hub .home-code {display:none;}
+  #hub .home-code {display:none;}
   #hub .home-film::before,#hub .home-diffusion::before {content:none;}
   #hub .home-light {mix-blend-mode:normal;opacity:.055;}
   #hub .home-type {pointer-events:none;}

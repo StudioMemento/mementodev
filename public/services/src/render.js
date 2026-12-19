@@ -1,4 +1,4 @@
-import { t, prefix } from '../../js/lang.mjs';
+import { t, prefix, isEnglish } from '../../js/lang.mjs';
 import { detailPanels } from '../../js/detail-panels.mjs';
 import { catalogue } from './content.js';
 import { media, serviceThumbnail } from './media.js';
@@ -37,10 +37,8 @@ export function cover(item, index) {
     eager: bundle && index === 0,
     className: bundle ? 'bundle-visual' : 'slide-visual',
   });
-  const titleTag = bundle ? 'h2' : 'span';
-  const included = bundle ? `<div class="bundle-summary"><span class="bundle-label">BUNDLE</span>
-    <ul class="bundle-includes" aria-label="${t('Servizi compresi')}">${item.slides[1].components.map(({id}) => `<li>${escape(getItem(id).title)}</li>`).join('')}</ul></div>` : '';
-  const content = `${included}<div class="slide-caption"><${titleTag} class="slide-title mm-type">${escape(item.title)}</${titleTag}>
+  const titleTag = bundle ? 'h3' : 'span';
+  const content = `<div class="slide-caption"><${titleTag} class="slide-title mm-type">${escape(item.title)}</${titleTag}>
     ${copyLines(item.slides[0].copy,'slide-description')}</div>${cardChevron}`;
   const base = `/services/assets/${bundle ? 'bundles' : 'details'}/${item.id}/slider`;
   return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="${prefix}/services/${bundle ? 'bundle' : 'servizio'}/${item.id}/" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}" data-slide="${index}" data-item="${item.id}" aria-label="${bundle ? t('Scopri il bundle') : t('Scopri')} ${escape(item.title)}" aria-haspopup="dialog" aria-controls="service-detail" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face" style="--wide-light:url('${base}-wide.webp');--square-light:url('${base}-square.webp')">
@@ -52,17 +50,18 @@ export function boards(items, id) {
   return `<div class="carousel-stage">${items.map(cover).join('')}</div>` +
     arrow(-1, 'left', t('precedente')) + arrow(1, 'right', t('successivo'));
 }
-function spreadHeading(id, label) {
-  // Shared section title (js/section-title.mjs lays out the letters).
-  return `<div class="category-heading mm-section-heading"><h2 id="${id}" class="mm-section-title mm-type">${escape(label)}</h2></div>`;
+function chapter(id, lines) {
+  const title=lines.map(line=>`<span>${escape(line)}</span>`).join(' ');
+  return `<div class="category-heading"><h2 id="${id}" class="mm-chapter mm-type" data-fit><span class="chapter-phrase">${title}</span></h2></div>`;
 }
+const domainNames={ web:'Web design', '3d':'3D design', video:'Video', visual:'Visual', design:'Design', branding:'Branding' };
 export function categories() {
   return catalogue.categories
     .map(
       (section) => {
         const id = 'carousel-' + section.id;
         const items = section.featured.map(getItem);
-        return `<section id="${section.id}" class="category-section" style="--title-units:${section.titleUnits}" aria-labelledby="heading-${section.id}">${spreadHeading('heading-' + section.id, section.label)}<div class="carousel service-carousel" id="${id}" role="region" aria-roledescription="${t('carosello')}" aria-label="${t('Servizi')} ${section.label}">${boards(items, id)}</div><div class="carousel-controls" id="controls-${section.id}" role="group" aria-label="${t('Servizi')} ${section.label}">${dots(items.map(item => item.title))}</div></section>`;
+        return `<section id="${section.id}" class="category-section" aria-labelledby="heading-${section.id}">${chapter('heading-' + section.id, [domainNames[section.id] || section.label])}<div class="carousel service-carousel" id="${id}" role="region" aria-roledescription="${t('carosello')}" aria-label="${t('Servizi')} ${section.label}">${boards(items, id)}</div><div class="carousel-controls" id="controls-${section.id}" role="group" aria-label="${t('Servizi')} ${section.label}">${dots(items.map(item => item.title))}</div></section>`;
       },
     )
     .join('');
@@ -81,8 +80,9 @@ export function grid(medium) {
     .filter((item) => item.medium === medium);
   const label = medium === 'digital' ? t('Servizi digitali') : t('Servizi fisici');
   const tiles = matching.map(item => serviceTile(item)).join('') + serviceTile(getItem('custom-' + medium), true);
-  const titleUnits = medium === 'digital' ? 10 : 8.5;
-  const html = `<section class="catalogue-group" style="--title-units:${titleUnits}" aria-labelledby="group-${medium}">${spreadHeading('group-' + medium, label)}<div class="catalogue-page"><div class="service-grid">${tiles}</div></div></section>`;
+  const lines = isEnglish ? [medium === 'digital' ? 'Digital' : 'Physical', 'services']
+    : ['Servizi', medium === 'digital' ? 'digitali' : 'fisici'];
+  const html = `<section class="catalogue-group" aria-labelledby="group-${medium}">${chapter('group-' + medium, lines)}<div class="catalogue-page"><div class="service-grid">${tiles}</div></div></section>`;
   return { html, announcement: `${label}: ${matching.length + 1} ${t('servizi')}` };
 }
 function detailArt(art, first=false) {
@@ -96,12 +96,14 @@ function detailArt(art, first=false) {
 export function detail(item) {
   const [result,outputs,start]=item.slides;
   const first=copyLines(result.copy,'answer-lines');
-  const second=outputs.copy ? copyLines([...outputs.copy, outputs.scope],'answer-lines') :
+  const second=outputs.components ?
+    `<ul class="answer-list bundle-includes" aria-label="${t('Servizi compresi')}">${outputs.components.map(({id})=>`<li>${escape(getItem(id).title)}</li>`).join('')}</ul>`
+      + (outputs.scope ? `<p class="bundle-scope">${escape(outputs.scope)}</p>` : '') :
     `<ul class="answer-list">${outputs.list.map(line=>`<li>${escape(line)}</li>`).join('')}</ul>`;
   const href = escape(catalogue.config.startUrl + '?servizio=' + encodeURIComponent(item.title));
   return detailPanels([
     {question:t('Cosa facciamo?'), media:detailArt(result.image || item.cover,true), content:first},
     {question:t('Cosa ottieni?'), media:detailArt(outputs.image || item.cover), content:second},
-    {question:'READY TO START?', media:detailArt(start.image || item.cover), content:copyLines(start.copy,'answer-lines')},
+    {question:'Ready to start?', media:detailArt(start.image || item.cover), content:copyLines(start.copy,'answer-lines')},
   ],href);
 }

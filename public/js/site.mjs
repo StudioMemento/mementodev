@@ -1,43 +1,8 @@
 import { mountGlyphField } from './effects/glyph-field.mjs';
-import { fitInk } from './fit-ink.mjs';
 import { playIntro } from './effects/surface-intro.mjs';
 import { MEDIA } from './media.mjs';
 
 const root=document.documentElement;
-const readyWidths=new Map();
-function fitReady(action) {
-  if (matchMedia(MEDIA.phone).matches) {
-    const mobileLabel=action.querySelector('.mm-type');
-    for (const prop of ['font-size','letter-spacing','margin-inline-start','transform','width','text-indent']) mobileLabel.style.removeProperty(prop);
-    readyWidths.delete(action);
-    return;
-  }
-  const label=action.querySelector('.mm-type'), width=label.clientWidth;
-  if(width<2 || readyWidths.get(action)===width)return;
-  readyWidths.set(action,width);
-  fitInk(label,width);
-  action.style.setProperty('--ready-size',label.style.fontSize);
-}
-const pendingReady=new Set();
-let readyFrame=0;
-const readyObserver=new ResizeObserver(entries=>{
-  for(const {target} of entries) pendingReady.add(target);
-  if(!readyFrame) readyFrame=requestAnimationFrame(()=>{
-    readyFrame=0;
-    for(const action of pendingReady) if(action.isConnected) fitReady(action);
-    pendingReady.clear();
-  });
-});
-function watchReady() {
-  for(const action of readyWidths.keys()) if(!action.isConnected){readyObserver.unobserve(action);readyWidths.delete(action);}
-  for(const action of document.querySelectorAll('.mm-ready-action')) {
-    readyObserver.observe(action);
-    fitReady(action);
-  }
-}
-watchReady();
-document.addEventListener('memento:view-change',watchReady);
-document.fonts?.ready.then(()=>{for(const action of readyWidths.keys())readyWidths.set(action,0);watchReady();});
 const layer = document.querySelector('.mm-glyph-field');
 // Keep the static glyph print on touch LevelUp. The page already has two 3D
 // viewers and an editor. The navigation and scroll cue stay native.

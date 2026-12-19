@@ -85,7 +85,7 @@
   position:absolute;inset:0;container-type:size;display:grid;place-items:center;
   overflow:hidden;pointer-events:none;background:var(--poster-gray);
 }
- .demo-art picture,#demo-poster {display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;pointer-events:none}
+ .demo-art picture,.demo-previous,#demo-poster {display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;pointer-events:none}
 .demo-cover,.demo-art {background:#080808}
 .demo-panel[data-mode=loading] .demo-art {opacity:.85}
 .demo-panel[data-mode="live"] .demo-cover {
@@ -267,7 +267,7 @@ html[data-demo-expanded="true"] {overflow:hidden;}
 }
 
 /* Only the static cover is softened. Play, picker and live iframe stay sharp. */
-#demo-panel .demo-art #demo-poster{
+#demo-panel .demo-art :is(#demo-poster,.demo-previous){
  filter:blur(clamp(4px,.54vw,10px)) brightness(.86);transform:scale(1.055)
 }
 #demo-panel .demo-art:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,#0001 34%,#0004)}

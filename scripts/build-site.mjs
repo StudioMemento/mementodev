@@ -3,7 +3,7 @@ import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { navigation, scrollCue, pageScrollTargets, glyphField, glyphAtlas, navigationLabel } from '../templates/navigation.mjs';
 import { homeWordMetrics } from '../templates/home-type.mjs';
 import { PAGES } from '../templates/home-config.mjs';
-import { readyCard, contactEnding } from '../templates/ready-card.mjs';
+import { contactEnding } from '../templates/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
 import { catalogue } from '../public/services/src/content.js';
 import { boards, dots, categories, grid } from '../public/services/src/render.js';
@@ -228,17 +228,16 @@ await output('index.html',frame('home',`<main id="hub" style="--home-word-em:${h
 <p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css','/js/home.mjs'));
 const studioAssets = '/studio/v30';
 // A photograph of the studio stands in while the model loads (or until a phone asks for it).
-const studioPoster = campaignPicture('home-studio','class="studio-poster-img" alt="" decoding="async" fetchpriority="high"','','studio-poster');
+const studioPoster = campaignPicture('home-studio','class="studio-poster-img" alt="" decoding="async" fetchpriority="low"','','studio-poster');
 const studioBody = fill(await read('templates/studio.html'),{'studio-poster':studioPoster},'studio.html');
-// The 4.9 MB model is fetched early only on large screens with a mouse: phones wait for a tap.
-const studioPreload = `<link rel="preload" as="fetch" crossorigin fetchpriority="high" media="(min-width:768px) and (pointer:fine)" href="${studioAssets}/studio-room.glb.gz">`;
+// Studio starts immediately on touch and desktop. The loader reuses this preload.
+const studioPreload = `<link rel="preload" as="fetch" crossorigin fetchpriority="high" href="${studioAssets}/studio-room.glb.gz">`;
 await output('studio/index.html',frame('studio',studioBody,studioAssets+'/studio.css',studioAssets+'/engine30-chibi.js',studioPreload));
 for (const [file,direction] of [['uscita','diagonal'],['giu','down'],['destra','right'],['sinistra','left']]) {
   await output(`start/icons/chevron-${file}.svg`,sharpChevron(direction,'').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
 }
 await output('start/index.html',frame('start',startPage(contact, generalLegal.footer),'./styles.css','./start.js'));
 await output('legal/index.html',frame('legal',generalLegal.page,'/legal.css','/js/legal-heading.mjs'));
-const cta = (section,id,href) => `<div class="mm-ending"><section class="mm-ready-section" id="${section}">${readyCard({id,href})}</section>${generalLegal.footer}</div>`;
 function populate(html,id,content) {
   const slot = new RegExp('(<(?:div|nav)\\b[^>]*\\bid="'+id+'"[^>]*>)(\\s*</(?:div|nav)>)');
   if(!slot.test(html))throw Error('Missing slot '+id);
@@ -262,7 +261,7 @@ for(const slug of ['services','projects','levelup']) {
   if(slug==='projects'){
     html=populate(html,'filters',filtersMarkup());
     html=populate(html,'project-grid',portfolioMarkup(portfolio));
-    html=fill(html,{'project-scroll-cue':scrollCue('Scorri il progetto','project-view',true),'projects-cta':cta('projects-contact','projects-start','/start/')},'projects.html');
+    html=fill(html,{'project-scroll-cue':scrollCue('Scorri il progetto','project-view',true),'projects-cta':contactEnding({section:'projects-contact',id:'projects-start',href:'/start/',footer:generalLegal.footer})},'projects.html');
   }
   if(slug==='levelup'){
     const poster=experienceArt(experiences[0].id);

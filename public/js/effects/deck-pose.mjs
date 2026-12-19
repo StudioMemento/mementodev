@@ -38,7 +38,7 @@ export function deckPose(distance, geometry) {
   const k = width / CAMERA;
   const angle = Math.acos(clamp(width / Math.hypot(1, k), -1, 1)) - Math.atan(k);
   return {
-    sign, hinge:sign * outer * geometry.size, tilt:sign * angle * 180 / Math.PI,
+    span:width, sign, hinge:sign * outer * geometry.size, tilt:sign * angle * 180 / Math.PI,
     focus:1 - smooth(d),
     // At a half step both inner edges carry some contact shadow.
     shadow:smooth(d)
@@ -47,7 +47,22 @@ export function deckPose(distance, geometry) {
 export function deckTransform(pose, geometry, vertical) {
   const axis = vertical ? 'Y' : 'X';
   const tilt = vertical ? pose.tilt : -pose.tilt;
-  return 'translate(-50%,-50%) translate' + axis + '(' + pose.hinge.toFixed(3) + 'px) perspective(' +
+  return 'translate3d(-50%,-50%,0) translate' + axis + '(' + pose.hinge.toFixed(3) + 'px) perspective(' +
     geometry.camera.toFixed(2) + 'px) rotate' + (vertical ? 'X' : 'Y') + '(' + tilt.toFixed(4) +
     'deg) translate' + axis + '(' + (-50 * pose.sign) + '%)';
+}
+
+// A composited video or masked image can flatten at steep angles on touch.
+// Project the two hinges into the plane of the screen, as on Home. Preserve
+// the face's own corner cuts and give the glow extra room on the front face.
+export function horizontalFold(card, pose, geometry, height) {
+  const centre = pose.hinge - pose.sign * geometry.size * pose.span / 2;
+  const depth = Math.sin(Math.abs(pose.tilt) * Math.PI / 180) / CAMERA;
+  const rise = .5 * height * depth / (1 + depth);
+  const buffer = 54 * smooth((pose.focus - .58) / .42);
+  const left = (pose.sign < 0 ? 0 : rise) - buffer;
+  const right = (pose.sign < 0 ? rise : 0) - buffer;
+  const x0 = (-buffer).toFixed(2), x1 = (geometry.size + buffer).toFixed(2);
+  card.style.clipPath = `polygon(${x0}px ${left.toFixed(2)}px, ${x1}px ${right.toFixed(2)}px, ${x1}px ${(height-right).toFixed(2)}px, ${x0}px ${(height-left).toFixed(2)}px)`;
+  return 'translate3d(-50%,-50%,0) translateX('+centre.toFixed(3)+'px) scaleX('+pose.span.toFixed(6)+')';
 }

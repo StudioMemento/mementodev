@@ -38,16 +38,22 @@ export function Shorts({active}){
   return ()=>{live=false;v.pause()}
  },[active,index,sound,paused])
  return <div className="short-gallery">
-  <div id="shorts-deck" ref={rail} className="short-loop" data-direct-drag="" role="region"
+  <div id="shorts-deck" ref={rail} className="short-loop" role="region"
    aria-roledescription={tr('Carosello','Carousel')} aria-label="Memento Reel">
    <div className="short-rail">{reels.map((r,i)=>
     <div key={r.key} className="short-frame mm-tab" data-slide={i} role="group" aria-label={r.title}>
      <div className="short-front mm-slide-face">
-      <img alt="" draggable="false" decoding="async" data-src={r.cover}/>
+      <img className="short-diffuse" alt="" draggable="false" decoding="async" data-src={r.cover}/>
+      <img className="short-sharp" alt="" draggable="false" decoding="async" data-src={r.cover}/>
       <button type="button" className="short-toggle" data-slide-primary="" aria-label={r.title+' · '+(paused?tr('Riproduci','Play'):tr('Pausa','Pause'))}
        />
       {i===index&&<>
-       <video ref={clip} poster={item.cover} src={item.video} playsInline loop muted={!audible} preload={active?'metadata':'none'} aria-label={item.title}/>
+       <video ref={clip} onPlaying={e=>{
+         const video=e.currentTarget
+         const reveal=()=>{if(clip.current===video)video.dataset.frame=''}
+         if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(reveal)
+         else reveal()
+       }} poster={item.cover} src={item.video} playsInline loop muted={!audible} preload={active?'metadata':'none'} aria-label={item.title}/>
        {paused&&<span className="short-play" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M8 3 28 16 8 29Z"/></svg></span>}
       </>}
      </div><span className="lu-halo" aria-hidden="true"/>
