@@ -1,21 +1,21 @@
-# Memento Design Studio · DEF37
+# Memento Design Studio · DEF38
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-Dopo aver estratto DEF37, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
+Dopo aver estratto DEF38, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
 ## Studio 3D · V30
 
 Le pagine `/studio/` e `/en/studio/` usano la scena V30, la città, gli avatar di Nuru e Gian, il pannello Azioni e l’audio locale. Il template è in `templates/studio.html` e i file del visore sono in `public/studio/v30/`. Il modulo `studio-stream.mjs` controlla la lunghezza dei modelli GLB sia compressi sia decompressi. Aggiorna entrambe le misure se cambi i modelli.
 
-## LevelUp · DEF37
+## LevelUp · DEF38
 
 Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `templates/levelup.html`. I testi provengono da `public/levelup/src/content.js`, `public/levelup/src/strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
 
 ### Contenuti e interazioni
 
 - I dieci titoli si adattano alla larghezza di “Cosa ti rende speciale?” con lo stesso carattere Inter. Su telefono ogni titolo è diviso in due righe. La prima galleria mostra cinque schede su desktop e tre sui dispositivi touch. Le nuove icone in vetro della barra e la scritta “Ready to start?” sono condivise con il resto del sito.
-- Su touch, `public/levelup/src/focus.js` attiva i riflessi al centro del viewport. Lo scorrimento mantiene il controllo della pagina. Questa luce non sposta il focus della tastiera e non seleziona mai una risposta. La sfocatura progressiva usa due maschere sotto il marchio e altre due sopra la barra. La diffusione dietro le didascalie varia con la posizione delle schede.
+- Su touch, `public/levelup/src/focus.js` attiva i riflessi al centro del viewport. Lo scorrimento mantiene il controllo della pagina. Questa luce non sposta il focus della tastiera e non seleziona mai una risposta. La sfocatura progressiva usa cinque maschere per bordo, con campionamento esteso oltre la zona visibile. La diffusione dietro le didascalie varia con la posizione delle schede.
 - Memento Reel usa lo stesso componente di scorrimento del catalogo, in `public/js/slider.mjs`. Ci sono otto video locali 9∶16 in `public/levelup/assets/lab/reels/`. Il video attivo e le anteprime laterali restano tra i margini della pagina. Si vedono tre schede su telefono e cinque sui formati più ampi. Scorri di lato o tocca una freccia. Le anteprime laterali sono sfocate. Sotto il video, i tasti precedente e successivo affiancano il comando audio. Se manca la traccia, il tasto audio resta disattivato. Un tocco sul video mette in pausa o riprende la riproduzione. Solo il video centrale viene riprodotto e l’audio parte disattivato. OFF è muto.
 - Il player e la barra delle esperienze occupano insieme 80 svh. La sfocatura si applica alla copertina e scompare avviando la demo. Solo l’icona selezionata è a colori. Le otto esperienze usano icone in vetro WebP in `public/levelup/assets/icons/` e cinque proporzioni di copertina per ogni progetto in `preview/`. Le demo esterne richiedono una connessione. Le immagini in `stills/` mostrano il contenuto durante il caricamento dei componenti. Campagna, merch, layout e menù hanno anteprime distinte per lingua. Il packaging usa le stesse icone nelle due versioni.
 
@@ -68,10 +68,12 @@ Il file lossless `studio-light-36.webp` (101.026 byte) contiene la mappa di rifl
 - Le tre domande sono facoltative. Le grafiche Orb, Threads e Silk di React Bits sono in `public/levelup/assets/brief/`. Le trame si muovono a riposo. Alla selezione, il movimento si accentua, la scheda si illumina e accanto alla risposta compare una spunta. Tocca nuovamente per deselezionarla. Le trame restano ferme con movimento ridotto. La bozza conserva le note personali mentre cambiano le opzioni. Copia trasferisce il messaggio negli appunti. Azzera ripristina il testo iniziale e cancella le risposte, i riferimenti e le note personali. L’invio va confermato nel programma di posta o in WhatsApp.
 - Il banner condiviso “Ready to start?” usa tre risoluzioni della nuova immagine `ignition` in `public/assets/ready/`.
 
-## Portfolio · DEF37
+## Portfolio · DEF38
 
 - La pagina si apre con “Ecco alcuni progetti!”. Le copertine mostrano il nome. I domini compaiono sotto il titolo del progetto e restano disponibili per filtrare il catalogo.
-- Il dettaglio mantiene le due fasce di sfocatura. Su telefono il pulsante di chiusura resta in basso al centro, con spazio dedicato dopo Vision e con il margine di sicurezza del dispositivo.
+- Il nome e i domini precedono un player per ogni elemento di `players`. Ogni riquadro ha i suoi comandi. I siti e i filmati partono su richiesta. I PDF mostrano subito la copertina, con il collegamento al documento originale nella barra.
+- `public/projects/paper.js` usa le immagini WebP di `players[].pages` in ordine di lettura. Per un nuovo documento esportare ogni pagina e la relativa anteprima, indicando URL e dimensioni nel JSON. La copertina resta a destra, il retro a sinistra. Si sfoglia con le frecce, toccando il foglio o scorrendo in orizzontale. Con lo zoom attivo si può trascinare la pagina. La preferenza per il movimento ridotto disattiva la rotazione.
+- La scheda VISION chiude ogni progetto con la scritta grande quanto il margine interno e con spazio per la X.
 
 - Portfolio Hero V2 aggiorna 52 WebP per 23 progetti. I percorsi delle immagini aggiornate usano il parametro `v=30` per rinnovare la cache in entrambe le lingue. Le gallerie e le altre 50 copertine restano invariate.
 
@@ -80,24 +82,25 @@ Il file lossless `studio-light-36.webp` (101.026 byte) contiene la mappa di rifl
 - I nomi cambiano senza modificare gli indirizzi delle schede esistenti. `pairNext` accosta le fotografie dello studio. `mobileWide` assegna due colonne anche su telefono alle schede Coricama Dark e HyperKnife Chaos.
 - Nella galleria il lato della scheda intermedia a contatto con quella esterna rimane libero da ombre interne.
 
-## Navigazione e interazioni · DEF37
+## Navigazione e interazioni · DEF38
 
-- La barra usa cinque simboli di vetro senza riquadri. Il simbolo attivo è più grande e ambra. Le fasce ai bordi usano due sfocature progressive trasparenti con raggi di 3,6 e 16 px.
+- La barra usa cinque icone in vetro, con il marchio originale di Studio in `public/studio/v30/studio-mark.webp`. L’icona attiva cresce e diventa ambra. Cinque livelli di blur senza tinta diffondono le immagini verso il bordo.
+- Su Start le dodici domande sono organizzate in tre schede illustrate. Il file `templates/start.json` alimenta anche i dati strutturati. Le traduzioni sono in `i18n/en/pages.json`.
 - La scheda finale “Ready to start?” di Servizi, Portfolio e LevelUp è generata da `templates/ready-card.mjs`. Le pagine condividono la misura dei titoli in `public/js/chapter-titles.mjs`.
-- “Meglio insieme!” introduce i sei bundle. Aprendo ciascun dettaglio si leggono i servizi inclusi e le note sotto “Cosa ottieni?”. I nomi nel catalogo hanno una sfocatura locale dietro al testo.
+- “Più servizi insieme, una soluzione più efficace.” introduce i sei bundle. Ogni anteprima usa le due righe di `caption` in `public/services/src/content.js` e la descrizione completa resta nel dettaglio. Aprendo ciascun dettaglio si leggono i servizi inclusi e le note sotto “Cosa ottieni?”. I nomi nel catalogo hanno una sfocatura locale dietro al testo.
 
 - In Servizi i sei domini hanno altezza minima di una schermata stabile (`100svh`). La distanza interna tra titolo, immagine e indicatori resta indipendente da quella fra le sezioni. Su telefono i due titoli del catalogo sono sempre su due righe.
 - Le misure dei titoli usano il font Inter del sito e tengono conto dello spazio necessario a dipingere anche l’ultima lettera. Il calcolo si aggiorna al caricamento del font e al cambio di larghezza.
 - In Home la foto e il titolo condividono la stessa maschera. Sui telefoni il movimento viene calcolato una volta per fotogramma, con la stessa geometria di piega su WebKit e Chromium. Dopo il caricamento delle foto visibili, le altre due vengono preparate a bassa priorità se il risparmio dati è disattivato.
 - Sui dispositivi touch la luce diffusa del bordo viene disegnata una volta per sagoma. Durante lo scorrimento variano la posizione della maschera e l’intensità.
-- La X dei Servizi mantiene un tratto neutro, anche al focus. Su desktop la X di Portfolio resta in alto a destra mentre si scorre il progetto.
+- Nei popup del sito restano la firma in alto e la X in basso al centro. La barra e il selettore lingua riappaiono alla chiusura. La gestione del livello superiore dei dialoghi nativi è in `public/js/site.mjs`.
 - Il passaggio luminoso di Ready to Start attraversa una griglia fissa. Il ciclo automatico dura 7,8 secondi inclusa la pausa. A riposo il puntatore e il focus da tastiera avviano un passaggio più rapido. L’effetto si ferma fuori campo e con la preferenza di movimento ridotto.
 
 ## Funzioni conservate dalla DEF15
 
 - Durante lo swipe in Home, la parete di glifi conserva l’ultimo fotogramma. Il colore della foto, l’ombra e la luce seguono la stessa rotazione. Sui telefoni il bordo misura 1,12 px. Il focus raggiunge anche le righe adiacenti con circa un terzo dell’intensità.
 - La prossimità del puntatore tiene conto delle card laterali. Le etichette della barra restano visibili e l’ultima voce è START in entrambe le lingue.
-- Le distanze interne di Servizi usano `--catalogue-gap` per titoli, griglia e indicatori. Il popup divide l’altezza disponibile fra tre pannelli e quattro spazi uguali, oltre alle aree di sicurezza. Sui telefoni in orizzontale il testo si dispone su due colonne.
+- Le distanze interne di Servizi usano `--catalogue-gap` per titoli, griglia e indicatori. Il popup divide l’altezza disponibile fra tre pannelli, i relativi intervalli e le fasce riservate alla firma e alla chiusura. Sui telefoni in orizzontale il testo si dispone su due colonne.
 - Il bordo di Ready to Start usa lo shader della DEF13 a velocità ridotta. La freccia esterna a destra fa parte dello stesso link.
 - Le variabili `--chevron-nav-size` e `--chevron-nav-gap` in `public/visuals.css` regolano le frecce. Lo spazio del selettore IT/EN dipende da `--memento-safe-top` in `public/site.css`.
 
@@ -171,7 +174,7 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
 
 - **Token** in `:root` di `public/site.css`: palette (`--color-*`, ogni colore piatto del sito è uno di questi), pesi e tracking (`--weight-*`, `--tracking-*`), dimensioni del testo di interfaccia (`--text-xs` … `--text-lg`), durate (`--dur-fast/base/slow`), curva `--ease-out` e livelli (`--z-*`). I colori dentro i gradienti dei materiali (vetro, metallo) restano scritti a mano.
 - **Breakpoint**: definiti una volta come `@custom-media` in cima a `site.css` (`--phone`, `--small-phone`, `--desktop`, `--reduced-motion`, `--forced-colors`, `--fine-hover`, `--touch`, …) e usati come `@media (--phone)`. La build li espande in `dist/`. Gli script usano gli stessi valori da `public/js/media.mjs` (`matchMedia(MEDIA.phone)`).
-- **Titoli di sezione**: classe `.mm-section-title` dentro `.mm-section-heading`, testo normale nel template (si traduce come gli altri testi). `public/js/section-title.mjs` lo dispone in maiuscolo sottile spaziato su tutta la larghezza e lo spezza su due righe sul telefono quando le lettere diventerebbero troppo piccole. Usato da Servizi, LevelUp e Contatti. I titoli di LevelUp usano invece `.chapter-title` e la funzione `fitInk` del titolo iniziale.
+- I titoli di sezione usano `.mm-chapter` e `data-fit`. In `public/js/chapter-titles.mjs` la misura dei caratteri avviene sulla larghezza disponibile. Gli spazi ottici di Inter si trovano in `public/js/fit-ink.mjs`.
 - **Componenti**: `.mm-button` (e `.mm-button.is-quiet`) per le call to action, `.mm-eyebrow` per le etichette sopra i titoli, `.skip-link` unico in `site.css`.
 - Le schede statiche prendono colore sotto il puntatore e al centro della finestra touch. La classe `mm-true-colour` mantiene il colore originale.
 - **Niente `<base href>`**: Servizi, Start e LevelUp sono scritti con indirizzi relativi alla loro cartella; la build li riscrive per intero (`scripts/absolute-urls.mjs`). Gli script di Servizi usano indirizzi completi (`/services/assets/…`).

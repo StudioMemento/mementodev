@@ -76,7 +76,11 @@ export function createDialogs(bundleCarousel) {
           origin:item.kind==='bundle'?'#percorso-'+item.id:'#catalogo'});
       }
     }
+    const previousClose=detail.querySelector(':scope > .detail-close');
     stack.innerHTML=renderDetail(item);
+    const close=stack.querySelector('.detail-close');
+    if (previousClose) close.remove();
+    else detail.prepend(close);
     detail.setAttribute('aria-label',t('Dettaglio')+' '+item.title);
     document.title=item.title+' · Memento Design Studio';
     root.setAttribute('data-service-detail','');

@@ -48,23 +48,34 @@ export function startPage(data, footer) {
     {id:'mm-instagram-link',image:'instagram',url:data.instagramUrl,label:'Instagram',access:'Apri il profilo Instagram di Memento Studio'},
     {id:'mm-fiverr-link',image:'fiverr',url:data.fiverrUrl,label:'Fiverr',access:'Apri il profilo Fiverr di Memento Studio'}
   ];
-  const faqPhotos = data.questions.map((q,i) => `<img class="faq-photo mm-true-colour${i===0?' is-active':''}" data-question="${escape(q.id)}" src="${photo('faq/sketch-'+q.image,512)}" srcset="${srcset('faq/sketch-'+q.image,[512,1080])}" sizes="${sizes.faq}" width="1080" height="1080" alt="" loading="lazy" decoding="async">`).join('');
-  const questions = data.questions.map((q,i) => `<details class="faq-item" name="faq" id="faq-${escape(q.id)}"${i===0?' open':''}>
-    <summary>${disclosure}<span>${escape(q.q)}</span></summary><p class="faq-answer">${escape(q.a)}</p></details>`).join('');
-  // The overlapping answer measures keep native disclosures steady at any font size, including before scripts load.
-  const faqMeasure = `<div class="faq-measure" aria-hidden="true" inert>
-    ${data.questions.map(({q}) => `<span class="faq-question-size" data-copy="${escape(q)}"></span>`).join('')}
-    <div class="faq-answer-sizes">${data.questions.map(({a}) => `<span class="faq-answer" data-copy="${escape(a)}"></span>`).join('')}</div>
-  </div>`;
+  const groups = ['Lo studio','Il progetto','Tempi e costi'];
+  const faq = groups.map((title,index)=>{
+    const items=data.questions.slice(index*4,index*4+4);
+    const faqPhotos = items.map((q,i) => `<img class="faq-photo mm-true-colour${i===0?' is-active':''}" data-question="${escape(q.id)}" src="${photo('faq/sketch-'+q.image,512)}" srcset="${srcset('faq/sketch-'+q.image,[512,1080])}" sizes="${sizes.faq}" width="1080" height="1080" alt="" loading="lazy" decoding="async">`).join('');
+    const questions = items.map((q,i) => `<details class="faq-item" name="faq-${index}" id="faq-${escape(q.id)}"${i===0?' open':''}>
+      <summary>${disclosure}<span>${escape(q.q)}</span></summary><p class="faq-answer">${escape(q.a)}</p></details>`).join('');
+    // The overlapping answer measures keep native disclosures steady at any font size, including before scripts load.
+    const faqMeasure = `<div class="faq-measure" aria-hidden="true" inert>
+      ${items.map(({q}) => `<span class="faq-question-size" data-copy="${escape(q)}"></span>`).join('')}
+      <div class="faq-answer-sizes">${items.map(({a}) => `<span class="faq-answer" data-copy="${escape(a)}"></span>`).join('')}</div>
+    </div>`;
+    return `<article class="faq-panel mm-tab">
+      <span class="faq-paper cut-frame" aria-hidden="true"></span>
+      <div class="faq-visual" aria-hidden="true">${faqPhotos}</div>
+      <h3 class="faq-title mm-type">${title}</h3>
+      <div class="faq-list"><div class="faq-items">${questions}</div>${faqMeasure}</div>
+    </article>`;
+  }).join('');
   return `<a class="skip-link" href="#contatti">Vai ai contatti</a>
-    <main id="start"><header class="hero content-width" aria-labelledby="start-title"><h1 class="mm-sr" id="start-title">Contatti e sede di Memento Design Studio a Maniago</h1><p class="hero-title mm-type" lang="en" aria-hidden="true"><span class="hero-line">LET’S WORK</span> <span class="hero-line">TOGETHER</span></p></header>
+    <main id="start"><header class="hero content-width" aria-labelledby="start-title"><h1 class="mm-sr" id="start-title">Contatti e sede di Memento Design Studio a Maniago</h1><p class="hero-title mm-type" lang="en" aria-hidden="true"><span class="hero-line">Let’s work</span> <span class="hero-line">together!</span></p></header>
       <section class="contact-section content-width" id="contatti" tabindex="-1" aria-labelledby="contact-title"><h2 class="mm-sr" id="contact-title">Contatti</h2>
         <div class="email-grid">${primary.map(contactCard).join('')}</div><nav class="channels" aria-label="Altri modi per contattarci">${channels.map(contactCard).join('')}</nav>
       </section>
-      <section class="location-section content-width" aria-labelledby="location-title"><div class="mm-section-heading"><h2 class="mm-section-title mm-type" id="location-title">Siamo qui</h2></div>${entrance(data)}</section>
-      <section class="faq-section content-width" id="faq" aria-labelledby="faq-title"><div class="faq-panel mm-tab"><span class="faq-paper cut-frame" aria-hidden="true"></span>
-        <div class="faq-visual" aria-hidden="true">${faqPhotos}</div><h2 class="faq-title mm-type" id="faq-title">Domande frequenti</h2><div class="faq-list"><div class="faq-items">${questions}</div>${faqMeasure}</div>
-      </div></section>
-      <div class="start-ending"><nav class="explore-section content-width" aria-label="Esplora Memento"><a class="explore-link mm-type" id="mm-explore" data-mm-ink-block href="${escape(data.hubUrl)}" aria-label="Continua il viaggio"><span class="explore-words"><span class="explore-line">CONTINUA</span> <span class="explore-line">IL VIAGGIO</span></span><span class="explore-chevron" aria-hidden="true"></span></a></nav>${footer}</div>
+      <section class="location-section content-width" aria-labelledby="location-title"><h2 class="mm-chapter mm-type" data-fit id="location-title"><span class="chapter-phrase"><span>Siamo qui!</span></span></h2>${entrance(data)}</section>
+      <section class="faq-section content-width" id="faq" aria-labelledby="faq-title">
+        <h2 class="mm-chapter mm-type" data-fit id="faq-title"><span class="chapter-phrase"><span>Domande</span> <span>frequenti</span></span></h2>
+        ${faq}
+      </section>
+      <div class="start-ending"><nav class="explore-section content-width" aria-label="Esplora Memento"><a class="explore-link mm-type" id="mm-explore" data-mm-ink-block href="${escape(data.hubUrl)}" aria-label="Continua il viaggio"><span class="explore-words"><span class="explore-line">Continua</span> <span class="explore-line">il viaggio</span></span><span class="explore-chevron" aria-hidden="true"></span></a></nav>${footer}</div>
     </main>`;
 }

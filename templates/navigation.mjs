@@ -31,19 +31,22 @@ export function navigation(slug) {
     const href = `/${destination}/`;
     // The visible label is also the link's name: no aria-label/title needed.
     const map = '/navigation/' + id;
-    const lens = `<svg width="0" height="0" aria-hidden="true" focusable="false"><defs>
+    const studio = destination === "studio";
+    const lens = studio ? '' : `<svg width="0" height="0" aria-hidden="true" focusable="false"><defs>
       <filter id="glass-${id}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
         <feImage href="${map}-flow-37.png" width="100%" height="100%" preserveAspectRatio="none" result="normal"/>
         <feDisplacementMap in="SourceGraphic" in2="normal" scale="8" xChannelSelector="R" yChannelSelector="G"/>
       </filter></defs></svg>`;
+    const glass = studio ? 'class="mm-nav-symbol mm-studio-mark"' :
+      `class="mm-nav-symbol" style="--glass-clear:url('${map}-ice-37.png');--glass-warm:url('${map}-amber-37.png');--refract:url(#glass-${id})"`;
     return `<a class="mm-link" href="${href}"${current ? ` aria-current="${current}"` : ''}><span class="mm-nav-label">${label}</span>
-      <span class="mm-nav-symbol" aria-hidden="true" style="--glass-clear:url('${map}-ice-37.png');--glass-warm:url('${map}-amber-37.png');--refract:url(#glass-${id})">${lens}<i class="mm-lens"></i></span></a>`;
+      <span ${glass} aria-hidden="true">${lens}<i class="mm-lens"></i></span></a>`;
   }).join('');
   const dock = `<nav class="mm-dock" aria-label="Navigazione principale">${links}</nav>`;
   const cue = pageScrollTargets[slug] ? scrollCue('Scorri la pagina', pageScrollTargets[slug]) : '';
-  // The gradual blur under the logotype and over the dock: two overlapping masks at each edge.
-  const blur = '<i></i>'.repeat(2);
-  const bands = slug==='studio' ? '' : `<div class="mm-blur mm-blur-top" aria-hidden="true">${blur}</div><div class="mm-blur mm-blur-bottom" aria-hidden="true">${blur}</div>`;
+  // The gradual blur under the logotype and over the dock: continuous, cumulative diffusion at both edges.
+  const blur = '<i></i>'.repeat(5);
+  const bands = `<div class="mm-blur mm-blur-top" aria-hidden="true">${blur}</div><div class="mm-blur mm-blur-bottom" aria-hidden="true">${blur}</div>`;
   const field = slug === 'studio' ? '' : '<div class="mm-glyph-field" aria-hidden="true"><canvas></canvas></div>';
   return `${field}<div class="mm-site-chrome">${bands}<header class="mm-header"><a class="mm-brand" href="${home||missing||slug==='legal'?'/':'/#'+slug}" aria-label="Memento — torna alla home"><span class="mm-letter-row">${mark}</span></a></header>
   ${dock}</div>${cue}`;

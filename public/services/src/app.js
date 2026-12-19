@@ -52,24 +52,20 @@ for (const type of ['focusin','pointerdown','click','keydown']) {
   categoryList.addEventListener(type, event => activateCategory(event.target.closest('.category-section')), {capture:true, passive:true});
 }
 
-// Keep each product name on one line. Descriptions wrap at their normal reading size.
+// The two editorial lines share a size, including in English. Fit both to
+// the widest line without taking measurements from transformed slides.
 function fitSlideTitles() {
-  for (const title of document.querySelectorAll('.slide-title')) {
-    title.style.removeProperty('--fitted-size');
-    const available = title.parentElement.clientWidth - 4;
-    if (available < 2) continue;
-    const style = getComputedStyle(title);
-    const nominal = parseFloat(style.fontSize);
-    const tracking = (parseFloat(style.letterSpacing) || 0) / nominal;
-    const widthAt = size => measureInk(title.textContent, size, style.fontWeight, style.fontFamily, tracking * size)?.advance || 0;
-    if (widthAt(nominal) <= available) continue;
-    let low = Math.min(nominal, parseFloat(getComputedStyle(document.documentElement).fontSize)), high = nominal;
-    for (let i = 0; i < 7; i++) {
-      const middle = (low + high) / 2;
-      if (widthAt(middle) > available) high = middle; else low = middle;
-    }
-    title.style.setProperty('--fitted-size', low.toFixed(3) + 'px');
-  }
+  const elements=[...document.querySelectorAll('.slide-title,.slide-description')];
+  for (const el of elements) el.style.removeProperty('--fitted-size');
+  const sizes=elements.map(el=>{
+    const css=getComputedStyle(el), px=parseFloat(css.fontSize);
+    const tracking=(parseFloat(css.letterSpacing)||0)/px;
+    const lines=el.childElementCount ? [...el.children] : [el];
+    const em=Math.max(...lines.map(line=>measureInk(line.textContent,1,css.fontWeight,css.fontFamily,tracking).advance));
+    const room=el.parentElement.clientWidth-4;
+    return room>0 && em>0 && em*px>room ? room/em : null;
+  });
+  elements.forEach((el,i)=>{if(sizes[i]) el.style.setProperty('--fitted-size',sizes[i].toFixed(3)+'px');});
 }
 
 if (!$('#catalogue-groups').firstElementChild) $('#catalogue-groups').innerHTML = grid('digital').html + grid('physical').html;

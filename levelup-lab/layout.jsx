@@ -190,7 +190,7 @@ export function Layout() {
   {dialog&&[false,true].map(wire=><div key={String(wire)} className={'detail-layer'+(wire?' detail-wire':'')} inert={wire} aria-hidden={wire||undefined}
     onClick={e=>{if(e.target===e.currentTarget)modal.current.close()}}>
   <article className={wire?"lu-ghost":""}>
-   <div><small>{tr('Anteprima shop','Store preview')}</small><B id="x" label={tr('Chiudi','Close')} on={()=>modal.current.close()}/></div>
+   <div className="shop-signature"><Word /></div>
    {dialog==='detail'&&<>
     <div className="lu-detail">{!wire&&<Product id={id}/>}</div>
     <h3>{tx(items[id])} · {prices[id]} €</h3><p>{stories[id]}</p>
@@ -215,6 +215,7 @@ export function Layout() {
    </>}
   </article>
   </div>)}
+  <B cls="shop-dismiss" id="x" label={tr('Chiudi','Close')} on={()=>modal.current.close()}/>
  </dialog>
  <div className="clips" inert={!!dialog}>
  <div className="sizer" style={{ width, height, transform: `scale(${W / width})` }}>

@@ -39,7 +39,7 @@ export function cover(item, index) {
   });
   const titleTag = bundle ? 'h3' : 'span';
   const content = `<div class="slide-caption"><${titleTag} class="slide-title mm-type">${escape(item.title)}</${titleTag}>
-    ${copyLines(item.slides[0].copy,'slide-description')}</div>${cardChevron}`;
+    ${copyLines(item.caption,'slide-description')}</div>${cardChevron}`;
   const base = `/services/assets/${bundle ? 'bundles' : 'details'}/${item.id}/slider`;
   return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="${prefix}/services/${bundle ? 'bundle' : 'servizio'}/${item.id}/" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}" data-slide="${index}" data-item="${item.id}" aria-label="${bundle ? t('Scopri il bundle') : t('Scopri')} ${escape(item.title)}" aria-haspopup="dialog" aria-controls="service-detail" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face" style="--wide-light:url('${base}-wide.webp');--square-light:url('${base}-square.webp')">
     ${photo}<span class="caption-diffusion" aria-hidden="true"></span>${content}</div></a>`;

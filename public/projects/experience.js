@@ -5,11 +5,17 @@ export class ExperiencePlayer {
   constructor() {
     this.expanded = false;
     this.generation = 0;
+    this.events = new AbortController();
     for (const event of ['fullscreenchange','webkitfullscreenchange']) {
       document.addEventListener(event, () => {
         if (this.native && !(document.fullscreenElement || document.webkitFullscreenElement)) this.collapse(true);
-      });
+      },{signal:this.events.signal});
     }
+  }
+
+  dispose() {
+    this.events.abort();
+    this.detach();
   }
 
   attach(section, data) {
@@ -81,7 +87,6 @@ export class ExperiencePlayer {
     this.timer = setTimeout(delayed,18000);
     stage.replaceChildren(media);
     if (media instanceof HTMLIFrameElement) media.focus({preventScroll:true});
-    else media.querySelector('select')?.focus({preventScroll:true});
   }
 
   async expand() {

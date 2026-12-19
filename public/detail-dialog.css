@@ -14,7 +14,7 @@ dialog.mm-detail-dialog .detail-stack {
   --detail-gap:clamp(7px,2.1dvh,22px);
   width:100%;min-height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(min-content,1fr));
   padding-inline:calc((100% - var(--page-content))/2);
-  padding-block:calc(var(--detail-gap) + env(safe-area-inset-top)) calc(var(--detail-gap) + env(safe-area-inset-bottom));
+  padding-block:var(--mm-top-band) var(--mm-popup-bottom);
   gap:var(--detail-gap);
 }
 dialog.mm-detail-dialog .answer-frame {display:grid;min-width:0;}
@@ -81,7 +81,7 @@ dialog.mm-detail-dialog .answer-copy :is(.answer-list,.answer-lines) {font-size:
   dialog.mm-detail-dialog .detail-question {font-size:clamp(21px,min(8.7cqw,4.7dvh),31px);}
   dialog.mm-detail-dialog .answer-copy {max-width:100%;line-height:1.22;}
   dialog.mm-detail-dialog .answer-list {gap:.22em;}
-  dialog.mm-detail-dialog .detail-close {margin:-9px -9px -9px 0;}
+
 }
 @media (max-height:500px) and (orientation:landscape) {
   dialog.mm-detail-dialog .answer-face {
@@ -89,7 +89,7 @@ dialog.mm-detail-dialog .answer-copy :is(.answer-list,.answer-lines) {font-size:
     --panel-inset:clamp(7px,2.6dvh,13px);
   }
   dialog.mm-detail-dialog .answer-face::before {background:linear-gradient(90deg,#090909da,#0909098a);}
-  dialog.mm-detail-dialog .detail-close {position:absolute;top:7px;right:7px;}
+
   dialog.mm-detail-dialog .detail-heading + .answer-copy {padding-inline-end:30px;}
   dialog.mm-detail-dialog .answer-copy {align-self:end;}
   dialog.mm-detail-dialog .detail-question {font-size:clamp(15px,4.8cqw,28px);}

@@ -14,9 +14,8 @@ export function playerMarkup(project, index = 0) {
   const [start,mark] = labels[media.type];
   const poster = media.poster || project.gallery[media.posterIndex ?? 0];
   const name = escapeHTML(project.title + ' · ' + media.label);
-  const tabs = project.players.length > 1 ? `<div class="media-picker" role="group" aria-label="${t('Contenuti del progetto')}">${project.players.map((m,i) =>
-    `<button type="button" data-player-index="${i}" aria-pressed="${i === index}">${escapeHTML(m.label)}</button>`).join('')}</div>` : '';
-  return `<div class="experience-tools">${tabs}
+  return `<div class="experience-tools">
+    <h3 class="experience-label">${escapeHTML(media.label)}</h3>
     <a class="experience-tool" href="${escapeHTML(localPath(media.url))}" target="_blank" rel="noopener noreferrer" aria-label="${isEnglish ? `Open ${name} in a new tab` : `Apri ${name} in una nuova scheda`}" title="${t('Apri in una nuova scheda')}">${icon('link')}</a>
     <button class="experience-tool" type="button" data-action="experience-expand" aria-label="${t('Espandi')} ${name}" title="${t('Espandi')}">${icon('expand')}</button>
   </div>
@@ -52,7 +51,7 @@ export function detailMarkup(project) {
   return `<header class="project-heading content-width">
     <h2 id="selected-title" class="mm-type" aria-label="${name}">${name}</h2>
     <p class="project-domains">${project.domains.map(key=>escapeHTML(domains[key])).join(' · ')}</p></header>
-    ${project.players.length ? `<section class="experience-section content-width" aria-label="${t('Player di')} ${name}">${playerMarkup(project)}</section>` : ''}
+    ${project.players.map((media,i)=>`<section class="experience-section content-width" aria-label="${t('Player di')} ${name} · ${escapeHTML(media.label)}">${playerMarkup(project,i)}</section>`).join('')}
     ${galleryMarkup(project)}
     <section class="vision-section content-width cut-frame mm-tab" aria-labelledby="vision-heading">
       ${photo(visionImage,{className:visionImage.alpha?'vision-image art-alpha':'vision-image'})}

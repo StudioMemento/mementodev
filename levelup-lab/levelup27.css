@@ -102,3 +102,18 @@
 @media (max-width:767px),(pointer:coarse){
  html[data-memento-native=levelup] .lu-section .lu-stage>div:not(.lu-preview){animation:none}
 }
+
+/* The shop's own popup stays inside the simulated device. Its signature
+   and single close action are shared by the rendered and wireframe halves. */
+.lu-kit .device .lu-shop-dialog .detail-layer article {padding-bottom:54px;}
+.lu-kit .device .lu-shop-dialog .shop-signature {
+  display:flex;justify-content:center;align-items:center;min-height:22px;
+}
+.lu-kit .device .lu-shop-dialog .shop-signature .word {width:min(84%,180px);height:auto;}
+.lu-kit .device .lu-shop-dialog .shop-dismiss.btn {
+  position:sticky;bottom:2px;grid-area:1/1;place-self:end center;z-index:5;width:44px;height:44px;
+  min-height:44px;padding:0;border:0;background:transparent;color:#fff;filter:drop-shadow(0 1px 3px #090909);
+}
+.lu-kit .device .lu-shop-dialog .shop-dismiss.btn svg {width:23px;height:23px;}
+/* Keep the comparison handle draggable between the two controls. */
+.lu-kit .device .lu-shop-dialog[open] ~ .splitrail {top:42px;height:calc(100% - 94px);}

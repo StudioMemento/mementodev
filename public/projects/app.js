@@ -1,20 +1,19 @@
 import {aliases, domains, projectName} from './catalogue.js';
 import {t, isEnglish, translator} from '../js/lang.mjs';
 const {localize} = translator(isEnglish ? (await import('./strings-en.js')).dictionary : null);
-import {detailMarkup, playerMarkup} from './project-layout.js';
+import {detailMarkup} from './project-layout.js';
 import {Slider} from '../js/slider.mjs';
+import {fitInk} from '../js/fit-ink.mjs';
 import {fitProjectTitle} from './title-fit.js';
 import {ExperiencePlayer} from './experience.js';
 import { MEDIA } from '../js/media.mjs';
 import { mountChapterTitles } from '../js/chapter-titles.mjs';
 
 const view = document.querySelector('#project-view'), stack = view.querySelector('.project-stack');
-const siteChrome = document.querySelector('.mm-site-chrome');
 const pageTitle = document.title;
-const blurBands = [...siteChrome.querySelectorAll('.mm-blur')];
 const filters = document.querySelector('#filters'), grid = document.querySelector('#project-grid');
 const announce = text => { document.querySelector('#announcement').textContent = text; };
-const player = new ExperiencePlayer();
+const players = new Map();
 const galleryPositions = new Map();
 const tiles = new Map([...grid.querySelectorAll('[data-id]')].map(tile => [tile.dataset.id,tile]));
 let domain = 'all', active = null, gallery = null, returnFocus = null, returnY = 0, closing = false;
@@ -34,7 +33,10 @@ function updateCatalogue(next) {
 }
 let headingWidth = 0, headingFrame = 0;
 function checkTitle() {
-  if (active && view.open) fitProjectTitle(stack.querySelector('#selected-title'), projectName(active));
+  if (!active || !view.open) return;
+  fitProjectTitle(stack.querySelector('#selected-title'),projectName(active));
+  const vision=stack.querySelector('#vision-heading');
+  if (vision) fitInk(vision,vision.clientWidth);
 }
 const titleObserver = new ResizeObserver(entries => {
   const width = entries.at(-1).contentRect.width;
@@ -52,7 +54,8 @@ function clearProject() {
   cancelAnimationFrame(headingFrame);
   headingFrame = headingWidth = 0;
   gallery?.destroy(); gallery = null;
-  player.detach();
+  for (const player of players.values()) player.dispose();
+  players.clear();
 }
 function openProject(project) {
   if (active?.id === project.id && view.open) return;
@@ -61,8 +64,6 @@ function openProject(project) {
   stack.innerHTML = detailMarkup(project);
   if (!view.open) {
     document.documentElement.setAttribute('data-project-open', '');
-    // Move only the two masks to the native top layer. All site navigation stays inert.
-    view.prepend(...blurBands);
     view.showModal();
   }
   view.scrollTop = 0;
@@ -86,21 +87,13 @@ function openProject(project) {
     }
     announce(selected);
   }
-  const section = stack.querySelector('.experience-section');
-  if (section) {
-    section.dataset.title = project.title;
-    player.attach(section,project.players[0]);
-    section.addEventListener('click', event => {
-      const button = event.target.closest('[data-player-index]');
-      if (!button || button.getAttribute('aria-pressed') === 'true') return;
-      event.stopPropagation();
-      const index = Number(button.dataset.playerIndex);
-      player.detach();
-      section.innerHTML = playerMarkup(project,index);
-      player.attach(section,project.players[index]);
-      section.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
-    });
-  }
+  stack.querySelectorAll('.experience-section').forEach((section,index)=>{
+    const player=new ExperiencePlayer();
+    players.set(section,player);
+    section.dataset.title=project.title;
+    player.attach(section,project.players[index]);
+    if (project.players[index].type==='pdf') player.start();
+  });
   document.title = projectName(project) + ' · Portfolio · Memento Design Studio';
   document.dispatchEvent(new CustomEvent('memento:overlay-change'));
   document.dispatchEvent(new CustomEvent('memento:view-change'));
@@ -111,7 +104,6 @@ function hideProject() {
   clearProject();
   active = null;
   if (view.open) view.close();
-  siteChrome.prepend(...blurBands);
   stack.replaceChildren();
   document.documentElement.removeAttribute('data-project-open');
   document.title = pageTitle;
@@ -212,7 +204,8 @@ document.querySelector('#empty-state button').addEventListener('click', () => fi
 view.addEventListener('cancel', event => {
   if (event.target !== view) return;
   event.preventDefault();
-  if (player.expanded) player.collapse(); else dismiss();
+  const fullscreen=[...players.values()].find(player=>player.expanded);
+  if (fullscreen) fullscreen.collapse(); else dismiss();
 });
 let down = null, dragged = false;
 view.addEventListener('pointerdown', e => {down = [e.clientX,e.clientY]; dragged = false;}, {passive:true});
@@ -228,7 +221,8 @@ view.addEventListener('click', event => {
     return;
   }
   const action = el.closest('[data-action]')?.dataset.action;
-  if (action === 'close-project') {if (player.expanded) player.collapse();dismiss();return;}
+  const player=players.get(el.closest('.experience-section'));
+  if (action === 'close-project') {if (player?.expanded) player.collapse();dismiss();return;}
   if (action === 'experience-start') {player.start();return;}
   if (action === 'experience-expand') {player.expand();return;}
   if (action === 'experience-collapse') {player.collapse();return;}

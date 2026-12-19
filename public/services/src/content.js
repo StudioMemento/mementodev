@@ -190,12 +190,16 @@ const source = freeze({
             "Inviaci una foto, le misure e l’uso previsto."
           ]
         }
+      ],
+      "caption": [
+        "Un modello,",
+        "tutte le viste che vuoi."
       ]
     },
     {
       "id": "render-animazione",
       "kind": "service",
-      "title": "Render & animazione 3D",
+      "title": "Animazione 3D",
       "medium": "digital",
       "cover": "details/render-animazione/cosa-facciamo",
       "slides": [
@@ -204,8 +208,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/render-animazione/cosa-facciamo",
           "title": [
-            "Render &",
-            "animazione 3D."
+            "Animazione 3D"
           ],
           "copy": [
             "Mostra finiture e funzionamento prima ancora di fotografare il prodotto."
@@ -233,6 +236,10 @@ const source = freeze({
             "Mostraci il prodotto e il dettaglio da mettere in risalto."
           ]
         }
+      ],
+      "caption": [
+        "Il prodotto prende vita,",
+        "anche prima del prototipo."
       ]
     },
     {
@@ -276,12 +283,16 @@ const source = freeze({
             "Mandaci foto, misure e ambiente in cui provare l’oggetto."
           ]
         }
+      ],
+      "caption": [
+        "Inquadra la stanza,",
+        "prova il prodotto a casa."
       ]
     },
     {
       "id": "configuratore",
       "kind": "service",
-      "title": "Configuratore di prodotto",
+      "title": "Configuratore 3D",
       "medium": "digital",
       "cover": "details/configuratore/cosa-facciamo",
       "slides": [
@@ -290,8 +301,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/configuratore/cosa-facciamo",
           "title": [
-            "Configuratore",
-            "di prodotto."
+            "Configuratore 3D"
           ],
           "copy": [
             "Fai provare colori e materiali sul prodotto prima del preventivo."
@@ -319,12 +329,16 @@ const source = freeze({
             "Quali varianti può combinare davvero il cliente?"
           ]
         }
+      ],
+      "caption": [
+        "Prova colori e materiali,",
+        "vedi subito la differenza."
       ]
     },
     {
       "id": "showroom",
       "kind": "service",
-      "title": "Showroom interattivo",
+      "title": "Showroom 3D",
       "medium": "digital",
       "cover": "details/showroom/cosa-facciamo",
       "slides": [
@@ -333,8 +347,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/showroom/cosa-facciamo",
           "title": [
-            "Showroom",
-            "interattivo."
+            "Showroom 3D"
           ],
           "copy": [
             "Apri la collezione a chi è lontano con una visita nel tuo showroom digitale."
@@ -362,12 +375,16 @@ const source = freeze({
             "Scegli i primi pezzi e raccontaci come li presenti dal vivo."
           ]
         }
+      ],
+      "caption": [
+        "Apri le porte a chi è lontano,",
+        "mostra tutta la collezione."
       ]
     },
     {
       "id": "esperienza-digitale",
       "kind": "service",
-      "title": "Esperienza digitale",
+      "title": "Esperienza 3D",
       "medium": "digital",
       "cover": "details/esperienza-digitale/cosa-facciamo",
       "slides": [
@@ -376,8 +393,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/esperienza-digitale/cosa-facciamo",
           "title": [
-            "Esperienza",
-            "digitale."
+            "Esperienza 3D"
           ],
           "copy": [
             "Fai esplorare al cliente il dettaglio che rende diverso il tuo prodotto."
@@ -405,6 +421,10 @@ const source = freeze({
             "Mostraci il dettaglio che una foto fatica a spiegare."
           ]
         }
+      ],
+      "caption": [
+        "Entra nella scena,",
+        "scopri ogni dettaglio."
       ]
     },
     {
@@ -448,6 +468,10 @@ const source = freeze({
             "Indicaci offerta, canale e azione che vuoi ottenere."
           ]
         }
+      ],
+      "caption": [
+        "Un clic sull’annuncio,",
+        "l’offerta a portata di mano."
       ]
     },
     {
@@ -491,6 +515,10 @@ const source = freeze({
             "Mandaci il sito attuale o le tre domande più frequenti dei clienti."
           ]
         }
+      ],
+      "caption": [
+        "Mostra i tuoi lavori,",
+        "rendi facile contattarti."
       ]
     },
     {
@@ -534,12 +562,16 @@ const source = freeze({
             "Inviaci una famiglia di prodotti e una scheda di esempio."
           ]
         }
+      ],
+      "caption": [
+        "Un link per tutta la gamma,",
+        "ogni variante a confronto."
       ]
     },
     {
       "id": "ecommerce",
       "kind": "service",
-      "title": "E-commerce & gestionale",
+      "title": "Ecommerce",
       "medium": "digital",
       "cover": "details/ecommerce/cosa-facciamo",
       "slides": [
@@ -548,8 +580,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/ecommerce/cosa-facciamo",
           "title": [
-            "E-commerce",
-            "& gestionale."
+            "Ecommerce"
           ],
           "copy": [
             "Gestisci gli ordini in un unico percorso, dal catalogo al pagamento."
@@ -577,6 +608,10 @@ const source = freeze({
             "Indicaci il gestionale e i passaggi che svolgi a mano per ogni ordine."
           ]
         }
+      ],
+      "caption": [
+        "Dal catalogo al pagamento,",
+        "gestisci tutto da qui."
       ]
     },
     {
@@ -620,6 +655,10 @@ const source = freeze({
             "Mandaci indirizzo, orari e recapito preferito."
           ]
         }
+      ],
+      "caption": [
+        "Orari e contatti,",
+        "tutto in una pagina."
       ]
     },
     {
@@ -663,6 +702,10 @@ const source = freeze({
             "Inviaci il menù e segnalaci le voci che cambiano spesso."
           ]
         }
+      ],
+      "caption": [
+        "Inquadra il codice,",
+        "sfoglia il menù del giorno."
       ]
     },
     {
@@ -706,12 +749,16 @@ const source = freeze({
             "Segnalaci spazi, persone disponibili e canale di pubblicazione."
           ]
         }
+      ],
+      "caption": [
+        "Apri le porte dell’azienda,",
+        "mostra come lavori."
       ]
     },
     {
       "id": "video-esplicativi",
       "kind": "service",
-      "title": "Video esplicativi",
+      "title": "Video tutorial",
       "medium": "digital",
       "cover": "details/video-esplicativi/cosa-facciamo",
       "slides": [
@@ -720,8 +767,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/video-esplicativi/cosa-facciamo",
           "title": [
-            "Video",
-            "esplicativi."
+            "Video tutorial"
           ],
           "copy": [
             "Mostra come si fa, passo dopo passo, in un video da rivedere quando serve."
@@ -749,12 +795,16 @@ const source = freeze({
             "Mostraci il passaggio per cui i clienti chiedono aiuto."
           ]
         }
+      ],
+      "caption": [
+        "Mostra ogni passaggio,",
+        "da rivedere quando serve."
       ]
     },
     {
       "id": "video-social",
       "kind": "service",
-      "title": "Video social & reel",
+      "title": "Reel e social",
       "medium": "digital",
       "cover": "details/video-social/cosa-facciamo",
       "slides": [
@@ -763,8 +813,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/video-social/cosa-facciamo",
           "title": [
-            "Video social",
-            "& reel."
+            "Reel e social"
           ],
           "copy": [
             "Dai spazio al prodotto nel feed con video leggibili sul telefono."
@@ -792,12 +841,16 @@ const source = freeze({
             "Mandaci il prodotto, i materiali e il canale del prossimo reel."
           ]
         }
+      ],
+      "caption": [
+        "Pochi secondi,",
+        "il tuo prodotto in primo piano."
       ]
     },
     {
       "id": "video-lancio",
       "kind": "service",
-      "title": "Video di lancio",
+      "title": "Video lancio",
       "medium": "digital",
       "cover": "details/video-lancio/cosa-facciamo",
       "slides": [
@@ -806,8 +859,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/video-lancio/cosa-facciamo",
           "title": [
-            "Video",
-            "di lancio."
+            "Video lancio"
           ],
           "copy": [
             "Apri il lancio con il prodotto in azione e fai vedere subito cosa cambia."
@@ -835,6 +887,10 @@ const source = freeze({
             "Dicci cosa introduce il prodotto e quando esce."
           ]
         }
+      ],
+      "caption": [
+        "Svela la novità,",
+        "mostra cosa cambia."
       ]
     },
     {
@@ -877,6 +933,10 @@ const source = freeze({
             "Mandaci la data dell’annuncio e il dettaglio che vuoi svelare."
           ]
         }
+      ],
+      "caption": [
+        "Svela un dettaglio,",
+        "lascia spazio alla curiosità."
       ]
     },
     {
@@ -920,12 +980,16 @@ const source = freeze({
             "Inviaci grafica, messaggio, canale e durata disponibile."
           ]
         }
+      ],
+      "caption": [
+        "Dai ritmo alle idee,",
+        "anima parole e forme."
       ]
     },
     {
       "id": "foto-prodotti",
       "kind": "service",
-      "title": "Foto prodotti e servizi",
+      "title": "Foto prodotto",
       "medium": "digital",
       "cover": "details/foto-prodotti/cosa-facciamo",
       "slides": [
@@ -934,8 +998,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/foto-prodotti/cosa-facciamo",
           "title": [
-            "Foto prodotti",
-            "e servizi."
+            "Foto prodotto"
           ],
           "copy": [
             "Fai confrontare materiali e finiture direttamente sulla scheda prodotto."
@@ -963,12 +1026,16 @@ const source = freeze({
             "Quale dettaglio chiede il cliente e dove userai le foto?"
           ]
         }
+      ],
+      "caption": [
+        "Un primo piano,",
+        "la trama di ogni materiale."
       ]
     },
     {
       "id": "foto-spazi",
       "kind": "service",
-      "title": "Foto di spazi e ambienti",
+      "title": "Foto di interni",
       "medium": "digital",
       "cover": "details/foto-spazi/cosa-facciamo",
       "slides": [
@@ -977,8 +1044,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/foto-spazi/cosa-facciamo",
           "title": [
-            "Foto di spazi",
-            "e ambienti."
+            "Foto di interni"
           ],
           "copy": [
             "Aiuta chi prenota una visita a immaginare spazi, luce e atmosfera."
@@ -1006,6 +1072,10 @@ const source = freeze({
             "Mandaci due foto degli ambienti e gli orari di accesso."
           ]
         }
+      ],
+      "caption": [
+        "Racconta i tuoi spazi,",
+        "ancora prima della visita."
       ]
     },
     {
@@ -1049,6 +1119,10 @@ const source = freeze({
             "Condividi l’atmosfera che cerchi, un riferimento e il contesto della campagna."
           ]
         }
+      ],
+      "caption": [
+        "Oltre il prodotto,",
+        "il piacere di usarlo."
       ]
     },
     {
@@ -1092,12 +1166,16 @@ const source = freeze({
             "Mandaci tre esempi dei post che pubblicate più spesso."
           ]
         }
+      ],
+      "caption": [
+        "Cambia foto e testi,",
+        "mantieni il tuo stile."
       ]
     },
     {
       "id": "grafiche-pubblicitarie",
       "kind": "service",
-      "title": "Grafiche pubblicitarie",
+      "title": "Grafiche ADV",
       "medium": "digital",
       "cover": "details/grafiche-pubblicitarie/cosa-facciamo",
       "slides": [
@@ -1106,8 +1184,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/grafiche-pubblicitarie/cosa-facciamo",
           "title": [
-            "Grafiche",
-            "pubblicitarie."
+            "Grafiche ADV"
           ],
           "copy": [
             "Fai risaltare l’offerta e il passo successivo, anche negli annunci più piccoli."
@@ -1135,12 +1212,16 @@ const source = freeze({
             "Inviaci offerta, scadenza e formati disponibili."
           ]
         }
+      ],
+      "caption": [
+        "Un messaggio chiaro,",
+        "anche nei formati piccoli."
       ]
     },
     {
       "id": "insegne",
       "kind": "service",
-      "title": "Insegne e vetrofanie",
+      "title": "Insegne",
       "medium": "physical",
       "cover": "details/insegne/cosa-facciamo",
       "slides": [
@@ -1149,8 +1230,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/insegne/cosa-facciamo",
           "title": [
-            "Insegne e",
-            "vetrofanie."
+            "Insegne"
           ],
           "copy": [
             "Fai riconoscere l’ingresso e la tua attività a chi passa dalla strada."
@@ -1178,12 +1258,16 @@ const source = freeze({
             "Mandaci una foto della facciata vista dalla strada, misure e vincoli del fornitore."
           ]
         }
+      ],
+      "caption": [
+        "Fatti vedere da lontano,",
+        "riconoscere da vicino."
       ]
     },
     {
       "id": "espositori",
       "kind": "service",
-      "title": "Espositori e fiere",
+      "title": "Espositori",
       "medium": "physical",
       "cover": "details/espositori/cosa-facciamo",
       "slides": [
@@ -1192,8 +1276,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/espositori/cosa-facciamo",
           "title": [
-            "Espositori",
-            "e fiere."
+            "Espositori"
           ],
           "copy": [
             "Fai capire già dal corridoio chi sei e dove fermarsi nel tuo stand."
@@ -1221,12 +1304,16 @@ const source = freeze({
             "Inviaci pianta, misure e messaggio da leggere a distanza."
           ]
         }
+      ],
+      "caption": [
+        "Attira lo sguardo,",
+        "guida i visitatori allo stand."
       ]
     },
     {
       "id": "grafica-spazi",
       "kind": "service",
-      "title": "Grafica per gli spazi",
+      "title": "Segnaletica",
       "medium": "physical",
       "cover": "details/grafica-spazi/cosa-facciamo",
       "slides": [
@@ -1235,8 +1322,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/grafica-spazi/cosa-facciamo",
           "title": [
-            "Grafica",
-            "per gli spazi."
+            "Segnaletica"
           ],
           "copy": [
             "Guida i visitatori dall’ingresso alla destinazione con segni facili da seguire."
@@ -1264,12 +1350,16 @@ const source = freeze({
             "Mandaci la pianta o le foto del percorso, dall’ingresso all’arrivo."
           ]
         }
+      ],
+      "caption": [
+        "Dall’ingresso alla meta,",
+        "ogni passo ha il suo segno."
       ]
     },
     {
       "id": "branding",
       "kind": "service",
-      "title": "Branding & restyling",
+      "title": "Branding",
       "medium": "digital",
       "cover": "details/branding/cosa-facciamo",
       "slides": [
@@ -1278,8 +1368,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/branding/cosa-facciamo",
           "title": [
-            "Branding &",
-            "restyling."
+            "Branding"
           ],
           "copy": [
             "Dai alla tua attività un marchio e uno stile che raccontino ciò che offri oggi."
@@ -1307,12 +1396,16 @@ const source = freeze({
             "Mandaci il logo, due esempi d’uso e cosa vuoi mantenere o cambiare."
           ]
         }
+      ],
+      "caption": [
+        "Racconta chi sei,",
+        "a partire dal tuo marchio."
       ]
     },
     {
       "id": "guida-brand",
       "kind": "service",
-      "title": "Guida del brand",
+      "title": "Guida al brand",
       "medium": "digital",
       "cover": "details/guida-brand/cosa-facciamo",
       "slides": [
@@ -1321,8 +1414,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/guida-brand/cosa-facciamo",
           "title": [
-            "Guida",
-            "del brand."
+            "Guida al brand"
           ],
           "copy": [
             "Dai a team e fornitori regole semplici per usare il marchio in modo coerente."
@@ -1350,12 +1442,16 @@ const source = freeze({
             "Inviaci il logo e due materiali realizzati da persone diverse."
           ]
         }
+      ],
+      "caption": [
+        "Poche regole condivise,",
+        "un’identità coerente."
       ]
     },
     {
       "id": "presentazione",
       "kind": "service",
-      "title": "Presentazione aziendale",
+      "title": "Presentazioni",
       "medium": "digital",
       "cover": "details/presentazione/cosa-facciamo",
       "slides": [
@@ -1364,8 +1460,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/presentazione/cosa-facciamo",
           "title": [
-            "Presentazione",
-            "aziendale."
+            "Presentazioni"
           ],
           "copy": [
             "Guida la riunione dalla proposta alla decisione con slide facili da seguire."
@@ -1393,6 +1488,10 @@ const source = freeze({
             "Mandaci le slide e indicaci pubblico e decisione attesa."
           ]
         }
+      ],
+      "caption": [
+        "Una slide alla volta,",
+        "dai forma alla proposta."
       ]
     },
     {
@@ -1436,12 +1535,16 @@ const source = freeze({
             "Inviaci listino, formato e voci che i clienti faticano a trovare."
           ]
         }
+      ],
+      "caption": [
+        "Voci e prezzi chiari,",
+        "scegliere è più semplice."
       ]
     },
     {
       "id": "brochure",
       "kind": "service",
-      "title": "Cataloghi & brochure",
+      "title": "Brochure",
       "medium": "physical",
       "cover": "details/brochure/cosa-facciamo",
       "slides": [
@@ -1450,8 +1553,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/brochure/cosa-facciamo",
           "title": [
-            "Cataloghi",
-            "& brochure."
+            "Brochure"
           ],
           "copy": [
             "Lascia al cliente una gamma da sfogliare e confrontare anche dopo l’incontro."
@@ -1479,6 +1581,10 @@ const source = freeze({
             "Inviaci indice, testi e numero di prodotti da presentare."
           ]
         }
+      ],
+      "caption": [
+        "Un catalogo da sfogliare,",
+        "anche dopo l’incontro."
       ]
     },
     {
@@ -1570,7 +1676,7 @@ const source = freeze({
     {
       "id": "moduli",
       "kind": "service",
-      "title": "Moduli & strumenti",
+      "title": "Moduli",
       "medium": "physical",
       "cover": "details/moduli/cosa-facciamo",
       "slides": [
@@ -1579,8 +1685,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/moduli/cosa-facciamo",
           "title": [
-            "Moduli",
-            "& strumenti."
+            "Moduli"
           ],
           "copy": [
             "Raccogli informazioni più complete con campi chiari e facili da compilare."
@@ -1613,7 +1718,7 @@ const source = freeze({
     {
       "id": "merchandising",
       "kind": "service",
-      "title": "Merchandising & kit brand",
+      "title": "Merchandising",
       "medium": "physical",
       "cover": "details/merchandising/cosa-facciamo",
       "slides": [
@@ -1622,8 +1727,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/merchandising/cosa-facciamo",
           "title": [
-            "Merchandising &",
-            "kit brand."
+            "Merchandising"
           ],
           "copy": [
             "Coordina capi e accessori del team con gli oggetti che distribuisci agli eventi."
@@ -1651,12 +1755,16 @@ const source = freeze({
             "Mandaci il logo e indicaci destinatari, occasione e supporti."
           ]
         }
+      ],
+      "caption": [
+        "Dalle maglie ai gadget,",
+        "il tuo team si riconosce."
       ]
     },
     {
       "id": "tessere",
       "kind": "service",
-      "title": "Gift card & tessere NFC",
+      "title": "Card e tessere",
       "medium": "physical",
       "cover": "details/tessere/cosa-facciamo",
       "slides": [
@@ -1665,8 +1773,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/tessere/cosa-facciamo",
           "title": [
-            "Gift card &",
-            "tessere NFC."
+            "Card e tessere"
           ],
           "copy": [
             "Dai alla tua tessera una funzione precisa, dal riscatto di un regalo al contatto NFC."
@@ -1699,7 +1806,7 @@ const source = freeze({
     {
       "id": "gadget",
       "kind": "service",
-      "title": "Gadget & regali aziendali",
+      "title": "Gadget",
       "medium": "physical",
       "cover": "details/gadget/cosa-facciamo",
       "slides": [
@@ -1708,8 +1815,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/gadget/cosa-facciamo",
           "title": [
-            "Gadget &",
-            "regali aziendali."
+            "Gadget"
           ],
           "copy": [
             "Regala un oggetto che i clienti usino davvero, con il tuo marchio a portata di mano."
@@ -1742,7 +1848,7 @@ const source = freeze({
     {
       "id": "scatole",
       "kind": "service",
-      "title": "Scatole & confezioni",
+      "title": "Packaging",
       "medium": "physical",
       "cover": "details/scatole/cosa-facciamo",
       "slides": [
@@ -1751,8 +1857,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/scatole/cosa-facciamo",
           "title": [
-            "Scatole &",
-            "confezioni."
+            "Packaging"
           ],
           "copy": [
             "Distingui le varianti sullo scaffale con confezioni subito riconoscibili."
@@ -1780,12 +1885,16 @@ const source = freeze({
             "Mandaci fustella o campione e una foto del prodotto."
           ]
         }
+      ],
+      "caption": [
+        "Una forma riconoscibile,",
+        "anche tra cento prodotti."
       ]
     },
     {
       "id": "shopper",
       "kind": "service",
-      "title": "Shopper & sacchetti",
+      "title": "Shopper",
       "medium": "physical",
       "cover": "details/shopper/cosa-facciamo",
       "slides": [
@@ -1794,8 +1903,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/shopper/cosa-facciamo",
           "title": [
-            "Shopper &",
-            "sacchetti."
+            "Shopper"
           ],
           "copy": [
             "Porta il marchio fuori dal negozio su una shopper pensata per il tuo prodotto."
@@ -1828,7 +1936,7 @@ const source = freeze({
     {
       "id": "etichette",
       "kind": "service",
-      "title": "Etichette & cartellini",
+      "title": "Etichette",
       "medium": "physical",
       "cover": "details/etichette/cosa-facciamo",
       "slides": [
@@ -1837,8 +1945,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/etichette/cosa-facciamo",
           "title": [
-            "Etichette &",
-            "cartellini."
+            "Etichette"
           ],
           "copy": [
             "Fai leggere subito marchio, variante e dettagli nel momento della scelta."
@@ -1908,6 +2015,10 @@ const source = freeze({
             "Condividi i materiali, la data d’uscita e cosa vuoi anticipare."
           ]
         }
+      ],
+      "caption": [
+        "Le scene che contano,",
+        "un assaggio della storia."
       ]
     },
     {
@@ -1951,12 +2062,16 @@ const source = freeze({
             "Inviaci il logo vettoriale e indicaci dove apparirà."
           ]
         }
+      ],
+      "caption": [
+        "Un gesto riconoscibile,",
+        "la tua firma in movimento."
       ]
     },
     {
       "id": "foto-food",
       "kind": "service",
-      "title": "Fotografia food",
+      "title": "Foto food",
       "medium": "digital",
       "cover": "details/foto-food/cosa-facciamo",
       "slides": [
@@ -1965,8 +2080,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/foto-food/cosa-facciamo",
           "title": [
-            "Fotografia",
-            "food."
+            "Foto food"
           ],
           "copy": [
             "Fai venire voglia di ordinare mostrando consistenza e porzione del piatto."
@@ -1994,12 +2108,16 @@ const source = freeze({
             "Mandaci il menù, il piatto protagonista e gli orari della cucina."
           ]
         }
+      ],
+      "caption": [
+        "Dalla cucina allo scatto,",
+        "fai venire l’acquolina."
       ]
     },
     {
       "id": "app-dedicata",
       "kind": "service",
-      "title": "App dedicata",
+      "title": "App su misura",
       "medium": "digital",
       "cover": "details/app-dedicata/cosa-facciamo",
       "slides": [
@@ -2008,8 +2126,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/app-dedicata/cosa-facciamo",
           "title": [
-            "App",
-            "dedicata."
+            "App su misura"
           ],
           "copy": [
             "Riunisci le operazioni che il team ripete ogni giorno in un’unica app."
@@ -2037,12 +2154,16 @@ const source = freeze({
             "Raccontaci un passaggio lento, chi lo esegue e da quale dispositivo."
           ]
         }
+      ],
+      "caption": [
+        "Meno passaggi,",
+        "più tempo per il tuo team."
       ]
     },
     {
       "id": "custom-digital",
       "kind": "service",
-      "title": "Soluzione digitale su misura",
+      "title": "Digitale su misura",
       "medium": "digital",
       "cover": "details/custom-digital/cosa-facciamo",
       "slides": [
@@ -2051,7 +2172,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/custom-digital/cosa-facciamo",
           "title": [
-            "Soluzione digitale su misura"
+            "Digitale su misura"
           ],
           "copy": [
             "Trasforma un passaggio manuale in uno strumento su misura per chi lo usa."
@@ -2084,7 +2205,7 @@ const source = freeze({
     {
       "id": "custom-physical",
       "kind": "service",
-      "title": "Supporto fisico su misura",
+      "title": "Stampa su misura",
       "medium": "physical",
       "cover": "details/custom-physical/cosa-facciamo",
       "slides": [
@@ -2093,7 +2214,7 @@ const source = freeze({
           "label": "Il servizio",
           "image": "details/custom-physical/cosa-facciamo",
           "title": [
-            "Supporto fisico su misura"
+            "Stampa su misura"
           ],
           "copy": [
             "Adatta il messaggio al materiale, al formato e allo spazio in cui sarà letto."
@@ -2182,6 +2303,10 @@ const source = freeze({
             "Inviaci il marchio e il link che condividi oggi."
           ]
         }
+      ],
+      "caption": [
+        "Dal logo al sito,",
+        "ti riconoscono al primo clic."
       ]
     },
     {
@@ -2253,12 +2378,16 @@ const source = freeze({
             "Mandaci una foto, la novità da raccontare e la data di lancio."
           ]
         }
+      ],
+      "caption": [
+        "Il prodotto in azione,",
+        "dal primo video alla vendita."
       ]
     },
     {
       "id": "b-identita",
       "kind": "bundle",
-      "title": "Identità coordinata",
+      "title": "Identità di marca",
       "includes": "Branding + guida del brand",
       "cover": "bundles/b-identita/hero",
       "covers": [
@@ -2270,8 +2399,7 @@ const source = freeze({
           "key": "result",
           "label": "Il bundle",
           "title": [
-            "Identità",
-            "coordinata"
+            "Identità di marca"
           ],
           "titleUnits": 4.8315,
           "image": "bundles/b-identita/hero",
@@ -2312,12 +2440,16 @@ const source = freeze({
             "Inviaci due materiali a cui vuoi dare lo stesso stile."
           ]
         }
+      ],
+      "caption": [
+        "Una firma inconfondibile,",
+        "sulla carta e sullo schermo."
       ]
     },
     {
       "id": "b-apertura",
       "kind": "bundle",
-      "title": "Apertura o rinnovo",
+      "title": "Nuova apertura",
       "includes": "Branding + insegne + sito web",
       "cover": "bundles/b-apertura/hero",
       "covers": [
@@ -2330,8 +2462,7 @@ const source = freeze({
           "key": "result",
           "label": "Il bundle",
           "title": [
-            "Apertura",
-            "o rinnovo"
+            "Nuova apertura"
           ],
           "titleUnits": 4.2699,
           "image": "bundles/b-apertura/hero",
@@ -2377,12 +2508,16 @@ const source = freeze({
             "Mandaci una foto della sede e la data di apertura."
           ]
         }
+      ],
+      "caption": [
+        "Dalla ricerca all’insegna,",
+        "guidali fino alla tua porta."
       ]
     },
     {
       "id": "b-campagna",
       "kind": "bundle",
-      "title": "Campagna promozionale",
+      "title": "Campagna ADV",
       "includes": "Fotografia + grafiche + landing",
       "cover": "bundles/b-campagna/hero",
       "covers": [
@@ -2395,8 +2530,7 @@ const source = freeze({
           "key": "result",
           "label": "Il bundle",
           "title": [
-            "Campagna",
-            "promozionale"
+            "Campagna ADV"
           ],
           "titleUnits": 6.1482,
           "image": "bundles/b-campagna/hero",
@@ -2442,12 +2576,16 @@ const source = freeze({
             "Indicaci offerta, pubblico, scadenza e canali della campagna."
           ]
         }
+      ],
+      "caption": [
+        "Un’offerta da scoprire,",
+        "dall’annuncio alla pagina."
       ]
     },
     {
       "id": "b-social",
       "kind": "bundle",
-      "title": "Presenza continuativa",
+      "title": "Piano social",
       "includes": "Template social + video social",
       "cover": "bundles/b-social/hero",
       "covers": [
@@ -2459,8 +2597,7 @@ const source = freeze({
           "key": "result",
           "label": "Il bundle",
           "title": [
-            "Presenza",
-            "continuativa"
+            "Piano social"
           ],
           "titleUnits": 5.4575,
           "image": "bundles/b-social/hero",
@@ -2501,6 +2638,10 @@ const source = freeze({
             "Mandaci il profilo e dicci chi pubblica e con quale frequenza."
           ]
         }
+      ],
+      "caption": [
+        "Cambia il contenuto,",
+        "resta il tuo stile."
       ]
     }
   ]

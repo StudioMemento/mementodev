@@ -88,11 +88,6 @@ html[data-memento-native=studio], html[data-memento-native=studio] body { margin
 }
 
 .facade-mast,.facade-address,.facade-info a{display:flex;align-items:center;justify-content:space-between}
-.facade-wordmark{display:block;width:min(71%,304px);aspect-ratio:25 / 1;background: url('./signature.svg') left center / contain no-repeat}
-.facade-mast button{
-  display:grid;place-items:center; margin:-8px -10px -8px 0; background:none;color:inherit;
-  width:44px;height:44px;cursor:pointer;padding:0;border:none
-}
 .facade-info h2 {
   margin:clamp(32px,6.6vh,60px) 0 18px; font-size:clamp(44px,11vw,84px);
   line-height:1;font-weight:510;letter-spacing:-.066em;
@@ -161,7 +156,7 @@ html[data-memento-native=studio], html[data-memento-native=studio] body { margin
  width:min(566px,94vw);max-width:96vw;max-height:94vh;max-height:94dvh;
  border:0;background:linear-gradient(125deg,#d08662,#635751 28%,#433d39 70%,#997969);
  --cut:polygon(15px 0,100% 0,100% calc(100% - 15px),calc(100% - 15px) 100%,0 100%,0 15px);
- clip-path:var(--cut);overflow:auto;overscroll-behavior:contain;color:#fff9f5;
+ overflow:auto;overscroll-behavior:contain;color:#fff9f5;
 }
 #tv-remote::backdrop{background:rgba(7,4,3,.47);-webkit-backdrop-filter:blur(12px) saturate(.82);backdrop-filter:blur(12px) saturate(.82)}
 .deck{
@@ -229,3 +224,13 @@ html[data-memento-native=studio], html[data-memento-native=studio] body { margin
  #experience #sound {right:10vw}
  #experience #tv-toggle {right:calc(10vw + 52px)}
 }
+
+/* A fixed close target must be outside the clipped deck in the top layer. */
+#tv-remote[open],.facade-focus[open] {
+  animation:none;transform:none;max-height:calc(100dvh - var(--mm-top-band) - var(--mm-popup-bottom));
+}
+#tv-remote[open] {background:transparent;padding:0;clip-path:none;}
+#tv-remote[open] .deck {border:1px solid #665240;}
+#tv-remote #tv-close {width:50px;}
+.facade-focus .facade-mast {display:none;}
+.facade-focus .facade-info h2 {margin-top:0;}

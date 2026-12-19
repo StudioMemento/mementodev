@@ -28,9 +28,34 @@ function frostBehind(dialog) {
     }
   }
 }
+// Fixed elements outside a native modal cannot paint over the top layer.
+// Move one pair of masks, and a non-interactive copy of the seven glyphs,
+// to the frontmost dialog. Never make navigation focusable inside a popup.
+const chrome=document.querySelector('.mm-site-chrome');
+const bands=[...document.querySelectorAll('.mm-site-chrome > .mm-blur')];
+const signature=chrome?.querySelector('.mm-letter-row')?.cloneNode(true);
+signature?.classList.add('mm-popup-brand');
+signature?.setAttribute('aria-hidden','true');
+function placeSignature(host) {
+  if (!chrome || !signature || bands[0]?.parentElement===(host || chrome)) return;
+  if (!host) { signature.remove(); chrome.prepend(...bands); return; }
+  host.prepend(...bands,signature);
+  const x=host.querySelector(':scope > .project-close,:scope > .dialog-close,:scope > .detail-close,#tv-close,.facade-mast button,:scope > .mm-dismiss');
+  if (x) {
+    const focused=document.activeElement===x;
+    if (x.parentElement!==host) host.append(x);
+    x.classList.add('mm-dismiss');
+    x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg>';
+    if (focused && document.activeElement!==x) x.focus({preventScroll:true});
+  }
+}
 function syncModal() {
   const dialogs=document.querySelectorAll('dialog[open]:not(.lu-shop-dialog)');
   const dialog=dialogs[dialogs.length-1] || null;
+  const fullscreen=document.fullscreenElement || document.webkitFullscreenElement;
+  const front=fullscreen?.matches('.experience-board') ? fullscreen :
+    dialog?.matches('.experience-dialog') ? dialog.querySelector('.experience-board') : dialog;
+  placeSignature(front);
   frostBehind(dialog);
   const open=!!dialog || !!document.fullscreenElement || !!document.webkitFullscreenElement || root.dataset.demoExpanded==='true' || root.dataset.overlayOpen==='true';
   if (root.hasAttribute('data-mm-modal')===open && lastDialog===dialog) return;

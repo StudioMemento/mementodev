@@ -1,11 +1,10 @@
-// Orthographic glass shader for the five dock glyphs. Bake lighting at build
+// Orthographic glass shader for the four drawn glyphs. Studio uses its real logo. Bake lighting at build
 // time so Studio and LevelUp keep their GPU contexts. The red/green channels
 // of the normal map also refract the live backdrop in supporting browsers.
 import { deflateSync, crc32 } from 'node:zlib';
 import { writeFile } from 'node:fs/promises';
 
 const glyphs = {
-  memento: [[[4,4],[28,28],[28,4],[4,28],[4,4]]],
   services: [[[12,3],[20,3],[20,12],[29,12],[29,20],[20,20],[20,29],[12,29],[12,20],[3,20],[3,12],[12,12],[12,3]]],
   projects: [[[3,26],[3,6],[12,6],[15,10.5],[29,10.5],[25,26],[3,26],[8,10.5],[15,10.5]], [[17,6],[25,6],[25,10.5]]],
   levelup: [[[2.6,13],[9,4.7],[23,4.7],[29.4,13],[16,28.5],[2.6,13],[29.4,13]], [[13,5],[10.5,13],[16,28.5],[21.5,13],[19,5]]],
@@ -29,7 +28,7 @@ const strip=(x,width)=>Math.exp(-((x/width)**2));
 const N=128;
 function bake(name,paths) {
   const strokes=paths.map(points=>points.slice(1).map((b,i)=>segment(points[i],b)));
-  const radius=name==='levelup'?1.5:name==='memento'?1.94:1.75;
+  const radius=name==='levelup'?1.5:1.75;
   const field=(x,y)=>{
     let f=-Infinity;
     for(let i=0;i<strokes.length;i++){
