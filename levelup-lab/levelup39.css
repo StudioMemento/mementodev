@@ -1,0 +1,90 @@
+/* One reserved height includes both rows of controls. Only the space above
+   them is a size container, so the projection follows the actual usable area. */
+#lu-modello .lu-stage[data-lab]{
+ --space:clamp(4px,.75cqw,8px);
+ --square:min(clamp(42px,min(6.6vh,6.6cqw),58px),calc((100cqw - 6 * var(--space))/7));
+ --bar:calc(2 * var(--square) + var(--space));
+ --separation:clamp(8px,2vh,26px);
+ height:80vh;height:80dvh;scroll-margin-block-end:6vh;overflow-anchor:none
+}
+#lu-modello .lu-viewer .lu-turn{
+ bottom:calc(var(--bar) + var(--separation));container-type:size;
+ scroll-margin-block-start:calc(44px - var(--memento-safe-top,90px));
+ overflow:hidden;overflow:clip;touch-action:pan-y pinch-zoom
+}
+#lu-modello .lu-scene{
+ position:absolute;inset:0;pointer-events:none;
+ --span:min(99.6cqw,204cqh);
+ --axis:74cqh;
+ --depth:min(43cqh,calc(var(--span) * .395));
+ --name-h:min(54cqh,calc(var(--span) * .68));
+ --name-top:max(2cqh,calc(50cqh - var(--span) * .54));
+ --frame:min(calc(var(--wide) * var(--span)),calc(var(--tall) * 100cqh))
+}
+/* Orthogonal limits on the 2:1 frame obtained from each mesh's swept
+   silhouette. Foot is the projection of world (0,0,0) relative to frame H. */
+#lu-modello [data-product=off]    {--wide:1.98;--tall:1.93;--foot:.2682}
+#lu-modello [data-product=porsche]{--wide:1.245;--tall:2.55;--foot:.1815}
+#lu-modello [data-product=phone]  {--wide:2.58;--tall:1.48;--foot:.3384}
+#lu-modello [data-product=gpu]    {--wide:1.49;--tall:1.90;--foot:.2482}
+#lu-modello [data-product=aorus]  {--wide:2.32;--tall:1.40;--foot:.3444}
+#lu-modello :is([data-product=aorus],[data-product=phone]) .lu-scene{
+ --name-h:min(40cqh,calc(var(--span) * .46));
+ --name-top:max(2cqh,calc(44cqh - var(--span) * .51))
+}
+#lu-modello .lu-scene .lu-inscription{
+ position:absolute;z-index:0;left:50%;top:var(--name-top);transform:translateX(-50%);
+ width:var(--span);height:var(--name-h);aspect-ratio:auto;max-width:none
+}
+#lu-modello .lu-disc{
+ position:absolute;z-index:1;left:50%;top:var(--axis);
+ width:var(--span);height:var(--depth);translate:-50% -50%;border-radius:50%;
+ background:linear-gradient(112deg,#6e6c6b,#343537 15%,#4f4e4c 30%,#222327 58%,#525256 86%,#4a4948);
+ box-shadow:0 2px 0 #111113,0 3px 0 #ffffff0f,0 12px 20px -10px #0009
+}
+#lu-modello .lu-disc:before,#lu-modello .lu-disc:after{
+ content:'';position:absolute;inset:1px;border-radius:inherit
+}
+#lu-modello .lu-disc:before{
+ background:radial-gradient(ellipse at 50% 49%,#080809 6%,transparent 55%),
+ radial-gradient(ellipse at 25% 30%,#48484b 0%,transparent 54%),
+ radial-gradient(ellipse at 72% 15%,#36363b,transparent 58%),linear-gradient(180deg,#202124,#111113);
+ box-shadow:inset 0 1px 5px #fff1
+}
+#lu-modello .lu-disc:after{
+ background:radial-gradient(ellipse 42% 34% at 50% 54%,#020203e0,transparent 98%);
+ box-shadow:inset 0 -1px 2px #000a
+}
+#lu-modello .lu-scene .lu-stand{
+ z-index:2;width:var(--frame);top:calc(var(--axis) - var(--frame) * var(--foot) / 2);
+ left:50%;translate:-50% -50%;aspect-ratio:2
+}
+/* Keep the same top line on narrow screens. Reserve enough of it to
+   distinguish the P / R and X / 4 even with the two upright models. */
+@container (max-aspect-ratio: 4/5){
+ #lu-modello [data-product=phone] .lu-scene{--tall:1.32}
+ #lu-modello [data-product=aorus] .lu-scene{--tall:1.30}
+}
+@media(max-height:500px){
+ #lu-modello .lu-stage[data-lab]{
+  scroll-margin-block-end:clamp(50px,calc(155px - 20vh),90px);
+  --space:4px;--square:min(clamp(32px,9vh,42px),calc((100cqw - 24px)/7))
+ }
+ #lu-modello .lu-viewer .lu-turn{top:clamp(6px,calc(115px - 22vh),48px)}
+}
+/* Only the opened Short gets a player. All UI sits outside YouTube. */
+#lu-shorts .short-player{position:absolute;inset:0;display:block;width:100%;height:100%;background:#090909;border:0;z-index:5}
+#lu-shorts .short-front:has(.short-player){clip-path:none}
+#lu-shorts .short-front:has(.short-player) :is(.short-toggle,.short-play){visibility:hidden}
+#lu-shorts .short-frame[data-active=true] .short-toggle{cursor:pointer}
+#lu-shorts .short-play svg{
+ width:19%;max-width:62px;padding:4%;box-sizing:content-box;border-radius:50%;
+ border:1px solid #fff7;background:#0808088a;backdrop-filter:blur(7px)
+}
+#lu-shorts .short-source{
+ display:flex;align-items:center;justify-content:center;gap:.46em;
+ min-height:44px;padding-inline:12px;color:#f7f5f1;
+ font:500 15px/1 Inter,sans-serif;letter-spacing:-.035em;text-decoration:none
+}
+#lu-shorts .short-source svg{width:14px;fill:none;stroke:currentColor;stroke-width:1.55}
+#lu-shorts .short-source:is(:focus-visible,:hover){color:#ffb284}

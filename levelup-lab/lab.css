@@ -54,7 +54,6 @@
 .lu-turn:active {cursor:grabbing}
 .lu-turn:before {content:"";position:absolute;inset:-6% -14%;background:radial-gradient(ellipse 52% 25% at 50% 79%,#ffaa68a1,#d4542833 52%,transparent 90%),radial-gradient(ellipse 48% 50% at 50% 52%,#462d219e,transparent 96%);pointer-events:none}
 .lu-turn img,.lu-turn canvas {position:absolute;z-index:3;top:46%;left:50%;transform:translate(-50%,-50%);width:100%;height:auto;aspect-ratio:2}
-.lu-big {position:absolute;inset:0;display:grid;place-items:center;line-height:1;letter-spacing:-.095em;font-size:47cqw;font-weight:820;transform:skewX(-11deg) translate(-1%,-11%) scaleX(1.28);background:linear-gradient(#f5ebd952,#e8b78f0a 85%);color:transparent;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:.08cqw #fde5c01c}
 .lu-orbit {position:absolute;top:67%;height:25%;left:9%;width:82%;border-radius:50%;border:1px solid #ffe3c257;background:radial-gradient(ellipse,#000c 0%,#080402a0 33%,transparent 71%)}
 .lu-orbit i {position:absolute;inset:-5% -1%;border:1px dashed #ffd8ae61;border-radius:50%;mask-image:linear-gradient(90deg,black,transparent 45%,black)}
 .lu-orbit em {position:absolute;left:50%;bottom:-1.45em;translate:-50% 0;font-style:normal;font-size:clamp(12px,1.5cqw,24px);font-weight:440}
@@ -204,7 +203,6 @@
  .lu-turn {bottom:74px}
  .lu-turn img,.lu-turn canvas {width:113%;max-width:none;top:48%}
  .lu-orbit {top:62%;height:18%;left:4%;width:92%}
- .lu-big {font-size:54cqw}
  .lu-stage[data-lab=montaggio] {height:calc(110cqw + 110px)}
  .lu-monitors {height:110cqw;display:block}
  .lu-edit:before {content:"16∶9   /   9∶16";position:absolute;left:8%;top:80cqw;letter-spacing:.06em;font-size:clamp(13px,4cqw,22px);font-weight:340;color:#cec6bd}

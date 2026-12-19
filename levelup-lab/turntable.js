@@ -201,6 +201,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
    return fetchTexture(path)
   }
   if(model.profile==='off'){
+   scene.environmentIntensity=.58;key.intensity=1.2;rim.intensity=1.75
    const [normal]=maps
    const sheet=document.createElement('canvas')
    sheet.width=sheet.height=studio?1536:1024
@@ -213,7 +214,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     m.color.set(0xffffff);m.side=T.DoubleSide
     if(!trimShoe(o,rubber)){
      cartonUV(o,k==='BoxTop1')
-     m.map=carton;m.roughness=.76
+     m.map=carton;m.roughness=.88;m.metalness=0
      return
     }
     m.normalMap=normal;m.normalScale.set(.46,.46)
@@ -269,7 +270,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
      }
      coatings.push([tone,coat])
     }
-    if(m.color.r>.12&&m.color.r>2*m.color.g&&!m.map)anodized.push([m,m.color.clone()])
+    if(m.color.r>.12&&m.color.r>2*m.color.g&&!m.map)anodized.push([m,m.color.clone(),m.metalness,m.roughness,m.envMapIntensity])
    })
   }
   async function tint(i=0){
@@ -288,8 +289,11 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     if(ticket!==serial){wallpaper.dispose();return false}
     for(const m of screens){if(!m.emissiveMap)m.needsUpdate=true;m.emissiveMap?.dispose();m.emissiveMap=wallpaper}
    }
-   if(model.profile==='phone')for(const [m,c] of anodized){
+   if(model.profile==='phone')for(const [m,c,metal,rough,env] of anodized){
     m.color.set(lines[1][i].light).multiplyScalar(.2+.75*c.r)
+    m.metalness=i===3?.48:i===4?.82:metal
+    m.roughness=i===3?.55:i===4?.39:rough
+    m.envMapIntensity=i===3?.36:i===4?.68:env
    }
    for(const [tone,coat] of coatings){tone.value.set(lines[1][i].light);coat.value=1}
    for(const paint of bodywork)paint(i)
@@ -328,12 +332,12 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     map.width=640;map.height=432
     const ctx=map.getContext('2d')
     for(const [blur,a,x,y] of [[48,.48,18,-8],[16,.58,5,0],[4,.9,1,0]]){
-      ctx.fillStyle='rgba(6,4,5,'+a+')';ctx.filter='blur('+blur+'px)'
+      ctx.fillStyle='rgba(0,0,0,'+a+')';ctx.filter='blur('+blur+'px)'
       ctx.beginPath();ctx.roundRect(160+x,108+y,320,216,box?3:65);ctx.fill()
     }
     if(car){
       // Four fixed contact patches underneath the wheels.
-      ctx.filter='blur(3px)';ctx.fillStyle='#060608'
+      ctx.filter='blur(3px)';ctx.fillStyle='#000'
       for(const x of [-1.35,1.38])for(const z of [-.83,.83]){
         ctx.beginPath();ctx.ellipse(320+x*320/width,216+z*216/depth,14,16,0,0,Math.PI*2);ctx.fill()
       }

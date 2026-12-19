@@ -1,14 +1,14 @@
-# Memento Design Studio · DEF38
+# Memento Design Studio · DEF39
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-Dopo aver estratto DEF38, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
+Dopo aver estratto DEF39, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
 ## Studio 3D · V30
 
 Le pagine `/studio/` e `/en/studio/` usano la scena V30, la città, gli avatar di Nuru e Gian, il pannello Azioni e l’audio locale. Il template è in `templates/studio.html` e i file del visore sono in `public/studio/v30/`. Il modulo `studio-stream.mjs` controlla la lunghezza dei modelli GLB sia compressi sia decompressi. Aggiorna entrambe le misure se cambi i modelli.
 
-## LevelUp · DEF38
+## LevelUp · DEF39
 
 Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `templates/levelup.html`. I testi provengono da `public/levelup/src/content.js`, `public/levelup/src/strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
 
@@ -16,17 +16,20 @@ Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `template
 
 - I dieci titoli si adattano alla larghezza di “Cosa ti rende speciale?” con lo stesso carattere Inter. Su telefono ogni titolo è diviso in due righe. La prima galleria mostra cinque schede su desktop e tre sui dispositivi touch. Le nuove icone in vetro della barra e la scritta “Ready to start?” sono condivise con il resto del sito.
 - Su touch, `public/levelup/src/focus.js` attiva i riflessi al centro del viewport. Lo scorrimento mantiene il controllo della pagina. Questa luce non sposta il focus della tastiera e non seleziona mai una risposta. La sfocatura progressiva usa cinque maschere per bordo, con campionamento esteso oltre la zona visibile. La diffusione dietro le didascalie varia con la posizione delle schede.
-- Memento Reel usa lo stesso componente di scorrimento del catalogo, in `public/js/slider.mjs`. Ci sono otto video locali 9∶16 in `public/levelup/assets/lab/reels/`. Il video attivo e le anteprime laterali restano tra i margini della pagina. Si vedono tre schede su telefono e cinque sui formati più ampi. Scorri di lato o tocca una freccia. Le anteprime laterali sono sfocate. Sotto il video, i tasti precedente e successivo affiancano il comando audio. Se manca la traccia, il tasto audio resta disattivato. Un tocco sul video mette in pausa o riprende la riproduzione. Solo il video centrale viene riprodotto e l’audio parte disattivato. OFF è muto.
+- “Ogni reel, una storia!” presenta PHONK, Memento Knives, Memento Food, Pizzeria Via Roma e Turning a blank canvas into an experience. Le copertine sono WebP locali. Un tocco su Play apre un unico player YouTube in modalità privacy avanzata sullo Short selezionato. Il cambio di scheda o l’uscita dalla sezione lo chiude. Frecce e link diretto restano accessibili sotto al player. La riproduzione richiede rete e autorizzazione all’incorporamento da parte del canale.
+- Per aggiungere uno Short, aggiungi alla lista `reels` in `levelup-lab/media.js` una riga con chiave, titolo e ID YouTube. Salva la copertina verticale in `public/levelup/assets/lab/reels/CHIAVE-39.webp`. La build verifica gli ID, i link e le copertine di tutta la lista. Il sito riproduce gli originali sul canale, senza copie MP4 nel progetto.
 - Il player e la barra delle esperienze occupano insieme 80 svh. La sfocatura si applica alla copertina e scompare avviando la demo. Solo l’icona selezionata è a colori. Le otto esperienze usano icone in vetro WebP in `public/levelup/assets/icons/` e cinque proporzioni di copertina per ogni progetto in `preview/`. Le demo esterne richiedono una connessione. Le immagini in `stills/` mostrano il contenuto durante il caricamento dei componenti. Campagna, merch, layout e menù hanno anteprime distinte per lingua. Il packaging usa le stesse icone nelle due versioni.
 
-### Modelli 360° · DEF36
+### Modelli 360° · DEF39
 
-I pulsanti quadrati mostrano le icone di OFF, 918, iPhone, RTX e TRX40. La fila superiore cambia in base al prodotto. Il tasto della fotocamera occupa due righe e due colonne e applica la vista corrente ai tre formati della campagna. Angolo e finitura vengono conservati per ciascun modello. L’area 3D mantiene la stessa altezza al cambio prodotto. Su desktop usa al massimo il 47% dell’altezza stabile del viewport, con limite di 640 px, più lo spazio dei comandi. La GPU ruota attorno a un asse verticale fisso, con la stessa altezza e inclinazione della camera per tutto il giro. La scheda madre è verticale.
+La rotazione e i controlli occupano insieme 80 dvh, con supporto per 80 vh quando le unità dinamiche sono assenti. Il titolo di sezione è esterno. Il piano circolare e le scritte in prospettiva condividono la larghezza utile, con un limite per gli schermi molto bassi. In `levelup-lab/levelup39.css`, i coefficienti per modello tengono conto del profilo proiettato lungo il giro completo. Il parametro `--foot` aggancia il centro del piano di contatto allo stesso punto del disco. Il disegno curvo di Inter viene ricalcolato in `levelup-lab/backdrop.js` al cambio del nome.
+
+Le icone mostrano OFF, 918, 17PRO, RTX e TRX40. Ogni prodotto conserva finitura e angolo. Trascina orizzontalmente oppure usa le frecce della tastiera sull’oggetto. La fotocamera applica il prodotto isolato ai tre formati della campagna. Il packaging di OFF condivide la grafica monocromatica con la vista a 360° e il montaggio. Sulla RTX la luce riflessa dai tubi è limitata separatamente dalle pale delle ventole e dalla scocca.
 
 | Prodotto | Triangoli | File GLB | GLB con texture della prima finitura |
 | --- | ---: | ---: | ---: |
 | OFF con scatola | 27.271 | 304.180 B | 815.632 B |
-| iPhone 17 Pro Max | 30.155 | 743.404 B | 826.544 B |
+| 17PRO · iPhone 17 Pro Max | 30.155 | 743.404 B | 826.544 B |
 | Porsche 918 Spyder | 84.341 | 1.022.384 B | 1.022.384 B |
 | ROG Strix RTX 3090 | 64.556 | 431.612 B | 431.612 B |
 | Gigabyte TRX40 Aorus Xtreme | 48.352 | 1.034.468 B | 1.034.468 B |
@@ -54,7 +57,7 @@ Il file lossless `studio-light-36.webp` (101.026 byte) contiene la mappa di rifl
 
 ### Configuratore, montaggio e scatola
 
-- La suola di OFF è bianca per White · Decal e Oltremare, nera per Ossidiana e Menta, beige per Mandarino. Ogni finitura di iPhone mostra una diversa slide della home. Il 17 Pro Max ha tre finiture, Arancione cosmico, Argento e Blu profondo. La 918 usa cromo liquido, rubino candy, aurora bicolore, perla champagne e smeraldo dorato. In `levelup-lab/paint.js` ogni vernice combina pigmento, riflesso radente, grana metallica e trasparente. Le 23 varianti hanno 24 viste WebP ciascuna per i dispositivi senza WebGL. I modelli, gli atlanti OFF e il cartone sono in `public/levelup/assets/lab/model/`. Le attribuzioni sono in `levelup-lab/credits.txt`.
+- La suola di OFF è bianca per White · Decal e Oltremare, nera per Ossidiana e Menta, beige per Mandarino. Le cinque finiture del 17PRO sono Arancione cosmico, Argento, Blu profondo, Black e Gun Metal. Le due nuove finiture riutilizzano le schermate Portfolio e Services. La 918 usa cromo liquido, rubino candy, aurora bicolore, perla champagne e smeraldo dorato. In `levelup-lab/paint.js` ogni vernice combina pigmento, riflesso radente, grana metallica e trasparente. Le 25 varianti hanno 24 viste WebP ciascuna per i dispositivi senza WebGL. I modelli, gli atlanti OFF e il cartone sono in `public/levelup/assets/lab/model/`. Le attribuzioni sono in `levelup-lab/credits.txt`.
 - Il codice in `levelup-lab/print.js` applica la stessa grafica della confezione anche al supporto della scarpa e aggiorna l’etichetta quando si cambia finitura. La fustella e il modello usano la stessa stampa. Il visore rimappa il coperchio e le quattro facce della scatola su un unico atlante. Durante la rotazione il visore tiene in coda solo l’angolo più recente. Al rilascio, poster, negozio e storia ricevono la vista più vicina fra le 24 disponibili. Con WebGL attivo la fotocamera crea in modo asincrono lo scatto dell’angolo preciso. Senza WebGL rimane disponibile la vista più vicina. Seleziona un’inquadratura nel negozio per applicarla ai tre formati.
 - `levelup-lab/scene.js` definisce dodici riprese. La sequenza iniziale ha cinque clip da due secondi. I campi larghi usano l’ingombro del modello in prospettiva. Le macro seguono dettagli distinti per prodotto e possono tagliare intenzionalmente i bordi. Sul telefono si vede solo l’anteprima verticale. In modalità risparmio dati o senza WebGL le viste WebP approssimano il movimento.
 - Tocca una clip per mettere in pausa e aprire i comandi. Le due maniglie regolano la durata da 0,75 a 4,5 secondi, le frecce spostano la clip, la scintilla cambia la ripresa e il cestino la elimina. Su tastiera usa i tasti freccia e Canc. Il pulsante “+” aggiunge una ripresa. Mescola rispetta il numero di clip e la durata di ciascuna. L’esportazione locale richiede WebGL 2 e WebCodecs. Il video è verticale e senza audio, a 720 × 1280 e 24 fps, in MP4 o WebM secondo il browser.
@@ -155,7 +158,7 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
 - Lo Studio V30 avvia subito il caricamento del modello esterno, circa 4,9 MB, anche su telefono. La barra di avanzamento è nel marchio. Il visore conserva le texture ridotte e l’opzione per riprovare in caso di errore.
 - Cache (`vercel.json`): un anno `immutable` per i file con hash nel nome (texture dello Studio, chunk, font); un giorno + stale-while-revalidate per `.glb`, `.gz`, `.bin`, `.wasm`, video, PDF e immagini.
 - Font: `InterVariable-<hash>.woff2` è un subset (stessi caratteri e assi, solo le funzioni tipografiche usate): da 98 a 62 KB. Se cambiate font, rigenerate il nome con l'hash.
-- Gli slider preparano le immagini vicine e aggiornano le schede una volta per fotogramma. Il rilascio del dito prosegue dalla posizione visualizzata. Nei Reel, la copertina resta sotto al video fino al primo fotogramma.
+- Gli slider preparano le immagini vicine e aggiornano le schede una volta per fotogramma. Il rilascio del dito prosegue dalla posizione visualizzata. Nei Reel, la copertina è locale e il browser contatta YouTube solo alla richiesta di riproduzione.
 - Le etichette della barra sono sempre leggibili. Le frecce hanno un’area di tocco larga almeno 44 px.
 
 ## Sprint 3 (DEF4)

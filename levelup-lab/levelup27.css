@@ -1,11 +1,7 @@
-.short-frame .short-audio{position:absolute;right:4%;bottom:2.5%;display:grid;place-items:center;width:44px;height:44px;background:radial-gradient(circle,#0008,transparent 71%);color:white;cursor:pointer}
-.short-audio svg{width:24px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #000b)}
-.short-audio[aria-pressed=true]{color:#ffb897}
 
 .lu-section .lu-stage[data-lab=modello]{--square:clamp(41px,5cqw,49px);--space:clamp(5px,.82cqw,10px);--bar:calc(2 * var(--square) + var(--space));height:calc(50cqw + var(--bar) + 10px)}
 .product-stack .lu-viewer .lu-turn{bottom:calc(var(--bar) + 10px)}
 .product-stack .lu-viewer .lu-stand>:is(canvas,img){background:none!important;box-shadow:none!important;filter:none!important;mix-blend-mode:normal}
-.product-stack .lu-viewer .lu-turn .lu-big:after{opacity:.23;filter:none;mask-image:linear-gradient(to top,#000,transparent 23%)}
 .product-stack .lu-viewer :is(.lu-scents,.lu-tools){position:absolute;inset:auto 0 0;margin-inline:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:var(--square);width:min(100%,calc(5 * var(--square) + 4 * var(--space)));transform:none;gap:var(--space);padding:0;align-items:stretch}
 .product-stack .lu-viewer .lu-scents{bottom:calc(var(--square) + var(--space))}
 .product-stack .lu-viewer .lu-tools .lu-model-select{grid-column:span 2;font-size:clamp(14px,1.55cqw,17px);letter-spacing:-.03em}

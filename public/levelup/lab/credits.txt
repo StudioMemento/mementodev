@@ -2,9 +2,9 @@ Memento Design Studio · LevelUp
 iPhone 17 Pro Max Cosmic Orange by TechFreak (https://sketchfab.com/Tech_Freak-2511)
 https://sketchfab.com/3d-models/iphone-17-pro-max-cosmic-orange-1b9ed381921445a08f5c75d79f21b23c
 https://creativecommons.org/licenses/by/4.0/
-Studio lighting, framing, stills, and animation by Memento.
+Studio lighting, framing, stills, animation and two additional finishes (Black and Gun Metal) by Memento.
 OFF · Memento Design Studio. White sneaker and box from the supplied FBX.
-DEF32 simplified geometry, baked UVs and five WebP atlases.
+Simplified geometry, baked UVs and five WebP atlases. Monochrome carton artwork by Memento.
 
 Gigabyte TRX40 AORUS XTREME by Blue Lantern (https://sketchfab.com/genoris2)
 https://sketchfab.com/3d-models/gigabyte-trx40-aorus-xtreme-ce8276877171468c808ad93aaf1d5111
@@ -17,7 +17,7 @@ CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
 RTX 3090 Asus ROG STRIX White Edition videocard by Marcseus (https://sketchfab.com/Marcseus)
 https://sketchfab.com/3d-models/rtx-3090-asus-rog-strix-white-edition-videocard-506b1c68d24f4a9088ea0eaef41f7dd9
 CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
-DEF36 uses the ROG Strix 3090 geometry with a rebuilt backplate, separate graphite fan logos, dark housing and custom RGB light maps. The AORUS RGB mask isolates illuminated inlays.
+Modified ROG Strix 3090 geometry with a rebuilt backplate, separate graphite fan logos, dark housing, recessed matte heat pipes and custom RGB light maps. The AORUS RGB mask isolates illuminated inlays.
 Geometry simplified and batched, textures transcoded, materials, colours, staging, views and animation adapted for LevelUp by Memento.
 
 Phone mesh simplified, grouped by material and compressed with meshoptimizer.

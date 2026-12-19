@@ -74,11 +74,9 @@
  calc(var(--k) + .42px) 1px,1px calc(var(--k) + .42px),1px calc(100% - 1px),calc(100% - var(--k) - .42px) calc(100% - 1px),calc(100% - 1px) calc(100% - var(--k) - .42px),calc(100% - 1px) 1px,calc(var(--k) + .42px) 1px)
 }
 .short-frame:focus-within .short-front:before{opacity:1}
-.short-front :is(img,video,.short-toggle){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.short-front :is(img,.short-toggle){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .short-front .short-toggle{z-index:2;cursor:grab}
 .short-frame[data-active=false] .short-toggle{cursor:pointer}
-.short-frame .short-audio{z-index:5}
-.short-frame[data-active=false] .short-audio{visibility:hidden}
 .short-loop:active .short-toggle{cursor:grabbing}
 #lu-shorts .carousel-controls{margin:4px auto 0}
 #lu-shorts .rail-arrow{--anchor:min(calc(50% - 22px),calc(var(--slide-width) / 2 + clamp(21px,4cqw,48px)));padding:0}

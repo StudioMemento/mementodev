@@ -33,18 +33,10 @@
 #lu-shorts .short-loop{overflow:visible}
 #lu-shorts .short-rail{inset:-38px 0;overflow:visible;pointer-events:none}
 #lu-shorts .short-frame{height:var(--movie);pointer-events:auto}
-/* The same poster remains under the movie. Only crossfade opacities while
-   moving, never reconfigure the video filter at a half step. */
+/* Crossfade full colour and diffuse covers as the carousel turns. */
 #lu-shorts .short-front .short-diffuse{filter:grayscale(.93) brightness(.85) blur(clamp(3px,.54cqw,7px));transform:scale(1.065)}
 #lu-shorts .short-front .short-sharp,#lu-shorts .short-play{opacity:var(--slide-focus,0)}
-#lu-shorts .short-front video{opacity:calc(var(--slide-focus,0) * var(--mm-video-ready,0));transition:--mm-video-ready .18s ease-out}
-@property --mm-video-ready {syntax:'<number>';inherits:false;initial-value:0}
-#lu-shorts .short-front video[data-frame]{--mm-video-ready:1}
-@media (prefers-reduced-motion:reduce){#lu-shorts .short-front video{transition:none}}
 #lu-shorts .short-frame[data-active=true] .short-front:before{opacity:0}
-#lu-shorts .short-gallery .short-audio{width:44px;height:44px;display:grid;place-items:center;margin:14px auto 0;color:#ffefe8;cursor:pointer}
-#lu-shorts .short-audio[aria-pressed=true]{color:#ffb284}
-#lu-shorts .short-audio svg{width:22px}
 .merch-switch{display:none}
 @media(max-width:767px){
  #lu-merch .lu-stage{--shelf:calc(161px + min(12.5cqw,48.5px))}
@@ -95,17 +87,17 @@
 #lu-packaging .pack-dock .pack-tools{display:grid;grid-template-columns:100%;grid-template-rows:38px 44px;place-items:center;gap:2px;width:min(100%,410px)}
 #lu-packaging .pack-presets{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 #lu-packaging .pack-tools .lu-scrub{width:100%}
-#lu-packaging .pack-tools button.lu-btn,#lu-shorts .short-gallery :is(.short-audio,.short-skip){
+#lu-packaging .pack-tools button.lu-btn,#lu-shorts .short-gallery .short-skip{
  position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;cursor:pointer;isolation:isolate;
  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
  background:linear-gradient(125deg,#fff8,#fff2 52%,#fff5);color:#edeae6
 }
-#lu-packaging .pack-tools button.lu-btn:before,#lu-shorts .short-gallery :is(.short-audio,.short-skip):before{
+#lu-packaging .pack-tools button.lu-btn:before,#lu-shorts .short-gallery .short-skip:before{
  content:"";position:absolute;inset:1px;z-index:-1;background:linear-gradient(145deg,#353434,#121212 58%,#232325);clip-path:inherit
 }
 #lu-packaging .pack-tools .lu-btn svg{width:22px;height:22px}
-#lu-packaging .pack-tools button.lu-btn:is(:hover,[aria-pressed=true]),#lu-shorts .short-gallery .short-audio[aria-pressed=true]{background:linear-gradient(135deg,#ffe3be,#ff7945);color:#ffd7b7}
-#lu-packaging .pack-tools button.lu-btn:is(:hover,[aria-pressed=true]):before,#lu-shorts .short-gallery .short-audio[aria-pressed=true]:before{background:linear-gradient(147deg,#763a25,#2e180f)}
+#lu-packaging .pack-tools button.lu-btn:is(:hover,[aria-pressed=true]){background:linear-gradient(135deg,#ffe3be,#ff7945);color:#ffd7b7}
+#lu-packaging .pack-tools button.lu-btn:is(:hover,[aria-pressed=true]):before{background:linear-gradient(147deg,#763a25,#2e180f)}
 #lu-packaging .pack-tools button.lu-btn:before{display:block}
 /* One command strip, outside both the clip mask and its scroll viewport. */
 #lu-montaggio .lu-stage{height:calc(42.15cqw + clamp(64px,9cqw,106px) + 186px)}

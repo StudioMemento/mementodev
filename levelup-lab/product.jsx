@@ -2,9 +2,23 @@ import {handheld,horizontal,grip} from './mobile'
 import {useEffect,useRef,useState,useLayoutEffect} from 'react'
 import {useRendererLifetime,useStageResize,Button,Icon,Phone,Logo,mod,clamp,still,useSwipe,tr,goTo} from './ui'
 import {models,lines} from './media'
+import {inscribe} from './backdrop'
+
+function Backdrop({name}){
+ const ref=useRef()
+ useLayoutEffect(()=>{
+  let current=true
+  const paint=()=>{if(current)inscribe(ref.current,name)}
+  if(document.fonts?.status==='loading')document.fonts.ready.then(paint)
+  else paint()
+  return ()=>{current=false}
+ },[name])
+ return <><canvas ref={ref} className="lu-inscription" width="1800" height="650" aria-hidden="true"/>
+  <div className="lu-disc" aria-hidden="true"/></>
+}
 
 export const viewAt=(model,d)=>model.views[mod(Math.round((d-model.angle)/360*model.views.length),model.views.length)]
-const modelNames=['OFF · Low Top','iPhone 17 Pro Max','Porsche 918 Spyder','ASUS ROG Strix RTX 3090','Gigabyte TRX40 Aorus Xtreme']
+const modelNames=['OFF · Low Top','17PRO','Porsche 918 Spyder','ASUS ROG Strix RTX 3090','Gigabyte TRX40 Aorus Xtreme']
 const displayOrder=[0,2,1,3,4]
 
 // Build a scene only for a product the visitor selects. A selection only
@@ -189,11 +203,12 @@ export function Turntable({active,model,tone,editions,variant,pickModel,angle:in
      p.moved=true;angle.current=p.origin+delta;draw.current()}}
     onPointerUp={release} onPointerCancel={cancel} onLostPointerCapture={e=>{if(e.target===e.currentTarget)release(e)}}
     onKeyDown={e=>{if(['ArrowRight','ArrowLeft','Home','End','Enter'].includes(e.key)){e.preventDefault();if(e.key==='Enter')capture(true);else rotate(({Home:-angle.current,End:359-angle.current,ArrowRight:15,ArrowLeft:-15})[e.key])}}}>
-    <div className="lu-stand">
-     <b className="lu-big" aria-hidden="true" data-text={model.name}>{model.name}</b>
-
+    <div className="lu-scene">
+     <Backdrop name={model.name}/>
+     <div className="lu-stand">
     <img key={model.id} alt="" src={ready?undefined:viewAt(model,initial)} ref={fallback} style={{opacity:ready?0:1}}/>
     <canvas key={String(warm&&supported)} ref={cn} data-finish={visibleTint} style={{opacity:ready?1:0}}/>
+     </div>
     </div>
   </div>
   <div className="lu-config">

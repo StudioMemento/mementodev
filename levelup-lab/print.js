@@ -9,7 +9,7 @@ function mark(ctx,x,y,w){
 // The folding carton and the 360 display share the same face artwork.
 export function branding(ctx,W,H,face,inside=false,tone=0,stock={}){
  const {id,lid}=face
- const cream='#eeeae1',orange='#ff7141',ink='#121316'
+ const cream='#f3f3f3',ink='#0b0b0b'
  ctx.save()
  const side=id==='label'||id==='right',w=1000,h=id==='main'?500:side?650:300
  ctx.scale(W/w,H/h)
@@ -24,29 +24,6 @@ export function branding(ctx,W,H,face,inside=false,tone=0,stock={}){
  function stripes(x,y,count,size,color){
   ctx.save();ctx.translate(x,y);ctx.transform(1,0,-.39,1,0,0)
   for(let i=0;i<count;i++)fill(color,i*size*.42,0,size*.22,size)
-  ctx.restore()
- }
- // The ellipse opens into a moving fan of tapered ribs. Keep the centre
- // clear for the mark, and overscan through the fold on two opposite edges.
- function vortex(x,y,scale,rotation,mute=false){
-  ctx.save()
-  ctx.translate(x,y);ctx.rotate(rotation);ctx.scale(scale,scale)
-  for(let i=0;i<58;i++){
-   const angle=i*Math.PI/29
-   const power=.5+.5*Math.cos(angle*2-.25)
-   const tip=1+.22*Math.sin(2*angle+.8)
-   ctx.save();ctx.scale(1.34,.88);ctx.rotate(angle)
-   const d=132+power*29,reach=(238+174*power)*tip
-   ctx.beginPath();ctx.moveTo(d,0)
-   ctx.bezierCurveTo(d+25,-34,reach*.82,-117,reach,-103)
-   ctx.bezierCurveTo(reach*.84,-104+21*power,d+37,-16,d+4,5+7*power)
-   ctx.closePath()
-   ctx.fillStyle=mute?'#ac8662':i>=29&&i<49?
-    (i<38?'#ff6024':i<44?'#ff9051':'#ffd2ab'):
-    (power>.73?'#edece5':power>.36?'#abaeaf':'#686a70')
-   ctx.fill()
-   ctx.restore()
-  }
   ctx.restore()
  }
  // Draw a fixed wordmark so the wrap is identical before the page font loads.
@@ -65,37 +42,28 @@ export function branding(ctx,W,H,face,inside=false,tone=0,stock={}){
  if(inside){
   if(stock.kraft)ctx.drawImage(stock.kraft,0,0,stock.kraft.width,Math.min(stock.kraft.height,stock.kraft.height*h/w),0,0,w,h)
   if(lid&&id==='main'){
-   ctx.globalCompositeOperation='multiply'
-   vortex(732,260,.92,-.46,true)
-   symbol(73,78,130,'#41352a')
-   type('OFF  /  LOW TOP',74,417,34,'#453126',650,true)
-   fill('#845936',74,442,853,3)
+   symbol(449,160,103,ink)
+   type('M E M E N T O',393,340,26,ink,570,true)
   }
  }else{
+  // Tonal varnish, two inks and lots of quiet stock. All measurements are
+  // in panel space, including the end label and the lock flap.
   const sheet=ctx.createLinearGradient(0,0,w,h)
-  sheet.addColorStop(0,'#2c2d31');sheet.addColorStop(1,'#101114')
+  sheet.addColorStop(0,'#1b1b1b');sheet.addColorStop(1,'#080808')
   fill(sheet,0,0,w,h)
   if(lid&&id==='main'){
-   vortex(785,235,1.08,-.54)
-   symbol(695,151,154)
-   // Negative diagonal separating the wordmark from the ribs.
-   ctx.save();ctx.transform(1,0,-.196,1,0,0)
-   fill(ink,-20,94,550,274)
-   fill(orange,534,94,12,274)
-   ctx.restore()
-   word(25,132,445,cream)
-   type('MEMENTO     /     01',56,62,23,cream,610,true)
-   ctx.save();ctx.transform(1,0,-.196,1,0,0)
-   fill(ink,-20,366,481,135);ctx.restore()
-   stripes(61,416,5,39,orange)
-   type('LOW TOP',177,448,35,cream,620,true)
+   word(50,102,662,cream)
+   symbol(845,53,92)
+   type('M E M E N T O',82,64,23,cream,600,true)
+   type('01   /   LOW TOP',79,444,28,cream,600,true)
+   stripes(839,395,6,56,cream)
   }else if(id==='lock'||id==='front'){
-   vortex(180,141,.72,-.55)
-   symbol(119,87,108)
-   word(527,50,367,cream)
-   type('LOW TOP',569,254,31,cream,620,true)
-   type('01',831,254,34,orange,720,true)
-   fill(orange,977,0,23,h)
+   word(40,52,457,cream)
+   type('M E M E N T O',639,83,31,cream,600,true)
+   fill('#989898',641,109,282,3)
+   type('LOW TOP',639,158,31,cream,620,true)
+   type('01',882,158,31,cream,620,true)
+   stripes(860,212,5,39,cream)
   }else if(id==='label'){
    const finish=lines[0][tone]
    fill(cream,58,68,884,514)
@@ -104,9 +72,7 @@ export function branding(ctx,W,H,face,inside=false,tone=0,stock={}){
    type('LOW TOP',377,209,43,ink,530,true)
    type('EU',671,157,39,ink,700)
    type('42',746,217,104,ink,790)
-   fill(ink,102,286,62,50)
-   fill(finish.light,106,290,27,42);fill(finish.dark,133,290,27,42)
-   type(finish.label.en.toUpperCase(),187,325,35,ink,650,true)
+   type(finish.label.en.toUpperCase(),102,325,35,ink,650,true)
    type('ART.  OFF–042–0'+(tone+1),102,388,30,ink,530,true)
    type('UK  8',673,328,36,ink,600,true)
    type('US  9',673,385,36,ink,600,true)
@@ -114,17 +80,14 @@ export function branding(ctx,W,H,face,inside=false,tone=0,stock={}){
     const bar=3+((n*n+11*n+7+tone)%13)
     fill(ink,x,433,bar,105);x+=bar+3+(n%5)
    }
-   fill(orange,58,68,14,514)
   }else if(id==='right'){
-   vortex(516,304,1.34,-.47)
-   symbol(392,201,193)
-   word(60,57,191,cream)
-   stripes(789,534,6,56,orange)
+   symbol(359,146,282)
+   type('M E M E N T O',366,533,34,cream,580,true)
   }else if(id==='back'||id==='main'){
-   stripes(82,h*.38,5,74,orange)
-   type('OFF     /     01',478,h*.56,49,cream,620,true)
+   symbol(55,h*.32,h*.3)
+   type('OFF    /    LOW TOP',464,h*.56,39,cream,620,true)
   }else if(id==='ridge'||id==='return'){
-   fill(orange,0,0,w,h)
+   stripes(905,124,5,39,cream)
   }
   if(stock.kraft){
    ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.35
@@ -139,7 +102,7 @@ export function branding(ctx,W,H,face,inside=false,tone=0,stock={}){
 export const panels={lid:[.01,.01,.98,.428],front:[.01,.451,.98,.222],label:[.01,.692,.48,.298],right:[.51,.692,.48,.298]}
 export function boxAtlas(canvas,tone){
  const ctx=canvas.getContext('2d'),n=canvas.width
- ctx.fillStyle='#17181a';ctx.fillRect(0,0,n,n)
+ ctx.fillStyle='#101010';ctx.fillRect(0,0,n,n)
  for(const [name,[x,y,w,h]] of Object.entries(panels)){
   const lid=name==='lid'
   ctx.save();ctx.translate(n*x,n*y)

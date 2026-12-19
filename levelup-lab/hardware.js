@@ -45,12 +45,23 @@ export function strix(object){
   switch(m.name){
    case 'Case':case 'PLATE':
     m.color.set(m.name==='Case'?'#272931':'#191b20');m.metalness=.53;m.roughness=.42;break
-   case 'Fan':m.color.set('#202328');m.metalness=.33;m.roughness=.45;break
-   case 'radiator':case 'metalbolt':
-    m.color.set('#565b63');m.roughness=.4;m.metalness=.8;break
+   case 'Fan':m.color.set('#1e2025');m.metalness=.59;m.roughness=.48;m.envMapIntensity=.6;break
+   // The source groups the heat pipes under metalbolt. Limit their reflected
+   // light through the vents independently from the fan hubs and housing.
+   case 'Curve.091__0':case 'Plastic':case 'black_plastic':case 'metalbolt':
+    m.color.set('#0c0d0f')
+    m.metalness=0;m.roughness=1;m.envMapIntensity=0
+    m.onBeforeCompile=shader=>{
+     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+       outgoingLight=min(outgoingLight*.20,vec3(.002));
+       #include <opaque_fragment>
+     `)
+    }
+    break
+   case 'Blackmetal':case 'radiator':
+    m.color.set('#101115');m.roughness=.84;m.metalness=.13;m.envMapIntensity=.08;break
    case 'ROGtextur':m.color.set('#52565d');m.roughness=.51;m.metalness=.39;break
-   case 'Blackmetal':m.color.set('#0b0c0f');m.roughness=.59;m.metalness=.34;break
-   case 'Plastic':m.roughness=.47;m.metalness=.24;break
+   
    case 'ROGlogo':{
     // One light run across the whole cut-out, including its separated strokes.
     const g=o.geometry,pos=g.getAttribute('position'),uv=[]
