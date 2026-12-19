@@ -1,3 +1,5 @@
+import {makeFloor} from './reflection'
+import {orient,rigScale} from './framing'
 import {carPaint} from './paint'
 import {strix,aorus} from './hardware'
 import {boxAtlas,panels} from './print'
@@ -144,7 +146,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
   key.position.set(4,5,2)
   rim.position.set(-4,2,-3)
   scene.add(key,rim,new T.HemisphereLight(0xf6faff,0x423e38,.5),rig)
-  let object,serial=0,fence=null,disposed=false
+  let podium,object,serial=0,fence=null,disposed=false
   // Back pressure for phone GPUs. Keep the most recent pointer angle while
   // the previous draw finishes instead of accumulating a queue of old poses.
   function pending(){
@@ -161,6 +163,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     if(disposed)return
     disposed=true;serial++
     if(fence){gl.deleteSync(fence);fence=null}
+    podium?.dispose()
     const refs=new Set()
     scene.traverse(o=>{ if(o.geometry)refs.add(o.geometry)
       if(o.material) for(const m of [o.material].flat()){refs.add(m);for(const v of Object.values(m))if(v?.isTexture)refs.add(v)}
@@ -200,6 +203,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
    if(first){const ready=first;first=null;return ready}
    return fetchTexture(path)
   }
+  orient(object,model.profile)
   if(model.profile==='off'){
    scene.environmentIntensity=.58;key.intensity=1.2;rim.intensity=1.75
    const [normal]=maps
@@ -222,7 +226,6 @@ export async function makeView(canvas,model,studio=false,shared=null) {
    })
 
   }else if(model.profile==='porsche'){
-   object.rotation.y=-Math.PI/2
    scene.environmentIntensity=.47
    key.intensity=1.07;rim.intensity=1.36
    object.traverse(o=>{
@@ -237,7 +240,6 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     if(m.transparent)m.forceSinglePass=true
    })
   }else if(model.profile==='gpu'){
-   object.rotation.x=-Math.PI/2
    setLED=strix(object)
   }else if(model.profile==='aorus'){
    setLED=aorus(object)
@@ -307,7 +309,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
   object.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial)bounds.expandByObject(o,true)})
   const size=bounds.getSize(new T.Vector3())
   const mid=bounds.getCenter(new T.Vector3())
-  const unit=Math.min((model.profile==='porsche'?4.46:4.7)/Math.max(size.x,size.z),(model.profile==='off'?1.72:2.12)/size.y)
+  const unit=rigScale(model.profile,size)
   object.position.sub(new T.Vector3(mid.x,bounds.min.y,mid.z))
   if(model.profile==='off'){
    // An ambient contact patch on the actual lid, rotating with the geometry.
@@ -343,7 +345,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
       }
     }
     const tex=new T.CanvasTexture(map)
-    const plane=new T.Mesh(new T.PlaneGeometry(2*width,2*depth),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,opacity:.94}))
+    const plane=new T.Mesh(new T.PlaneGeometry(2*width,2*depth),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,opacity:studio?.94:.76}))
     plane.rotation.order='YXZ';plane.rotation.set(-Math.PI/2,box?.285:0,0)
     plane.position.set(box?-.028:0,-.0002,box?-.039:0)
     const contact=new T.Group()
@@ -377,6 +379,10 @@ export async function makeView(canvas,model,studio=false,shared=null) {
    })
   }
   const floor=rig.getObjectByName('floor')
+  // The editor keeps its perspective cameras. Only the interactive viewer
+  // has a mirror, and stills for the campaign use an isolated framing.
+  const still=new T.OrthographicCamera(-1,1,1,-1,2.2,24)
+  if(!studio)podium=makeFloor(model,scene,floor,renderer)
   function film(s,tall){
    const preview=s.thumbnail
    const h=preview?preview.h:canvas.height,w=preview?preview.w:tall?Math.round(h*9/16):canvas.width
@@ -424,22 +430,25 @@ export async function makeView(canvas,model,studio=false,shared=null) {
   }
   const up=new T.Vector3(0,1,0),rotation=new T.Matrix4()
   function render(deg, tilt=13, zoom=1, panX=0, panY=0, isolated=false){
-    // Only the product rotates. The camera, pivot and focal length remain fixed.
-    const ang=T.MathUtils.degToRad(tilt),r=9.35/zoom
-    camera.position.set(panX,centerY+r*Math.sin(ang)+panY,r*Math.cos(ang))
-    camera.lookAt(panX,centerY+panY,0)
     rig.rotation.y=T.MathUtils.degToRad(deg)
-    floor.visible=!isolated
-    renderer.render(scene,camera)
+    if(isolated){
+     const a=T.MathUtils.degToRad(tilt),size=3.025/zoom
+     still.left=-size;still.right=size;still.top=size/2;still.bottom=-size/2
+     still.position.set(0,centerY+10*Math.sin(a),10*Math.cos(a))
+     still.lookAt(0,centerY,0);still.updateProjectionMatrix()
+     floor.visible=podium.plate.visible=false
+     try{renderer.render(scene,still)}
+     finally{floor.visible=podium.plate.visible=true}
+    }else podium.show()
     submitted()
   }
   function resize(w,h,framing=w/h){
-    renderer.setSize(w,h,false);camera.aspect=w/h
+    renderer.setSize(w,h,false);podium?.resize(w);camera.aspect=w/h
     camera.fov=T.MathUtils.radToDeg(2*Math.atan(3.025/(9.35*framing)))
     camera.updateProjectionMatrix()
   }
   try{
-    if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,camera)
+    if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,podium?.camera??camera)
   }catch(error){destroy();throw error}
   return {get tone(){return applied},profile:model.profile,renderer,render,film,resize,destroy,pending,rig,scene,camera,key,rim,centerY,tint}
 }

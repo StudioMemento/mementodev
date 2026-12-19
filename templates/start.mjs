@@ -1,6 +1,6 @@
 const escape = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const external = ' target="_blank" rel="noopener noreferrer"';
-import { chevronGlow } from '../public/js/interface-icons.mjs';
+import { chevronGlow, chevronMark } from '../public/js/interface-icons.mjs';
 const corner = chevronGlow('open-chevron') + '<span class="open-chevron mm-ink-mark" aria-hidden="true"></span>';
 const disclosure = '<span class="faq-chevron mm-ink-mark" aria-hidden="true"></span>';
 const photos = '/start/assets';
@@ -24,17 +24,46 @@ function contactCard({id, image, url, label, access, primary = false}) {
     <span class="card-legibility" aria-hidden="true"></span><span class="contact-title mm-type"${image==='email'?' id="mm-email-project"':''}>${text}</span>${corner}</a>`;
 }
 
+const places = [
+  {title:'Maniago', image:'maniago'},
+  {title:'Pordenone', image:'friuli', view:'provincia'},
+  {title:'Friuli Venezia Giulia', image:'friuli'},
+  {title:'Italia', image:'italia'},
+  {title:'Pianeta Terra', image:'terra', note:'Il terzo pianeta dal Sole.'},
+  {title:'Via Lattea', image:'galassia', note:'Alla prossima stella, gira a destra.'},
+];
+
 function entrance(data) {
-  return `<a class="location-card cut-frame mm-tab" id="mm-map-link" href="${escape(data.mapsUrl)}" aria-label="Apri in Google Maps: ${escape(data.addressLine)}, ${escape(data.addressCity)}. Lunedì – venerdì, 14:00 – 18:00."${external}>
-    <picture class="location-photo">
-      <img src="${photo('ingresso/vetrina',1535)}" srcset="${srcset('ingresso/vetrina',[640,1024,1535])}" sizes="${sizes.location}" width="1535" height="1025" alt="La vetrata di Memento in Piazza Trento a Maniago, illuminata dal sole della sera" decoding="async" fetchpriority="low">
-    </picture>
-    <span class="location-glass" aria-hidden="true"></span>
-    <span class="location-details">
-      <span class="location-fact"><strong>${escape(data.addressLine)}</strong><span>${escape(data.addressCity)}</span></span>
-      <span class="location-fact"><strong><time datetime="14:00">14:00</time> – <time datetime="18:00">18:00</time></strong><span>Lunedì – Venerdì</span></span>
-    </span>
-  </a>`;
+  const title = [data.addressLine,...places.map(x=>x.title)]
+  const arrow=(direction,number,label)=>`<button hidden type="button" class="rail-arrow" data-step="${number}" aria-controls="mm-map-link" aria-label="${label}">${chevronMark(direction,'location-arrow')}</button>`
+  const pin = `<span class="star-pin" aria-hidden="true"><span>Piazza Trento, 12</span><svg viewBox="0 0 24 32"><path fill="#ed4939" d="M12 32C10 22 2 17 2 11a10 10 0 1 1 20 0c0 6-8 11-10 21Z"/><circle cx="12" cy="11" r="4" fill="#922e24"/></svg></span>`
+  return `<div class="location-tour" role="region" aria-roledescription="carosello" aria-labelledby="location-title">
+    <div class="location-window">
+      <a class="location-card cut-frame mm-tab" id="mm-map-link" href="${escape(data.mapsUrl)}" aria-label="Apri in Google Maps: ${escape(data.addressLine)}, ${escape(data.addressCity)}. Lunedì – venerdì, 14:00 – 18:00."${external}>
+        <span class="location-scene is-current" data-place="studio">
+          <picture class="location-photo">
+            <img src="${photo('ingresso/vetrina',1535)}" srcset="${srcset('ingresso/vetrina',[640,1024,1535])}" sizes="${sizes.location}" width="1535" height="1025" alt="La vetrata di Memento in Piazza Trento a Maniago, illuminata dal sole della sera" decoding="async" fetchpriority="low" draggable="false">
+          </picture>
+          <span class="location-glass" aria-hidden="true"></span>
+          <span class="location-details">
+            <span class="location-fact"><strong>${escape(data.addressLine)}</strong><span>${escape(data.addressCity)}</span></span>
+            <span class="location-fact"><strong><time datetime="14:00">14:00</time> – <time datetime="18:00">18:00</time></strong><span>Lunedì – Venerdì</span></span>
+          </span>
+        </span>
+        ${places.map(({title,image,view,note})=>`<span class="location-scene" data-place="${view||image}" aria-hidden="true">
+          <span class="atlas"><img class="mm-true-colour" data-src="${photos}/luoghi/${image}-40.webp" alt="" draggable="false" decoding="async">${image==='galassia'?pin:''}</span>
+          <span class="location-glass" aria-hidden="true"></span>
+          <span class="location-caption"><strong>${title}</strong>${note?`<span>${note}</span>`:''}</span>
+          ${image==='galassia'?'':'<span class="location-source">Google Maps</span>'}
+        </span>`).join('')}
+      </a>
+      ${arrow('left',-1,'Vista precedente')}${arrow('right',1,'Vista successiva')}
+    </div>
+    <div class="location-levels" role="group" aria-label="Scegli la distanza" hidden>
+      ${title.map((text,i)=>`<button type="button" aria-controls="mm-map-link" aria-label="${escape(text)}" title="${escape(text)}" aria-pressed="${i===0}"><i></i></button>`).join('')}
+    </div>
+    <span class="mm-sr location-status" aria-live="polite" aria-atomic="true"></span>
+  </div>`
 }
 
 export function startPage(data, footer) {

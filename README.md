@@ -1,14 +1,14 @@
-# Memento Design Studio · DEF39
+# Memento Design Studio · DEF40
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-Dopo aver estratto DEF39, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
+Dopo aver estratto DEF40, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
 ## Studio 3D · V30
 
 Le pagine `/studio/` e `/en/studio/` usano la scena V30, la città, gli avatar di Nuru e Gian, il pannello Azioni e l’audio locale. Il template è in `templates/studio.html` e i file del visore sono in `public/studio/v30/`. Il modulo `studio-stream.mjs` controlla la lunghezza dei modelli GLB sia compressi sia decompressi. Aggiorna entrambe le misure se cambi i modelli.
 
-## LevelUp · DEF39
+## LevelUp · DEF40
 
 Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `templates/levelup.html`. I testi provengono da `public/levelup/src/content.js`, `public/levelup/src/strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
 
@@ -16,13 +16,16 @@ Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `template
 
 - I dieci titoli si adattano alla larghezza di “Cosa ti rende speciale?” con lo stesso carattere Inter. Su telefono ogni titolo è diviso in due righe. La prima galleria mostra cinque schede su desktop e tre sui dispositivi touch. Le nuove icone in vetro della barra e la scritta “Ready to start?” sono condivise con il resto del sito.
 - Su touch, `public/levelup/src/focus.js` attiva i riflessi al centro del viewport. Lo scorrimento mantiene il controllo della pagina. Questa luce non sposta il focus della tastiera e non seleziona mai una risposta. La sfocatura progressiva usa cinque maschere per bordo, con campionamento esteso oltre la zona visibile. La diffusione dietro le didascalie varia con la posizione delle schede.
-- “Ogni reel, una storia!” presenta PHONK, Memento Knives, Memento Food, Pizzeria Via Roma e Turning a blank canvas into an experience. Le copertine sono WebP locali. Un tocco su Play apre un unico player YouTube in modalità privacy avanzata sullo Short selezionato. Il cambio di scheda o l’uscita dalla sezione lo chiude. Frecce e link diretto restano accessibili sotto al player. La riproduzione richiede rete e autorizzazione all’incorporamento da parte del canale.
-- Per aggiungere uno Short, aggiungi alla lista `reels` in `levelup-lab/media.js` una riga con chiave, titolo e ID YouTube. Salva la copertina verticale in `public/levelup/assets/lab/reels/CHIAVE-39.webp`. La build verifica gli ID, i link e le copertine di tutta la lista. Il sito riproduce gli originali sul canale, senza copie MP4 nel progetto.
+- “Ogni reel, una storia!” riproduce in linea il video centrale in loop, con audio inizialmente disattivato. Il comando audio è tra le due frecce. Tocca il video per metterlo in pausa o riprenderlo. Se il browser blocca l’avvio automatico compare Play. Uscendo dalla sezione o nascondendo la scheda si rilascia il video.
+- Le copertine sono in `public/levelup/assets/lab/reels/CHIAVE-39.webp`. Lo stesso percorso ospita `CHIAVE-40.mp4` (H.264, 720 × 1280, 30 fps, audio AAC, avvio rapido). Per sostituire un montaggio usa un nuovo nome versionato e aggiorna `levelup-lab/media.js`. La build controlla video e copertine.
+- I montaggi locali scelti, in ordine, sono `PHONK-Glitch-B.mp4`, `Memento-Knives-Cinema.mp4`, `Memento-Food-25s-E.mp4`, `ViaRoma-V5-Light.mp4` e `Memento-IG-25s-B.mp4`. La corrispondenza fotogramma per fotogramma con gli Short pubblicati resta da verificare.
 - Il player e la barra delle esperienze occupano insieme 80 svh. La sfocatura si applica alla copertina e scompare avviando la demo. Solo l’icona selezionata è a colori. Le otto esperienze usano icone in vetro WebP in `public/levelup/assets/icons/` e cinque proporzioni di copertina per ogni progetto in `preview/`. Le demo esterne richiedono una connessione. Le immagini in `stills/` mostrano il contenuto durante il caricamento dei componenti. Campagna, merch, layout e menù hanno anteprime distinte per lingua. Il packaging usa le stesse icone nelle due versioni.
 
-### Modelli 360° · DEF39
+### Modelli 360° · DEF40
 
-La rotazione e i controlli occupano insieme 80 dvh, con supporto per 80 vh quando le unità dinamiche sono assenti. Il titolo di sezione è esterno. Il piano circolare e le scritte in prospettiva condividono la larghezza utile, con un limite per gli schermi molto bassi. In `levelup-lab/levelup39.css`, i coefficienti per modello tengono conto del profilo proiettato lungo il giro completo. Il parametro `--foot` aggancia il centro del piano di contatto allo stesso punto del disco. Il disegno curvo di Inter viene ricalcolato in `levelup-lab/backdrop.js` al cambio del nome.
+Il configuratore occupa 80 dvh inclusi i comandi. Durante la build `scripts/measure-products.mjs` calcola dai vertici dei cinque GLB il raggio di rotazione e l’altezza proiettata massima. Il file `levelup-lab/framing.js` applica una scala uniforme entro i margini disponibili. La scala rimane costante lungo il giro. La camera ortografica mantiene stabili le proporzioni. Il raggio del piano supera l’ingombro di ciascun modello del 4,4% per lasciare visibile il bordo.
+
+Con WebGL attivo `levelup-lab/reflection.js` renderizza il riflesso solo nella fascia visibile del piano satinato. L’ombra segue la rotazione dell’oggetto. La scritta in Inter usa un’unica superficie prospettica in `levelup-lab/backdrop.js` e `levelup-lab/levelup40.css`. Le 600 viste di riserva usano la stessa proiezione con un’ombra semplificata. Se modifichi una geometria o una finitura aggiorna anche le 24 viste WebP della variante.
 
 Le icone mostrano OFF, 918, 17PRO, RTX e TRX40. Ogni prodotto conserva finitura e angolo. Trascina orizzontalmente oppure usa le frecce della tastiera sull’oggetto. La fotocamera applica il prodotto isolato ai tre formati della campagna. Il packaging di OFF condivide la grafica monocromatica con la vista a 360° e il montaggio. Sulla RTX la luce riflessa dai tubi è limitata separatamente dalle pale delle ventole e dalla scocca.
 
@@ -85,9 +88,10 @@ Il file lossless `studio-light-36.webp` (101.026 byte) contiene la mappa di rifl
 - I nomi cambiano senza modificare gli indirizzi delle schede esistenti. `pairNext` accosta le fotografie dello studio. `mobileWide` assegna due colonne anche su telefono alle schede Coricama Dark e HyperKnife Chaos.
 - Nella galleria il lato della scheda intermedia a contatto con quella esterna rimane libero da ombre interne.
 
-## Navigazione e interazioni · DEF38
+## Navigazione e interazioni · DEF40
 
-- La barra usa cinque icone in vetro, con il marchio originale di Studio in `public/studio/v30/studio-mark.webp`. L’icona attiva cresce e diventa ambra. Cinque livelli di blur senza tinta diffondono le immagini verso il bordo.
+- La barra usa cinque icone in vetro, con il marchio originale di Studio in `public/studio/v30/studio-mark.webp`. I tagli diagonali seguono il bordo della lente. Il colore ambra si sposta al clic e tutte le icone mantengono le stesse dimensioni durante il cambio pagina. Cinque livelli di blur senza tinta diffondono le immagini verso il bordo.
+- In Start, “Siamo qui!” parte dalla vetrina e conserva il link allo studio e gli orari. Le altre sei viste si percorrono con frecce, indicatori, tastiera o swipe. Il livello Pordenone usa un dettaglio della mappa del Friuli Venezia Giulia. La Via Lattea è un’illustrazione e il segnaposto è scherzoso. Le immagini sono locali in `public/start/assets/luoghi/`. Le mappe provengono dalle schermate Google Maps fornite per il progetto.
 - Su Start le dodici domande sono organizzate in tre schede illustrate. Il file `templates/start.json` alimenta anche i dati strutturati. Le traduzioni sono in `i18n/en/pages.json`.
 - La scheda finale “Ready to start?” di Servizi, Portfolio e LevelUp è generata da `templates/ready-card.mjs`. Le pagine condividono la misura dei titoli in `public/js/chapter-titles.mjs`.
 - “Più servizi insieme, una soluzione più efficace.” introduce i sei bundle. Ogni anteprima usa le due righe di `caption` in `public/services/src/content.js` e la descrizione completa resta nel dettaglio. Aprendo ciascun dettaglio si leggono i servizi inclusi e le note sotto “Cosa ottieni?”. I nomi nel catalogo hanno una sfocatura locale dietro al testo.
@@ -158,7 +162,7 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
 - Lo Studio V30 avvia subito il caricamento del modello esterno, circa 4,9 MB, anche su telefono. La barra di avanzamento è nel marchio. Il visore conserva le texture ridotte e l’opzione per riprovare in caso di errore.
 - Cache (`vercel.json`): un anno `immutable` per i file con hash nel nome (texture dello Studio, chunk, font); un giorno + stale-while-revalidate per `.glb`, `.gz`, `.bin`, `.wasm`, video, PDF e immagini.
 - Font: `InterVariable-<hash>.woff2` è un subset (stessi caratteri e assi, solo le funzioni tipografiche usate): da 98 a 62 KB. Se cambiate font, rigenerate il nome con l'hash.
-- Gli slider preparano le immagini vicine e aggiornano le schede una volta per fotogramma. Il rilascio del dito prosegue dalla posizione visualizzata. Nei Reel, la copertina è locale e il browser contatta YouTube solo alla richiesta di riproduzione.
+- Gli slider preparano le immagini vicine e aggiornano le schede una volta per fotogramma. Il rilascio del dito prosegue dalla posizione visualizzata. Nei Reel, video e copertine sono locali e viene attivato un solo video alla volta.
 - Le etichette della barra sono sempre leggibili. Le frecce hanno un’area di tocco larga almeno 44 px.
 
 ## Sprint 3 (DEF4)

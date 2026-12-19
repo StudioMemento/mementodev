@@ -40,7 +40,7 @@ export function navigation(slug) {
     const glass = studio ? 'class="mm-nav-symbol mm-studio-mark"' :
       `class="mm-nav-symbol" style="--glass-clear:url('${map}-ice-37.png');--glass-warm:url('${map}-amber-37.png');--refract:url(#glass-${id})"`;
     return `<a class="mm-link" href="${href}"${current ? ` aria-current="${current}"` : ''}><span class="mm-nav-label">${label}</span>
-      <span ${glass} aria-hidden="true">${lens}<i class="mm-lens"></i></span></a>`;
+      <span ${glass} aria-hidden="true">${lens}<i class="mm-bevel"></i><i class="mm-lens"></i></span></a>`;
   }).join('');
   const dock = `<nav class="mm-dock" aria-label="Navigazione principale">${links}</nav>`;
   const cue = pageScrollTargets[slug] ? scrollCue('Scorri la pagina', pageScrollTargets[slug]) : '';

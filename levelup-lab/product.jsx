@@ -3,6 +3,8 @@ import {useEffect,useRef,useState,useLayoutEffect} from 'react'
 import {useRendererLifetime,useStageResize,Button,Icon,Phone,Logo,mod,clamp,still,useSwipe,tr,goTo} from './ui'
 import {models,lines} from './media'
 import {inscribe} from './backdrop'
+import {frame as framing} from './framing'
+import measurements from './measurements.json'
 
 function Backdrop({name}){
  const ref=useRef()
@@ -13,7 +15,7 @@ function Backdrop({name}){
   else paint()
   return ()=>{current=false}
  },[name])
- return <><canvas ref={ref} className="lu-inscription" width="1800" height="650" aria-hidden="true"/>
+ return <><canvas ref={ref} className="lu-inscription" width="1920" height="960" aria-hidden="true"/>
   <div className="lu-disc" aria-hidden="true"/></>
 }
 
@@ -30,7 +32,24 @@ export function Turntable({active,model,tone,editions,variant,pickModel,angle:in
  current.current=model;choices.current=selected
  const rendered=useRef(null),force=useRef(),generation=useRef(0)
  const [visibleTint,showTint]=useState(-1),[waiting,wait]=useState(-1)
- const watch=useStageResize(active)
+ const watch=useStageResize(active),layout=useRef()
+ function measure(){
+   const el=card.current,m=current.current
+   const f=framing(m,measurements[m.profile],el.clientWidth,el.clientHeight)
+   layout.current=f
+   for(const k of ['diameter','dy','span','rise','y','cap','upper','sheet','offset'])
+    el.style.setProperty('--'+k,f[k]+'px')
+   el.style.setProperty('--view-distance',Math.max(1,f.rise*6)+'px')
+ }
+ useLayoutEffect(()=>{
+   measure()
+   const observer=watch(()=>{
+    measure()
+    if(stage.current)display(stage.current)
+   })
+   observer.observe(card.current)
+   return ()=>observer.disconnect()
+ },[model.profile])
  const [warm,load]=useState(active)
  useEffect(()=>{if(active)load(true)},[active])
  useRendererLifetime(active,()=>{readyToSee(false);showTint(-1);load(false)})
@@ -42,18 +61,19 @@ export function Turntable({active,model,tone,editions,variant,pickModel,angle:in
  function display(v){
    if(v.profile!==current.current.profile)return
    stage.current=v
-   const width=card.current.querySelector('.lu-stand').clientWidth
-   v.containerWidth=width
-   const w=2*Math.round(clamp(width*Math.min(devicePixelRatio,handheld.matches?1.65:1.75),480,handheld.matches?1200:1840)/2)
-   if(cn.current.width!==w||v.viewportWidth!==w){
-    v.resize(w,w/2)
-    v.viewportWidth=w
+   const f=layout.current,w=f.diameter,h=f.upper+f.dy
+   const ratio=Math.min(Math.max(devicePixelRatio,1.25),handheld.matches?2.45:2,
+     (handheld.matches?1250:1840)/Math.max(w,h))
+   const width=Math.max(2,Math.round(w*ratio)),height=Math.max(2,Math.round(h*ratio))
+   if(cn.current.width!==width||cn.current.height!==height||v.viewportWidth!==width){
+    v.resize(width,height)
+    v.viewportWidth=width
    }
    paint(v);showTint(v.tone);readyToSee(true)
  }
  useEffect(()=>{
    if(!warm||!supported)return
-   let dead=false,shared,observer,requested
+   let dead=false,shared,requested
    const el=cn.current,cache=new Map(),jobs=new Map()
    const lost=e=>{e.preventDefault();support(false);readyToSee(false)}
    el.addEventListener('webglcontextlost',lost)
@@ -101,14 +121,9 @@ export function Turntable({active,model,tone,editions,variant,pickModel,angle:in
    prepare(first).then(v=>{
     if(!dead&&v&&cache.has(v.profile)){display(v);trim()}
    }).catch(()=>{if(!dead&&current.current.profile===models[first].profile)support(false)})
-   observer=watch(()=>{
-    const v=stage.current
-    if(v&&card.current.querySelector('.lu-stand').clientWidth!==v.containerWidth)display(v)
-   })
-   observer.observe(card.current)
    return ()=>{
     dead=true;switchId.current++;wait(-1)
-    el.removeEventListener('webglcontextlost',lost);observer?.disconnect()
+    el.removeEventListener('webglcontextlost',lost)
     for(const v of cache.values())v.destroy()
     shared?.dispose();shared?.renderer.forceContextLoss();pool.current=stage.current=null
    }
@@ -167,6 +182,8 @@ export function Turntable({active,model,tone,editions,variant,pickModel,angle:in
   if(ready&&visibleTint===tone&&v?.tone===tone){
    try{
     rendered.current=null
+    const width=handheld.matches?1240:1664
+    v.renderer.setSize(width,width/2,false)
     v.render(theta,model.tilt,model.zoom,0,0,true)
     cn.current.toBlob(blob=>{
       if(ticket!==generation.current)return
@@ -176,7 +193,7 @@ export function Turntable({active,model,tone,editions,variant,pickModel,angle:in
       reader.onerror=()=>{if(ticket===generation.current)poster()}
       reader.readAsDataURL(blob)
     },'image/webp',.94)
-   }catch{poster()}finally{draw.current()}
+   }catch{poster()}finally{display(v)}
   }else poster()
   blink(true);clearTimeout(force.current)
   goTo('campagna')
@@ -203,7 +220,7 @@ export function Turntable({active,model,tone,editions,variant,pickModel,angle:in
      p.moved=true;angle.current=p.origin+delta;draw.current()}}
     onPointerUp={release} onPointerCancel={cancel} onLostPointerCapture={e=>{if(e.target===e.currentTarget)release(e)}}
     onKeyDown={e=>{if(['ArrowRight','ArrowLeft','Home','End','Enter'].includes(e.key)){e.preventDefault();if(e.key==='Enter')capture(true);else rotate(({Home:-angle.current,End:359-angle.current,ArrowRight:15,ArrowLeft:-15})[e.key])}}}>
-    <div className="lu-scene">
+    <div className="lu-scene" data-webgl={ready}>
      <Backdrop name={model.name}/>
      <div className="lu-stand">
     <img key={model.id} alt="" src={ready?undefined:viewAt(model,initial)} ref={fallback} style={{opacity:ready?0:1}}/>

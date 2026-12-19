@@ -6,6 +6,7 @@ import { writeDictionaries } from './i18n.mjs';
 const root = new URL('../', import.meta.url);
 const run = (script, lang) => execFileSync(process.execPath, [script], {cwd: root, stdio: 'inherit', env: {...process.env, MEMENTO_LANG: lang}});
 await import('./check-levelup.mjs');
+await import('./measure-products.mjs');
 await import('./check-studio.mjs');
 await import('./dock-glass.mjs');
 await writeDictionaries();

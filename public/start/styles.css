@@ -201,3 +201,37 @@ html[data-memento-native=start] .start-ending .explore-section {
 #start .hero-line:last-child,#start .explore-line:last-child {padding-bottom:.085em;}
 #start .faq-title {font-weight:var(--weight-light);}
 @media (--phone) {#start .faq-title {margin:var(--faq-pad) var(--faq-pad) 0;font-size:7.6cqw;}}
+
+/* The doorway and each successive zoom use a single, stable cut frame. */
+.location-window{position:relative;--slide-width:100%}
+.location-window .location-card{aspect-ratio:1535/1025;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-drag:none}
+.location-scene,.location-scene .atlas{position:absolute;inset:0;display:block;pointer-events:none}
+.location-scene{opacity:0;visibility:hidden;transition:opacity .44s ease,visibility 0s .44s}
+.location-scene.is-current{visibility:visible;opacity:1;z-index:1;transition-delay:0s}
+.location-scene .atlas{overflow:hidden;background:#050505}
+.atlas img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.location-scene[data-place="provincia"] .atlas img{object-position:14% 50%;transform:scale(2.42);transform-origin:49% 53%}
+.location-scene[data-place="friuli"] .atlas img{object-position:38% 50%}
+.location-scene[data-place="italia"] .atlas img{object-position:51% 50%}
+.location-scene[data-place="terra"] .atlas img{object-position:39% 50%}
+.location-scene[data-place="galassia"] .atlas img{object-fit:contain;mask-image:linear-gradient(transparent 15.5%,#000 29% 71%,transparent 84.5%)}
+.location-scene:not([data-place=studio]) .location-glass{height:36%;background:linear-gradient(to top,#060607f0,#0808086b 48%,transparent)}
+.location-caption{position:absolute;inset:auto var(--panel-pad) var(--panel-pad);display:grid;justify-items:start;gap:clamp(4px,.6cqw,10px);text-shadow:0 1px 5px #000b}
+.location-caption strong{font:480 clamp(20px,5.3cqw,72px)/1.04 var(--font-sans);letter-spacing:-.05em}
+.location-caption>span{font-size:clamp(11px,1.9cqw,24px);letter-spacing:-.025em;line-height:1.26}
+.location-source{position:absolute;right:var(--panel-pad);bottom:var(--panel-pad);font:500 clamp(9px,1.26cqw,17px)/1.35 var(--font-sans);color:#fff;text-shadow:0 1px 4px #000}
+.star-pin{display:grid;justify-items:center;gap:clamp(4px,.6cqw,8px);position:absolute;left:67%;top:52%;transform:translate(-50%,-100%);font:500 clamp(10px,1.5cqw,20px)/1.1 var(--font-sans);color:white;text-shadow:0 1px 2px #000,0 0 5px #000}
+.star-pin svg{display:block;width:clamp(10px,1.64cqw,24px);filter:drop-shadow(0 1px 3px #0008)}
+.location-levels:not([hidden]){display:flex;justify-content:center;align-items:center;margin:clamp(0px,.6cqw,12px) auto 0}
+.location-levels button{position:relative;display:grid;place-items:center;width:clamp(30px,5.8cqw,46px);height:44px;background:transparent;padding:0;border:0;touch-action:manipulation}
+.location-levels i{display:block;width:76%;height:4px;transform:skewX(-35deg);background:#585858;transition:background .18s ease}
+.location-levels button:is(:hover,:focus-visible) i{background:var(--color-ink)}
+.location-levels button[aria-pressed=true] i{background:var(--accent);box-shadow:0 0 8px #ff872858}
+.location-levels button:focus-visible{outline:1px solid var(--accent-focus);outline-offset:-3px}
+.location-tour .rail-arrow .mm-chevron{mask-image:var(--chevron-shape);-webkit-mask-image:var(--chevron-shape)}
+@media(max-width:500px){
+ .location-scene[data-place="terra"] .location-source{bottom:calc(var(--panel-pad) + 2px)}
+ .location-scene[data-place="friuli"] .location-caption strong{font-size:5.7cqw}
+}
+@media (--reduced-motion){.location-scene,.location-levels i{transition:none}}
+@media (--forced-colors){.location-levels i{background:ButtonText}.location-levels button[aria-pressed=true] i{background:Highlight}}

@@ -20,7 +20,6 @@
 .lu-stream.on:not(.failed){opacity:1}
 .lu-stream iframe{height:100%;width:100%;border:0;min-width:200px;min-height:200px;display:block}
 .lu-stream:not(.on),.lu-stream.failed{pointer-events:none}
-.lu-youtube{position:absolute;left:8%;bottom:6%;color:white;font-size:5.25cqw}
 .lu-display .lu-jump{z-index:10;cursor:pointer}
 .lu-cell:not(.current) .lu-owner{pointer-events:none}
 .lu-stand{position:absolute;width:100%;aspect-ratio:2;left:50%;top:48%;translate:-50% -50%}
@@ -274,7 +273,6 @@
 .lu-wheel .lu-owner{top:9.1%;height:4.7%;z-index:2}
 .lu-wheel .lu-owner .lu-logo{border-radius:50%;background:#09090999;box-sizing:border-box;padding:.7cqw;outline:1px solid #ffffff48}
 .lu-wheel .lu-owner:focus-visible{outline-offset:3px}
-.lu-wheel .lu-display .lu-youtube{bottom:.6%;font-size:4.4cqw;color:#eee;left:50%;transform:translateX(-50%);white-space:nowrap}
 .lu-cell:not(.current) .lu-progress i{transform:scaleX(0)!important}
 .lu-wheel .lu-progress{height:2px}
 .lu-stage[data-lab=shorts]{height:clamp(474px,min(69svh,64cqw),735px)}

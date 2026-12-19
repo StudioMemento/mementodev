@@ -2,11 +2,11 @@ const base='/levelup/assets/lab/'
 export const url=relative=>base+relative
 const rev=k=>k==='gpu'?'-36':k==='off'?'-32':k==='phone'?'-35':'-34'
 const make=(profile,name,edition,angle,choices)=>choices.map(([it,en,light,dark],id)=>({
- profile,name,edition,angle,light,dark,id,rubber:profile==='off'?[1,0,1,-1,-1][id]:0,tilt:profile==='off'?15:profile==='porsche'?11:profile==='gpu'?15:profile==='aorus'?6:10,zoom:profile==='gpu'?.751:1,
+ profile,name,edition,angle,light,dark,id,rubber:profile==='off'?[1,0,1,-1,-1][id]:0,tilt:profile==='off'?13:profile==='porsche'?12:profile==='gpu'?11:profile==='aorus'?12:13,zoom:profile==='gpu'?.751:1,
  label:{name:it,en},file:url('model/'+profile+rev(profile)+'.glb'),
  screen:profile==='phone'?url('model/home-'+[0,1,2,2,1][id]+'.webp'):null,
  map:profile==='off'?url('model/off-32-'+['decal','tangerine','ocean','obsidian','mint'][id]+'.webp'):null,
- views:Array.from({length:24},(_,j)=>url('model/'+profile+(profile==='aorus'?'-35v':profile==='porsche'?'-36v':profile==='phone'&&id<3?'-35v':'-39v')+id+'-'+j+'.webp'))
+ views:Array.from({length:24},(_,j)=>url('model/'+profile+'-40v'+id+'-'+j+'.webp'))
 }))
 const rgb=[
  ['Spettro RGB','RGB spectrum','#956cff','#18dcfc'],['Ghiaccio','Ice','#52ccff','#163552'],['Ambra','Amber','#ff772c','#582515'],
@@ -33,18 +33,15 @@ export const models=lines.map(l=>l[0])
 export const printPlates=Array.from({length:10},(_,i)=>url('print/plate-'+i+'-36.webp'))
 export const studioLight=url('model/studio-light-36.webp')
 export const offMaps=['off-normal'].map(key=>url('model/'+key+'-32.webp'))
-// Keep the initial order in sync with the channel selection. One local
-// poster per Short, no video downloads until the visitor starts the player.
+// Local masters encoded for inline playback, posters for the side cards.
 export const reels=[
- ['phonk','PHONK','nN6Ejp5H0yA'],
- ['knives','Memento Knives','y7MlWmVYybM'],
- ['food','Memento Food','KG1R-wqIudo'],
- ['roma','Pizzeria Via Roma','ZJRsHkCyyec'],
- ['studio','Turning a blank canvas into an experience','MudAfTyoa00']
-].map(([key,title,id])=>({
- key,title,id,cover:url('reels/'+key+'-39.webp'),
- link:'https://www.youtube.com/shorts/'+id,
- player:'https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&autoplay=1&rel=0&loop=1&playlist='+id
+ ['phonk','PHONK'],
+ ['knives','Memento Knives'],
+ ['food','Memento Food'],
+ ['roma','Pizzeria Via Roma'],
+ ['studio','Turning a blank canvas into an experience']
+].map(([key,title])=>({
+ key,title,cover:url('reels/'+key+'-39.webp'),src:url('reels/'+key+'-40.mp4')
 }))
 export const inlays=lines[0].map(m=>url('model/inlay-31-'+m.id+'.webp'))
 export const kraft=url('model/kraft.webp')
@@ -53,4 +50,4 @@ export const menu=[["velvet", "Velvet", "Velvet", 16.0, ["Manzo 200 g", "Cheddar
 export const foodQR=url('food/memento-food.svg')
 export const signature=foodBase+'assets/brand/signature.svg';
 export const labAssets=[...printPlates,studioLight,foodBase,kraft,...inlays,...models.map(m=>m.file),...offMaps,...lines[1].map(m=>m.screen),...lines[0].map(m=>m.map),...lines.flat().flatMap(m=>m.views),
- ...reels.map(r=>r.cover),signature,foodQR,...menu.map(d=>d.photo),'/levelup/lab/credits.txt']
+ ...reels.flatMap(r=>[r.cover,r.src]),signature,foodQR,...menu.map(d=>d.photo),'/levelup/lab/credits.txt']

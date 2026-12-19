@@ -5,15 +5,17 @@ import {checkPanels} from './check-carton.mjs'
 import {fold} from '../levelup-lab/carton.js'
 import {models,lines,reels,menu,labAssets,foodQR,printPlates,studioLight} from '../levelup-lab/media.js'
 const unique=(items,count)=>assert.equal(new Set(items).size,count)
-assert.ok(reels.length>0)
-unique(reels.map(r=>r.id),reels.length)
+assert.equal(reels.length,5)
+unique(reels.map(r=>r.key),reels.length)
 unique(reels.map(r=>r.cover),reels.length)
+unique(reels.map(r=>r.src),reels.length)
 for(const r of reels){
- assert.match(r.id,/^[A-Za-z0-9_-]{11}$/)
- assert.equal(r.link,'https://www.youtube.com/shorts/'+r.id)
- assert.equal(new URL(r.player).origin,'https://www.youtube-nocookie.com')
- assert.equal(new URL(r.player).pathname,'/embed/'+r.id)
- assert.ok(labAssets.includes(r.cover))
+ assert.match(r.src,/^\/levelup\/assets\/lab\/reels\/[a-z]+-40\.mp4$/)
+ assert.ok(labAssets.includes(r.cover)&&labAssets.includes(r.src))
+ const video=readFileSync(new URL('../public'+r.src,import.meta.url))
+ assert.equal(video.toString('ascii',4,8),'ftyp')
+ assert.ok(video.indexOf('moov')>0&&video.indexOf('moov')<video.indexOf('mdat'))
+ assert.ok(video.includes('avc1')&&video.includes('mp4a'))
 }
 assert.equal(lines[1][0].name,'17PRO')
 assert.equal(lines[0][0].label.name,'White · Decal')
@@ -21,7 +23,7 @@ unique(lines[1].map(m=>m.screen),3)
 for (const [i,m] of lines[1].entries()){
  assert.ok(labAssets.includes(m.screen))
  assert.ok(m.screen.endsWith('home-'+[0,1,2,2,1][i]+'.webp'))
- m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-'+(i<3?'35':'39')+'v'+i+'-'+j+'.webp')))
+ m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-40v'+i+'-'+j+'.webp')))
 }
 assert.deepEqual(lines[0].map(m=>m.rubber),[1,0,1,-1,-1])
 assert.deepEqual(lines[1].map(m=>m.label.name),['Arancione cosmico','Argento','Blu profondo','Black','Gun Metal'])
@@ -40,7 +42,7 @@ unique(lines[1].map(m=>m.light),5)
 for (const [i,key] of ['decal','tangerine','ocean','obsidian','mint'].entries()){
  const model=lines[0][i]
  assert.ok(model.id===i&&model.map.endsWith('off-32-'+key+'.webp'))
- model.views.forEach((v,j)=>assert.ok(v.endsWith('off-39v'+i+'-'+j+'.webp')))
+ model.views.forEach((v,j)=>assert.ok(v.endsWith('off-40v'+i+'-'+j+'.webp')))
 }
 const food=JSON.parse(readFileSync(new URL('../public/levelup/food/catalog.json',import.meta.url)))
 for(const d of menu){
@@ -72,7 +74,7 @@ for (const [i,line] of lines.entries()){
    assert.ok(data.images.length>0&&data.images.every(im=>im.mimeType==='image/webp'))
    assert.ok(data.materials.some(m=>m.name.includes(['Body_Paint','Case','Material.035'][i-2])))
    unique(line.map(v=>v.light),5)
-   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith(model.profile+(i===4?'-35v':i===3?'-39v':'-36v')+v.id+'-'+j+'.webp')))
+   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith(model.profile+'-40v'+v.id+'-'+j+'.webp')))
  }
  if(model.profile==='phone')assert.ok(data.materials.some(m=>m.name==='BsXHDwLKqtDOfrW'))
  console.log(model.name+' · '+faces+' triangoli · '+primitives.length+' primitive · '+buffer.length+' byte')
@@ -127,4 +129,4 @@ for(const f of closed.filter(f=>f.id==='tongue')){
   assert.ok(Math.max(...xs)-Math.min(...xs)<1e-6,'Locking tongue must already be folded')
  }
 }
-console.log('LevelUp · 5 modelli, 25 varianti, 600 viste, '+reels.length+' Shorts YouTube, QR, 19 pannelli collegati senza intersezioni in 1.001 posizioni')
+console.log('LevelUp · 5 modelli, 25 varianti, 600 viste, '+reels.length+' Reel MP4 locali, QR, 19 pannelli collegati senza intersezioni in 1.001 posizioni')

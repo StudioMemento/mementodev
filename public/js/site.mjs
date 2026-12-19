@@ -69,6 +69,37 @@ modalObserver.observe(root,{attributes:true,attributeFilter:['data-demo-expanded
 for (const name of ['fullscreenchange','webkitfullscreenchange','memento:overlay-change']) document.addEventListener(name,syncModal);
 syncModal();
 const dock=document.querySelector('.mm-dock');
+if(dock){
+  const prepared=new Set()
+  let restore=()=>{}
+  const hint=event=>{
+    const link=event.target.closest('a[href]')
+    if(!link||link.href===location.href||prepared.has(link.href)||navigator.connection?.saveData)return
+    const hint=document.createElement('link')
+    hint.rel='prefetch';hint.as='document';hint.href=link.href
+    document.head.append(hint)
+    prepared.add(link.href)
+  }
+  dock.addEventListener('pointerover',hint,{passive:true})
+  dock.addEventListener('focusin',hint)
+  dock.addEventListener('click',event=>{
+    const link=event.target.closest('a[href]')
+    if(!link||event.defaultPrevented||event.button||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return
+    restore()
+    const old=dock.querySelector('[aria-current]'),state=old?.getAttribute('aria-current')
+    if(link===old)return
+    old?.removeAttribute('aria-current')
+    link.setAttribute('data-arriving','')
+    const timer=setTimeout(()=>restore(),3500)
+    restore=()=>{
+      clearTimeout(timer)
+      link.removeAttribute('data-arriving')
+      if(old&&!dock.querySelector('[aria-current]'))old.setAttribute('aria-current',state)
+      restore=()=>{}
+    }
+  })
+  window.addEventListener('pageshow',()=>restore())
+}
 dock?.addEventListener('keydown',event=>{
   if(event.ctrlKey||event.metaKey||event.altKey)return;
   const links=[...dock.querySelectorAll('a')],index=links.indexOf(event.target.closest('a'));
