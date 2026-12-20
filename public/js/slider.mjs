@@ -1,4 +1,4 @@
-import { clamp, EDGE, deckGeometry, deckPose, deckTransform, horizontalFold } from './effects/deck-pose.mjs';
+import { clamp, EDGE, deckGeometry, deckPose, deckTransform, projectedFold } from './effects/deck-pose.mjs';
 import { setDeckMoving, setDeckFrame } from './effects/surface-targets.mjs';
 import { MEDIA } from './media.mjs';
 
@@ -64,7 +64,8 @@ export class Slider {
     this.cards = [...element.querySelectorAll(cards)];
     this.count = this.cards.length;
     this.vertical = axis === 'y';
-    this.planar = !this.vertical && matchMedia(MEDIA.touchAny).matches;
+    this.touch = matchMedia(MEDIA.touchAny).matches;
+    this.planar = this.touch && !this.vertical;
     this.threeVisible = threeVisible;
     this.loop = loop && this.count > 1;
     this.fit = fit;
@@ -84,7 +85,7 @@ export class Slider {
     const nodes = [...this.cards];
     // Preserve real pagination and URLs. Extra DOM slots exist only for a collection
     // of 2–5 items, when one face must enter before its opposite copy leaves.
-    while (this.loop && nodes.length < (threeVisible ? 3 : 2 * EDGE)) {
+    while (this.loop && nodes.length < (threeVisible ? (this.touch ? 4 : 3) : 2 * EDGE)) {
       for (const original of this.cards) {
         const copy = original.cloneNode(true);
         copy.querySelectorAll('.mm-edge').forEach(edge=>edge.remove());
@@ -183,9 +184,12 @@ export class Slider {
   render() {
     if (!this.geometry) return;
     const nearest = Math.round(this.current);
+    // During a touch the continuous pose alone controls the visible focus.
+    // Commit the ARIA state, announcement and effects once, at rest.
+    const holding = this.touch && (this.motion !== null || this.pointer !== null);
     const active = this.loop ? this.mod(nearest) : clamp(nearest, 0, this.count - 1);
     const next = new Set(), length = this.items.length;
-    if (active !== this.active && this.element.contains(document.activeElement) && document.activeElement.closest('[data-slider-card]')) {
+    if (!holding && active !== this.active && this.element.contains(document.activeElement) && document.activeElement.closest('[data-slider-card]')) {
       this.focusAfterSettle = true;
       if (!this.element.hasAttribute('tabindex')) this.element.tabIndex = -1;
       this.element.focus({preventScroll:true});
@@ -196,11 +200,12 @@ export class Slider {
       if (!this.loop && (slot < 0 || slot >= length)) continue;
       const item = this.items[this.loop ? wrap(slot, length) : slot];
       const front = slot === nearest;
-      const quality = front || (!this.saveData && (this.vertical || amount < (this.near ? 2.45 : 1.65))) ? 2 : 1;
+      const warm = this.near && this.touch && amount <= 2.5;
+      const quality = front || (!this.saveData && (warm || this.vertical || amount < (this.near ? 2.45 : 1.65))) ? 2 : 1;
       if (item.loaded < quality && (amount < edge || (!this.saveData && amount <= edge + .5))) {
         // On Home the two folded photographs are visible on first paint.
         // Fetch them at low priority while leaving hidden images for idle time.
-        const firstWing=this.vertical && amount<=1 && !this.saveData;
+        const firstWing=(this.vertical || warm) && amount<=1 && !this.saveData;
         if (!front && !firstWing && !pageSettled && !this.pointer) waitingSliders.add(this);
         else {
           if (this.vertical && !front) {
@@ -213,20 +218,20 @@ export class Slider {
           }
         }
       }
-      if (amount >= edge || (this.threeVisible && Math.abs(slot - nearest) > 1)) continue;
+      if (amount >= edge || (this.threeVisible && !this.touch && Math.abs(slot - nearest) > 1)) continue;
       next.add(item);
       if (!this.visible.has(item)) {
         item.card.style.visibility = 'visible';
         item.card.setAttribute('data-slide-visible', '');
       }
-      if (item.active !== front || item.card.dataset.active === undefined) this.mark(item, front);
+      if (!holding && item.active !== front) this.mark(item, front);
       const pose = deckPose(distance, this.geometry), style = item.card.style;
       // The outside face is transparent at the instant its slot changes sides.
       const fadeEnd = this.threeVisible ? 1.5 : edge;
       const t = clamp((fadeEnd - amount) * 2, 0, 1);
       const alpha = t * t * (3 - 2 * t);
       if (alpha !== item.alpha) { item.alpha=alpha; style.opacity=String(alpha); }
-      style.zIndex = String(front ? 4 : amount < 1.5 ? 3 : 2);
+      if (!this.touch) style.zIndex = String(front ? 4 : amount < 1.5 ? 3 : 2);
       const side = pose.sign < 0 ? 'before' : 'after';
       if (item.card.dataset.depthSide !== side) item.card.dataset.depthSide = side;
       // The photograph, contact shadow and illuminated path use this exact pose.
@@ -236,7 +241,7 @@ export class Slider {
         if(!this.vertical) style.setProperty('--mm-depth-alpha',pose.shadow.toFixed(3));
       }
       style.transform = this.planar
-        ? horizontalFold(item.card, pose, this.geometry, this.height)
+        ? projectedFold(pose, this.geometry)
         : this.paintCard?.(item.card, pose, this.geometry) ?? deckTransform(pose, this.geometry, this.vertical);
 
     }
@@ -244,7 +249,7 @@ export class Slider {
       if (next.has(item)) continue;
       item.card.style.visibility = 'hidden';
       item.card.removeAttribute('data-slide-visible');
-      if (item.active) this.mark(item, false);
+      if (item.active && !holding) this.mark(item, false);
     }
     this.visible = next;
     // Keep both neighbours ready to turn. Projected outer wings participate
@@ -253,7 +258,11 @@ export class Slider {
     const adjacent = [center,center-1,center+1].map(i=>this.items[this.loop ? wrap(i,length) : i])
       .filter(item=>next.has(item)).map(item=>item.card);
     setDeckFrame(this.element,this.width,this.height,adjacent,next);
-    if (active !== this.active) {
+    // A long fling may have taken the original slot out of the paint set.
+    if (!holding && this.committed && !next.has(this.committed) && this.committed.active)
+      this.mark(this.committed,false);
+    if (!holding) this.committed=this.items[center];
+    if (!holding && active !== this.active) {
       this.active = active;
       this.onSettle?.(active);
       this.element.dispatchEvent(new CustomEvent('memento:slide-active', {bubbles:true}));
@@ -279,7 +288,7 @@ export class Slider {
     this.raf = 0;
     // Coalesce input to one paint. Late frames (image decode, background
     // tabs) must pass through the same intermediate poses as normal frames.
-    const dt = clamp(time - this.previous, 1, 30);
+    const dt = clamp(time - this.previous, 1, this.touch ? 64 : 30);
     this.previous = time;
     const gap = this.target - this.current;
     if (this.motion === 'drag' || this.motion === 'wheel') {
@@ -386,8 +395,8 @@ export class Slider {
 
   installInput() {
     const root = this.element;
-    const horizontalPage=(root.id==='benefits'||root.id==='shorts-deck') && 'PointerEvent' in window;
-    const touchEvents = !horizontalPage && 'ontouchstart' in window;
+    const usePointers='PointerEvent' in window && CSS.supports('touch-action',this.vertical?'pan-x':'pan-y');
+    const touchEvents = !usePointers && 'ontouchstart' in window;
     this.listen(root, 'pointerdown', event => {
       if (event.pointerType === 'touch' && touchEvents) return;
       if (event.isPrimary === false) { this.cancelInput(); return; }
@@ -410,7 +419,7 @@ export class Slider {
       if (event.target === root && this.owns('pointer', event.pointerId)) this.end(this.pointer.last, true);
     });
 
-    if(horizontalPage)return;
+    if(usePointers)return;
     // Keep the original touch target while the projected faces cross on iOS.
     this.listen(root, 'touchstart', event => {
       if (event.touches.length !== 1) { this.cancelInput(); return; }
@@ -545,7 +554,6 @@ export class Slider {
     waitingSliders.delete(this);
     this.proximity?.disconnect();
     this.element.removeAttribute('data-mm-near');
-    if(this.planar) for(const card of this.cards) card.style.removeProperty('clip-path');
     this.observer.disconnect();
     cancelAnimationFrame(this.resizeFrame);
     this.stopFrame();

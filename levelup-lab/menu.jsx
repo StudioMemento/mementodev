@@ -11,7 +11,6 @@ const source=foodBase+'?lang='+(en?'en':'it')+'&dish='+menu[0].key
 const site='https://mementofood.vercel.app/'
 const icons=courses.map((_,i)=>Ink.icon(i))
 const narrow=matchMedia('(max-width:767px),(max-width:1023px) and (pointer:coarse)')
-const number=n=>String(n).padStart(2,'0')
 function Page({index,dish,choose,ghost=false}){
  const i=Math.floor(index/2),right=index%2
  const all=sections[i],count=all.length/2
@@ -31,7 +30,6 @@ function Page({index,dish,choose,ghost=false}){
      <small>{[d.serving,...items(d)].filter(Boolean).join(' · ')}</small>
     </button>)}
    </div>
-   <div className="folio-bottom"><span>{number(index+1)}</span><span>{right?title(courses[i]):'Memento Food'}</span></div>
   </div>
  </article>
 }

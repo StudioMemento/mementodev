@@ -15,7 +15,7 @@ function Backdrop({name}){
   else paint()
   return ()=>{current=false}
  },[name])
- return <><canvas ref={ref} className="lu-inscription" width="1920" height="1200" aria-hidden="true"/>
+ return <><canvas ref={ref} className="lu-inscription" width="1920" aria-hidden="true"/>
   <div className="lu-disc" aria-hidden="true"/></>
 }
 
@@ -37,7 +37,7 @@ export function Turntable({active,model,tone,editions,variant,pickModel,angle:in
    const el=card.current,m=current.current
    const f=framing(m,measurements[m.profile],el.clientWidth,el.clientHeight)
    layout.current=f
-   for(const k of ['diameter','dy','span','rise','y','cap','upper','sheet','offset'])
+   for(const k of ['diameter','dy','span','y','cap','upper','sheet','offset'])
     el.style.setProperty('--'+k,f[k]+'px')
  }
  useLayoutEffect(()=>{

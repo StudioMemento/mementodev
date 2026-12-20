@@ -29,7 +29,8 @@ function Mounted({node,children}){
 function Island({node,...props}){
  const {active,near}=useVisibility(node)
  const name=node.dataset.lab,Part=parts[name]
- return near?<Suspense fallback={null}><Mounted node={node}><Part key={name==='campagna'?props.model.profile:name} {...props} name={name} active={active}/></Mounted></Suspense>:null
+ // Render the pack controls independently of the deferred WebGL scene.
+ return (near||name==='packaging')?<Suspense fallback={null}><Mounted node={node}><Part key={name==='campagna'?props.model.profile:name} {...props} name={name} active={active}/></Mounted></Suspense>:null
 }
 function Lab({nodes,retry}){
  const [product,pick]=useState(0)

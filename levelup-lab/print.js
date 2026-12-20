@@ -90,55 +90,45 @@ export function pattern(ctx,x,y,w,h,look=base){
  ctx.restore()
 }
 
-// A field of cut corners, coordinate dots and copper lands. The traces
-// share one pitch, stepped down to hairlines on the small panels.
+// Registered dots, diagonal strokes and small crosses. Keep the centre of
+// the short panels clear for the mark, and the long panels clear for OFF.
 function traces(ctx,w,h,look,side,reverse){
- const {mode,ink,accent,bias,phase}=look
- ctx.save();ctx.beginPath();ctx.rect(-.5,-.5,w+1,h+1);ctx.clip()
+ const {mode,ink,accent,bias,shift}=look
+ ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip()
  if(reverse){ctx.translate(w,0);ctx.scale(-1,1)}
  ctx.scale(h,h)
  const span=w/h,edge=side?0:span*.59
- const width=span-edge
- const tip=side?span/2:edge+width*.62
- const cy=side?.5:.49+.13*Math.sin(phase)
- const k=side?.395:Math.min(.46,width*.41)
+ const width=span-edge,spot=mode?accent:'#fc8056'
+ ctx.beginPath();ctx.rect(edge,0,width,1)
+ if(side)ctx.rect(span/2-.315,.19,.63,.62)
+ ctx.clip('evenodd')
  ctx.fillStyle=ink
- ctx.globalAlpha=.31
- for(let x=edge+.03;x<span;x+=.076)for(let y=.044;y<1;y+=.076){
-  if(Math.abs(x-tip)<k*.84&&Math.abs(y-cy)<.44)continue
-  ctx.fillRect(x,y,.006,.006)
+ ctx.globalAlpha=.42
+ for(let x=edge+.026;x<span;x+=.072)for(let y=.052;y<1;y+=.072){
+  if(x>edge+width*.47&&y>.31&&y<.85)continue
+  ctx.beginPath();ctx.arc(x,y,.0055,0,Math.PI*2);ctx.fill()
  }
- ctx.lineJoin='round'
- const n=mode?look.density+4:12
+ const n=mode?look.density+2:9
+ ctx.strokeStyle=ink
  for(let i=0;i<n;i++){
-  const t=i/(n-1)
-  const r=k*((side?.9:.15)+t*(side?1.09:1.04))
-  const a=tip+(side?0:(t-.43)*.23),b=cy-(side?0:(t-.5)*.24)
-  const cut=r*(.33+bias*.42)
-  ctx.beginPath()
-  if(mode===2||mode===5){
-   ctx.ellipse(a,b,r*(1.12+bias*.28),r,-.78,0,Math.PI*2)
-  }else{
-   ctx.moveTo(a-r+cut,b-r)
-   ctx.lineTo(a+r-cut,b-r);ctx.lineTo(a+r,b-r+cut)
-   ctx.lineTo(a+r,b+r-cut);ctx.lineTo(a+r-cut,b+r)
-   ctx.lineTo(a-r+cut,b+r);ctx.lineTo(a-r,b+r-cut)
-   ctx.lineTo(a-r,b-r+cut)
-   if(i%3===0)ctx.closePath()
-   else ctx.lineTo(a-r+.7*cut,b-r+.3*cut)
-  }
-  ctx.globalAlpha=i===3?.92:.33+.32*(1-t)
-  ctx.strokeStyle=i===3?accent:ink
-  ctx.lineWidth=i===3?.012:.0036
-  ctx.stroke()
+  const x=edge+width*(.58+.14*bias)+(i-n*.5)*.041
+  ctx.globalAlpha=i===n-3?.68:.34
+  ctx.lineWidth=i===n-3?.009:.0045
+  const start=.08+.15*shift+i*.018, end=.73+.18*shift+i*.014
+  ctx.beginPath();ctx.moveTo(x+(.5-start)*.68,start)
+  ctx.lineTo(x+(.5-end)*.68,end);ctx.stroke()
+ }
+ for(const [u,y,r] of [[.11,.16,.053],[.89,.77,.038],[.72,.085,.023],[.23,.54,.025],[.38,.86,.017]]){
+  const x=edge+width*u
+  ctx.globalAlpha=r>.03?.93:.69
+  ctx.lineWidth=r>.03?.008:.006
+  ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x+r,y)
+  ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);ctx.stroke()
  }
  if(!side){
-  ctx.fillStyle=mode?accent:'#fc8056';ctx.globalAlpha=1
+  ctx.fillStyle=spot;ctx.globalAlpha=1
   for(let i=0;i<3;i++)ctx.fillRect(edge+.02+i*.052,.824,.033,.055)
-  ctx.fillRect(tip-.024,cy-.024,.048,.048)
-  ctx.fillStyle=ink;ctx.globalAlpha=.72
-  ctx.fillRect(edge+.02,.12,.105,.005)
-  ctx.fillRect(edge+.07,.07,.005,.105)
+  ctx.fillRect(edge+.78*width,.46,.042,.042)
  }
  ctx.restore()
 }

@@ -187,6 +187,16 @@ html[data-memento-native=projects] #catalogue,html[data-memento-native=projects]
 [data-mm-slider="y"] [data-slider-card] {touch-action:pan-x;touch-action:pan-x pinch-zoom;}
 [data-mm-slider] [data-slider-card] {-webkit-backface-visibility:hidden;backface-visibility:hidden;transform-style:flat;}
 [data-mm-slider][data-mm-near] [data-slide-visible] {will-change:transform;}
+@media (hover:none),(pointer:coarse) {
+  [data-mm-slider] [data-slider-card] {
+    -webkit-backface-visibility:visible;backface-visibility:visible;
+    -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
+    isolation:isolate;transition:none;
+  }
+  [data-mm-slider][data-mm-near] [data-slide-visible] {will-change:transform,opacity;}
+  [data-mm-slider] [data-slider-card] .mm-slide-face {transform:translateZ(0);}
+  .demo-app-slider .experience-app {will-change:transform,opacity;-webkit-tap-highlight-color:transparent;}
+}
 
 /* The footer follows the same outer guides as the dock. */
 html[data-memento-native] {

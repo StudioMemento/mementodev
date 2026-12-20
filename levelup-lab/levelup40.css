@@ -1,11 +1,11 @@
-/* One reserved height includes both rows of controls. Only the space above
+/* One reserved height includes the controls. Only the space above
    them is a size container, so the projection follows the actual usable area. */
 #lu-modello .lu-stage[data-lab]{
  --space:clamp(4px,.75cqw,8px);
  --square:min(clamp(42px,min(6.6vh,6.6cqw),58px),calc((100cqw - 6 * var(--space))/7));
  --bar:calc(2 * var(--square) + var(--space));
  --separation:clamp(8px,2vh,26px);
- height:80vh;height:min(80dvh,calc(112cqw + var(--bar) + var(--separation)));scroll-margin-block-end:6vh;overflow-anchor:none
+ height:80vh;height:min(80svh,calc(94cqw + var(--bar) + var(--separation)));min-height:calc(58cqw + var(--bar) + var(--separation));scroll-margin-block-end:6vh;overflow-anchor:none
 }
 #lu-modello .lu-viewer .lu-turn{
  bottom:calc(var(--bar) + var(--separation));container-type:size;
@@ -15,7 +15,7 @@
 #lu-modello .lu-scene{position:absolute;inset:0;pointer-events:none;isolation:isolate}
 #lu-modello .lu-scene .lu-inscription{
  position:absolute;z-index:0;left:50%;top:var(--cap);
- width:var(--span);height:calc(var(--rise) * 1.25);max-width:none;aspect-ratio:auto;
+ width:var(--span);height:auto;max-width:none;aspect-ratio:auto;
  transform:translateX(-50%)
 }
 #lu-modello .lu-disc{
@@ -44,10 +44,41 @@
  }
  #lu-modello .lu-viewer .lu-turn{top:clamp(6px,calc(115px - 22vh),48px)}
 }
+/* A short landscape phone leaves one row between the product and the dock. */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){
+ #lu-modello .lu-stage[data-lab],#lu-shorts .lu-stage[data-lab]{
+  --top-clearance:calc(var(--brand-top) + var(--brand-height) + 6px);
+  --usable:calc(100svh - var(--top-clearance) - var(--memento-safe-bottom) - 8px);
+  scroll-margin-block-end:calc(var(--memento-safe-top) - var(--top-clearance) + 8px)
+ }
+ #lu-modello .lu-stage[data-lab]{
+  --square:min(44px,11svh,calc((100cqw - 12 * var(--space))/11));
+  --bar:var(--square);--separation:4px;
+  height:var(--usable);min-height:0
+ }
+ #lu-modello .lu-viewer .lu-turn{top:0}
+ #lu-modello .lu-scene .lu-inscription{
+  -webkit-mask-image:linear-gradient(#000 min(56%,65cqh),transparent 100cqh);
+  mask-image:linear-gradient(#000 min(56%,65cqh),transparent 100cqh)
+ }
+ #lu-modello .lu-config{
+  --shutter:var(--square);
+  width:calc(11 * var(--square) + 12 * var(--space));
+  grid-template-columns:1fr 1fr var(--square);grid-template-rows:var(--square);column-gap:calc(2 * var(--space))
+ }
+ #lu-modello .lu-config .lu-tools{grid-row:1;grid-column:2}
+ #lu-modello .lu-config .lu-tools.lu-camera-slot{grid-row:1;grid-column:3}
+ #lu-modello .lu-config .lu-shutter .lu-i{width:60%}
+ #lu-shorts .lu-stage[data-lab]{--movie:calc(var(--usable) - 60px);--slide-width:calc(var(--movie) * .5625)}
+}
 /* Keep the original cut and all horizontal gesture targets above the video. */
-#lu-shorts .short-player{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1;opacity:var(--slide-focus,1)}
+#lu-shorts .short-player{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1;opacity:0}
+#lu-shorts .short-player[data-decoded]{opacity:var(--slide-focus,1)}
+@media(prefers-reduced-motion:no-preference){
+ #lu-shorts .short-loop:not(.is-moving) .short-player{transition:opacity .16s ease-out}
+}
 #lu-shorts .short-front .short-toggle{background:none;border:0}
-#lu-shorts .short-frame[data-active=true] .short-toggle{cursor:pointer}
+
 #lu-shorts .short-play{z-index:3}
 #lu-shorts .short-play :is(svg,b){
  width:17%;max-width:62px;padding:4%;box-sizing:content-box;border-radius:50%;
@@ -55,6 +86,6 @@
 }
 #lu-shorts .short-play b{width:auto;max-width:none;border-radius:0;font:500 14px/1.2 Inter,sans-serif}
 #lu-shorts .short-controls .short-sound[data-muted=false]{color:#ffac79}
-#lu-shorts .short-progress{position:absolute;left:6%;right:6%;bottom:3%;height:2px;pointer-events:none;z-index:3;background:#fff3;overflow:hidden}
+#lu-shorts .short-progress{opacity:var(--slide-focus,1);position:absolute;left:6%;right:6%;bottom:3%;height:2px;pointer-events:none;z-index:3;background:#fff3;overflow:hidden}
 #lu-shorts .short-progress i{display:block;width:100%;height:100%;background:#fffc;transform:scaleX(0);transform-origin:0 50%;transition:transform .23s linear}
 @media (prefers-reduced-motion:reduce){#lu-shorts .short-progress i{transition:none}}

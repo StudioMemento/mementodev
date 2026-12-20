@@ -65,7 +65,7 @@ export default function Pack({active,selected}){
  }
  const [board,attach]=useState(null),[loaded,mark]=useState(false)
  const goal=useRef(null),side=useRef(),applied=useRef(-1),first=useRef(true)
- const plane=useRef(),pitch=useRef(0),ref=useRef(),hand=useRef(),value=useRef(still.matches?openPose:.416),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{}),[progress,set]=useState(value.current)
+ const plane=useRef(),pitch=useRef(0),ref=useRef(),hand=useRef(),value=useRef(still.matches||navigator.connection?.saveData?openPose:.416),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{}),[progress,set]=useState(value.current)
  const [fallback,switchTo2D]=useState(()=>!!navigator.connection?.saveData)
  const [resident,keep]=useState(active)
  useEffect(()=>{if(active)keep(true)},[active])
@@ -147,6 +147,7 @@ export default function Pack({active,selected}){
  },[active])
  function update(p){value.current=p;set(p);paint.current()}
  function animate(to){
+   first.current=false
    cancel();goal.current=to
    const origin=value.current,a=yaw.current,b=pitch.current,start=performance.now(),duration=still.matches?0:Math.abs(to-origin)*3030+520
    function tick(now){
@@ -186,7 +187,7 @@ export default function Pack({active,selected}){
   <canvas ref={plane} className="die-ink" aria-hidden="true"/>
   <div className="pack-dock">
    <div className="pack-tools">
-    <Scrub min={0} max={1} step={.001} value={progress} style={{'--pos':progress*100+'%'}} aria-label={tr('Monta la scatola','Assemble box')} aria-valuetext={status+' · '+Math.round(progress*100)+'%'} onValue={p=>{cancel();update(p)}}/>
+    <Scrub min={0} max={1} step={.001} value={progress} style={{'--pos':progress*100+'%'}} aria-label={tr('Monta la scatola','Assemble box')} aria-valuetext={status+' · '+Math.round(progress*100)+'%'} onValue={p=>{first.current=false;cancel();update(p)}}/>
     <div className="pack-presets">
      <Button id="flat" label={tr('Fustella stampata','Printed dieline')} active={progress<.03} on={()=>animate(0)}/>
      <Button id="openbox" label={tr('Confezione aperta con le due scarpe','Open box with both shoes')} active={latched} on={()=>animate(openPose)}/>

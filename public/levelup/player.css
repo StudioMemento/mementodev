@@ -247,8 +247,13 @@ html[data-demo-expanded="true"] {overflow:hidden;}
 #demo-panel .experience-app .app-symbol .lens{
  background:linear-gradient(112deg,transparent 21%,#fff5 32%,#fff1 34%,transparent 42%);opacity:.4;mix-blend-mode:screen
 }
-#demo-panel .experience-app:not([data-selected]):is(:hover,:focus-visible) .app-symbol{
+#demo-panel .experience-app:not([data-selected]):focus-visible .app-symbol{
  filter:grayscale(1) brightness(.99);transform:scale(.95)
+}
+@media (hover:hover) and (pointer:fine){
+ #demo-panel .demo-app-slider:not(.is-dragging) .experience-app:not([data-selected]):hover .app-symbol{
+  filter:grayscale(1) brightness(.99);transform:scale(.95)
+ }
 }
 #demo-panel .experience-app[data-selected] .app-symbol{
  transform:scale(1);filter:drop-shadow(0 2px 6px rgb(var(--gel) / .31))

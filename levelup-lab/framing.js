@@ -1,26 +1,41 @@
-// Fixed orthographic elevation. Camera bounds and positions are derived
-// from this angle in both the measuring pass and the browser.
-export const elevation=0
-export const floorRatio=.063
+// Fixed orbit around the centre of the physical model. Only the film gate
+// changes with the viewport. Distance, pitch and yaw never follow the crop.
+export const elevation=15
+const pitch=elevation*Math.PI/180
+export const sine=Math.sin(pitch),cosine=Math.cos(pitch)
 export function rigScale(profile,size){
  return Math.min((profile==='porsche'?4.46:4.7)/Math.max(size.x,size.z),(profile==='off'?1.72:2.12)/size.y)
 }
+export function optics(size,unit){
+ const center=size.y*unit/2
+ const distance=4.8*unit*Math.max(size.x,size.y,size.z)
+ const offset=center*cosine*distance/(distance+center*sine)
+ return {center,distance,offset}
+}
 
-// The stage and lettering depend only on the space above the controls.
-// Only the uniform model scale uses the 360° envelope. No axis is stretched.
+// Fit a vertical field at the focal plane, with an optional lens shift.
+// The principal point stays on the rotation axis even if the gate is offset.
+export function setGate(camera,distance,width,height,cx=0,cy=0){
+ camera.aspect=width/height
+ camera.fov=360/Math.PI*Math.atan(.5*height/distance)
+ camera.updateProjectionMatrix()
+ const projection=camera.projectionMatrix
+ projection.elements[8]=2*cx/width
+ projection.elements[9]=2*cy/height
+ camera.projectionMatrixInverse.copy(projection).invert()
+}
+
 export function frame(model,sweep,w,h){
- const {radius,top,center}=sweep
- const sine=floorRatio
- const diameter=Math.min(.998*w,2.38*h),dy=diameter*.5*sine
- const span=Math.min(.986*w,2.12*h)
- const rise=Math.min(.948*h-2*dy,.716*h,.734*span)
- const clear=Math.max(0,Math.min(1,(1.31-w/h)/.52))
- const block=Math.min(.96*h,rise+2*dy+Math.min(.102*h,.102*span)*clear+.024*h)
- const cap=(h-block)/2
- const y=cap+block-dy
- const scale=Math.min(diameter*.467/radius,(y-cap-rise*(.112+.106*clear))/top)
+ const {radius,top,bottom,offset}=sweep
+ const diameter=Math.min(.998*w,1.88*h)
+ const span=w,cap=.042*h
+ // On short landscape displays reserve less space for the ground glow.
+ // The lower bound in scale still protects the full turn, including the feet.
+ const wide=Math.min(1,Math.max(0,(w/h-1.88)/.48))
+ const dy=.173*diameter-wide*.09*h,y=h-dy-.022*h
+ const margin=Math.min(w,h)*(.068-.04*wide)
+ const scale=Math.min(diameter*.47/radius,(y-cap-margin)/top,dy/(bottom+.014))
  const rim=diameter*.5/scale,depth=dy/scale
- return {diameter,dy,span,rise,y,cap,scale,rim,depth,
-   sheet:6.05/model.zoom*scale,offset:center*Math.cos(elevation*Math.PI/180)*scale,
-   upper:top*scale+Math.min(1,rise*.01)}
+ return {diameter,dy,span,y,cap,scale,rim,depth,
+   sheet:6.05/model.zoom*scale,offset:offset*scale,upper:top*scale+1}
 }

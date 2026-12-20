@@ -7,7 +7,7 @@ const make=(profile,name,edition,angle,choices)=>choices.map(([it,en,light,dark]
  label:{name:it,en},file:url('model/'+profile+rev(profile)+'.glb'),
  screen:profile==='phone'?url('model/silk-42-'+id+'.webp'):null,
  map:profile==='off'?url('model/off-32-'+['decal','tangerine','ocean','obsidian','mint'][id]+'.webp'):null,
- views:Array.from({length:24},(_,j)=>url('model/'+profile+'-43v'+id+'-'+j+'.webp'))
+ views:Array.from({length:24},(_,j)=>url('model/'+profile+'-44v'+id+'-'+j+'.webp'))
 }))
 const rgb=[
  ['Spettro RGB','RGB spectrum','#956cff','#18dcfc'],['Ghiaccio','Ice','#52ccff','#163552'],['Ambra','Amber','#ff772c','#582515'],

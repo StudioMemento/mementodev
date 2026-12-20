@@ -76,12 +76,24 @@
 .short-frame:focus-within .short-front:before{opacity:1}
 .short-front :is(img,.short-toggle){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .short-front .short-toggle{z-index:2;cursor:grab}
-.short-frame[data-active=false] .short-toggle{cursor:pointer}
-.short-loop:active .short-toggle{cursor:grabbing}
+
+@media (any-hover:hover) and (any-pointer:fine){
+ html[data-memento-native] #lu-shorts .short-gallery :is(.short-frame,.short-toggle,.short-controls button,.short-controls button *){
+  cursor:url('/navigation/cursor-link.svg') 3 3,pointer
+ }
+}
 @media(max-width:767px){
- #lu-shorts .lu-stage{--movie:calc(100cqw * 16 / 9);--slide-width:100%}
+ #lu-shorts .lu-stage{--movie:calc(100cqw * 16 / 9);--slide-width:100cqw}
+ #lu-shorts .lu-stage>.lu-preview{width:100vw;left:calc(50% - 50vw);right:auto}
  #lu-shorts .short-rail{mask:none;-webkit-mask:none}
- #lu-shorts .short-loop{--mm-visible-cards:3}
+ #lu-shorts .short-frame{--k:clamp(7px,1.8cqw,14px)}
+ #lu-shorts .short-gallery .short-front:after{
+  background:linear-gradient(var(--contact-side,to right),#090909e6,#09090975 48%,#09090929)
+ }
+ #lu-shorts .short-loop{width:100vw;margin-left:calc(50% - 50vw);--mm-visible-cards:3}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){
+ #lu-shorts .short-loop{width:100vw;margin-left:calc(50% - 50vw);--mm-visible-cards:5}
 }
 @media (forced-colors:active){.short-rail{mask:none;-webkit-mask:none}}
 
@@ -93,5 +105,9 @@
 #lu-packaging .pack-tools .lu-btn[data-clasp] svg{width:21px;height:21px}
 #lu-packaging .pack-status{font:380 clamp(11px,1.3cqw,14px)/1.35 var(--font-sans);letter-spacing:-.012em;color:#d4d0ca}
 #lu-packaging .pack-status span{color:#ffa37f}
-#lu-packaging .shoe-pack:not([data-drawn]){opacity:0}
+/* The still is just the box. Its responsive toolbar is real from first paint. */
+#lu-packaging .lu-stage>.lu-preview{bottom:143px;pointer-events:none}
+#lu-packaging .lu-stage>.lu-preview button{pointer-events:auto}
+#lu-packaging .shoe-pack:not([data-drawn]) canvas{opacity:0;pointer-events:none}
+#lu-packaging .shoe-pack .pack-tools{position:relative;bottom:auto}
 #lu-packaging .lu-stage[data-live]:has(.shoe-pack:not([data-drawn]))>.lu-preview{display:grid}

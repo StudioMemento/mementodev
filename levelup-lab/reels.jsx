@@ -43,7 +43,8 @@ export function Shorts({active}){
    }
    const slider=new Slider(rail.current,{
     cards:':scope > .short-rail > .short-frame',
-    onOpen:toggle,onSettle:center,onCommit:center
+    // Do not reparent the playing element at the midpoint of a drag.
+    onOpen:toggle,onCommit:center
    })
    deck.current=slider
    center(slider.active)
@@ -55,9 +56,15 @@ export function Shorts({active}){
   mute(true);pause(false);fail(false)
   el.muted=el.defaultMuted=true
   el.playsInline=true
+  const reveal=()=>{if(player.current===el)el.setAttribute('data-decoded','')}
+  const frame=el.requestVideoFrameCallback?.(reveal)
+  if(frame==null)el.addEventListener('loadeddata',reveal,{once:true})
   el.src=item.src
   play(el)
   return ()=>{
+   if(frame!=null)el.cancelVideoFrameCallback?.(frame)
+   el.removeEventListener('loadeddata',reveal)
+   el.removeAttribute('data-decoded')
    el.pause()
    el.removeAttribute('src')
    el.load()

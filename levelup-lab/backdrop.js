@@ -1,53 +1,49 @@
-// Some fonts include a few transparent rows even in actualBoundingBox*.
-// Measure the pixels once per glyph, then draw the outline at the final size.
-const bounds=new Map()
-function measure(c,letter){
- const key=c.font+letter
- if(bounds.has(key))return bounds.get(key)
- const m=c.measureText(letter)
- const w=c.canvas.width=Math.ceil(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)+24
- const h=c.canvas.height=Math.ceil(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)+24
- c.font=font
- const x=12+m.actualBoundingBoxLeft,y=12+m.actualBoundingBoxAscent
- c.fillText(letter,x,y)
- const data=c.getImageData(0,0,w,h).data
- let l=w,r=0,t=h,b=0
- for(let v=0;v<h;v++){
-  let a=0,z=w-1
-  const start=v*w*4+3
-  while(a<w&&data[start+a*4]<96)a++
-  if(a===w)continue
-  while(z>a&&data[start+z*4]<96)z--
-  l=Math.min(l,a);r=Math.max(r,z);t=Math.min(t,v);b=v
- }
- const cell={letter,left:x-l,top:y-t,width:r-l+1,height:b-t+1}
- if(cell.width>0&&cell.height>0)bounds.set(key,cell)
- return cell
-}
+// Shape the full word with Inter’s own spacing. Its ink bounds determine
+// the intrinsic canvas height. CSS scales the entire image by width only.
 const font='720 520px Inter, Arial, sans-serif'
+const cache=new Map()
+function measureRun(name){
+ if(cache.has(name))return cache.get(name)
+ const probe=document.createElement('canvas'),p=probe.getContext('2d',{willReadFrequently:true})
+ p.font=font
+ const m=p.measureText(name)
+ const x=12+m.actualBoundingBoxLeft,y=12+m.actualBoundingBoxAscent
+ const w=probe.width=Math.ceil(x+m.actualBoundingBoxRight)+12
+ const h=probe.height=Math.ceil(y+m.actualBoundingBoxDescent)+12
+ p.font=font
+ p.fillText(name,x,y)
+ // Browser text metrics include a different amount of air on round glyphs.
+ // Sample all the letters as one line to find its optical top and sides.
+ const pixels=p.getImageData(0,0,w,h).data
+ let left=w,right=-1,top=h,bottom=-1
+ for(let row=0;row<h;row++){
+  const start=4*row*w+3
+  let l=0,r=w-1
+  while(l<w&&pixels[start+4*l]<80)l++
+  if(l===w)continue
+  while(r>l&&pixels[start+4*r]<80)r--
+  left=Math.min(left,l);right=Math.max(right,r);top=Math.min(top,row);bottom=row
+ }
+ probe.width=probe.height=1
+ const run=right<left?{left:m.actualBoundingBoxLeft,top:m.actualBoundingBoxAscent,width:m.width,height:m.actualBoundingBoxAscent+m.actualBoundingBoxDescent}
+   :{left:x-left,top:y-top,width:right-left+1,height:bottom-top+1}
+ cache.set(name,run)
+ return run
+}
 export function inscribe(canvas,name){
  const c=canvas.getContext('2d')
  if(!c)return
- const w=canvas.width,h=Math.round(canvas.height*.8)
- const probe=document.createElement('canvas').getContext('2d',{willReadFrequently:true})
- probe.font=font
- const glyphs=Array.from(name,letter=>measure(probe,letter))
- probe.canvas.width=1
+ const m=measureRun(name)
+ const w=canvas.width,scale=(w-2)/m.width
+ const h=Math.ceil(m.height*scale)+2
+ canvas.height=h+Math.ceil(h*.25)
  c.save()
- c.clearRect(0,0,w,canvas.height)
  c.font=font
- const gap=12
- const width=glyphs.reduce((sum,g)=>sum+g.width+gap,-gap)
- let x=0
- for(const g of glyphs){
-  c.save()
-  c.translate(x*w/width,-1)
-  c.scale(w/width,(h+3)/g.height)
-  c.fillText(g.letter,g.left,g.top)
-  c.restore()
-  x+=g.width+gap
- }
- // Apply the ramp in page coordinates, after the individual transforms.
+ c.save()
+ c.translate(1,1)
+ c.scale(scale,scale)
+ c.fillText(name,m.left,m.top)
+ c.restore()
  const ramp=c.createLinearGradient(0,0,0,h)
  for(const [t,color] of [[0,'#e1dfdb'],[.2,'#b1b1b0'],[.55,'#57585c'],[.84,'#252629'],[1,'#36373b']])ramp.addColorStop(t,color)
  c.globalCompositeOperation='source-in'

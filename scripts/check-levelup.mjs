@@ -19,7 +19,7 @@ for(const p of places){
  const bytes=readFileSync(new URL('../public/start/assets/atlante/'+p.id+'-'+p.edition+'.webp',import.meta.url))
  assert.equal(bytes.toString('ascii',8,12),'WEBP')
 }
-assert.ok(lines.flat().every(m=>m.tilt===0))
+assert.ok(lines.flat().every(m=>m.tilt===15))
 assert.deepEqual(sections.map(s=>s.length),[12,12,12,6,6,6,12,6])
 assert.equal(design().mode,0)
 const looks=Array.from({length:78},(_,i)=>design(i+1))
@@ -49,7 +49,7 @@ unique(lines[1].map(m=>m.screen),5)
 for (const [i,m] of lines[1].entries()){
  assert.ok(labAssets.includes(m.screen))
  assert.ok(m.screen.endsWith('silk-42-'+i+'.webp'))
- m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-43v'+i+'-'+j+'.webp')))
+ m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-44v'+i+'-'+j+'.webp')))
 }
 assert.deepEqual(lines[0].map(m=>m.rubber),[1,0,1,-1,-1])
 assert.deepEqual(lines[1].map(m=>m.label.name),['Arancione cosmico','Argento','Blu profondo','Black','Gun Metal'])
@@ -68,7 +68,7 @@ unique(lines[1].map(m=>m.light),5)
 for (const [i,key] of ['decal','tangerine','ocean','obsidian','mint'].entries()){
  const model=lines[0][i]
  assert.ok(model.id===i&&model.map.endsWith('off-32-'+key+'.webp'))
- model.views.forEach((v,j)=>assert.ok(v.endsWith('off-43v'+i+'-'+j+'.webp')))
+ model.views.forEach((v,j)=>assert.ok(v.endsWith('off-44v'+i+'-'+j+'.webp')))
 }
 const food=JSON.parse(readFileSync(new URL('../public/levelup/food/catalog.json',import.meta.url)))
 for(const d of menu){
@@ -100,7 +100,7 @@ for (const [i,line] of lines.entries()){
    assert.ok(data.images.length>0&&data.images.every(im=>im.mimeType==='image/webp'))
    assert.ok(data.materials.some(m=>m.name.includes(['Body_Paint','Case','Material.035'][i-2])))
    unique(line.map(v=>v.light),5)
-   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith(model.profile+'-43v'+v.id+'-'+j+'.webp')))
+   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith(model.profile+'-44v'+v.id+'-'+j+'.webp')))
  }
  if(model.profile==='phone')assert.ok(data.materials.some(m=>m.name==='BsXHDwLKqtDOfrW'))
  console.log(model.name+' · '+faces+' triangoli · '+primitives.length+' primitive · '+buffer.length+' byte')
