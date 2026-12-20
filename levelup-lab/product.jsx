@@ -35,9 +35,9 @@ export function Turntable({active,model,tone,editions,variant,pickModel,angle:in
  const watch=useStageResize(active),layout=useRef()
  function measure(){
    const el=card.current,m=current.current
-   const f=framing(m,measurements[m.profile],el.clientWidth,el.clientHeight)
+   const f=framing(m,measurements[m.profile],el.clientWidth,el.clientHeight,document.documentElement.clientWidth)
    layout.current=f
-   for(const k of ['diameter','dy','span','y','cap','upper','sheet','offset'])
+   for(const k of ['diameter','gate','dy','span','y','cap','upper','sheet','offset'])
     el.style.setProperty('--'+k,f[k]+'px')
  }
  useLayoutEffect(()=>{
@@ -60,9 +60,9 @@ export function Turntable({active,model,tone,editions,variant,pickModel,angle:in
  function display(v){
    if(v.profile!==current.current.profile)return
    stage.current=v
-   const f=layout.current,w=f.diameter,h=f.upper+f.dy
+   const f=layout.current,w=f.gate,h=f.upper+f.dy
    const ratio=Math.min(Math.max(devicePixelRatio,1.25),handheld.matches?2.45:2,
-     (handheld.matches?1250:1840)/Math.max(w,h))
+     (handheld.matches?1500:2880)/Math.max(w,h))
    const width=Math.max(2,Math.round(w*ratio)),height=Math.max(2,Math.round(h*ratio))
    if(cn.current.width!==width||cn.current.height!==height||v.layout!==f){
     v.resize(width,height,f)
@@ -273,8 +273,8 @@ export function Campaign({shot,model,angle,options}){
    </button>
   </div>
   <div className="lu-tools">
-    <Button className="glass-key" id="again" label={tr('Ripristina tutti i formati','Reset all formats')} on={()=>{show(-1);pick(0)}}/>
     {['print','web','mobile'].map((ico,i)=><Button className="glass-key" key={i} id={ico} active={focus===i} label={names[i]} on={()=>toggle(i)}/>)}
+    <Button className="glass-key" id="again" label={tr('Ripristina tutti i formati','Reset all formats')} on={()=>{show(-1);pick(0)}}/>
   </div>
  </div>
 }

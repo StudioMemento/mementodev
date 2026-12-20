@@ -43,6 +43,17 @@ export function strix(object){
   if(!o.isMesh)return
   const m=o.material
   switch(m.name){
+   case 'ROGSTRIX':{
+    // The small front badge shared the exact depth of the bezel. Only
+    // lift those letters, along the outward normal in quantized units.
+    const p=o.geometry.attributes.position
+    for(let i=0;i<p.count;i++)if(p.getY(i)<100&&p.getX(i)>10000&&p.getZ(i)>6400){
+     p.setY(i,p.getY(i)-9)
+    }
+    p.needsUpdate=true
+    m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-1
+    break
+   }
    case 'Case':case 'PLATE':
     m.color.set(m.name==='Case'?'#272931':'#191b20');m.metalness=.53;m.roughness=.42;break
    case 'Fan':m.color.set('#1e2025');m.metalness=.59;m.roughness=.48;m.envMapIntensity=.6;break
@@ -53,13 +64,20 @@ export function strix(object){
     m.metalness=0;m.roughness=1;m.envMapIntensity=0
     m.onBeforeCompile=shader=>{
      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
-       outgoingLight=min(outgoingLight*.20,vec3(.002));
+       outgoingLight=min(outgoingLight*.025,vec3(.00036));
        #include <opaque_fragment>
      `)
     }
     break
    case 'Blackmetal':case 'radiator':
-    m.color.set('#101115');m.roughness=.84;m.metalness=.13;m.envMapIntensity=.08;break
+    m.map=null;m.metalness=0;m.color.set('#070709');m.roughness=1;m.envMapIntensity=0
+    m.onBeforeCompile=shader=>{
+     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+       outgoingLight=min(outgoingLight,vec3(.0019));
+       #include <opaque_fragment>
+     `)
+    }
+    break
    case 'ROGtextur':m.color.set('#52565d');m.roughness=.51;m.metalness=.39;break
    
    case 'ROGlogo':{
@@ -81,6 +99,10 @@ export function strix(object){
    }
   }
  })
+ // The black baffle ends behind the frame and leaves the fans, I/O
+ // bracket and backplate in front. Suppress the low-detail heat pipes.
+ const baffle=new T.Mesh(new T.BoxGeometry(2.72,.321,.991),new T.MeshBasicMaterial({color:0x030304,toneMapped:false}))
+ baffle.name='Radiator backing';baffle.position.set(.052,.015,.006);object.add(baffle)
  strip(object,2.64,.52,[.07,-.113,.612],0,halo,.76)
  return finish=>{
   const color=finish.id?finish.light:null

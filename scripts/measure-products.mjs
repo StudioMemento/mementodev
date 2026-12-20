@@ -51,10 +51,10 @@ for(const model of models){
  const row=measurements[model.profile]={radius,top,bottom:-lowest,center,distance,offset}
  assert.ok(radius>0 && top>0)
  for(const [w,h] of [[256,350],[312,570],[720,940],[865,560],[820,518],[1190,315]]){
-  const f=frame(model,row,w,h)
-  const stage=frame(models[0],measurements.off,w,h)
-  for(const name of ['diameter','dy','span','cap','y'])assert.equal(f[name],stage[name],'Stage drift '+name)
-  assert.ok(Math.abs(f.rim*f.scale*2-f.diameter)<1e-6)
+  const f=frame(model,row,w,h,Math.round(w*1.666))
+  const stage=frame(models[0],measurements.off,w,h,Math.round(w*1.666))
+  for(const name of ['diameter','gate','span','cap'])assert.equal(f[name],stage[name],'Stage drift '+name)
+  assert.ok(Math.abs(f.rim*f.scale*2-f.gate)<1e-6)
   assert.ok(f.diameter<=w&&f.diameter>=2*radius*f.scale&&f.y+f.dy<=h&&f.y-f.upper>=0)
   assert.ok(f.cap>=0 && f.y-f.upper>=f.cap && f.span===w)
   assert.ok(f.dy>=-lowest*f.scale && f.upper>=top*f.scale)

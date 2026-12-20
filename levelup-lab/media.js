@@ -7,7 +7,7 @@ const make=(profile,name,edition,angle,choices)=>choices.map(([it,en,light,dark]
  label:{name:it,en},file:url('model/'+profile+rev(profile)+'.glb'),
  screen:profile==='phone'?url('model/silk-42-'+id+'.webp'):null,
  map:profile==='off'?url('model/off-32-'+['decal','tangerine','ocean','obsidian','mint'][id]+'.webp'):null,
- views:Array.from({length:24},(_,j)=>url('model/'+profile+'-44v'+id+'-'+j+'.webp'))
+ views:Array.from({length:24},(_,j)=>url('model/'+profile+'-45v'+id+'-'+j+'.webp'))
 }))
 const rgb=[
  ['Spettro RGB','RGB spectrum','#956cff','#18dcfc'],['Ghiaccio','Ice','#52ccff','#163552'],['Ambra','Amber','#ff772c','#582515'],
@@ -22,12 +22,12 @@ export const lines=[
   ['Arancione cosmico','Cosmic Orange','#e97839','#9a411e'],['Argento','Silver','#d5d4d1','#797a7d'],['Blu profondo','Deep Blue','#3b475f','#162136'],
   ['Black','Black','#141518','#050507'],['Gun Metal','Gun Metal','#555c63','#2b3136']
  ]),
- make('porsche','918','PORSCHE SPYDER',18,[
+ make('porsche','918S','PORSCHE SPYDER',18,[
   ['Cromo liquido','Liquid chrome','#adb7c6','#323745'],['Rubino candy','Candy ruby','#8c0f27','#41091a'],
   ['Aurora bicolore','Aurora colour shift','#126578','#54278a'],['Perla champagne','Champagne pearl','#e6ded2','#967451'],
   ['Smeraldo dorato','Gilded emerald','#116048','#504f1b']
  ]),
- make('gpu','RTX','3090 ROG STRIX',0,rgb),
+ make('gpu','RTX30','3090 ROG STRIX',0,rgb),
  make('aorus','TRX40','AORUS XTREME',0,rgb),
 ]
 export const models=lines.map(l=>l[0])

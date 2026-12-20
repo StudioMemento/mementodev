@@ -50,7 +50,12 @@ export function makeFloor(model,scene,shadow,renderer){
       vec3 surface=graphite*(1.-.55*weight*b.a)+weight*image;
       // Smooth value AND slope at the perimeter, with a long shoulder.
       float fade=1.-smoothstep(.32,1.,r);
-      gl_FragColor=vec4(surface,fade*fade*(1.55-.55*fade));
+      // Dither after evaluating the fade, including the last few levels
+      // against the #090909 page. Screen-space noise stays fixed on a turn.
+      float alpha=fade*fade*(1.55-.55*fade);
+      float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+      float gain=smoothstep(0.,.11,alpha)/max(alpha,.06);
+      gl_FragColor=vec4(surface+vec3(noise*(3.25/255.)*gain),alpha);
     }`
  })
  const plate=new T.Mesh(new T.PlaneGeometry(2,2),material)

@@ -22,11 +22,10 @@ const panels=flat.filter(f=>printed.has(f.id)).map(face=>{
 function faceLook(look,f){
  const {mode,ink,paper,accent,flip}=look
  const end=f.id==='label'||f.id==='right'
- const inverse=end?mode!==2:f.id==='lock'?mode%2===0:f.id==='front'?mode%3===2:
-   f.id==='back'?mode%3===1:f.lid?mode===3:mode===6
- const alt=f.lid&&f.id==='main'?mode:mode?(mode+f.key)%6+1:0
- return {...look,mode:alt,flip:end?!flip:flip,phase:look.phase+f.key*.7,
-   ink:inverse?paper:ink,paper:inverse?ink:paper,accent}
+ // One shape family, direction and colour hierarchy across the net.
+ // Only end panels can reverse the stock and ink.
+ const inverse=end&&(mode===1||mode===4||mode===5)
+ return {...look,flip,ink:inverse?paper:ink,paper:inverse?ink:paper,accent}
 }
 function separate(c,look){
  // Bleed outside the cut first. Repaint the exact faces over that bleed so
@@ -46,7 +45,10 @@ function separate(c,look){
     c.closePath()
    }
    c.clip()
-   pattern(c,x-14,y-14,w+28,h+28,variant)
+   // One origin for the entire print run lets a curve or pinstripe
+   // continue across adjacent flaps even where the ink is reversed.
+   if(look.mode)pattern(c,-14,-14,dx*400+28,dy*400+28,variant)
+   else pattern(c,x-14,y-14,w+28,h+28,variant)
    c.restore()
   }
  }

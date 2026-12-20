@@ -17,20 +17,39 @@ class SafeSection extends Component{
  componentDidCatch(error){console.warn(this.props.node.dataset.lab,error);this.props.retry(this.props.node)}
  render(){return this.state.failed?null:this.props.children}
 }
-// Hide the image only after a section has committed. If the component
-// suspends again or unmounts on error the static artwork comes back.
-function Mounted({node,children}){
+// Keep the baked frame in front until the relevant render surface is ready.
+// The deadline also lets users reach retry/play if autoplay or WebGL fails.
+function Mounted({node,active,children}){
  useLayoutEffect(()=>{
   node.setAttribute('data-live','')
-  return ()=>node.removeAttribute('data-live')
+  return ()=>{node.removeAttribute('data-live');node.removeAttribute('data-revealed')}
  },[node])
+ useEffect(()=>{
+  if(!active||node.hasAttribute('data-revealed'))return
+  const mark={shorts:'.short-player[data-decoded]',modello:'.lu-scene[data-webgl=true]',
+    packaging:'.shoe-pack[data-drawn]','menu-food':'.tasting-pocket[data-ready=true]',montaggio:'.cut-monitors[data-painted]'}[node.dataset.lab]
+  let dead=false,frame=0,observer
+  function ready(){
+   if(dead||frame)return
+   observer?.disconnect()
+   frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>node.setAttribute('data-revealed',''))})
+  }
+  const timer=setTimeout(ready,2400)
+  if(mark){
+   const check=()=>{if(node.querySelector(mark))ready()}
+   observer=new MutationObserver(check)
+   observer.observe(node,{subtree:true,attributes:true,childList:true,attributeFilter:['data-drawn','data-webgl','data-decoded','data-painted','data-ready']})
+   check()
+  }else Promise.allSettled(Array.from(node.querySelectorAll(':scope>div:not(.lu-preview) img'),img=>img.decode?.())).then(ready)
+  return ()=>{dead=true;clearTimeout(timer);observer?.disconnect();cancelAnimationFrame(frame)}
+ },[active,node])
  return children
 }
 function Island({node,...props}){
  const {active,near}=useVisibility(node)
  const name=node.dataset.lab,Part=parts[name]
  // Render the pack controls independently of the deferred WebGL scene.
- return (near||name==='packaging')?<Suspense fallback={null}><Mounted node={node}><Part key={name==='campagna'?props.model.profile:name} {...props} name={name} active={active}/></Mounted></Suspense>:null
+ return (near||name==='packaging')?<Suspense fallback={null}><Mounted node={node} active={active}><Part key={name==='campagna'?props.model.profile:name} {...props} name={name} active={active}/></Mounted></Suspense>:null
 }
 function Lab({nodes,retry}){
  const [product,pick]=useState(0)

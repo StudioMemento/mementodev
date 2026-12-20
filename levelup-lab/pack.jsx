@@ -92,7 +92,7 @@ export default function Pack({active,selected}){
    }
    paint.current=()=>{if(!scheduled)scheduled=requestAnimationFrame(drawNow)}
    const resize=()=>{
-    const r=Math.min(devicePixelRatio,el.clientWidth<600?1.6:1.75,1320/el.clientWidth)
+    const r=Math.min(devicePixelRatio,el.clientWidth<600?1.6:1.75,Math.min(2304,Math.max(1320,el.clientWidth/Math.max(1,el.parentElement.clientWidth)*1200))/el.clientWidth)
     const w=Math.max(1,Math.round(el.clientWidth*r)),h=Math.max(1,Math.round(el.clientHeight*r))
     plane.current.width=w;plane.current.height=h
     if(view)view.resize(w,h);else {el.width=w;el.height=h}
@@ -167,7 +167,7 @@ export default function Pack({active,selected}){
    onDoubleClick={()=>animate(value.current)}
    onKeyDown={e=>{
     if(e.key==='Home'){e.preventDefault();animate(value.current);return}
-    const dir={ArrowLeft:[.2,0],ArrowRight:[-.2,0],ArrowUp:[0,.2],ArrowDown:[0,-.2]}[e.key]
+    const dir={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.2],ArrowDown:[0,-.2]}[e.key]
     if(dir){e.preventDefault();cancel();yaw.current+=dir[0];pitch.current+=dir[1];paint.current()}
    }}
    onPointerDown={e=>{if(e.isPrimary&&!e.button){hand.current={id:e.pointerId,x:e.clientX,y:e.clientY,a:yaw.current,b:pitch.current};grip(e)}}}
@@ -178,7 +178,7 @@ export default function Pack({active,selected}){
      if(Math.hypot(e.clientX-h.x,e.clientY-h.y)<3)return
      cancel();h.orbit=true;h.a=yaw.current;h.b=pitch.current
     }
-    yaw.current=h.a-(e.clientX-h.x)*Math.PI*2/e.currentTarget.clientWidth
+    yaw.current=h.a+(e.clientX-h.x)*Math.PI*2/e.currentTarget.parentElement.clientWidth
     pitch.current=h.b-(e.clientY-h.y)*Math.PI/e.currentTarget.clientHeight
     paint.current()
    }}

@@ -10,7 +10,7 @@
 #lu-modello .lu-viewer .lu-turn{
  bottom:calc(var(--bar) + var(--separation));container-type:size;
  scroll-margin-block-start:calc(44px - var(--memento-safe-top,90px));
- overflow:hidden;overflow:clip;touch-action:pan-y pinch-zoom
+ overflow:visible;touch-action:pan-y pinch-zoom
 }
 #lu-modello .lu-scene{position:absolute;inset:0;pointer-events:none;isolation:isolate}
 #lu-modello .lu-scene .lu-inscription{
@@ -30,7 +30,7 @@
 }
 #lu-modello .lu-scene .lu-stand{
  z-index:2;left:50%;top:calc(var(--y) - var(--upper));translate:-50% 0;
- width:var(--diameter);height:calc(var(--upper) + var(--dy));aspect-ratio:auto
+ width:var(--gate);height:calc(var(--upper) + var(--dy));aspect-ratio:auto
 }
 #lu-modello .lu-turn .lu-stand canvas{inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none}
 #lu-modello .lu-turn .lu-stand img{
@@ -89,3 +89,29 @@
 #lu-shorts .short-progress{opacity:var(--slide-focus,1);position:absolute;left:6%;right:6%;bottom:3%;height:2px;pointer-events:none;z-index:3;background:#fff3;overflow:hidden}
 #lu-shorts .short-progress i{display:block;width:100%;height:100%;background:#fffc;transform:scaleX(0);transform-origin:0 50%;transition:transform .23s linear}
 @media (prefers-reduced-motion:reduce){#lu-shorts .short-progress i{transition:none}}
+
+/* The native rail, the media surface and the dimmed wings are independent. */
+#lu-shorts .short-loop.native-strip{width:100vw;margin-left:calc(50% - 50vw);--wing:calc((100vw - var(--slide-width)) / 2);--k:clamp(7px,1.8cqw,14px);--clip:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k))}
+.reel-track{display:flex;width:100%;height:100%;overflow:auto hidden;gap:8px;box-sizing:border-box;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom;overflow-anchor:none;scrollbar-width:none;padding-inline:var(--wing);scroll-behavior:auto}
+.reel-track::-webkit-scrollbar{display:none}
+#lu-shorts .reel-poster{position:relative;flex:0 0 var(--slide-width);height:100%;background:#151516;padding:0;border:0;scroll-snap-align:center;scroll-snap-stop:always;clip-path:var(--clip);touch-action:pan-x pan-y pinch-zoom;transition:none}
+.reel-poster img,.reel-poster canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.reel-screen{position:absolute;top:0;bottom:0;left:var(--wing);width:var(--slide-width);clip-path:var(--clip);z-index:2;pointer-events:none;--slide-focus:1}
+#lu-shorts .reel-screen .short-player{transition:none}
+#lu-shorts .reel-screen .short-player[data-decoded]{transition:opacity .15s ease-out}
+#lu-shorts [data-sliding] .reel-screen{opacity:0}
+#lu-shorts .short-loop.native-strip:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0909099c,#09090973 var(--wing),transparent var(--wing),transparent calc(100% - var(--wing)),#09090973 calc(100% - var(--wing)),#0909099c);opacity:1;transition:opacity .15s}
+#lu-shorts .short-loop.native-strip[data-sliding]:after{opacity:0}
+#lu-shorts .reel-track .reel-poster:focus-visible{outline:2px solid #ff9a6f;outline-offset:-3px}
+#lu-shorts .native-strip:not([data-sliding]) .reel-screen:after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(140deg,#ffe4c5,#ff8756 48%,#ffb47c);opacity:.88;clip-path:polygon(evenodd,var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k),var(--k) 0,calc(var(--k) + .4px) 1px,1px calc(var(--k) + .4px),1px calc(100% - 1px),calc(100% - var(--k) - .4px) calc(100% - 1px),calc(100% - 1px) calc(100% - var(--k) - .4px),calc(100% - 1px) 1px,calc(var(--k) + .4px) 1px)}
+
+#lu-packaging .lu-stage,#lu-packaging .shoe-pack{overflow:visible}
+#lu-packaging .shoe-pack canvas{width:100vw;max-width:none;justify-self:center}
+#lu-packaging .lu-stage>.lu-preview{width:100vw;left:calc(50% - 50vw);right:auto}
+#lu-modello :is(.lu-stage,.product-stack,.lu-viewer,.lu-scene){overflow:visible}
+
+#lu-modello .lu-stand{overflow:clip}
+#lu-modello .lu-scene{clip-path:inset(0 calc(50% - 50vw) 0)}
+#lu-packaging .lu-stage{height:calc(min(106cqw,76svh) + 143px)}
+#lu-packaging .shoe-pack canvas{height:calc(100% + min(5cqw,4svh))}
+#lu-packaging .lu-stage>.lu-preview{top:calc(-1 * min(2.5cqw,2svh));bottom:calc(143px - min(2.5cqw,2svh))}

@@ -350,7 +350,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     }
     rig.add(contact)
   }else{
-    const box=model.profile==='off',car=model.profile==='porsche'
+    const box=model.profile==='off',car=model.profile==='porsche',board=model.profile==='aorus' 
     const width=box?4.225:size.x,depth=box?2.633:size.z
     const map=document.createElement('canvas')
     map.width=640;map.height=432
@@ -358,6 +358,15 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     for(const [blur,a,x,y] of [[48,.48,18,-8],[16,.58,5,0],[4,.9,1,0]]){
       ctx.fillStyle='rgba(0,0,0,'+a+')';ctx.filter='blur('+blur+'px)'
       ctx.beginPath();ctx.roundRect(160+x,108+y,320,216,box?3:65);ctx.fill()
+    }
+    if(board){
+      // Narrow contact under the PCB edge, broader diffuse occlusion
+      // towards the sockets. The old shadow used the entire heatsink depth.
+      ctx.clearRect(0,0,640,432)
+      for(const [blur,a,x,y,w,h] of [[40,.37,149,106,342,132],[15,.69,158,104,324,49],[3,.95,161,110,318,19],[3,.78,341,127,107,24]]){
+       ctx.filter='blur('+blur+'px)';ctx.fillStyle='rgba(0,0,0,'+a+')'
+       ctx.beginPath();ctx.roundRect(x,y,w,h,7);ctx.fill()
+      }
     }
     if(car){
       // Four fixed contact patches underneath the wheels.

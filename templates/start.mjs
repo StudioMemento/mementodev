@@ -28,9 +28,14 @@ import places from './atlas.json' with {type:'json'}
 
 // Keep the studio anchor fixed while changing the extent of the map.
 function entrance(data,t) {
-  function scene({title,id,edition},index){
+  function scene({title,id,edition,labels=[]},index){
+    const towns=labels.map(([name,x,y])=>{
+      const side=['Montereale Valcellina','Aviano','Belluno','Malnisio','Frisanco','Pordenone'].includes(name)?'west':'east'
+      const minor=({maniago:['Malnisio','Frisanco'],pordenone:['Claut','Maniago'],friuli:['Maniago','Gorizia']})[id]?.includes(name)
+      return `<span class="atlas-town ${side}${minor?' minor':''}" style="left:${(x/17).toFixed(3)}%;top:${y/10}%"><i></i>${escape(name)}</span>`
+    }).join('')
     return `<span class="location-scene${index===0?' is-current':''}" data-place="${id}" data-title="${escape(t(title))}" aria-hidden="${index!==0}">
-      <span class="atlas"><img class="mm-true-colour" ${index?'data-src':'loading="lazy" src'}="${photos}/atlante/${id}-${edition}.webp" width="2040" height="1200" alt="" decoding="async" draggable="false"></span>
+      <span class="atlas"><img class="mm-true-colour" ${index?'data-src':'loading="lazy" src'}="${photos}/atlante/${id}-${edition}.webp" width="2040" height="1200" alt="" decoding="async" draggable="false">${towns}</span>
     </span>`
   }
   return `<a class="location-card cut-frame mm-tab" id="mm-map-link" href="${escape(data.mapsUrl)}" aria-label="Apri in Google Maps: ${escape(data.addressLine)}, ${escape(data.addressCity)}. Lunedì – venerdì, 14:00 – 18:00."${external}>
@@ -44,12 +49,18 @@ function entrance(data,t) {
         </span>
       </a>
   <div class="location-tour" role="region" aria-label="Mostra il percorso sulla mappa">
+    <div class="atlas-frame">
     <a class="atlas-window cut-frame" id="mm-atlas" href="${escape(data.mapsUrl)}" aria-label="Apri la posizione dello studio"${external}>
       ${places.map(scene).join('')}
       <span class="atlas-pin" aria-hidden="true"><i></i></span>
       <span class="atlas-haze" aria-hidden="true"><i></i><i></i><i></i></span>
       <span class="atlas-title">${escape(t(places[0].title))}</span>
     </a>
+    <div class="atlas-info">
+      <button type="button" class="atlas-about" aria-label="${escape(t('Dati cartografici'))}" aria-expanded="true" aria-controls="atlas-credits" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="1.45"/><path d="M12 11v5.5" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg></button>
+        <div class="atlas-sources" id="atlas-credits"><a href="https://www.openstreetmap.org/copyright"${external}>© OpenStreetMap</a> · <a href="https://openfreemap.org/"${external}>OpenFreeMap</a> · <a href="https://openmaptiles.org/"${external}>© OpenMapTiles</a> · <a href="${photos}/atlante/credits.txt"${external}>Dati cartografici</a></div>
+    </div>
+    </div>
     <div class="atlas-deck" hidden>
       <span class="atlas-track">
        <span aria-hidden="true">${places.map(()=>'<b></b>').join('')}</span>
@@ -57,8 +68,7 @@ function entrance(data,t) {
       </span>
     </div>
     <span class="mm-sr location-status" aria-live="polite" aria-atomic="true"></span>
-  </div>
-  <div class="atlas-sources"><a href="https://www.openstreetmap.org/copyright"${external}>© OpenStreetMap</a> · <a href="https://openfreemap.org/"${external}>OpenFreeMap</a> · <a href="https://openmaptiles.org/"${external}>© OpenMapTiles</a> · <a href="${photos}/atlante/credits.txt"${external}>Dati cartografici</a></div>`
+  </div>`
 }
 
 export function startPage(data, footer, t=x=>x) {

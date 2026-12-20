@@ -13,7 +13,7 @@ const stories=[
 ]
 const sizes = [[320, 700], [390, 844], [768, 1024], [1280, 800], [1600, 920], [2560, 1080], [2880, 1200]];
 const devices = [["mobile", "Smartphone"], ["tablet", "Tablet"], ["laptop", "Portatile"], ["web", "Desktop"], ["wide", "Ultrawide"]];
-const layouts = [["wire", "Wireframe"], ["split", "Confronta wireframe e grafica"], ["pic", "Grafica finale"]];
+const layouts = [["pic", "Grafica finale"], ["split", "Confronta wireframe e grafica"], ["wire", "Wireframe"]];
 function heightAt(w) {
   const i = sizes.findIndex(([k]) => k >= w);
   if (i <= 0) return 700;
@@ -106,7 +106,7 @@ export function Layout() {
     tween(width, sizes[i + 1][0], setWidth);
   }
   function compare(i) {
-    tween(split, [100, 50, 0][i], setSplit, 340);
+    tween(split, [0, 50, 100][i], setSplit, 340);
   }
   function sizing(side) {
     return {
@@ -166,7 +166,7 @@ export function Layout() {
     if (!a) return;
     if (a.axis==="y")return;
     if(a.moved){stop();const pos=clamp(a.start+100*(e.clientX-a.x)/W,0,100);setSplit(pos<3?0:pos>97?100:pos);return}
-    if (!a.moved) compare(split < 50 ? 0 : 2);
+    if (!a.moved) compare(split < 50 ? 2 : 0);
     else if (split < 3 || split > 97) setSplit(split < 3 ? 0 : 100);
   }
   const activeSize = [565, 999, 1440, 1980, 3e3].findIndex((x) => width < x);
@@ -244,9 +244,9 @@ export function Layout() {
         stop();
         setSplit(clamp(split + (e.key === "ArrowLeft" ? -4 : 4), 0, 100));
       }
-      if (e.key === "Home") compare(2);
-      if (e.key === "End") compare(0);
-      if (e.key === "Enter" || e.key === " ") compare(split < 50 ? 0 : 2);
+      if (e.key === "Home") compare(0);
+      if (e.key === "End") compare(2);
+      if (e.key === "Enter" || e.key === " ") compare(split < 50 ? 2 : 0);
     }}
   >
  <span><I id="handle" /></span></button>
@@ -254,7 +254,7 @@ export function Layout() {
  </div>
  </div>
  <div className="workbar">
- <div className="controlset" role="group" aria-label={tr("Stato del progetto","Design stage")}>{layouts.map(([icon, name], i) => <B key={i} id={icon} label={name} on={() => compare(i)} active={i === (split === 100 ? 0 : split === 0 ? 2 : 1)} />)}</div>
+ <div className="controlset" role="group" aria-label={tr("Stato del progetto","Design stage")}>{layouts.map(([icon, name], i) => <B key={i} id={icon} label={name} on={() => compare(i)} active={i === (split === 0 ? 0 : split === 100 ? 2 : 1)} />)}</div>
  <div className="controlset" role="group" aria-label={tr("Larghezza dello schermo","Screen width")}>{devices.map(([icon, name], i) => <B key={i} id={icon} label={name} on={() => preset(i)} active={i === activeSize} />)}</div>
  </div>
  </div>;

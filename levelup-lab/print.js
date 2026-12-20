@@ -14,13 +14,13 @@ function mark(ctx,x,y,w,color){
 
 // Match the typeface and weight of the live inscription. Fit the word
 // uniformly into the available area. Its shape never follows the atlas ratio.
-function word(ctx,x,y,w,h,ink,outline=0){
+function word(ctx,x,y,w,h,ink,outline=0,center=false){
  ctx.save();ctx.font='720 520px Inter, Arial, sans-serif'
  const m=ctx.measureText('OFF')
  const width=m.actualBoundingBoxLeft+m.actualBoundingBoxRight
  const height=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent
  const k=Math.min(w/width,h/height)
- ctx.translate(x,y);ctx.scale(k,k)
+ ctx.translate(center?x-width*k*.5:x,y);ctx.scale(k,k)
  const a=m.actualBoundingBoxLeft,b=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2
  if(outline){
   ctx.strokeStyle=ink;ctx.lineWidth=outline/k;ctx.lineJoin='round';ctx.strokeText('OFF',a,b)
@@ -38,7 +38,7 @@ const inks=[
  ['#191819','#cdc6c0','#8c817a']
 ]
 export function design(seed=0){
- let state=seed>>>0
+ let state=Math.imul(seed^0x41873,0x45d9f3b)>>>0
  const rand=()=>((state=(Math.imul(1664525,state)+1013904223)>>>0)/4294967296)
  const mode=seed?1+(seed%6):0
  const [paper,ink,accent]=inks[(seed*5)%inks.length]
@@ -61,9 +61,9 @@ export function pattern(ctx,x,y,w,h,look=base){
  ctx.fillStyle=look.paper;ctx.fillRect(0,0,w,h)
  ctx.strokeStyle=ctx.fillStyle=accent
  const unit=w/2200
- ctx.globalAlpha=mode?.22:.14
+ ctx.globalAlpha=mode?.25:.14
  if(mode===2||mode===5){
-  const n=mode===2?density+5:5
+  const n=mode===2?density+5:6
   for(let j=0;j<n;j++){
    ctx.beginPath()
    ctx.ellipse(w*(.43+.13*shift),h*(.50+.1*bias),w*(.32+j*.044),h*(.10+j*.039),-.6+.12*shift,0,Math.PI*2)
@@ -114,9 +114,9 @@ function traces(ctx,w,h,look,side,reverse){
   const x=edge+width*(.58+.14*bias)+(i-n*.5)*.041
   ctx.globalAlpha=i===n-3?.68:.34
   ctx.lineWidth=i===n-3?.009:.0045
-  const start=.08+.15*shift+i*.018, end=.73+.18*shift+i*.014
-  ctx.beginPath();ctx.moveTo(x+(.5-start)*.68,start)
-  ctx.lineTo(x+(.5-end)*.68,end);ctx.stroke()
+  const start=-.025,end=1.025
+  ctx.beginPath();ctx.moveTo(x+(.5-start)*(mode?look.slope:.68),start)
+  ctx.lineTo(x+(.5-end)*(mode?look.slope:.68),end);ctx.stroke()
  }
  for(const [u,y,r] of [[.11,.16,.053],[.89,.77,.038],[.72,.085,.023],[.23,.54,.025],[.38,.86,.017]]){
   const x=edge+width*u
@@ -138,6 +138,48 @@ export function signature(ctx,face,w,h,look=base){
  const {id,lid}=face,side=id==='label'||id==='right'
  const top=lid&&id==='main',reverse=mode&&flip
  const brushed=foil(ctx,0,0,w,h,look)
+ if([2,3,5,6].includes(mode)){
+  // Radial arcs and rolling sine curves have their own vocabulary.
+  // Leave the central word and the end mark in clear negative space.
+  ctx.save()
+  const wave=mode===3||mode===6
+  if(side||id==='back'){
+   mark(ctx,w/2,h/2,Math.min(w,h)*.38,mode===5?brushed:ink)
+  }else if(top||id==='front'||id==='lock'){
+   const hero=top&&mode>3
+   const left=reverse?.73:.27
+   const cx=hero?.5:left
+   ctx.save()
+   if(reverse){ctx.translate(w,0);ctx.scale(-1,1)}
+   ctx.beginPath();ctx.rect(0,0,w,h)
+   const mask=new Path2D()
+   mask.rect(0,0,w,h)
+   if(hero)mask.roundRect(-.06*w,.18*h,1.12*w,.64*h,.18*h)
+   else mask.roundRect(-w*.1,.14*h,w*.625,h*.72,h*.16)
+   ctx.clip();ctx.clip(mask,'evenodd')
+   ctx.strokeStyle=accent
+   const count=look.density+4
+   for(let j=0;j<count;j++){
+    const u=j/(count-1)
+    ctx.lineWidth=h*(j===count-3&&mode>3?.018:.0036)
+    ctx.globalAlpha=.5+.4*u
+    ctx.beginPath()
+    if(wave){
+     const y=h*(.2+.65*u)
+     ctx.moveTo(-2,hero?h*(.04+u*.16):h*(.89+u*.1))
+     ctx.bezierCurveTo(w*.44,h*(1.09-u*.2),w*.61,y-w*.05,w+2,h*(.12+u*.78))
+    }else{
+     ctx.ellipse(w*(.92-shift*.09),h*(.32+bias*.4),w*(.14+.205*u),h*(.32+.51*u),-.2-.28*bias,0,Math.PI*2)
+    }
+    ctx.stroke()
+   }
+   ctx.restore()
+   const area=w*(hero?.78:.396+shift*.036)
+   word(ctx,cx*w,.5*h,area,h*.63,mode===5?brushed:ink,mode===2&&top?3.5:0,true)
+  }else if(id==='main')word(ctx,w*.32,h*.5,w*.36,h*.33,ink,2.4)
+  ctx.restore()
+  return
+ }
  ctx.save()
  if(side||id==='back'){
   if(!mode||mode%3!==0)traces(ctx,w,h,look,true,id==='label')

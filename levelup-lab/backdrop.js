@@ -30,39 +30,54 @@ function measureRun(name){
  cache.set(name,run)
  return run
 }
+// Keep each word as a single shaped line. Build its tonal ramp once in
+// float precision, then quantise with stationary, monochrome dither.
+const painted=new Map()
 export function inscribe(canvas,name){
  const c=canvas.getContext('2d')
  if(!c)return
- const m=measureRun(name)
- const w=canvas.width,scale=(w-2)/m.width
- const h=Math.ceil(m.height*scale)+2
- canvas.height=h+Math.ceil(h*.25)
- c.save()
- c.font=font
- c.save()
- c.translate(1,1)
- c.scale(scale,scale)
- c.fillText(name,m.left,m.top)
- c.restore()
- const ramp=c.createLinearGradient(0,0,0,h)
- for(const [t,color] of [[0,'#e1dfdb'],[.2,'#b1b1b0'],[.55,'#57585c'],[.84,'#252629'],[1,'#36373b']])ramp.addColorStop(t,color)
- c.globalCompositeOperation='source-in'
- c.fillStyle=ramp;c.fillRect(0,0,w,h)
- c.globalCompositeOperation='source-over'
- // Reflect the same pixels at the baseline in one raster, including Firefox.
- const tail=canvas.height-h
- c.save()
- c.translate(0,2*h-1)
- c.scale(1,-1)
- c.drawImage(canvas,0,h-tail-1,w,tail+1,0,h-tail-1,w,tail+1)
- c.restore()
- c.beginPath();c.rect(0,h,w,tail);c.clip()
- c.globalCompositeOperation='destination-in'
- const mask=c.createLinearGradient(0,h,0,h+tail)
- mask.addColorStop(0,'rgba(0,0,0,.68)')
- mask.addColorStop(.31,'rgba(0,0,0,.31)')
- mask.addColorStop(.74,'rgba(0,0,0,.04)')
- mask.addColorStop(1,'transparent')
- c.fillStyle=mask;c.fillRect(0,h,w,tail)
- c.restore()
+ const w=canvas.width,key=name+'-'+w
+ if(!painted.has(key)){
+  const m=measureRun(name),scale=(w-2)/m.width
+  const ink=document.createElement('canvas'),h=Math.ceil(m.height*scale)+10
+  ink.width=w;ink.height=h
+  const t=ink.getContext('2d',{willReadFrequently:true})
+  t.font=font;t.translate(1,5);t.scale(scale,scale);t.fillStyle='white';t.fillText(name,m.left,m.top)
+  const data=t.getImageData(0,0,w,h).data
+  // Use the flat baseline. Rounded overshoots (O, 0, S) can overlap the
+  // mirror by a couple of pixels, but flat letters always touch it.
+  function coverage(y){
+   let total=0
+   for(let i=4*w*y+3,n=i+4*w;i<n;i+=4)total+=data[i]
+   return total/(w*255)
+  }
+  let top=0,base=h-1
+  while(top<h-1&&coverage(top)<.0008)top++
+  while(base>top&&coverage(base)<.071)base--
+  const tail=Math.ceil((base-top)*.22),out=c.createImageData(w,base-top+1+tail)
+  let seed=127
+  for(let y=0;y<out.height;y++){
+   const r=y+top-base,ref=r>0,src=ref?base-r+1:y+top
+   const v=Math.max(0,Math.min(1,(src-top)/(base-top)))
+   const shade=78-52*(v*(1.9-.9*v))+4*v**8
+   const fade=ref?.71*(1-r/tail)**2.4:1
+   for(let x=0;x<w;x++){
+    const i=4*(y*w+x),a=data[4*(src*w+x)+3]
+    const below=ref&&y+top<h?data[4*((y+top)*w+x)+3]:0
+    if(!a&&!below)continue
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    const noise=(seed/4294967296-.5)*3.1
+    const f=below?1:fade
+    const value=9+(shade-9)*f+noise*Math.min(1,f*9)
+    out.data[i]=value;out.data[i+1]=value+f*.7;out.data[i+2]=value+f*2.7
+    out.data[i+3]=Math.max(a,below)
+   }
+  }
+  // Limit retained bitmap memory on small devices.
+  if(painted.size>=2)painted.delete(painted.keys().next().value)
+  painted.set(key,out)
+ }
+ const out=painted.get(key)
+ canvas.height=out.height
+ c.putImageData(out,0,0)
 }

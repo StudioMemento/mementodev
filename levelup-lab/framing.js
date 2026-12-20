@@ -25,17 +25,19 @@ export function setGate(camera,distance,width,height,cx=0,cy=0){
  camera.projectionMatrixInverse.copy(projection).invert()
 }
 
-export function frame(model,sweep,w,h){
+export function frame(model,sweep,w,h,viewport=w){
  const {radius,top,bottom,offset}=sweep
  const diameter=Math.min(.998*w,1.88*h)
  const span=w,cap=.042*h
  // On short landscape displays reserve less space for the ground glow.
  // The lower bound in scale still protects the full turn, including the feet.
  const wide=Math.min(1,Math.max(0,(w/h-1.88)/.48))
- const dy=.173*diameter-wide*.09*h,y=h-dy-.022*h
- const margin=Math.min(w,h)*(.068-.04*wide)
+ const tall=model.profile==='aorus'||model.profile==='phone'
+ const dy=tall?Math.min(.135*diameter,.163*h):.173*diameter-wide*.09*h
+ const y=h-dy-(tall?.009:.022)*h
+ const margin=Math.min(w,h)*(tall?.012:.068-.04*wide)
  const scale=Math.min(diameter*.47/radius,(y-cap-margin)/top,dy/(bottom+.014))
- const rim=diameter*.5/scale,depth=dy/scale
- return {diameter,dy,span,y,cap,scale,rim,depth,
+ const gate=Math.max(w,viewport),rim=gate*.5/scale,depth=dy/scale
+ return {diameter,gate,dy,span,y,cap,scale,rim,depth,
    sheet:6.05/model.zoom*scale,offset:offset*scale,upper:top*scale+1}
 }
