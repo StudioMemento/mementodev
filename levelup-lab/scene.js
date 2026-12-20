@@ -125,7 +125,7 @@ export function compose(canvas,source,s,tall=false){
  const blur=s.defocus>.025
  if(blur)g.filter='blur('+s.defocus*h*.007+'px)'
  if(s.fallback){
-  const factor=({phone:4.63,porsche:1.17,gpu:1.22,aorus:2.86})[s.profile]||1.97
+  const factor=({phone:2.08,porsche:1.17,gpu:1.22,aorus:2.86})[s.profile]||1.97
   const dw=(tall?w*factor:h*(s.profile==='porsche'?1.84:2.16))*s.mag
   const dh=dw*source.height/source.width
   const x=(s.target[0]/(s.profile==='porsche'?4.46:2.54))*.36

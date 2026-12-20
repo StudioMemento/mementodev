@@ -1,12 +1,11 @@
 import * as T from 'three'
 import measurements from './measurements.json'
-import {frame} from './framing'
 
 // A second camera just below the floor covers only the strip visible in
 // the mirror. No recursive scene, new GL context or full-size colour copy.
 export function makeFloor(model,scene,shadow,renderer){
  const row=measurements[model.profile]
- const {rim,depth}=frame(model,row,1,1)
+ const rim=1,depth=Math.sin(T.MathUtils.degToRad(model.tilt))
  const tilt=T.MathUtils.degToRad(model.tilt)
  function eye(front,top,bottom){
   const c=new T.OrthographicCamera(-rim,rim,top,bottom,2.2,24)
@@ -33,31 +32,37 @@ export function makeFloor(model,scene,shadow,renderer){
     void main(){
       vec2 p=2.*vUv-1.;
       float r=length(p);
-      float aa=max(fwidth(r),.001);
-      if (r>1.+aa) discard;
+      if (r>=1.) discard;
       // The ground has a soft graphite finish. The reflected surface grows
-      // rougher as it approaches the viewer, fading into the front bevel.
+      // rougher as it approaches the viewer, fading softly into the page.
       vec2 at=vec2(vUv.x,1.-vUv.y);
       vec2 stepSize=texel*vec2(.72,1.18)*(.72+smoothstep(.42,.98,at.y)*1.7);
       vec2 x=vec2(stepSize.x,0.),y=vec2(0.,stepSize.y);
       vec4 b=readLight(at)*.24;
       b+=.12*(readLight(at+x)+readLight(at-x)+readLight(at+y)+readLight(at-y));
       b+=.07*(readLight(at-x-y)+readLight(at+x-y)+readLight(at+x+y)+readLight(at-x+y));
-      float sheen=.085+.060*vUv.y+.073*exp(-5.*dot(p-vec2(-.45,.63),p-vec2(-.45,.63)));
-      vec3 graphite=vec3(.961,.964,1.)*sheen*(.51+.49*smoothstep(.04,.91,r));
+      float sheen=.126+.068*vUv.y+.081*exp(-5.*dot(p-vec2(-.45,.63),p-vec2(-.45,.63)));
+      vec3 graphite=vec3(.961,.964,1.)*sheen*(.53+.47*smoothstep(.02,.58,r));
       vec3 image=sqrt(max(b.rgb,vec3(0.)))*b.a;
       float weight=.42*(1.-smoothstep(.57,1.04,at.y))*(1.-smoothstep(.84,1.,r));
       vec3 surface=graphite*(1.-.55*weight*b.a)+weight*image;
-      float edge=(1.-smoothstep(.0,aa*1.1,abs(1.-r)));
-      surface+=edge*(.16+.14*abs(p.x)+.05*p.y);
-      gl_FragColor=vec4(surface,1.-smoothstep(1.-aa*.55,1.+aa*.55,r));
+      // Smooth value AND slope at the perimeter, with a long shoulder.
+      float fade=1.-smoothstep(.32,1.,r);
+      gl_FragColor=vec4(surface,fade*fade*(1.55-.55*fade));
     }`
  })
  const plate=new T.Mesh(new T.PlaneGeometry(2*rim,2*rim),material)
  plate.rotation.x=-Math.PI/2;plate.position.y=-.0006
  plate.name='Satin glass';plate.renderOrder=-5
  scene.add(plate)
- function resize(width){
+ function resize(width,{rim,depth,scale,upper}){
+  // Use one physical pixel scale for both axes. With the new common floor
+  // its radius in *rig units* must change when a different model is fitted.
+  plate.scale.setScalar(rim)
+  for(const cam of [camera,mirror]){
+   Object.assign(cam,{left:-rim,right:rim,top:cam===camera?upper/scale:depth,bottom:-depth})
+   cam.updateProjectionMatrix()
+  }
   const w=Math.min(512,Math.max(112,Math.round(width*.48))),h=Math.ceil(w*depth/rim)
   target.setSize(w,h)
   uniforms.texel.value.set(1/w,1/h)

@@ -78,14 +78,10 @@
 .short-front .short-toggle{z-index:2;cursor:grab}
 .short-frame[data-active=false] .short-toggle{cursor:pointer}
 .short-loop:active .short-toggle{cursor:grabbing}
-#lu-shorts .carousel-controls{margin:4px auto 0}
-#lu-shorts .rail-arrow{--anchor:min(calc(50% - 22px),calc(var(--slide-width) / 2 + clamp(21px,4cqw,48px)));padding:0}
-#lu-shorts .rail-chevron{height:clamp(17px,2.4cqw,30px)}
 @media(max-width:767px){
- #lu-shorts .lu-stage{--movie:min(78svh,116cqw)}
+ #lu-shorts .lu-stage{--movie:calc(100cqw * 16 / 9);--slide-width:100%}
+ #lu-shorts .short-rail{mask:none;-webkit-mask:none}
  #lu-shorts .short-loop{--mm-visible-cards:3}
- #lu-shorts .carousel-controls button{width:min(32px,12cqw)}
- #lu-shorts .rail-arrow{--anchor:calc(50% - 23px)}
 }
 @media (forced-colors:active){.short-rail{mask:none;-webkit-mask:none}}
 

@@ -1,12 +1,13 @@
+import {elevation} from './framing.js'
 const base='/levelup/assets/lab/'
 export const url=relative=>base+relative
 const rev=k=>k==='gpu'?'-36':k==='off'?'-32':k==='phone'?'-35':'-34'
 const make=(profile,name,edition,angle,choices)=>choices.map(([it,en,light,dark],id)=>({
- profile,name,edition,angle,light,dark,id,rubber:profile==='off'?[1,0,1,-1,-1][id]:0,tilt:profile==='off'?13:profile==='porsche'?12:profile==='gpu'?11:profile==='aorus'?12:13,zoom:profile==='gpu'?.751:1,
+ profile,name,edition,angle,light,dark,id,rubber:profile==='off'?[1,0,1,-1,-1][id]:0,tilt:elevation,zoom:profile==='gpu'?.751:1,
  label:{name:it,en},file:url('model/'+profile+rev(profile)+'.glb'),
  screen:profile==='phone'?url('model/home-'+[0,1,2,2,1][id]+'.webp'):null,
  map:profile==='off'?url('model/off-32-'+['decal','tangerine','ocean','obsidian','mint'][id]+'.webp'):null,
- views:Array.from({length:24},(_,j)=>url('model/'+profile+'-40v'+id+'-'+j+'.webp'))
+ views:Array.from({length:24},(_,j)=>url('model/'+profile+'-41v'+id+'-'+j+'.webp'))
 }))
 const rgb=[
  ['Spettro RGB','RGB spectrum','#956cff','#18dcfc'],['Ghiaccio','Ice','#52ccff','#163552'],['Ambra','Amber','#ff772c','#582515'],
@@ -17,7 +18,7 @@ export const lines=[
   ['White · Decal','White · Decal','#f1f0eb','#727375'],['Mandarino','Tangerine','#ee8154','#fff4e8'],['Oltremare','Ocean','#646ad5','#f3f5fa'],
   ['Ossidiana','Obsidian','#222227','#79787b'],['Menta','Mint','#73ddaf','#fffaf6']
  ]),
- make('phone','17PRO','MEMENTO EDITION',206,[
+ make('phone','17PRO','MEMENTO EDITION',193,[
   ['Arancione cosmico','Cosmic Orange','#e97839','#9a411e'],['Argento','Silver','#d5d4d1','#797a7d'],['Blu profondo','Deep Blue','#3b475f','#162136'],
   ['Black','Black','#141518','#050507'],['Gun Metal','Gun Metal','#555c63','#2b3136']
  ]),
@@ -26,7 +27,7 @@ export const lines=[
   ['Aurora bicolore','Aurora colour shift','#126578','#54278a'],['Perla champagne','Champagne pearl','#e6ded2','#967451'],
   ['Smeraldo dorato','Gilded emerald','#116048','#504f1b']
  ]),
- make('gpu','RTX','3090 ROG STRIX',-16,rgb),
+ make('gpu','RTX','3090 ROG STRIX',-10,rgb),
  make('aorus','TRX40','AORUS XTREME',-15,rgb),
 ]
 export const models=lines.map(l=>l[0])

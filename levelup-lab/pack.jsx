@@ -4,18 +4,18 @@ import {horizontal,grip,whenRested} from './mobile'
 import {fold,viewWidth,assembly,openPose} from './carton'
 import {layIn} from './inlay-flat'
 
-import {branding as printPanel} from './print'
+import {branding as printPanel,design} from './print'
 import {kraft,inlays} from './media'
 const stock={}
-function branding(ctx,w,h,face,inside,tone){
- printPanel(ctx,w,h,face,inside,tone,stock)
+function branding(ctx,w,h,face,inside,look){
+ printPanel(ctx,w,h,face,inside,0,stock,look)
 }
 async function loadStock(){
  if(stock.kraft)return
  const img=new Image()
  img.src=kraft;await img.decode();stock.kraft=img
 }
-function draw(canvas,p,print,yaw,pitch,printShoe,tone){
+function draw(canvas,p,print,yaw,pitch,printShoe,look){
  const pose=assembly(p),t=pose.fold
  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height
  const faces=fold(t,yaw,false,pitch)
@@ -44,8 +44,8 @@ function draw(canvas,p,print,yaw,pitch,printShoe,tone){
    if(!inside&&['label','right'].includes(f.id)){
     if(f.id==='label'){ctx.translate(1000,0);ctx.rotate(Math.PI/2)}
     else{ctx.translate(0,h);ctx.rotate(-Math.PI/2)}
-    branding(ctx,h,1000,f,false,tone)
-   }else branding(ctx,1000,h,f,inside)
+    branding(ctx,h,1000,f,false,look)
+   }else branding(ctx,1000,h,f,inside,look)
    ctx.restore()
   }
   if(f.key===0)layIn(ctx,f,pose,scale,project,printShoe)
@@ -70,6 +70,15 @@ function dieline(el,faces,progress){
 export default function Pack({active,selected}){
  const watch=useStageResize(active)
  const tone=selected[0]
+ const look=useRef(),sequence=useRef(0)
+ const [edition,setEdition]=useState(0)
+ function remix(){
+  if(!sequence.current)sequence.current=1+Math.floor(Math.random()*1000000)
+  look.current=design(++sequence.current)
+  board?.view?.reprint(look.current)
+  setEdition(n=>n+1)
+  paint.current()
+ }
  const [board,attach]=useState(null),[loaded,mark]=useState(false)
  const goal=useRef(null),side=useRef(),applied=useRef(-1),first=useRef(true)
  const plane=useRef(),pitch=useRef(0),ref=useRef(),hand=useRef(),value=useRef(still.matches?openPose:.416),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{}),[progress,set]=useState(value.current)
@@ -90,7 +99,7 @@ export default function Pack({active,selected}){
    const drawNow=()=>{
     scheduled=0
     const p=value.current
-    const faces=view?view.render(p,yaw.current,pitch.current):draw(el,p,false,yaw.current,pitch.current,side.current,Math.max(0,applied.current))
+    const faces=view?view.render(p,yaw.current,pitch.current):draw(el,p,false,yaw.current,pitch.current,side.current,look.current)
     if(faces||plane.current.dataset.ink){
       dieline(plane.current,faces,assembly(p).fold)
       plane.current.dataset.ink=faces?'on':''
@@ -110,7 +119,7 @@ export default function Pack({active,selected}){
     if(dead)return
     if(fallback){init(null);return}
     const m=await import('./board')
-    if(!dead)init(m.makeBoard(el,branding,stock.kraft))
+    if(!dead)init(m.makeBoard(el,branding,stock.kraft,look.current))
   }).catch(()=>{if(!dead)switchTo2D(true)}))
   return ()=>{dead=true;cancelStart();el.removeEventListener('webglcontextlost',lost);ro?.disconnect();view?.destroy();cancelAnimationFrame(scheduled);paint.current=()=>{}}
  },[fallback,resident])
@@ -197,7 +206,11 @@ export default function Pack({active,selected}){
      <Button id="flat" label={tr('Fustella stampata','Printed dieline')} active={progress<.03} on={()=>animate(0)}/>
      <Button id="openbox" label={tr('Confezione aperta con le due scarpe','Open box with both shoes')} active={latched} on={()=>animate(openPose)}/>
      <Button id="cube" label={tr('Scatola chiusa','Closed box')} active={progress>.97} on={()=>animate(1)}/>
+     <Button id="sparkles" className="pack-remix" label={tr('Genera una nuova grafica','Generate new artwork')} on={remix}>
+      <svg key={edition} className="lu-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#lu-s-sparkles"/></svg>
+     </Button>
     </div>
+    <span className="sr-only" aria-live="polite">{edition>0?tr('Nuova grafica applicata, variante ','New artwork applied, variation ')+edition:''}</span>
   </div></div>
  </div>
 }

@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,useLayoutEffect} from 'react'
 import {createPortal} from 'react-dom'
-import {tr} from './ui'
+import {tr,Icon} from './ui'
 import {reels} from './media'
 import {Slider} from '../public/js/slider.mjs'
 
@@ -31,7 +31,6 @@ export function Shorts({active}){
   if(!video)return
   video.muted=!video.muted
   mute(video.muted)
-  if(video.paused&&!video.muted)play(video)
  }
  const nav=step=><button type="button" className="short-skip lu-btn glass-key" data-no-swipe="" aria-controls="shorts-deck"
   aria-label={label(step)} onClick={()=>deck.current?.step(step)}>
@@ -64,13 +63,13 @@ export function Shorts({active}){
    el.load()
   }
  },[active,screen,item])
+ const action=error?tr('Riprova','Retry'):paused?tr('Riproduci','Play'):tr('Pausa','Pause')
  useEffect(()=>{
   if(!screen)return
   const key=screen.querySelector('.short-toggle')
-  const action=error?tr('Riprova','Retry'):paused?tr('Riproduci','Play'):tr('Pausa','Pause')
   key.setAttribute('aria-label',action+' · '+item.title)
   return ()=>key.setAttribute('aria-label',item.title)
- },[screen,paused,error,item])
+ },[screen,action,item])
  function tick(e){
   const v=e.currentTarget
   const bar=progress.current
@@ -92,15 +91,11 @@ export function Shorts({active}){
      </div><span className="lu-halo" aria-hidden="true"/>
     </div>
    )}</div>
-   {[-1,1].map(n=><button key={n} type="button" className="rail-arrow" data-step={n} data-no-swipe="" aria-controls="shorts-deck"
-     aria-label={label(n)} onClick={()=>deck.current?.step(n)}>
-     <span className="mm-chevron mm-ink-mark rail-chevron" data-chevron={n<0?'left':'right'} aria-hidden="true"/>
-    </button>)}
   </div>
   {screen&&active&&createPortal(<>
     <video ref={player} key={item.key} className="short-player" poster={item.cover} muted autoPlay playsInline loop
      preload="auto" disablePictureInPicture aria-label={item.title}
-     onTimeUpdate={tick} onPlaying={()=>{pause(false);fail(false)}}
+     onTimeUpdate={tick} onPlay={()=>pause(false)} onPlaying={()=>{pause(false);fail(false)}}
      onPause={e=>{if(e.currentTarget===player.current&&e.currentTarget.paused)pause(true)}}
      onError={e=>{if(e.currentTarget===player.current&&e.currentTarget.hasAttribute('src')){fail(true);pause(true)}}}/>
     {paused&&<span className="short-play" aria-hidden="true">
@@ -109,6 +104,10 @@ export function Shorts({active}){
     <span className="short-progress" aria-hidden="true"><i ref={progress}/></span>
    </>,screen,item.key)}
   <div className="short-controls">{nav(-1)}
+   <button type="button" className="short-skip short-playback lu-btn glass-key" data-no-swipe="" aria-controls="shorts-deck"
+    aria-label={action} title={action} onClick={toggle}>
+    <Icon id={paused?'play':'pause'}/>
+   </button>
    <button type="button" className="short-skip short-sound lu-btn glass-key" data-no-swipe="" aria-controls="shorts-deck"
     aria-label={audioLabel} title={audioLabel} data-muted={muted} onClick={sound}>
     <svg viewBox="0 0 24 24" aria-hidden="true">

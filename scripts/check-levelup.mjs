@@ -1,3 +1,4 @@
+import {design} from '../levelup-lab/print.js'
 import {checkInsert} from './check-insert.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -5,6 +6,16 @@ import {checkPanels} from './check-carton.mjs'
 import {fold} from '../levelup-lab/carton.js'
 import {models,lines,reels,menu,labAssets,foodQR,printPlates,studioLight} from '../levelup-lab/media.js'
 const unique=(items,count)=>assert.equal(new Set(items).size,count)
+assert.equal(design().mode,0)
+const looks=Array.from({length:78},(_,i)=>design(i+1))
+unique(looks.map(x=>x.mode),6)
+unique(looks.map(x=>x.paper),13)
+unique(looks.map(x=>x.mode+'-'+x.paper),78)
+for(const [i,look] of looks.entries()){
+ assert.deepEqual(design(i+1),look)
+ assert.notEqual(look.mode,design(i+2).mode)
+ assert.notEqual(look.paper,design(i+2).paper)
+}
 assert.equal(reels.length,5)
 unique(reels.map(r=>r.key),reels.length)
 unique(reels.map(r=>r.cover),reels.length)
@@ -23,7 +34,7 @@ unique(lines[1].map(m=>m.screen),3)
 for (const [i,m] of lines[1].entries()){
  assert.ok(labAssets.includes(m.screen))
  assert.ok(m.screen.endsWith('home-'+[0,1,2,2,1][i]+'.webp'))
- m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-40v'+i+'-'+j+'.webp')))
+ m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-41v'+i+'-'+j+'.webp')))
 }
 assert.deepEqual(lines[0].map(m=>m.rubber),[1,0,1,-1,-1])
 assert.deepEqual(lines[1].map(m=>m.label.name),['Arancione cosmico','Argento','Blu profondo','Black','Gun Metal'])
@@ -42,7 +53,7 @@ unique(lines[1].map(m=>m.light),5)
 for (const [i,key] of ['decal','tangerine','ocean','obsidian','mint'].entries()){
  const model=lines[0][i]
  assert.ok(model.id===i&&model.map.endsWith('off-32-'+key+'.webp'))
- model.views.forEach((v,j)=>assert.ok(v.endsWith('off-40v'+i+'-'+j+'.webp')))
+ model.views.forEach((v,j)=>assert.ok(v.endsWith('off-41v'+i+'-'+j+'.webp')))
 }
 const food=JSON.parse(readFileSync(new URL('../public/levelup/food/catalog.json',import.meta.url)))
 for(const d of menu){
@@ -74,7 +85,7 @@ for (const [i,line] of lines.entries()){
    assert.ok(data.images.length>0&&data.images.every(im=>im.mimeType==='image/webp'))
    assert.ok(data.materials.some(m=>m.name.includes(['Body_Paint','Case','Material.035'][i-2])))
    unique(line.map(v=>v.light),5)
-   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith(model.profile+'-40v'+v.id+'-'+j+'.webp')))
+   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith(model.profile+'-41v'+v.id+'-'+j+'.webp')))
  }
  if(model.profile==='phone')assert.ok(data.materials.some(m=>m.name==='BsXHDwLKqtDOfrW'))
  console.log(model.name+' · '+faces+' triangoli · '+primitives.length+' primitive · '+buffer.length+' byte')

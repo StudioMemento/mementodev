@@ -1,5 +1,6 @@
 import {makeFloor} from './reflection'
-import {orient,rigScale} from './framing'
+import {composeProduct} from './composition'
+import {rigScale} from './framing'
 import {carPaint} from './paint'
 import {strix,aorus} from './hardware'
 import {boxAtlas,panels} from './print'
@@ -134,10 +135,7 @@ function cartonUV(mesh,lid){
 export async function makeView(canvas,model,studio=false,shared=null) {
   const hardware=shared||await createStudio(canvas)
   const {gl,renderer,env}=hardware
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(18,2,.1,65)
-  // The interactive camera never moves into the model. A tighter
-  // depth range keeps the embossed lettering clear of the backplate.
-  if(!studio){camera.near=2.2;camera.far=24;camera.updateProjectionMatrix()}
+  const scene=new T.Scene(),camera=studio?new T.PerspectiveCamera(18,2,.1,65):null
   const rig=new T.Group()
   const key=new T.DirectionalLight('#fff9f3',1.56),rim=new T.DirectionalLight('#e4efff',3.8)
   if(env)scene.environment=env.texture
@@ -203,7 +201,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
    if(first){const ready=first;first=null;return ready}
    return fetchTexture(path)
   }
-  orient(object,model.profile)
+  object=composeProduct(object,model.profile,studio)
   if(model.profile==='off'){
    scene.environmentIntensity=.58;key.intensity=1.2;rim.intensity=1.75
    const [normal]=maps
@@ -327,7 +325,28 @@ export async function makeView(canvas,model,studio=false,shared=null) {
   rig.add(object);rig.scale.setScalar(unit)
   // Contact on the base in object space. The sole of the phone and the
   // rotated footprint of BoxBottom stay locked to the same plane at every angle.
-  {
+  if(model.profile==='phone'&&!studio){
+    const contact=new T.Group()
+    contact.name='floor'
+    const map=document.createElement('canvas')
+    map.width=512;map.height=80
+    const ctx=map.getContext('2d')
+    for(const [blur,alpha] of [[11,.65],[4,.96]]){
+     ctx.filter='blur('+blur+'px)';ctx.fillStyle='rgba(0,0,0,'+alpha+')'
+     ctx.beginPath();ctx.roundRect(32,32,448,16,8);ctx.fill()
+    }
+    const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(map),transparent:true,depthWrite:false,opacity:.88})
+    for(const phone of object.children){
+     const box=new T.Box3().setFromObject(phone,true)
+     const width=phone===object.children[0]?size.y*.478:size.y
+     const plane=new T.Mesh(new T.PlaneGeometry(width*512/448,size.y*.24),mat)
+     const c=box.getCenter(new T.Vector3()).add(object.position)
+     plane.rotation.order='YXZ';plane.rotation.set(-Math.PI/2,phone.rotation.y,0)
+     plane.position.set(c.x,-.0002,c.z)
+     contact.add(plane)
+    }
+    rig.add(contact)
+  }else{
     const box=model.profile==='off',car=model.profile==='porsche'
     const width=box?4.225:size.x,depth=box?2.633:size.z
     const map=document.createElement('canvas')
@@ -443,13 +462,15 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     submitted()
   }
   function resize(w,h,framing=w/h){
-    renderer.setSize(w,h,false);podium?.resize(w);camera.aspect=w/h
+    renderer.setSize(w,h,false)
+    if(podium){podium.resize(w,framing);return}
+    camera.aspect=w/h
     camera.fov=T.MathUtils.radToDeg(2*Math.atan(3.025/(9.35*framing)))
     camera.updateProjectionMatrix()
   }
   try{
     if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,podium?.camera??camera)
   }catch(error){destroy();throw error}
-  return {get tone(){return applied},profile:model.profile,renderer,render,film,resize,destroy,pending,rig,scene,camera,key,rim,centerY,tint}
+  return {get tone(){return applied},profile:model.profile,renderer,render,film,resize,destroy,pending,rig,scene,camera:podium?.camera??camera,key,rim,centerY,tint}
 }
 

@@ -80,13 +80,20 @@
 #lu-campagna .lu-social img:not(.lu-client-logo){top:50%;width:196%}
 #lu-campagna [data-product=phone] :is(.lu-print,.lu-social) b{font-size:26cqw}
 #lu-campagna [data-product=phone] .lu-print img:not(.lu-client-logo){width:203%;top:51%}
-#lu-campagna [data-product=phone] .lu-social img:not(.lu-client-logo){width:233%}
+#lu-campagna [data-product=phone] .lu-social img:not(.lu-client-logo){width:201%}
 #lu-campagna [data-product=porsche] :is(.lu-print,.lu-social) b{font-size:34cqw}
 #lu-campagna [data-product=porsche] :is(.lu-print,.lu-social) img:not(.lu-client-logo){width:115%}
-#lu-packaging .shoe-pack{grid-template-rows:minmax(0,1fr) 92px}
-#lu-packaging .pack-dock .pack-tools{display:grid;grid-template-columns:100%;grid-template-rows:38px 44px;place-items:center;gap:2px;width:min(100%,410px)}
+#lu-packaging .lu-stage{height:calc(min(94cqw,68svh) + 135px)}
+#lu-packaging .shoe-pack{grid-template-rows:minmax(0,1fr) 143px}
+#lu-packaging .pack-dock .pack-tools{display:grid;grid-template-columns:100%;grid-template-rows:38px auto;place-items:center;gap:2px;width:min(100%,410px)}
 #lu-packaging .pack-presets{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 #lu-packaging .pack-tools .lu-scrub{width:100%}
+#lu-packaging .pack-presets .pack-remix{grid-column:1/-1}
+#lu-packaging .pack-tools .pack-presets .pack-remix svg{color:#ffb38f;stroke-width:1.55}
+@media (prefers-reduced-motion:no-preference){
+ #lu-packaging .pack-remix svg{animation:pack-twinkle .42s ease-out}
+}
+@keyframes pack-twinkle{0%{transform:scale(.72) rotate(-17deg)}44%{transform:scale(1.23) rotate(9deg)}100%{transform:none}}
 #lu-packaging .pack-tools button.lu-btn,#lu-shorts .short-gallery .short-skip{
  position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;cursor:pointer;isolation:isolate;
  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);

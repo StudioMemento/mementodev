@@ -11,11 +11,11 @@ function Backdrop({name}){
  useLayoutEffect(()=>{
   let current=true
   const paint=()=>{if(current)inscribe(ref.current,name)}
-  if(document.fonts?.status==='loading')document.fonts.ready.then(paint)
+  if(document.fonts&&!document.fonts.check('720 52px Inter'))document.fonts.load('720 52px Inter').then(paint,paint)
   else paint()
   return ()=>{current=false}
  },[name])
- return <><canvas ref={ref} className="lu-inscription" width="1920" height="960" aria-hidden="true"/>
+ return <><canvas ref={ref} className="lu-inscription" width="1920" height="1200" aria-hidden="true"/>
   <div className="lu-disc" aria-hidden="true"/></>
 }
 
@@ -39,7 +39,6 @@ export function Turntable({active,model,tone,editions,variant,pickModel,angle:in
    layout.current=f
    for(const k of ['diameter','dy','span','rise','y','cap','upper','sheet','offset'])
     el.style.setProperty('--'+k,f[k]+'px')
-   el.style.setProperty('--view-distance',Math.max(1,f.rise*6)+'px')
  }
  useLayoutEffect(()=>{
    measure()
@@ -65,9 +64,9 @@ export function Turntable({active,model,tone,editions,variant,pickModel,angle:in
    const ratio=Math.min(Math.max(devicePixelRatio,1.25),handheld.matches?2.45:2,
      (handheld.matches?1250:1840)/Math.max(w,h))
    const width=Math.max(2,Math.round(w*ratio)),height=Math.max(2,Math.round(h*ratio))
-   if(cn.current.width!==width||cn.current.height!==height||v.viewportWidth!==width){
-    v.resize(width,height)
-    v.viewportWidth=width
+   if(cn.current.width!==width||cn.current.height!==height||v.layout!==f){
+    v.resize(width,height,f)
+    v.layout=f
    }
    paint(v);showTint(v.tone);readyToSee(true)
  }

@@ -1,14 +1,14 @@
-# Memento Design Studio · DEF40
+# Memento Design Studio · DEF41
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-Dopo aver estratto DEF40, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
+Dopo aver estratto DEF41, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
 ## Studio 3D · V30
 
 Le pagine `/studio/` e `/en/studio/` usano la scena V30, la città, gli avatar di Nuru e Gian, il pannello Azioni e l’audio locale. Il template è in `templates/studio.html` e i file del visore sono in `public/studio/v30/`. Il modulo `studio-stream.mjs` controlla la lunghezza dei modelli GLB sia compressi sia decompressi. Aggiorna entrambe le misure se cambi i modelli.
 
-## LevelUp · DEF40
+## LevelUp · DEF41
 
 Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `templates/levelup.html`. I testi provengono da `public/levelup/src/content.js`, `public/levelup/src/strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
 
@@ -16,23 +16,23 @@ Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `template
 
 - I dieci titoli si adattano alla larghezza di “Cosa ti rende speciale?” con lo stesso carattere Inter. Su telefono ogni titolo è diviso in due righe. La prima galleria mostra cinque schede su desktop e tre sui dispositivi touch. Le nuove icone in vetro della barra e la scritta “Ready to start?” sono condivise con il resto del sito.
 - Su touch, `public/levelup/src/focus.js` attiva i riflessi al centro del viewport. Lo scorrimento mantiene il controllo della pagina. Questa luce non sposta il focus della tastiera e non seleziona mai una risposta. La sfocatura progressiva usa cinque maschere per bordo, con campionamento esteso oltre la zona visibile. La diffusione dietro le didascalie varia con la posizione delle schede.
-- “Ogni reel, una storia!” riproduce in linea il video centrale in loop, con audio inizialmente disattivato. Il comando audio è tra le due frecce. Tocca il video per metterlo in pausa o riprenderlo. Se il browser blocca l’avvio automatico compare Play. Uscendo dalla sezione o nascondendo la scheda si rilascia il video.
+- “Ogni reel, una storia!” riproduce in linea il video centrale in loop, con audio inizialmente disattivato. I quattro pulsanti sotto il video permettono di passare al reel precedente, cambiare lo stato di riproduzione, regolare l’audio e passare al successivo. Il comando audio conserva la pausa. Puoi anche toccare il video o scorrere lateralmente. Sul telefono il video centrale mantiene il formato 9∶16 e occupa tutta la larghezza fra i margini della pagina. Se il browser blocca l’avvio automatico compare Play. Uscendo dalla sezione o nascondendo la scheda si rilascia il video.
 - Le copertine sono in `public/levelup/assets/lab/reels/CHIAVE-39.webp`. Lo stesso percorso ospita `CHIAVE-40.mp4` (H.264, 720 × 1280, 30 fps, audio AAC, avvio rapido). Per sostituire un montaggio usa un nuovo nome versionato e aggiorna `levelup-lab/media.js`. La build controlla video e copertine.
 - I montaggi locali scelti, in ordine, sono `PHONK-Glitch-B.mp4`, `Memento-Knives-Cinema.mp4`, `Memento-Food-25s-E.mp4`, `ViaRoma-V5-Light.mp4` e `Memento-IG-25s-B.mp4`. La corrispondenza fotogramma per fotogramma con gli Short pubblicati resta da verificare.
 - Il player e la barra delle esperienze occupano insieme 80 svh. La sfocatura si applica alla copertina e scompare avviando la demo. Solo l’icona selezionata è a colori. Le otto esperienze usano icone in vetro WebP in `public/levelup/assets/icons/` e cinque proporzioni di copertina per ogni progetto in `preview/`. Le demo esterne richiedono una connessione. Le immagini in `stills/` mostrano il contenuto durante il caricamento dei componenti. Campagna, merch, layout e menù hanno anteprime distinte per lingua. Il packaging usa le stesse icone nelle due versioni.
 
-### Modelli 360° · DEF40
+### Modelli 360° · DEF41
 
-Il configuratore occupa 80 dvh inclusi i comandi. Durante la build `scripts/measure-products.mjs` calcola dai vertici dei cinque GLB il raggio di rotazione e l’altezza proiettata massima. Il file `levelup-lab/framing.js` applica una scala uniforme entro i margini disponibili. La scala rimane costante lungo il giro. La camera ortografica mantiene stabili le proporzioni. Il raggio del piano supera l’ingombro di ciascun modello del 4,4% per lasciare visibile il bordo.
+Il configuratore usa fino a 80 dvh inclusi i comandi e si compatta sugli schermi stretti. La camera ortografica guarda lo stage da un’elevazione di 8°. Il diametro del piano, il centro e i limiti della scritta dipendono solo dallo spazio disponibile. La scala di ogni modello rimane uniforme durante tutto il giro. La build misura i vertici in `scripts/measure-products.mjs` e verifica il contatto col piano, l’ingombro in rotazione e la coerenza delle inquadrature.
 
-Con WebGL attivo `levelup-lab/reflection.js` renderizza il riflesso solo nella fascia visibile del piano satinato. L’ombra segue la rotazione dell’oggetto. La scritta in Inter usa un’unica superficie prospettica in `levelup-lab/backdrop.js` e `levelup-lab/levelup40.css`. Le 600 viste di riserva usano la stessa proiezione con un’ombra semplificata. Se modifichi una geometria o una finitura aggiorna anche le 24 viste WebP della variante.
+Il piano in `levelup-lab/reflection.js` sfuma verso il bordo. Il riflesso del modello è limitato alla fascia visibile. In `levelup-lab/backdrop.js` ogni glifo viene misurato e adattato al riquadro comune. La parte inferiore della scritta viene specchiata nello stesso canvas lungo la linea di contatto. Le 600 viste di riserva usano la stessa proiezione con un’ombra semplificata. Se modifichi una geometria o una finitura aggiorna anche le 24 viste WebP della variante.
 
-Le icone mostrano OFF, 918, 17PRO, RTX e TRX40. Ogni prodotto conserva finitura e angolo. Trascina orizzontalmente oppure usa le frecce della tastiera sull’oggetto. La fotocamera applica il prodotto isolato ai tre formati della campagna. Il packaging di OFF condivide la grafica monocromatica con la vista a 360° e il montaggio. Sulla RTX la luce riflessa dai tubi è limitata separatamente dalle pale delle ventole e dalla scocca.
+Le icone mostrano OFF, 918, 17PRO, RTX e TRX40. Ogni prodotto conserva finitura e angolo. Trascina orizzontalmente oppure usa le frecce della tastiera sull’oggetto. La fotocamera applica il prodotto isolato ai tre formati della campagna. Le due istanze di 17PRO condividono mesh e materiali. Quella orizzontale poggia sul lato lungo davanti al telefono verticale. Il montaggio video WebGL conserva l’iPhone singolo e le sue riprese prospettiche. La RTX poggia sulla punta della staffa e sullo spigolo opposto della scocca. Entrambe le composizioni sono definite in `levelup-lab/composition.js`.
 
 | Prodotto | Triangoli | File GLB | GLB con texture della prima finitura |
 | --- | ---: | ---: | ---: |
 | OFF con scatola | 27.271 | 304.180 B | 815.632 B |
-| 17PRO · iPhone 17 Pro Max | 30.155 | 743.404 B | 826.544 B |
+| 17PRO · iPhone 17 Pro Max | 30.155 per istanza | 743.404 B | 826.544 B |
 | Porsche 918 Spyder | 84.341 | 1.022.384 B | 1.022.384 B |
 | ROG Strix RTX 3090 | 64.556 | 431.612 B | 431.612 B |
 | Gigabyte TRX40 Aorus Xtreme | 48.352 | 1.034.468 B | 1.034.468 B |
@@ -61,7 +61,8 @@ Il file lossless `studio-light-36.webp` (101.026 byte) contiene la mappa di rifl
 ### Configuratore, montaggio e scatola
 
 - La suola di OFF è bianca per White · Decal e Oltremare, nera per Ossidiana e Menta, beige per Mandarino. Le cinque finiture del 17PRO sono Arancione cosmico, Argento, Blu profondo, Black e Gun Metal. Le due nuove finiture riutilizzano le schermate Portfolio e Services. La 918 usa cromo liquido, rubino candy, aurora bicolore, perla champagne e smeraldo dorato. In `levelup-lab/paint.js` ogni vernice combina pigmento, riflesso radente, grana metallica e trasparente. Le 25 varianti hanno 24 viste WebP ciascuna per i dispositivi senza WebGL. I modelli, gli atlanti OFF e il cartone sono in `public/levelup/assets/lab/model/`. Le attribuzioni sono in `levelup-lab/credits.txt`.
-- Il codice in `levelup-lab/print.js` applica la stessa grafica della confezione anche al supporto della scarpa e aggiorna l’etichetta quando si cambia finitura. La fustella e il modello usano la stessa stampa. Il visore rimappa il coperchio e le quattro facce della scatola su un unico atlante. Durante la rotazione il visore tiene in coda solo l’angolo più recente. Al rilascio, poster, negozio e storia ricevono la vista più vicina fra le 24 disponibili. Con WebGL attivo la fotocamera crea in modo asincrono lo scatto dell’angolo preciso. Senza WebGL rimane disponibile la vista più vicina. Seleziona un’inquadratura nel negozio per applicarla ai tre formati.
+- La scatola di base usa il lettering OFF e il marchio Memento in monocromia. Nel packaging il pulsante con le scintille genera nuove stampe combinando sei motivi, tredici palette e variazioni parametriche in `levelup-lab/print.js`. Cambiano insieme la fustella e le facce della scatola. La forma, l’apertura, la rotazione e la finitura della scarpa rimangono invariate. La personalizzazione riguarda solo il packaging.
+- Durante la rotazione il visore tiene in coda solo l’angolo più recente. Al rilascio, poster, negozio e storia ricevono la vista più vicina fra le 24 disponibili. Con WebGL attivo la fotocamera crea in modo asincrono lo scatto dell’angolo preciso. Senza WebGL rimane disponibile la vista più vicina. Seleziona un’inquadratura nel negozio per applicarla ai tre formati.
 - `levelup-lab/scene.js` definisce dodici riprese. La sequenza iniziale ha cinque clip da due secondi. I campi larghi usano l’ingombro del modello in prospettiva. Le macro seguono dettagli distinti per prodotto e possono tagliare intenzionalmente i bordi. Sul telefono si vede solo l’anteprima verticale. In modalità risparmio dati o senza WebGL le viste WebP approssimano il movimento.
 - Tocca una clip per mettere in pausa e aprire i comandi. Le due maniglie regolano la durata da 0,75 a 4,5 secondi, le frecce spostano la clip, la scintilla cambia la ripresa e il cestino la elimina. Su tastiera usa i tasti freccia e Canc. Il pulsante “+” aggiunge una ripresa. Mescola rispetta il numero di clip e la durata di ciascuna. L’esportazione locale richiede WebGL 2 e WebCodecs. Il video è verticale e senza audio, a 720 × 1280 e 24 fps, in MP4 o WebM secondo il browser.
 - Il packaging usa la variante di OFF selezionata nel 360. Tre pulsanti portano alla fustella, alla scatola aperta con le due scarpe e alla confezione chiusa. La timeline è sopra i tre pulsanti. Il cursore segue il montaggio reale e si ferma al 74,5% per la scatola aperta. Il supporto compare in dissolvenza nella posizione finale. Le scarpe scendono leggermente e diventano visibili dopo il supporto. La stampa usa il monogramma e una pista ovale inclinata. La stampa sul fianco riporta il campione, la finitura e il codice della variante. Le scarpe sono speculari e disposte in versi opposti in due incavi. Trascina orizzontalmente per ruotare il modello. Un doppio tocco o il tasto Home ricentrano la vista. Se il browser non supporta WebGL viene usato un disegno Canvas con lo stesso movimento e una vista della variante scelta.
@@ -88,7 +89,7 @@ Il file lossless `studio-light-36.webp` (101.026 byte) contiene la mappa di rifl
 - I nomi cambiano senza modificare gli indirizzi delle schede esistenti. `pairNext` accosta le fotografie dello studio. `mobileWide` assegna due colonne anche su telefono alle schede Coricama Dark e HyperKnife Chaos.
 - Nella galleria il lato della scheda intermedia a contatto con quella esterna rimane libero da ombre interne.
 
-## Navigazione e interazioni · DEF40
+## Navigazione e interazioni · DEF41
 
 - La barra usa cinque icone in vetro, con il marchio originale di Studio in `public/studio/v30/studio-mark.webp`. I tagli diagonali seguono il bordo della lente. Il colore ambra si sposta al clic e tutte le icone mantengono le stesse dimensioni durante il cambio pagina. Cinque livelli di blur senza tinta diffondono le immagini verso il bordo.
 - In Start, “Siamo qui!” parte dalla vetrina e conserva il link allo studio e gli orari. Le altre sei viste si percorrono con frecce, indicatori, tastiera o swipe. Il livello Pordenone usa un dettaglio della mappa del Friuli Venezia Giulia. La Via Lattea è un’illustrazione e il segnaposto è scherzoso. Le immagini sono locali in `public/start/assets/luoghi/`. Le mappe provengono dalle schermate Google Maps fornite per il progetto.

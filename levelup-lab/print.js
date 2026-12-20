@@ -1,108 +1,178 @@
-import {lines} from './media'
+// One set of print plates for the real-time carton, its dieline and the
+// turntable. Artwork is vector based and uses the site's original symbol.
+let paths
 function mark(ctx,x,y,w){
- const el=document.getElementById('lu-s-mmt')
+ if(!paths){
+  const symbol=document.getElementById('lu-s-mmt')
+  paths=[new Path2D(symbol.querySelector('path').getAttribute('d')),
+    new Path2D('M'+symbol.querySelector('polygon').getAttribute('points')+'Z')]
+ }
  ctx.save();ctx.translate(x,y);ctx.scale(w/121,w/121);ctx.translate(-49.5,-49.5)
- ctx.fill(new Path2D(el.querySelector('path').getAttribute('d')))
- ctx.fill(new Path2D('M'+el.querySelector('polygon').getAttribute('points')+'Z'))
+ paths.forEach(p=>ctx.fill(p))
  ctx.restore()
 }
-// The folding carton and the 360 display share the same face artwork.
-export function branding(ctx,W,H,face,inside=false,tone=0,stock={}){
- const {id,lid}=face
- const cream='#f3f3f3',ink='#0b0b0b'
- ctx.save()
- const side=id==='label'||id==='right',w=1000,h=id==='main'?500:side?650:300
- ctx.scale(W/w,H/h)
- const fill=(color,x,y,a,b)=>{ctx.fillStyle=color;ctx.fillRect(x,y,a,b)}
- function type(str,x,y,px,color=cream,weight=600,mono=false){
-  ctx.fillStyle=color;ctx.font=weight+' '+px+'px '+(mono?'monospace':'Inter,Arial,sans-serif')
-  ctx.fillText(str,x,y)
- }
- function symbol(x,y,width,color=cream){
-  ctx.fillStyle=color;mark(ctx,x,y,width)
- }
- function stripes(x,y,count,size,color){
-  ctx.save();ctx.translate(x,y);ctx.transform(1,0,-.39,1,0,0)
-  for(let i=0;i<count;i++)fill(color,i*size*.42,0,size*.22,size)
-  ctx.restore()
- }
- // Draw a fixed wordmark so the wrap is identical before the page font loads.
- function word(x,y,w,color){
-  ctx.save();ctx.translate(x,y);ctx.scale(w/485,w/485);ctx.transform(1,0,-.196,1,39,0)
-  ctx.fillStyle=color
-  ctx.fill(new Path2D('M0 65Q0 0 64 0H120Q172 0 172 49V136Q172 200 108 200H52Q0 200 0 147ZM60 65V136Q60 150 74 150H95Q112 150 112 131V65Q112 50 98 50H77Q60 50 60 65Z'),'evenodd')
-  for(const a of [183,331]){
-   ctx.beginPath();ctx.moveTo(a,0);ctx.lineTo(a+138,0);ctx.lineTo(a+138,48);ctx.lineTo(a+60,48)
-   ctx.lineTo(a+60,81);ctx.lineTo(a+125,81);ctx.lineTo(a+125,126);ctx.lineTo(a+60,126)
-   ctx.lineTo(a+60,200);ctx.lineTo(a,200);ctx.closePath();ctx.fill()
+
+// Custom condensed lettering. The diagonals repeat the cut in the M.
+let off
+function word(ctx,x,y,w,h,color,outline=0){
+ if(!off){
+  off=new Path2D('M0 49 48 0H147L172 25V151L123 200H25L0 175ZM58 57V149H102L114 137V46H69Z')
+  for(const a of [183,341]){
+   off.moveTo(a,0);off.lineTo(a+147,0);off.lineTo(a+147,46)
+   off.lineTo(a+58,46);off.lineTo(a+58,81);off.lineTo(a+135,81)
+   off.lineTo(a+135,126);off.lineTo(a+58,126);off.lineTo(a+58,200)
+   off.lineTo(a,200);off.closePath()
   }
-  ctx.restore()
  }
+ ctx.save();ctx.translate(x,y);ctx.scale(w/528,h/200);ctx.transform(1,0,-.2,1,40,0)
+ if(outline){
+  ctx.strokeStyle=color;ctx.lineWidth=outline;ctx.lineJoin='round';ctx.stroke(off)
+ }else{ctx.fillStyle=color;ctx.fill(off,'evenodd')}
+ ctx.restore()
+}
+
+const inks=[
+ ['#101012','#f6f1e5','#ff6433'],['#e9e5d9','#151515','#9040fc'],
+ ['#183de4','#f4f4e7','#a8f3ff'],['#c8fa25','#15171b','#446a30'],
+ ['#151517','#ff96b9','#c63447'],['#f86435','#141414','#ffdeb1'],
+ ['#1b3030','#dcf2dd','#72dcaf'],['#f2eddb','#132a7d','#ee5035'],
+ ['#530d24','#ffd3ac','#e83258'],['#111319','#d4e4ff','#467fff'],
+ ['#7252be','#fff5da','#2a194f'],['#d5e0dc','#141e1f','#219481'],
+ ['#092d61','#f5e448','#2449d8']
+]
+// The sequence advances both the ink set and layout on every click.
+// A repeatable set of dimensions is shared by all faces of a given box.
+export function design(seed=0){
+ let state=seed>>>0
+ const random=()=>{
+  state=(Math.imul(1664525,state)+1013904223)>>>0
+  return state/4294967296
+ }
+ const mode=seed?1+(seed%6):0
+ const [paper,ink,accent]=inks[(seed*5)%inks.length]
+ return {mode,paper,ink,accent,phase:random()*Math.PI*2,density:4+Math.floor(random()*6),
+         slope:.19+random()*.57,flip:random()>.5,shift:random(),bias:random()}
+}
+const base=design()
+
+function motif(ctx,w,h,look,pigment){
+ const {mode,phase,density,slope,flip,shift,bias}=look
+ ctx.save()
+ ctx.fillStyle=ctx.strokeStyle=pigment
+ if(flip){ctx.translate(w,0);ctx.scale(-1,1)}
+ if(mode===1){
+  // Offset diagonal bands with a narrowing pitch.
+  ctx.transform(1,0,-slope,1,0,0)
+  const step=w/density
+  for(let i=0;i<density*2;i++)
+   ctx.fillRect((i+shift)*step,0,step*(.14+.66*(.5+.5*Math.sin(i*.68+phase))),h)
+ }else if(mode===2){
+  // A family of elliptical paths with a moving common origin.
+  ctx.translate(w*(.12+shift*.55),h*(.2+.67*bias))
+  ctx.rotate(-slope)
+  ctx.scale(1.38,.68)
+  const step=h/(density*.8)
+  for(let i=1;i<density*3;i++){
+   ctx.beginPath();ctx.arc(0,0,i*step,0,Math.PI*2);ctx.lineWidth=step*(.25+.28*bias);ctx.stroke()
+  }
+ }else if(mode===3){
+  const size=330+shift*270
+  for(let i=0;i<density;i++){
+   const x=-size*.3+i*(w+size*.22)/density
+   word(ctx,x,(-.32+.41*Math.sin(phase+i*.69))*h,size,h*1.53,pigment,3.8)
+  }
+ }else if(mode===4){
+  const step=w/density
+  ctx.transform(1,0,-slope*.52,1,0,0)
+  for(let j=-1;j<Math.ceil(h/step)+1;j++)for(let i=-1;i<density+6;i++){
+   const size=step*(.33+.30*(1+Math.sin(phase+i*.8+j*.92)))
+   mark(ctx,i*step+(j%2)*step/2,(j+.16)*step,size*.83)
+  }
+ }else if(mode===5){
+  const step=h/(density*1.5)
+  for(let i=-density;i<density*3;i++){
+   ctx.beginPath()
+   for(let j=0;j<=60;j++){
+    const u=j/60
+    ctx.lineTo(u*w,i*step+h*(.12+slope*.29)*Math.sin(phase+u*(3.8+5*shift)+i*.104))
+   }
+   ctx.lineWidth=step*(.22+.33*bias);ctx.stroke()
+  }
+ }else if(mode===6){
+  const count=3*density+8
+  ctx.translate(w*(.23+.6*bias),h*(.16+.63*shift))
+  ctx.rotate(phase)
+  for(let j=0;j<count;j++){
+   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w*2,-20)
+   ctx.lineTo(w*2,w*2*(1.9+slope*1.7)/count);ctx.closePath();ctx.fill();ctx.rotate(Math.PI*2/count)
+  }
+ }
+ ctx.restore()
+}
+
+export function branding(ctx,W,H,face,inside=false,tone=0,stock={},look=base){
+ const {id,lid}=face
+ const side=id==='label'||id==='right',top=lid&&id==='main'
+ const w=1000,h=id==='main'?500:side?650:300
+ const {paper,ink,accent,mode,flip,shift}=look
+ ctx.save()
+ ctx.scale(W/w,H/h)
  ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip()
+ const fill=(color,x=0,y=0,a=w,b=h)=>{ctx.fillStyle=color;ctx.fillRect(x,y,a,b)}
+ const logo=(x,y,size,color)=>{ctx.fillStyle=color;mark(ctx,x,y,size)}
  if(inside){
   if(stock.kraft)ctx.drawImage(stock.kraft,0,0,stock.kraft.width,Math.min(stock.kraft.height,stock.kraft.height*h/w),0,0,w,h)
-  if(lid&&id==='main'){
-   symbol(449,160,103,ink)
-   type('M E M E N T O',393,340,26,ink,570,true)
+  if(top){
+   if(mode){
+    fill(paper);motif(ctx,w,h,look,accent)
+    fill(ink,352,102,296,296)
+    logo(424,160,152,paper)
+   }else logo(425,162,150,'#171514')
   }
  }else{
-  // Tonal varnish, two inks and lots of quiet stock. All measurements are
-  // in panel space, including the end label and the lock flap.
-  const sheet=ctx.createLinearGradient(0,0,w,h)
-  sheet.addColorStop(0,'#1b1b1b');sheet.addColorStop(1,'#080808')
-  fill(sheet,0,0,w,h)
-  if(lid&&id==='main'){
-   word(50,102,662,cream)
-   symbol(845,53,92)
-   type('M E M E N T O',82,64,23,cream,600,true)
-   type('01   /   LOW TOP',79,444,28,cream,600,true)
-   stripes(839,395,6,56,cream)
-  }else if(id==='lock'||id==='front'){
-   word(40,52,457,cream)
-   type('M E M E N T O',639,83,31,cream,600,true)
-   fill('#989898',641,109,282,3)
-   type('LOW TOP',639,158,31,cream,620,true)
-   type('01',882,158,31,cream,620,true)
-   stripes(860,212,5,39,cream)
-  }else if(id==='label'){
-   const finish=lines[0][tone]
-   fill(cream,58,68,884,514)
-   fill(ink,97,253,801,5);fill(ink,624,104,4,308)
-   type('OFF',95,213,122,ink,840)
-   type('LOW TOP',377,209,43,ink,530,true)
-   type('EU',671,157,39,ink,700)
-   type('42',746,217,104,ink,790)
-   type(finish.label.en.toUpperCase(),102,325,35,ink,650,true)
-   type('ART.  OFF–042–0'+(tone+1),102,388,30,ink,530,true)
-   type('UK  8',673,328,36,ink,600,true)
-   type('US  9',673,385,36,ink,600,true)
-   for(let x=102,n=0;x<882;n++){
-    const bar=3+((n*n+11*n+7+tone)%13)
-    fill(ink,x,433,bar,105);x+=bar+3+(n%5)
+  fill(paper)
+  if(!mode){
+   if(top){
+    word(ctx,50,53,900,394,ink)
+   }else if(id==='lock'||id==='front'){
+    word(ctx,49,60,566,187,ink)
+    logo(833,92,112,ink)
+   }else if(side){
+    logo(339,144,322,ink)
+   }else if(id==='back'||id==='main'){
+    word(ctx,310,h*.26,380,h*.48,ink)
    }
-  }else if(id==='right'){
-   symbol(359,146,282)
-   type('M E M E N T O',366,533,34,cream,580,true)
-  }else if(id==='back'||id==='main'){
-   symbol(55,h*.32,h*.3)
-   type('OFF    /    LOW TOP',464,h*.56,39,cream,620,true)
-  }else if(id==='ridge'||id==='return'){
-   stripes(905,124,5,39,cream)
-  }
+  }else if(side){
+   fill(ink)
+   logo(339,137,322,paper)
+  }else if(top||id==='front'||id==='lock'||id==='main'||id==='back'){
+   motif(ctx,w,h,look,accent)
+   if(top||id==='main'){
+    const a=500+shift*190,b=255+shift*73
+    const x=flip?50:950-a,y=flip?h-b-50:50
+    fill(ink,x,y,a,b)
+    word(ctx,x+36,y+36,a-72,b-72,paper)
+   }else{
+    const x=flip?37:416
+    fill(ink,x,39,547,222)
+    word(ctx,x+26,65,495,170,paper)
+    const z=flip?741:37
+    fill(paper,z,39,222,222)
+    logo(z+51,80,120,ink)
+   }
+  }else if(id==='ridge'||id==='return')fill(accent)
   if(stock.kraft){
-   ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.35
+   ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.22
    ctx.drawImage(stock.kraft,0,0,stock.kraft.width,Math.min(stock.kraft.height,stock.kraft.height*h/w),0,0,w,h)
   }
  }
  ctx.restore()
 }
 
-// One shared sheet. Use the complete width for the lid and the long
-// edge, and give both ends an equal print area at a single texture bind.
 export const panels={lid:[.01,.01,.98,.428],front:[.01,.451,.98,.222],label:[.01,.692,.48,.298],right:[.51,.692,.48,.298]}
 export function boxAtlas(canvas,tone){
  const ctx=canvas.getContext('2d'),n=canvas.width
- ctx.fillStyle='#101010';ctx.fillRect(0,0,n,n)
+ ctx.fillStyle=base.paper;ctx.fillRect(0,0,n,n)
  for(const [name,[x,y,w,h]] of Object.entries(panels)){
   const lid=name==='lid'
   ctx.save();ctx.translate(n*x,n*y)
