@@ -90,45 +90,80 @@ export function pattern(ctx,x,y,w,h,look=base){
  ctx.restore()
 }
 
+// A field of cut corners, coordinate dots and copper lands. The traces
+// share one pitch, stepped down to hairlines on the small panels.
+function traces(ctx,w,h,look,side,reverse){
+ const {mode,ink,accent,bias,phase}=look
+ ctx.save();ctx.beginPath();ctx.rect(-.5,-.5,w+1,h+1);ctx.clip()
+ if(reverse){ctx.translate(w,0);ctx.scale(-1,1)}
+ ctx.scale(h,h)
+ const span=w/h,edge=side?0:span*.59
+ const width=span-edge
+ const tip=side?span/2:edge+width*.62
+ const cy=side?.5:.49+.13*Math.sin(phase)
+ const k=side?.395:Math.min(.46,width*.41)
+ ctx.fillStyle=ink
+ ctx.globalAlpha=.31
+ for(let x=edge+.03;x<span;x+=.076)for(let y=.044;y<1;y+=.076){
+  if(Math.abs(x-tip)<k*.84&&Math.abs(y-cy)<.44)continue
+  ctx.fillRect(x,y,.006,.006)
+ }
+ ctx.lineJoin='round'
+ const n=mode?look.density+4:12
+ for(let i=0;i<n;i++){
+  const t=i/(n-1)
+  const r=k*((side?.9:.15)+t*(side?1.09:1.04))
+  const a=tip+(side?0:(t-.43)*.23),b=cy-(side?0:(t-.5)*.24)
+  const cut=r*(.33+bias*.42)
+  ctx.beginPath()
+  if(mode===2||mode===5){
+   ctx.ellipse(a,b,r*(1.12+bias*.28),r,-.78,0,Math.PI*2)
+  }else{
+   ctx.moveTo(a-r+cut,b-r)
+   ctx.lineTo(a+r-cut,b-r);ctx.lineTo(a+r,b-r+cut)
+   ctx.lineTo(a+r,b+r-cut);ctx.lineTo(a+r-cut,b+r)
+   ctx.lineTo(a-r+cut,b+r);ctx.lineTo(a-r,b+r-cut)
+   ctx.lineTo(a-r,b-r+cut)
+   if(i%3===0)ctx.closePath()
+   else ctx.lineTo(a-r+.7*cut,b-r+.3*cut)
+  }
+  ctx.globalAlpha=i===3?.92:.33+.32*(1-t)
+  ctx.strokeStyle=i===3?accent:ink
+  ctx.lineWidth=i===3?.012:.0036
+  ctx.stroke()
+ }
+ if(!side){
+  ctx.fillStyle=mode?accent:'#fc8056';ctx.globalAlpha=1
+  for(let i=0;i<3;i++)ctx.fillRect(edge+.02+i*.052,.824,.033,.055)
+  ctx.fillRect(tip-.024,cy-.024,.048,.048)
+  ctx.fillStyle=ink;ctx.globalAlpha=.72
+  ctx.fillRect(edge+.02,.12,.105,.005)
+  ctx.fillRect(edge+.07,.07,.005,.105)
+ }
+ ctx.restore()
+}
+
 export function signature(ctx,face,w,h,look=base){
  const {mode,ink,flip,bias,shift,accent}=look
- const {id,lid}=face
- const top=lid&&id==='main',side=id==='label'||id==='right'
+ const {id,lid}=face,side=id==='label'||id==='right'
+ const top=lid&&id==='main',reverse=mode&&flip
  const brushed=foil(ctx,0,0,w,h,look)
  ctx.save()
- if(side){
-  mark(ctx,w*.5,h*.5,h*(mode?.32+.13*bias:.39),mode%2?brushed:ink)
+ if(side||id==='back'){
+  if(!mode||mode%3!==0)traces(ctx,w,h,look,true,id==='label')
+  mark(ctx,w*.5,h*.5,h*(mode?.32+.08*bias:.38),mode%2?brushed:ink)
  }else if(top||id==='front'||id==='lock'){
-  // Move the art, never reflect the lettering.
-  const limit=h*(mode?.49+.23*bias:.63)
-  const offset=mode&&flip?.37+.06*shift:.074
-  const area=w*(top?.70:.56)
-  const left=offset>.3?w-area-w*.08:w*offset
-  const outline=mode===2||mode===4||(mode===6&&top)
-  const mainInk=mode===5||mode===1?brushed:ink
-  const k=Math.min(h*.074,24)
-  const zone=offset>.3?w*.14:w*.84
-  if(top&&mode===6){
-    word(ctx,w*.097,h*.5,w*.81,h*.76,ink,4)
+  if(top&&[2,4,6].includes(mode)){
+   word(ctx,w*.091,h*.505,w*.818,h*.8,ink,mode===4?0:4)
   }else{
-    word(ctx,left,h*.505,area,limit,mainInk,outline?3.5:0)
+   traces(ctx,w,h,look,false,reverse)
+   const area=w*(mode?.424+.074*shift:.49)
+   const left=reverse?w-area-w*.068:w*.068
+   const outline=(mode===2||mode===4||(mode===6&&top))
+   word(ctx,left,h*.505,area,h*(mode?.50+.2*bias:.65),mode===5||mode===1?brushed:ink,outline?3.5:0)
   }
-  ctx.save()
-  ctx.translate(zone,h*.5)
-  ctx.transform(1,0,-.52,1,0,0)
-  const length=h*(mode?.48+.18*shift:.51)
-  ctx.fillStyle=brushed
-  if(!mode||mode===1||mode===4){
-   ctx.fillRect(-k,-length*.5,mode===1?k*.8:3,length)
-   ctx.fillRect(0,-length*.5,mode===4?2:k*.38,length)
-  }else if(mode===3||mode===5){
-   for(let j=0;j<4;j++)ctx.fillRect((j-2)*k*.62,-length*.5,2+j*1.35,length)
-  }
-  ctx.restore()
- }else if(id==='back'){
-  mark(ctx,w*.5,h*.50,h*.32,ink)
  }else if(id==='main'){
-  word(ctx,w*.335,h*.5,w*.33,h*.29,accent,2.4)
+  word(ctx,w*.32,h*.5,w*.36,h*.33,ink,2.4)
  }
  ctx.restore()
 }
@@ -137,16 +172,18 @@ export function stamp(ctx,w,h){
  mark(ctx,w/2,h/2,h*.254,'#0b0b0b')
 }
 
-export const panels={lid:[.01,.01,.98,.428],front:[.01,.451,.98,.222],label:[.01,.692,.48,.298],right:[.51,.692,.48,.298]}
+export const panels={lid:[.01,.01,.98,.378],front:[.01,.407,.98,.258],label:[.01,.692,.48,.298],right:[.51,.692,.48,.298]}
 export function boxAtlas(canvas){
  const ctx=canvas.getContext('2d'),n=canvas.width
  ctx.fillStyle=base.paper;ctx.fillRect(0,0,n,n)
  for(const [name,[x,y,u,v]] of Object.entries(panels)){
-  const lid=name==='lid',w=1000,h=w*(lid?2.705/4.32:name==='front'?1.187/4.26:1.187/2.65)
+  const lid=name==='lid',w=1000,h=w*(lid?2.76:1.56)/(lid?4.4:name==='front'?4.32:2.70)
+  const visible=lid?h:h*1.196/1.56
   ctx.save();ctx.translate(n*x,n*y);ctx.scale(u*n/w,v*n/h)
   ctx.beginPath();ctx.rect(-2,-2,w+4,h+4);ctx.clip()
   pattern(ctx,-500,-350,2150,h+700)
-  signature(ctx,{id:lid?'main':name,lid},w,h)
+  ctx.translate(0,h-visible)
+  signature(ctx,{id:lid?'main':name,lid},w,visible)
   ctx.restore()
  }
 }

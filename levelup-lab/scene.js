@@ -15,23 +15,23 @@ export const sets=[
 ]
 // Each preset describes one physical move. Entries in the last two columns
 // are either coverage of a full shot, or a detail field in world units.
-//                   az   arc  elevation  roll     distance   coverage/field
+//                   az   arc  elevation  roll   coverage/field
 export const cuts=[
- /* 0 push-in    */[-58, 42,  8, 24,  -3,  0, 12,  5.2, .68,.915],
- /* 1 track      */[ 21,-25, 16, 25,   7, -4,  6,  6,   1.15,.88],
- /* 2 arc        */[128,120,  4, 13,  -9,  6,  6, 10,   .9,.69],
- /* 3 jib        */[ 28,-48, 80, 31,  -2,  8,  9,  4.8, .72,.91],
- /* 4 pull focus */[-26, 29,  4, 10,   0,  0,  7, 11.5, .92,.78],
- /* 5 macro pan  */[ -7,  9,  6, 10, -14, -6,  4,  3.2, .79,.59],
- /* 6 whip       */[135,119,  5, 23,  11, -9,  4.5,7.8, 1.52,2.38],
- /* 7 overhead   */[-29, 16, 84, 69, -25, 29,  8,  5.4, 2.12,1.52],
- /* 8 reverse    */[170, 29, 12,  3,  -7,-13,  5,  3.8, .97,.51],
- /* 9 crane      */[-82, 20,  1, 53,   4, -5,  6,  9.5, 1.38,2.42],
- /*10 lens pull  */[ 37,-15, 20, 13,  18,  0,  7,  7,    .7,2.64],
- /*11 silhouette */[102,-83,  5,  9,   0,  0, 13,  7.5, .71,.92]
+ /* 0 push-in    */[-58, 42,  8, 24,  -3,  0, .68,.915],
+ /* 1 track      */[ 21,-25, 16, 25,   7, -4,   1.15,.88],
+ /* 2 arc        */[128,120,  4, 13,  -9,  6,   .9,.69],
+ /* 3 jib        */[ 28,-48, 80, 31,  -2,  8, .72,.91],
+ /* 4 pull focus */[-26, 29,  4, 10,   0,  0, .92,.78],
+ /* 5 macro pan  */[ -7,  9,  6, 10, -14, -6, .79,.59],
+ /* 6 whip       */[135,119,  5, 23,  11, -9, 1.52,2.38],
+ /* 7 overhead   */[-29, 16, 84, 69, -25, 29, 2.12,1.52],
+ /* 8 reverse    */[170, 29, 12,  3,  -7,-13, .97,.51],
+ /* 9 crane      */[-82, 20,  1, 53,   4, -5, 1.38,2.42],
+ /*10 lens pull  */[ 37,-15, 20, 13,  18,  0,    .7,2.64],
+ /*11 silhouette */[102,-83,  5,  9,   0,  0, .71,.92]
 ]
 export function lens(model,angle,clip,f){
- const id=clip.id,[start,arc,low,high,r0,r1,d0,d1,z0,z1]=cuts[id]
+ const id=clip.id,[start,arc,low,high,r0,r1,z0,z1]=cuts[id]
  const smooth=f*f*(3-2*f),out=1-(1-f)**3
  const u=[.72*out+.28*f,f,.58*f+.42*smooth,Math.sin(f*Math.PI*.5),.64*smooth+.36*f,
   .42*smooth+.58*f,.17*f+.83*(.5+.5*Math.tanh((f-.52)*6)),.6*f+.4*out,f,smooth,out,smooth][id]
@@ -85,7 +85,7 @@ export function lens(model,angle,clip,f){
  const offset=full?[id===0?-.1*(1-u):0,id===2?.06*u:id===4?-.07*u:-.01]:
   [id===1||id===5?.14-.28*u:id===7?-.09:.02,id===6?.08:id===9?.19-.36*u:id===7?.13*speed:0]
  return {deg:az+start+drift+arc*u*(clip.arc??1),tilt:mix(low,high)*(phone&&[3,7].includes(id)?.47:1),
-  radius:mix(d0,d1)+(id===6?-.78*speed:0),roll:mix(r0,r1)+(id===6?12*speed:0),target,
+  roll:mix(r0,r1)+(id===6?12*speed:0),target,
   id,u,defocus,offset,full,showFloor:![1,5,7,8].includes(id),
   fill:Math.min(.924,z*zoom),field:z*scale/zoom,minimum:phone?1.94:car?1.32:1.5,
   mag:full?z/.87:Math.min(3.9,1.97/z),profile:model.profile}

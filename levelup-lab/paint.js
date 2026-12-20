@@ -41,7 +41,7 @@ export function carPaint(m){
   `)
   shader.fragmentShader='varying vec3 paintPos; uniform sampler2D micaGrain; uniform vec3 edgeInk; uniform vec2 paintMix;\n'+
    shader.fragmentShader.replace('#include <lights_physical_fragment>',`
-    float facing=clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.);
+    float facing=clamp(isOrthographic?abs(normal.z):abs(dot(normal,normalize(vViewPosition))),0.,1.);
     float edgeFactor=1.-smoothstep(.07,.82,facing);
     vec2 uvGrain=vec2(paintPos.z+.57*paintPos.y,paintPos.x-.74*paintPos.y)*2.65;
     vec3 grain=texture2D(micaGrain,uvGrain).rgb;

@@ -112,7 +112,7 @@
 #lu-montaggio .film-window{margin:0;position:relative;touch-action:pan-x pan-y pinch-zoom}
 #lu-montaggio .cut-film{margin:0}
 #lu-montaggio .cut-item .cut-main:after{display:none}
-#lu-montaggio .cut-main img{pointer-events:none}
+#lu-montaggio .cut-main img{pointer-events:none;width:100%;height:100%;object-fit:contain}
 #lu-montaggio .cut-head{pointer-events:none}
 #lu-montaggio .cut-item {min-width:0}
 #lu-montaggio .cut-film{min-width:max(calc(104px * var(--clips)),calc(58px * var(--runtime)))}
@@ -155,15 +155,6 @@
  --gold:#ffcd8b;--cream:#fff5e3;--hand:LuKaushan,Georgia,serif;
  isolation:isolate;animation:none;color:var(--cream);text-align:left
 }
-.tasting-book{
- position:absolute;left:.3%;top:6%;width:70%;height:88%;display:grid;grid-template-columns:1fr 1fr;
- background:#161210;box-shadow:0 .4cqw 0 #453b33,0 .6cqw 0 #1a1511,0 1.65cqw 2.5cqw #000b;
- transform:perspective(180cqw) rotateY(5deg) rotateZ(-2.2deg);isolation:isolate
-}
-.tasting-book:before,.tasting-book:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2}
-.tasting-book:before{background-image:var(--grain);background-size:230px;mix-blend-mode:soft-light;filter:grayscale(1) contrast(2);opacity:.28}
-.tasting-book:after{background:linear-gradient(90deg,transparent 39%,#ffdec709 45%,#0007 49.8%,#0009 50%,#fff1 51%,transparent 55%);box-shadow:inset 0 0 0 1px #ffefce24}
-.tasting-list,.tasting-feature{min-width:0;position:relative;overflow:hidden;padding:7% 9%}
 .tasting-pocket{position:absolute;top:3%;right:1.25%;width:25%;transform:rotate(3deg)}
 .tasting .menu-device{width:100%}
 .tasting .menu-device .lu-glass{background:#000;container-type:inline-size}
@@ -171,7 +162,7 @@
 .tasting .tasting-pocket[data-ready=true] iframe{opacity:1;pointer-events:auto}
 .tasting-mark{position:absolute;left:15%;top:44%;width:70%;transition:opacity .18s}
 .tasting-pocket[data-ready=true] .tasting-mark{opacity:0}
-@media(prefers-reduced-motion:reduce){.tasting-plate{animation:none}.tasting .menu-device iframe,.tasting-mark{transition:none}}
+@media(prefers-reduced-motion:reduce){.tasting .menu-device iframe,.tasting-mark{transition:none}}
 
 @media (prefers-reduced-motion:reduce){
  #levelup .lu-halo{transition:none}

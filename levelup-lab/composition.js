@@ -1,3 +1,4 @@
+import {finishRails} from './phone-frame.js'
 import {Box3,Group,Vector3} from 'three'
 
 // The rear of the phone faces local -Z. The upright screen faces +Z. Rotate the rear
@@ -53,7 +54,10 @@ function seatCard(object){
 }
 
 export function composeProduct(object,profile,studio=false){
- if(profile==='phone'&&!studio)return pair(object)
+ if(profile==='phone'){
+  finishRails(object)
+  if(!studio)return pair(object)
+ }
  if(profile==='gpu')seatCard(object)
  if(profile==='porsche')object.rotation.y=-Math.PI/2
  return object

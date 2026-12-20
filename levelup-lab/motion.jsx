@@ -4,6 +4,15 @@ import {useRendererLifetime,useStageResize,tr,mod,clamp,Button,lite,Scrub,Icon} 
 import {viewAt} from './product'
 import {sets,cuts,lens,light,compose} from './scene'
 
+// Keep thin hardware readable in the film strip, including the still
+// shown while the shader is warming up. Do not alter the actual edit.
+function previewAngle(model,deg){
+ const a=deg*Math.PI/180
+ if(['aorus','gpu','phone'].includes(model.profile)&&Math.abs(Math.cos(a))<.56){
+  return Math.round(deg/180)*180+(Math.sin(a)<0?-32:32)
+ }
+ return deg
+}
 const defaults=()=>[0,5,6,7,4].map((id,uid)=>({id,uid,seconds:2}))
 const totalOf=list=>list.reduce((s,c)=>s+c.seconds,0)
 const begin=(l,i)=>totalOf(l.slice(0,i))
@@ -154,18 +163,21 @@ export function Edit({active,model,angle}){
    if(!v||v.tone!==model.id||v.profile!==model.profile)return
    const dest=track.current.querySelector('[data-uid="'+c.uid+'"] canvas')
    if(dest){
-    const stamp=[angle,c.id,c.azimuth,c.zoom,c.arc,model.profile,model.id].join('/')
+    const ratio=dest.clientWidth/Math.max(1,dest.clientHeight)||16/9
+    const stamp=[ratio,angle,c.id,c.azimuth,c.zoom,c.arc,model.profile,model.id].join('/')
     let bitmap=previews.current.get(stamp)
     if(!bitmap){
      const pose=lens(model,angle,c,.32)
      pose.defocus=0
-     const w=Math.min(v.renderer.domElement.width,320)
-     pose.thumbnail={w,h:Math.round(w*9/16)};pose.monitor=true
-     bitmap=document.createElement('canvas');bitmap.width=320;bitmap.height=180
+     const w=Math.min(v.renderer.domElement.width,360,Math.floor(v.renderer.domElement.height*ratio)),h=Math.max(1,Math.round(w/ratio))
+     Object.assign(pose,{thumbnail:{w,h},monitor:true,full:true,fill:.84,minimum:.1,offset:[0,0],roll:pose.roll*.25})
+     pose.deg=previewAngle(model,pose.deg)
+     bitmap=document.createElement('canvas');bitmap.width=w;bitmap.height=h
      light(v,pose);compose(bitmap,v.renderer.domElement,pose)
      if(previews.current.size>14)previews.current.delete(previews.current.keys().next().value)
      previews.current.set(stamp,bitmap)
     }
+    dest.width=bitmap.width;dest.height=bitmap.height
     dest.getContext('2d').drawImage(bitmap,0,0);dest.style.visibility='visible'
    }
    if(queue.length)cancelNext=whenRested(next)
@@ -318,7 +330,7 @@ export function Edit({active,model,angle}){
      onPointerUp={drop} onPointerCancel={()=>{drag.current=null;target(-1)}}
      onClick={e=>{if(!e.detail){run(false);seek(begin(list,i))}}}
      onKeyDown={e=>{if(e.key==='Delete'){e.preventDefault();remove(i)}else if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();reorder(i,i+(e.key==='ArrowRight'?1:-1))}}}>
-      <img alt="" className="mm-true-colour" style={{transform:'scale('+Math.min(lens(model,angle,c,.32).mag,2.65)+') translateY('+(c.id===5||c.id===1?18:0)+'%)'}} src={viewAt(model,lens(model,angle,c,.32).deg)}/>
+      <img alt="" className="mm-true-colour" src={viewAt(model,previewAngle(model,lens(model,angle,c,.32).deg))}/>
        <canvas key={[model.profile,model.id,angle,c.azimuth].join('/')} width="320" height="180" aria-hidden="true"/>
 
     </button>

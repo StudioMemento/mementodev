@@ -388,7 +388,6 @@ function openPlayer(id, push = true) {
      </svg>${img}</button>`;
   }).join('');
   renderDock();
-  if(window!==parent)setReveal(true);
   $('#player-announcement').textContent = `${name(item)}, ${index + 1} / ${items.length}`;
   syncTitle();
   if (push && window===parent) updateHistory(first ? 'pushState' : 'replaceState', { player: true }, `#item/${id}`);

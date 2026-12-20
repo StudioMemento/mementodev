@@ -28,3 +28,9 @@ Austrian DGM © offene Daten Österreichs. Norway © Kartverket.
 UK © Environment Agency copyright and/or database right 2015. All rights reserved.
 Global SRTM and GMTED2010 courtesy of USGS. ETOPO1 from NOAA.
 ArcticDEM uses DigitalGlobe imagery with NSF awards 1043681, 1559691 and 1542736.
+
+Terra · Proiezione ortografica centrata su Piazza Trento 12
+Natural Earth, Admin 0 Countries e Lakes 1:50m · public domain
+Rilievi Mapzen Terrain Tiles. Illuminazione e atmosfera illustrative.
+Via Lattea · Interpretazione artistica generata per Memento.
+Il punto sulla galassia è simbolico e non ha valore astrometrico.

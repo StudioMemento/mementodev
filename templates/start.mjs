@@ -1,6 +1,6 @@
 const escape = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const external = ' target="_blank" rel="noopener noreferrer"';
-import { chevronGlow, chevronMark } from '../public/js/interface-icons.mjs';
+import { chevronGlow } from '../public/js/interface-icons.mjs';
 const corner = chevronGlow('open-chevron') + '<span class="open-chevron mm-ink-mark" aria-hidden="true"></span>';
 const disclosure = '<span class="faq-chevron mm-ink-mark" aria-hidden="true"></span>';
 const photos = '/start/assets';
@@ -26,20 +26,13 @@ function contactCard({id, image, url, label, access, primary = false}) {
 
 import places from './atlas.json' with {type:'json'}
 
-// Fixed-centre Web Mercator views. Each asset spans 1700 × 1000 map units.
-// Labels remain vector text, so they read clearly even on small displays.
+// Keep the studio anchor fixed while changing the extent of the map.
 function entrance(data,t) {
-  function scene({title,id,points,span,scale,km},index){
-    return `<span class="location-scene${index===0?' is-current':''}" data-place="${id}" aria-hidden="${index!==0}">
-      <span class="atlas">
-        <img class="mm-true-colour" ${index?'data-src':'loading="lazy" src'}="${photos}/atlante/${id}-42.webp" width="2040" height="1200" alt="" decoding="async" draggable="false">
-        ${points.map(([label,x,y])=>`<span class="atlas-town${x<470||x>1255||(y>800&&id!=='piazza')?' is-wide':''}${x<850?' is-west':''}" style="left:${x/17}%;top:${y/10}%">${escape(t(label))}</span>`).join('')}
-      </span>
-      <span class="atlas-title">${escape(t(title))}</span>
-      <span class="atlas-scale" style="--scale:${(km/span*100).toFixed(4)}cqh">${escape(t(scale))}</span>
+  function scene({title,id,edition},index){
+    return `<span class="location-scene${index===0?' is-current':''}" data-place="${id}" data-title="${escape(t(title))}" aria-hidden="${index!==0}">
+      <span class="atlas"><img class="mm-true-colour" ${index?'data-src':'loading="lazy" src'}="${photos}/atlante/${id}-${edition}.webp" width="2040" height="1200" alt="" decoding="async" draggable="false"></span>
     </span>`
   }
-  const arrow=(direction,number,label)=>`<button type="button" class="atlas-key" data-step="${number}" aria-controls="mm-atlas" aria-label="${label}">${chevronMark(direction,'atlas-arrow')}</button>`
   return `<a class="location-card cut-frame mm-tab" id="mm-map-link" href="${escape(data.mapsUrl)}" aria-label="Apri in Google Maps: ${escape(data.addressLine)}, ${escape(data.addressCity)}. Lunedì – venerdì, 14:00 – 18:00."${external}>
         <picture class="location-photo">
           <img src="${photo('ingresso/vetrina',1535)}" srcset="${srcset('ingresso/vetrina',[640,1024,1535])}" sizes="${sizes.location}" width="1535" height="1025" alt="La vetrata di Memento in Piazza Trento a Maniago, illuminata dal sole della sera" decoding="async" fetchpriority="low" draggable="false">
@@ -54,24 +47,18 @@ function entrance(data,t) {
     <a class="atlas-window cut-frame" id="mm-atlas" href="${escape(data.mapsUrl)}" aria-label="Apri la posizione dello studio"${external}>
       ${places.map(scene).join('')}
       <span class="atlas-pin" aria-hidden="true"><i></i></span>
-      <span class="atlas-north" aria-hidden="true"><svg viewBox="0 0 24 30" fill="currentColor"><path d="M12 2 22 28 12 22 2 28ZM12 9v10.5l5 3Z" fill-rule="evenodd"/></svg></span>
-      <span class="atlas-address">${escape(data.addressLine)}<br>Maniago</span>
+      <span class="atlas-haze" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="atlas-title">${escape(t(places[0].title))}</span>
     </a>
     <div class="atlas-deck" hidden>
-      <button type="button" class="atlas-play" aria-label="Avvia lo zoom" aria-controls="mm-atlas" aria-pressed="false">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="atlas-go" d="M6 3.5 21 12 6 20.5Z"/><path class="atlas-pause" d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg>
-      </button>
-      ${arrow('left',-1,'Vista precedente')}
       <span class="atlas-track">
-       <i aria-hidden="true"></i>
        <span aria-hidden="true">${places.map(()=>'<b></b>').join('')}</span>
        <input type="range" min="0" max="${places.length-1}" step="1" value="0" aria-label="Imposta la scala della mappa" aria-controls="mm-atlas">
       </span>
-      ${arrow('right',1,'Vista successiva')}
     </div>
     <span class="mm-sr location-status" aria-live="polite" aria-atomic="true"></span>
-    <div class="atlas-sources"><a href="https://www.openstreetmap.org/copyright"${external}>© OpenStreetMap</a> · <a href="https://openfreemap.org/"${external}>OpenFreeMap</a> · <a href="https://openmaptiles.org/"${external}>© OpenMapTiles</a> · <a href="${photos}/atlante/credits.txt"${external}>Dati cartografici</a></div>
-  </div>`
+  </div>
+  <div class="atlas-sources"><a href="https://www.openstreetmap.org/copyright"${external}>© OpenStreetMap</a> · <a href="https://openfreemap.org/"${external}>OpenFreeMap</a> · <a href="https://openmaptiles.org/"${external}>© OpenMapTiles</a> · <a href="${photos}/atlante/credits.txt"${external}>Dati cartografici</a></div>`
 }
 
 export function startPage(data, footer, t=x=>x) {

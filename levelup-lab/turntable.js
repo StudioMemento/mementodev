@@ -124,9 +124,11 @@ function cartonUV(mesh,lid){
   for(let i=0;i<3;i++){
    const p=tri[i]
    if(!cap&&(lid||Math.abs(norm.y)>.8)){uv.setXY(k+i,.5,.683);continue}
-   const u=cap?.5+p.x/4.32:side?.5+(p.z+.047)*(end?-1:1)/2.65:.5+(p.x+.016)*(p.z>0?1:-1)/4.26
-   const v=cap?.5+p.z/2.705:1-p.y/1.187
-   uv.setXY(k+i,x+w*T.MathUtils.clamp(u,0,1),y+h*T.MathUtils.clamp(v,0,1))
+   // The top strip is hidden by the lid. Keep its UVs on the same
+   // affine plane so interpolation stays linear across long triangles.
+   const u=cap?.5+(p.x+.016)/4.4:side?.5+(p.z+.047)*(end?-1:1)/2.70:.5+(p.x+.016)*(p.z>0?1:-1)/4.32
+   const v=cap?.5+(p.z+.01)/2.76:1-p.y/1.56
+   uv.setXY(k+i,x+w*u,y+h*v)
   }
  }
  geo.setAttribute('uv',uv)
@@ -135,7 +137,7 @@ function cartonUV(mesh,lid){
 export async function makeView(canvas,model,studio=false,shared=null) {
   const hardware=shared||await createStudio(canvas)
   const {gl,renderer,env}=hardware
-  const scene=new T.Scene(),camera=studio?new T.PerspectiveCamera(18,2,.1,65):null
+  const scene=new T.Scene(),camera=studio?new T.OrthographicCamera(-1,1,1,-1,.1,65):null
   const rig=new T.Group()
   const key=new T.DirectionalLight('#fff9f3',1.56),rim=new T.DirectionalLight('#e4efff',3.8)
   if(env)scene.environment=env.texture
@@ -250,7 +252,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     seen.add(m)
     if(m.transparent)m.forceSinglePass=true
     if(m.name==='SLmJkLdkhbbuEfG'){
-     m.roughness=.61;m.metalness=.64
+     m.side=T.FrontSide;m.roughness=.56;m.metalness=.59
      m.roughnessMap?.dispose();m.metalnessMap=m.roughnessMap=null
     }
     if(m.name==='BsXHDwLKqtDOfrW'){
@@ -399,21 +401,20 @@ export async function makeView(canvas,model,studio=false,shared=null) {
    })
   }
   const floor=rig.getObjectByName('floor')
-  // The editor keeps its perspective cameras. Only the interactive viewer
+  // All outputs use parallel projection. Only the interactive viewer
   // has a mirror, and stills for the campaign use an isolated framing.
   const still=new T.OrthographicCamera(-1,1,1,-1,2.2,24)
   if(!studio)podium=makeFloor(model,scene,floor,renderer)
   function film(s,tall){
    const preview=s.thumbnail
    const h=preview?preview.h:canvas.height,w=preview?preview.w:tall?Math.round(h*9/16):canvas.width
-   const aspect=tall?w/h:16/9
+   const aspect=w/h
    renderer.setViewport(0,canvas.height-h,w,h)
    if(preview){renderer.setScissor(0,canvas.height-h,w,h);renderer.setScissorTest(true)}
    const tilt=T.MathUtils.degToRad(s.tilt),rot=T.MathUtils.degToRad(s.deg)
-   const r=s.radius
+   const r=12
    rig.rotation.y=rot
-   // The camera follows a point in product space on detail shots. Distance
-   // controls perspective independently of the lens and of the two gates.
+   // The frame follows a point in product space for detail shots.
    aim.set(...s.target).applyAxisAngle(up,rot)
    camera.position.set(aim.x,aim.y+r*Math.sin(tilt),aim.z+r*Math.cos(tilt))
    camera.lookAt(aim)
@@ -426,30 +427,29 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     let l=Infinity,b=Infinity,t=-Infinity,rgt=-Infinity
     for(const point of supports){
      eye.copy(point).applyMatrix4(matrix)
-     const x=eye.x/-eye.z,y=eye.y/-eye.z
+     const x=eye.x,y=eye.y
      l=Math.min(l,x);rgt=Math.max(rgt,x);t=Math.max(t,y);b=Math.min(b,y)
     }
     const wide=(rgt-l)/aspect,high=t-b
     // A soft maximum avoids a hard change of speed at the limiting axis.
-    span=Math.max(Math.pow(wide**10+high**10,.1),s.minimum/r)/s.fill
+    span=Math.max(Math.pow(wide**10+high**10,.1),s.minimum)/s.fill
     cx=(l+rgt)*.5;cy=(b+t)*.5
    }else{
     // A detail has a fixed field at the focal plane, not a crop of the
     // landscape monitor. Wide reveals more context, tall follows the detail.
-    span=s.field/(r*(tall?aspect:1))
+    span=s.field/(tall?aspect:1)
    }
-   camera.aspect=aspect
-   camera.fov=T.MathUtils.radToDeg(2*Math.atan(span*.5))
+   cx-=s.offset[0]*span*aspect*.5
+   cy-=s.offset[1]*span*.5
+   camera.left=cx-span*aspect*.5;camera.right=cx+span*aspect*.5
+   camera.bottom=cy-span*.5;camera.top=cy+span*.5
    camera.updateProjectionMatrix()
-   camera.projectionMatrix.elements[8]=2*cx/(span*aspect)-s.offset[0]
-   camera.projectionMatrix.elements[9]=2*cy/span-s.offset[1]
-   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
    renderer.render(scene,camera)
    if(preview)renderer.setScissorTest(false)
    if(s.monitor)submitted()
   }
   const up=new T.Vector3(0,1,0),rotation=new T.Matrix4()
-  function render(deg, tilt=13, zoom=1, panX=0, panY=0, isolated=false){
+  function render(deg, tilt=model.tilt, zoom=1, panX=0, panY=0, isolated=false){
     rig.rotation.y=T.MathUtils.degToRad(deg)
     if(isolated){
      const a=T.MathUtils.degToRad(tilt),size=3.025/zoom
@@ -465,9 +465,6 @@ export async function makeView(canvas,model,studio=false,shared=null) {
   function resize(w,h,framing=w/h){
     renderer.setSize(w,h,false)
     if(podium){podium.resize(w,framing);return}
-    camera.aspect=w/h
-    camera.fov=T.MathUtils.radToDeg(2*Math.atan(3.025/(9.35*framing)))
-    camera.updateProjectionMatrix()
   }
   try{
     if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,podium?.camera??camera)

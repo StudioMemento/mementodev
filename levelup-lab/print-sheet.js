@@ -6,6 +6,51 @@ import {pattern,signature,stamp,base} from './print.js'
 const flat=fold(0,0,true)
 const dx=5.76,dy=4.8
 export const sheetUV=flat.map(f=>f.p.map(([x,y])=>[(x+dx)/(2*dx),(y+dy)/(2*dy)]))
+const printed=new Set(['main','front','lock','back','right','label'])
+function owner(f){
+ while(!printed.has(f.id))f=flat[f.parent]
+ return f
+}
+const panels=flat.filter(f=>printed.has(f.id)).map(face=>{
+ const parts=flat.filter(f=>owner(f)===face)
+ const coords=parts.flatMap(f=>f.p)
+ const xs=coords.map(p=>p[0]),ys=coords.map(p=>p[1])
+ const x=(dx+Math.min(...xs))*200,y=(dy+Math.min(...ys))*200
+ const w=(Math.max(...xs)-Math.min(...xs))*200,h=(Math.max(...ys)-Math.min(...ys))*200
+ return {face,parts,x,y,w,h}
+})
+function faceLook(look,f){
+ const {mode,ink,paper,accent,flip}=look
+ const end=f.id==='label'||f.id==='right'
+ const inverse=end?mode!==2:f.id==='lock'?mode%2===0:f.id==='front'?mode%3===2:
+   f.id==='back'?mode%3===1:f.lid?mode===3:mode===6
+ const alt=f.lid&&f.id==='main'?mode:mode?(mode+f.key)%6+1:0
+ return {...look,mode:alt,flip:end?!flip:flip,phase:look.phase+f.key*.7,
+   ink:inverse?paper:ink,paper:inverse?ink:paper,accent}
+}
+function separate(c,look){
+ // Bleed outside the cut first. Repaint the exact faces over that bleed so
+ // adjacent colours meet on the crease without travelling across it.
+ for(const bleed of [12,0]){
+  for(const {face,parts,x,y,w,h} of panels){
+   const variant=faceLook(look,face)
+   c.save()
+   c.beginPath()
+   for(const {p} of parts){
+    const cx=p.reduce((n,q)=>n+q[0],0)/4,cy=p.reduce((n,q)=>n+q[1],0)/4
+    for(const [j,[px,py]] of p.entries()){
+     const m=(px+dx)*200+Math.sign(px-cx)*(bleed+.38)
+     const n=(py+dy)*200+Math.sign(py-cy)*(bleed+.38)
+     if(j===0)c.moveTo(m,n);else c.lineTo(m,n)
+    }
+    c.closePath()
+   }
+   c.clip()
+   pattern(c,x-14,y-14,w+28,h+28,variant)
+   c.restore()
+  }
+ }
+}
 export function press(size,stock){
  const newSheet=()=>{
   const canvas=document.createElement('canvas')
@@ -21,7 +66,8 @@ export function press(size,stock){
    c.fillStyle='#aa8563';c.fillRect(0,0,w,h)
    if(stock)c.drawImage(stock,0,0,w,h)
   }else{
-   pattern(c,0,0,w,h,look)
+   c.fillStyle=look.paper;c.fillRect(0,0,w,h)
+   separate(c,look)
    if(stock){
     c.save();c.globalAlpha=.13;c.globalCompositeOperation='soft-light';c.drawImage(stock,0,0,w,h);c.restore()
    }
@@ -37,7 +83,7 @@ export function press(size,stock){
    }else if(f.id==='back')c.rotate(Math.PI)
    c.translate(-a/2,-b/2)
    if(inside)stamp(c,a,b)
-   else signature(c,f,a,b,look)
+   else if(printed.has(f.id))signature(c,f,a,b,faceLook(look,f))
    c.restore()
   }
   c.restore()
