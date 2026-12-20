@@ -1,182 +1,152 @@
-// One set of print plates for the real-time carton, its dieline and the
-// turntable. Artwork is vector based and uses the site's original symbol.
+// The folded carton and OFF's turntable use the same physical artwork.
+// Design coordinates are isotropic. UV packing is compensated only at output.
 let paths
-function mark(ctx,x,y,w){
+function mark(ctx,x,y,w,color){
  if(!paths){
   const symbol=document.getElementById('lu-s-mmt')
   paths=[new Path2D(symbol.querySelector('path').getAttribute('d')),
     new Path2D('M'+symbol.querySelector('polygon').getAttribute('points')+'Z')]
  }
- ctx.save();ctx.translate(x,y);ctx.scale(w/121,w/121);ctx.translate(-49.5,-49.5)
- paths.forEach(p=>ctx.fill(p))
+ ctx.save();ctx.translate(x,y);ctx.scale(w/120.68,w/120.68);ctx.translate(-109.84,-120.47)
+ ctx.fillStyle=color;paths.forEach(p=>ctx.fill(p))
  ctx.restore()
 }
 
-// Custom condensed lettering. The diagonals repeat the cut in the M.
-let off
-function word(ctx,x,y,w,h,color,outline=0){
- if(!off){
-  off=new Path2D('M0 49 48 0H147L172 25V151L123 200H25L0 175ZM58 57V149H102L114 137V46H69Z')
-  for(const a of [183,341]){
-   off.moveTo(a,0);off.lineTo(a+147,0);off.lineTo(a+147,46)
-   off.lineTo(a+58,46);off.lineTo(a+58,81);off.lineTo(a+135,81)
-   off.lineTo(a+135,126);off.lineTo(a+58,126);off.lineTo(a+58,200)
-   off.lineTo(a,200);off.closePath()
-  }
- }
- ctx.save();ctx.translate(x,y);ctx.scale(w/528,h/200);ctx.transform(1,0,-.2,1,40,0)
+// Match the typeface and weight of the live inscription. Fit the word
+// uniformly into the available area. Its shape never follows the atlas ratio.
+function word(ctx,x,y,w,h,ink,outline=0){
+ ctx.save();ctx.font='720 520px Inter, Arial, sans-serif'
+ const m=ctx.measureText('OFF')
+ const width=m.actualBoundingBoxLeft+m.actualBoundingBoxRight
+ const height=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent
+ const k=Math.min(w/width,h/height)
+ ctx.translate(x,y);ctx.scale(k,k)
+ const a=m.actualBoundingBoxLeft,b=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2
  if(outline){
-  ctx.strokeStyle=color;ctx.lineWidth=outline;ctx.lineJoin='round';ctx.stroke(off)
- }else{ctx.fillStyle=color;ctx.fill(off,'evenodd')}
+  ctx.strokeStyle=ink;ctx.lineWidth=outline/k;ctx.lineJoin='round';ctx.strokeText('OFF',a,b)
+ }else{ctx.fillStyle=ink;ctx.fillText('OFF',a,b)}
  ctx.restore()
 }
 
 const inks=[
- ['#101012','#f6f1e5','#ff6433'],['#e9e5d9','#151515','#9040fc'],
- ['#183de4','#f4f4e7','#a8f3ff'],['#c8fa25','#15171b','#446a30'],
- ['#151517','#ff96b9','#c63447'],['#f86435','#141414','#ffdeb1'],
- ['#1b3030','#dcf2dd','#72dcaf'],['#f2eddb','#132a7d','#ee5035'],
- ['#530d24','#ffd3ac','#e83258'],['#111319','#d4e4ff','#467fff'],
- ['#7252be','#fff5da','#2a194f'],['#d5e0dc','#141e1f','#219481'],
- ['#092d61','#f5e448','#2449d8']
+ ['#111214','#f1eee8','#777a80'],['#e3e1dc','#1c1c1e','#76736e'],
+ ['#1b1b1f','#e9e9eb','#abafba'],['#26221f','#e8dace','#c39679'],
+ ['#202429','#edebe6','#929faa'],['#0c0d0e','#ff885e','#d1c5b9'],
+ ['#c5c6c7','#181a1d','#696b6c'],['#272927','#e0e0d9','#93988e'],
+ ['#121315','#e8e4de','#ff7950'],['#342923','#eddfcc','#bc8967'],
+ ['#14191e','#d6dbe2','#6d8393'],['#ebe7de','#282421','#ae745a'],
+ ['#191819','#cdc6c0','#8c817a']
 ]
-// The sequence advances both the ink set and layout on every click.
-// A repeatable set of dimensions is shared by all faces of a given box.
 export function design(seed=0){
  let state=seed>>>0
- const random=()=>{
-  state=(Math.imul(1664525,state)+1013904223)>>>0
-  return state/4294967296
- }
+ const rand=()=>((state=(Math.imul(1664525,state)+1013904223)>>>0)/4294967296)
  const mode=seed?1+(seed%6):0
  const [paper,ink,accent]=inks[(seed*5)%inks.length]
- return {mode,paper,ink,accent,phase:random()*Math.PI*2,density:4+Math.floor(random()*6),
-         slope:.19+random()*.57,flip:random()>.5,shift:random(),bias:random()}
+ return {mode,paper,ink,accent,phase:rand()*Math.PI*2,density:4+Math.floor(rand()*7),
+  slope:.38+rand()*.5,flip:rand()>.5,shift:rand(),bias:rand(),
+  roughness:seed?.37+rand()*.39:.72,metal:seed?.03+rand()*.23:.03}
 }
-const base=design()
+export const base=design()
+function foil(ctx,x,y,w,h,look){
+ const g=ctx.createLinearGradient(x,y,x+w,y+h)
+ for(const [p,c] of [[0,look.accent],[.38,look.ink],[.6,look.accent],[.93,look.ink]])g.addColorStop(p,c)
+ return g
+}
 
-function motif(ctx,w,h,look,pigment){
- const {mode,phase,density,slope,flip,shift,bias}=look
- ctx.save()
- ctx.fillStyle=ctx.strokeStyle=pigment
- if(flip){ctx.translate(w,0);ctx.scale(-1,1)}
- if(mode===1){
-  // Offset diagonal bands with a narrowing pitch.
-  ctx.transform(1,0,-slope,1,0,0)
-  const step=w/density
-  for(let i=0;i<density*2;i++)
-   ctx.fillRect((i+shift)*step,0,step*(.14+.66*(.5+.5*Math.sin(i*.68+phase))),h)
- }else if(mode===2){
-  // A family of elliptical paths with a moving common origin.
-  ctx.translate(w*(.12+shift*.55),h*(.2+.67*bias))
-  ctx.rotate(-slope)
-  ctx.scale(1.38,.68)
-  const step=h/(density*.8)
-  for(let i=1;i<density*3;i++){
-   ctx.beginPath();ctx.arc(0,0,i*step,0,Math.PI*2);ctx.lineWidth=step*(.25+.28*bias);ctx.stroke()
-  }
- }else if(mode===3){
-  const size=330+shift*270
-  for(let i=0;i<density;i++){
-   const x=-size*.3+i*(w+size*.22)/density
-   word(ctx,x,(-.32+.41*Math.sin(phase+i*.69))*h,size,h*1.53,pigment,3.8)
-  }
- }else if(mode===4){
-  const step=w/density
-  ctx.transform(1,0,-slope*.52,1,0,0)
-  for(let j=-1;j<Math.ceil(h/step)+1;j++)for(let i=-1;i<density+6;i++){
-   const size=step*(.33+.30*(1+Math.sin(phase+i*.8+j*.92)))
-   mark(ctx,i*step+(j%2)*step/2,(j+.16)*step,size*.83)
-  }
- }else if(mode===5){
-  const step=h/(density*1.5)
-  for(let i=-density;i<density*3;i++){
+// Lines cross the folds in sheet coordinates. The artwork extends past
+// the cutting edges, including tabs, ears, dust flaps and tuck returns.
+export function pattern(ctx,x,y,w,h,look=base){
+ const {mode,accent,phase,shift,density,slope,bias}=look
+ ctx.save();ctx.translate(x,y)
+ ctx.fillStyle=look.paper;ctx.fillRect(0,0,w,h)
+ ctx.strokeStyle=ctx.fillStyle=accent
+ const unit=w/2200
+ ctx.globalAlpha=mode?.22:.14
+ if(mode===2||mode===5){
+  const n=mode===2?density+5:5
+  for(let j=0;j<n;j++){
    ctx.beginPath()
-   for(let j=0;j<=60;j++){
-    const u=j/60
-    ctx.lineTo(u*w,i*step+h*(.12+slope*.29)*Math.sin(phase+u*(3.8+5*shift)+i*.104))
+   ctx.ellipse(w*(.43+.13*shift),h*(.50+.1*bias),w*(.32+j*.044),h*(.10+j*.039),-.6+.12*shift,0,Math.PI*2)
+   ctx.lineWidth=(j===0&&mode===5?32:2.5)*unit;ctx.stroke()
+  }
+ }else if(mode===3||mode===6){
+  const n=mode===3?density+7:4
+  for(let j=-n;j<=n;j++){
+   ctx.beginPath()
+   for(let i=0;i<=80;i++){
+    const t=i/80
+    ctx.lineTo(t*w,h*(.45+.23*Math.sin(t*5+phase)+j*(.65/n)*(.8+.24*Math.cos(t*7))))
    }
-   ctx.lineWidth=step*(.22+.33*bias);ctx.stroke()
-  }
- }else if(mode===6){
-  const count=3*density+8
-  ctx.translate(w*(.23+.6*bias),h*(.16+.63*shift))
-  ctx.rotate(phase)
-  for(let j=0;j<count;j++){
-   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w*2,-20)
-   ctx.lineTo(w*2,w*2*(1.9+slope*1.7)/count);ctx.closePath();ctx.fill();ctx.rotate(Math.PI*2/count)
-  }
- }
- ctx.restore()
-}
-
-export function branding(ctx,W,H,face,inside=false,tone=0,stock={},look=base){
- const {id,lid}=face
- const side=id==='label'||id==='right',top=lid&&id==='main'
- const w=1000,h=id==='main'?500:side?650:300
- const {paper,ink,accent,mode,flip,shift}=look
- ctx.save()
- ctx.scale(W/w,H/h)
- ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip()
- const fill=(color,x=0,y=0,a=w,b=h)=>{ctx.fillStyle=color;ctx.fillRect(x,y,a,b)}
- const logo=(x,y,size,color)=>{ctx.fillStyle=color;mark(ctx,x,y,size)}
- if(inside){
-  if(stock.kraft)ctx.drawImage(stock.kraft,0,0,stock.kraft.width,Math.min(stock.kraft.height,stock.kraft.height*h/w),0,0,w,h)
-  if(top){
-   if(mode){
-    fill(paper);motif(ctx,w,h,look,accent)
-    fill(ink,352,102,296,296)
-    logo(424,160,152,paper)
-   }else logo(425,162,150,'#171514')
+   ctx.lineWidth=(mode===3?2.45:j===1?26:2.7)*unit;ctx.stroke()
   }
  }else{
-  fill(paper)
-  if(!mode){
-   if(top){
-    word(ctx,50,53,900,394,ink)
-   }else if(id==='lock'||id==='front'){
-    word(ctx,49,60,566,187,ink)
-    logo(833,92,112,ink)
-   }else if(side){
-    logo(339,144,322,ink)
-   }else if(id==='back'||id==='main'){
-    word(ctx,310,h*.26,380,h*.48,ink)
-   }
-  }else if(side){
-   fill(ink)
-   logo(339,137,322,paper)
-  }else if(top||id==='front'||id==='lock'||id==='main'||id==='back'){
-   motif(ctx,w,h,look,accent)
-   if(top||id==='main'){
-    const a=500+shift*190,b=255+shift*73
-    const x=flip?50:950-a,y=flip?h-b-50:50
-    fill(ink,x,y,a,b)
-    word(ctx,x+36,y+36,a-72,b-72,paper)
-   }else{
-    const x=flip?37:416
-    fill(ink,x,39,547,222)
-    word(ctx,x+26,65,495,170,paper)
-    const z=flip?741:37
-    fill(paper,z,39,222,222)
-    logo(z+51,80,120,ink)
-   }
-  }else if(id==='ridge'||id==='return')fill(accent)
-  if(stock.kraft){
-   ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.22
-   ctx.drawImage(stock.kraft,0,0,stock.kraft.width,Math.min(stock.kraft.height,stock.kraft.height*h/w),0,0,w,h)
+  ctx.transform(1,0,-slope,1,0,0)
+  for(let i=-1;i<13;i++){
+   const k=(i+.45*shift)*w*.228
+   ctx.fillRect(k,-2,mode===4?unit*78:unit*3,h+4)
+   ctx.fillRect(k+unit*20,-2,unit*2,h+4)
   }
  }
  ctx.restore()
+}
+
+export function signature(ctx,face,w,h,look=base){
+ const {mode,ink,flip,bias,shift,accent}=look
+ const {id,lid}=face
+ const top=lid&&id==='main',side=id==='label'||id==='right'
+ const brushed=foil(ctx,0,0,w,h,look)
+ ctx.save()
+ if(side){
+  mark(ctx,w*.5,h*.5,h*(mode?.32+.13*bias:.39),mode%2?brushed:ink)
+ }else if(top||id==='front'||id==='lock'){
+  // Move the art, never reflect the lettering.
+  const limit=h*(mode?.49+.23*bias:.63)
+  const offset=mode&&flip?.37+.06*shift:.074
+  const area=w*(top?.70:.56)
+  const left=offset>.3?w-area-w*.08:w*offset
+  const outline=mode===2||mode===4||(mode===6&&top)
+  const mainInk=mode===5||mode===1?brushed:ink
+  const k=Math.min(h*.074,24)
+  const zone=offset>.3?w*.14:w*.84
+  if(top&&mode===6){
+    word(ctx,w*.097,h*.5,w*.81,h*.76,ink,4)
+  }else{
+    word(ctx,left,h*.505,area,limit,mainInk,outline?3.5:0)
+  }
+  ctx.save()
+  ctx.translate(zone,h*.5)
+  ctx.transform(1,0,-.52,1,0,0)
+  const length=h*(mode?.48+.18*shift:.51)
+  ctx.fillStyle=brushed
+  if(!mode||mode===1||mode===4){
+   ctx.fillRect(-k,-length*.5,mode===1?k*.8:3,length)
+   ctx.fillRect(0,-length*.5,mode===4?2:k*.38,length)
+  }else if(mode===3||mode===5){
+   for(let j=0;j<4;j++)ctx.fillRect((j-2)*k*.62,-length*.5,2+j*1.35,length)
+  }
+  ctx.restore()
+ }else if(id==='back'){
+  mark(ctx,w*.5,h*.50,h*.32,ink)
+ }else if(id==='main'){
+  word(ctx,w*.335,h*.5,w*.33,h*.29,accent,2.4)
+ }
+ ctx.restore()
+}
+
+export function stamp(ctx,w,h){
+ mark(ctx,w/2,h/2,h*.254,'#0b0b0b')
 }
 
 export const panels={lid:[.01,.01,.98,.428],front:[.01,.451,.98,.222],label:[.01,.692,.48,.298],right:[.51,.692,.48,.298]}
-export function boxAtlas(canvas,tone){
+export function boxAtlas(canvas){
  const ctx=canvas.getContext('2d'),n=canvas.width
  ctx.fillStyle=base.paper;ctx.fillRect(0,0,n,n)
- for(const [name,[x,y,w,h]] of Object.entries(panels)){
-  const lid=name==='lid'
-  ctx.save();ctx.translate(n*x,n*y)
-  branding(ctx,w*n,h*n,{id:lid?'main':name,lid},false,tone)
+ for(const [name,[x,y,u,v]] of Object.entries(panels)){
+  const lid=name==='lid',w=1000,h=w*(lid?2.705/4.32:name==='front'?1.187/4.26:1.187/2.65)
+  ctx.save();ctx.translate(n*x,n*y);ctx.scale(u*n/w,v*n/h)
+  ctx.beginPath();ctx.rect(-2,-2,w+4,h+4);ctx.clip()
+  pattern(ctx,-500,-350,2150,h+700)
+  signature(ctx,{id:lid?'main':name,lid},w,h)
   ctx.restore()
  }
 }

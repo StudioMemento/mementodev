@@ -1,0 +1,236 @@
+[
+  {
+    "id": "piazza",
+    "title": "Piazza Trento 12",
+    "scale": "50 m",
+    "km": 0.05,
+    "span": 0.48,
+    "points": [
+      [
+        "Via Trieste",
+        652.68,
+        323.14
+      ],
+      [
+        "Via Colle",
+        1294.91,
+        239.84
+      ],
+      [
+        "Piazza Italia",
+        660.66,
+        877.73
+      ]
+    ]
+  },
+  {
+    "id": "maniago",
+    "title": "Maniago",
+    "scale": "5 km",
+    "km": 5,
+    "span": 26,
+    "points": [
+      [
+        "Meduno",
+        1077.35,
+        311.7
+      ],
+      [
+        "Sequals",
+        1204.59,
+        531.18
+      ],
+      [
+        "Vajont",
+        815.24,
+        614.27
+      ],
+      [
+        "Barcis",
+        402.47,
+        425.32
+      ],
+      [
+        "Spilimbergo",
+        1420.64,
+        763.14
+      ]
+    ]
+  },
+  {
+    "id": "pordenone",
+    "title": "Provincia di Pordenone",
+    "scale": "20 km",
+    "km": 20,
+    "span": 104,
+    "points": [
+      [
+        "Claut",
+        706.56,
+        399.48
+      ],
+      [
+        "Tolmezzo",
+        1077.34,
+        250.61
+      ],
+      [
+        "Udine",
+        1240.33,
+        616.94
+      ],
+      [
+        "Pordenone",
+        813.32,
+        731.32
+      ],
+      [
+        "Belluno",
+        486.06,
+        537.79
+      ],
+      [
+        "Spilimbergo",
+        992.6,
+        565.79
+      ]
+    ]
+  },
+  {
+    "id": "friuli",
+    "title": "Friuli Venezia Giulia",
+    "scale": "40 km",
+    "km": 40,
+    "span": 218,
+    "points": [
+      [
+        "Venezia",
+        717.53,
+        873.13
+      ],
+      [
+        "Tolmezzo",
+        958.39,
+        380.97
+      ],
+      [
+        "Udine",
+        1036.21,
+        555.79
+      ],
+      [
+        "Belluno",
+        676.38,
+        518.03
+      ],
+      [
+        "Trieste",
+        1227.67,
+        765.93
+      ],
+      [
+        "Pordenone",
+        832.5,
+        610.42
+      ]
+    ]
+  },
+  {
+    "id": "italia",
+    "title": "Italia",
+    "scale": "400 km",
+    "km": 400,
+    "span": 2500,
+    "points": [
+      [
+        "Roma",
+        843.03,
+        683.64
+      ],
+      [
+        "Milano",
+        741.49,
+        531.36
+      ],
+      [
+        "Berlino",
+        871.15,
+        199.12
+      ],
+      [
+        "Vienna",
+        962.95,
+        407.63
+      ],
+      [
+        "Parigi",
+        530.52,
+        377.56
+      ],
+      [
+        "Atene",
+        1190.01,
+        841.33
+      ],
+      [
+        "Londra",
+        454.13,
+        249.77
+      ],
+      [
+        "Belgrado",
+        1088.89,
+        559.65
+      ],
+      [
+        "Bucarest",
+        1263.01,
+        576.16
+      ]
+    ]
+  },
+  {
+    "id": "europa",
+    "title": "Europa",
+    "scale": "1000 km",
+    "km": 1000,
+    "span": 9100,
+    "points": [
+      [
+        "Londra",
+        741.22,
+        431.23
+      ],
+      [
+        "Madrid",
+        710.98,
+        567.11
+      ],
+      [
+        "Mosca",
+        1061.0,
+        370.55
+      ],
+      [
+        "Atene",
+        943.36,
+        593.73
+      ],
+      [
+        "Oslo",
+        833.27,
+        304.29
+      ],
+      [
+        "Helsinki",
+        953.6,
+        299.91
+      ],
+      [
+        "Bucarest",
+        963.46,
+        520.95
+      ]
+    ]
+  }
+]

@@ -72,11 +72,6 @@ try {
 }
 localizeCatalog(data);
 const { items, categories } = data;
-if(window!==parent){
- const highlights=['velvet','brace','avocado','millefoglie','tiramisu']
- const rank=item=>highlights.includes(item.id)?highlights.indexOf(item.id):highlights.length
- items.sort((a,b)=>rank(a)-rank(b))
-}
 const byId = new Map(items.map((item) => [item.id, item]));
 const byCategory = Object.fromEntries(
   categories.map((cat) => [cat.id, items.filter((item) => item.category === cat.id)])
@@ -199,7 +194,12 @@ function categoryLines(category) {
     .map((line) => `<span>${esc(line)}</span>`)
     .join(' ');
 }
+// The embedded product view does not need the 72 cards behind its modal.
+// Build them only when the visitor actually returns to the full shop.
+const requested = window!==parent && new URLSearchParams(location.search).get('dish');
+let shelfPending = !!requested && byId.has(requested);
 function renderCatalog() {
+  if(shelfPending) return;
   $('#catalog').innerHTML = categories
     .map(
       (
@@ -297,7 +297,7 @@ const watchTitle = new MutationObserver(syncTitle);
 for (const sheet of sheets) watchTitle.observe(sheet, { attributes:true, attributeFilter:['open'], childList:true });
 let scrollPending = false;
 function onScroll() {
-  if (active || scrollPending) return;
+  if (shelfPending || active || scrollPending) return;
   scrollPending = true;
   requestAnimationFrame(() => {
     scrollPending = false;
@@ -410,6 +410,7 @@ function closePlayer(back = true) {
   cancelAnimationFrame(flipFrame);
   revealStamp++;
   closeLanguages();
+  if(shelfPending){shelfPending=false;renderCatalog()}
   player.close();
   document.body.prepend($('#hearth'), $('#heat-trail'));
   $('#header-home').append(header);
@@ -1137,7 +1138,9 @@ translate();
 venue();
 initPrivacy({ config, lang });
 const directItem = location.hash.match(/^#item\/([^/]+)$/)?.[1];
-if (directItem && byId.has(directItem)) {
+if(shelfPending) {
+  openPlayer(requested,false);
+} else if (directItem && byId.has(directItem)) {
   const el = $('#card-' + directItem);
   window.scrollTo({top:el.getBoundingClientRect().top+scrollY-innerHeight*.4,behavior:'instant'});
   openPlayer(directItem, false);

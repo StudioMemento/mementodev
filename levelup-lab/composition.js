@@ -1,7 +1,7 @@
 import {Box3,Group,Vector3} from 'three'
 
-// The rear of the phone faces local -Z. Rest the second handset on its long
-// edge, slightly in front. Both instances share geometry, textures and finish.
+// The rear of the phone faces local -Z. The upright screen faces +Z. Rotate the rear
+// handset by a half turn and stand it on its long edge. No negative scale.
 function pair(source){
  const box=new Box3().setFromObject(source,true)
  const {y:length}=box.getSize(new Vector3())
@@ -11,12 +11,12 @@ function pair(source){
  for(const phone of [source,landscape]){
   const wide=phone===landscape
   phone.rotation.order='YXZ'
-  phone.rotation.set(0,wide?-.40:.16,wide?-Math.PI/2:0)
+  phone.rotation.set(0,wide?Math.PI:0,wide?Math.PI/2:0)
   phone.position.copy(centre).applyQuaternion(phone.quaternion).negate()
   const bounds=new Box3().setFromObject(phone,true)
   phone.position.y-=bounds.min.y
-  phone.position.x+=(wide?.144:-.325)*length
-  phone.position.z+=(wide?-.204:.136)*length
+  phone.position.x+=(wide?.090:-.195)*length
+  phone.position.z+=(wide?-.078:.078)*length
   pair.add(phone)
  }
  return pair

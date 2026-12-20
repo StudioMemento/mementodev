@@ -1,11 +1,24 @@
+import {sheetUV} from '../levelup-lab/print-sheet.js'
+import places from '../templates/atlas.json' with {type:'json'}
 import {design} from '../levelup-lab/print.js'
 import {checkInsert} from './check-insert.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {checkPanels} from './check-carton.mjs'
 import {fold} from '../levelup-lab/carton.js'
-import {models,lines,reels,menu,labAssets,foodQR,printPlates,studioLight} from '../levelup-lab/media.js'
+import {menu,courses,sections} from '../levelup-lab/food-index.js'
+import {models,lines,reels,labAssets,foodQR,printPlates,studioLight} from '../levelup-lab/media.js'
 const unique=(items,count)=>assert.equal(new Set(items).size,count)
+assert.equal(sheetUV.length,19)
+for(const face of sheetUV){
+ assert.ok(face.length>=3)
+ for(const pair of face)assert.ok(pair.every(x=>x>0&&x<1),'Cut line must lie inside the artwork')
+}
+unique(places.map(p=>p.id),6)
+for(const [i,p] of places.entries()){
+ assert.ok(p.span>(places[i-1]?.span||0)&&p.km>0&&p.km<p.span/3)
+ assert.ok(p.points.every(([,x,y])=>x>0&&x<1700&&y>0&&y<1000))
+}
 assert.equal(design().mode,0)
 const looks=Array.from({length:78},(_,i)=>design(i+1))
 unique(looks.map(x=>x.mode),6)
@@ -30,11 +43,11 @@ for(const r of reels){
 }
 assert.equal(lines[1][0].name,'17PRO')
 assert.equal(lines[0][0].label.name,'White · Decal')
-unique(lines[1].map(m=>m.screen),3)
+unique(lines[1].map(m=>m.screen),5)
 for (const [i,m] of lines[1].entries()){
  assert.ok(labAssets.includes(m.screen))
- assert.ok(m.screen.endsWith('home-'+[0,1,2,2,1][i]+'.webp'))
- m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-41v'+i+'-'+j+'.webp')))
+ assert.ok(m.screen.endsWith('silk-42-'+i+'.webp'))
+ m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-42v'+i+'-'+j+'.webp')))
 }
 assert.deepEqual(lines[0].map(m=>m.rubber),[1,0,1,-1,-1])
 assert.deepEqual(lines[1].map(m=>m.label.name),['Arancione cosmico','Argento','Blu profondo','Black','Gun Metal'])
@@ -53,7 +66,7 @@ unique(lines[1].map(m=>m.light),5)
 for (const [i,key] of ['decal','tangerine','ocean','obsidian','mint'].entries()){
  const model=lines[0][i]
  assert.ok(model.id===i&&model.map.endsWith('off-32-'+key+'.webp'))
- model.views.forEach((v,j)=>assert.ok(v.endsWith('off-41v'+i+'-'+j+'.webp')))
+ model.views.forEach((v,j)=>assert.ok(v.endsWith('off-42v'+i+'-'+j+'.webp')))
 }
 const food=JSON.parse(readFileSync(new URL('../public/levelup/food/catalog.json',import.meta.url)))
 for(const d of menu){
@@ -85,7 +98,7 @@ for (const [i,line] of lines.entries()){
    assert.ok(data.images.length>0&&data.images.every(im=>im.mimeType==='image/webp'))
    assert.ok(data.materials.some(m=>m.name.includes(['Body_Paint','Case','Material.035'][i-2])))
    unique(line.map(v=>v.light),5)
-   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith(model.profile+'-41v'+v.id+'-'+j+'.webp')))
+   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith(model.profile+'-42v'+v.id+'-'+j+'.webp')))
  }
  if(model.profile==='phone')assert.ok(data.materials.some(m=>m.name==='BsXHDwLKqtDOfrW'))
  console.log(model.name+' · '+faces+' triangoli · '+primitives.length+' primitive · '+buffer.length+' byte')
@@ -97,7 +110,9 @@ await checkInsert(glb)
 const scene=JSON.parse(glb.toString('utf8',20,20+glb.readUInt32LE(12)))
 assert.deepEqual(scene.nodes.map(n=>n.name).sort(),['BoxBottom','BoxTop','OFF_Emblems','OFF_Outsole','OFF_White'])
 assert.equal(foodQR,'/levelup/assets/lab/food/memento-food.svg')
-for(const dish of menu)assert.ok(labAssets.includes(dish.photo))
+unique(courses.map(c=>c.id),food.categories.length)
+unique(sections.flat().map(d=>d.key),food.items.length)
+assert.ok(sections.every(section=>section.length>0))
 const distances=f=>f.p.map((p,i)=>Math.hypot(...p.map((x,j)=>x-f.p[(i+1)%4][j])))
 const rest=fold(0,0,true)
 const sub=(x,y)=>x.map((v,i)=>v-y[i])

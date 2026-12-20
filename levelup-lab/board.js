@@ -1,10 +1,11 @@
 import * as T from 'three'
+import {press,sheetUV} from './print-sheet'
 import {makeInsert} from './inlay'
 import {fold,viewWidth,assembly} from './carton'
 
 // Millboard panels have two printed surfaces, four edge strips and distinct UVs.
 // Only the corner positions change, so the mesh buffers and textures stay resident.
-export function makeBoard(canvas,branding,stock,initialLook){
+export function makeBoard(canvas,stock,initialLook){
  const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
  if(!context)throw Error('WebGL2')
  const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
@@ -13,48 +14,33 @@ export function makeBoard(canvas,branding,stock,initialLook){
  main.position.set(-4,7,5);rim.position.set(6,4,-3)
  scene.add(new T.HemisphereLight('#fff','#ece7e2',1.38),main,rim)
  const lightEdge=new T.MeshStandardMaterial({color:'#695f57',roughness:.83,side:T.DoubleSide})
- const maps=new Map(),panels=new Map()
- const plates=[]
- const density=canvas.clientWidth<600?.625:1
+ const panels=new Map()
  const fibres=stock?new T.Texture(stock):null
  if(fibres){fibres.wrapS=fibres.wrapT=T.RepeatWrapping;fibres.needsUpdate=true}
- function ink(f,inside){
-   const key=f.id+f.lid+inside
-   if(maps.has(key))return maps.get(key)
-   const {id,lid}=f,side=id==='label'||id==='right',ear=['ear','dust','tongue'].includes(id)
-   const paper=document.createElement('canvas'),ctx=paper.getContext('2d')
-   const W=paper.width=Math.round(density*(ear?96:side?476:1024))
-   const H=paper.height=Math.round(density*(ear?142:id==='main'?512:side?738:308))
-   const texture=new T.CanvasTexture(paper)
-   function print(look){
-    ctx.save()
-    ctx.fillStyle=inside?'#a78361':'#101012'
-    ctx.fillRect(0,0,W,H)
-    if(!inside&&side){
-     if(id==='label'){ctx.translate(W,0);ctx.rotate(Math.PI/2)}
-     else{ctx.translate(0,H);ctx.rotate(-Math.PI/2)}
-     branding(ctx,H,W,f,false,look)
-    }else branding(ctx,W,H,f,inside,look)
-    ctx.restore()
-    texture.needsUpdate=true
-   }
-   print(initialLook)
-   if(!inside||(lid&&id==='main'))plates.push(print)
-   texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
-   const mat=new T.MeshStandardMaterial({map:texture,roughness:inside?.91:.78,bumpMap:fibres,bumpScale:inside?.012:.003,metalness:inside?0:.05})
-   maps.set(key,mat)
-   return mat
+ const sheet=press(canvas.clientWidth<600?1440:2304,stock)
+ function material(canvas,inside){
+  const tex=new T.CanvasTexture(canvas)
+  tex.flipY=false;tex.colorSpace=T.SRGBColorSpace
+  tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
+  return new T.MeshStandardMaterial({map:tex,roughness:inside?.91:.78,bumpMap:fibres,bumpScale:inside?.012:.003,metalness:0})
  }
+ const outer=material(sheet.front,false),inside=material(sheet.back,true)
+ function reprint(look){
+  const finish=sheet.update(look)
+  outer.roughness=finish.roughness;outer.metalness=finish.metal
+  outer.map.needsUpdate=true
+ }
+ reprint(initialLook)
  const insert=makeInsert(scene,fibres)
- const idx=[0,2,1,0,3,2,4,5,6,4,6,7],uv=[0,1,1,1,1,0,0,0,0,0,1,0,1,1,0,1]
+ const idx=[0,2,1,0,3,2,4,5,6,4,6,7]
  for(let j=0;j<4;j++){const k=4+j,n=(j+1)%4;idx.push(j,n,k,k,n,4+n)}
  for(const f of fold(0,0,true)){
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.BufferAttribute(new Float32Array(24),3).setUsage(T.DynamicDrawUsage))
-  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx)
+  const uv=sheetUV[f.key].flat()
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv.concat(uv),2));g.setIndex(idx)
   g.addGroup(0,6,0);g.addGroup(6,6,1);g.addGroup(12,24,2)
-  const inside=ink(f,true)
-  const mesh=new T.Mesh(g,[inside,ink(f,false),lightEdge]);mesh.frustumCulled=false
+  const mesh=new T.Mesh(g,[inside,outer,lightEdge]);mesh.frustumCulled=false
   scene.add(mesh);panels.set(f.key,{mesh})
  }
  // The column sets the physical scale of the stock. Folding and orbiting
@@ -96,11 +82,10 @@ export function makeBoard(canvas,branding,stock,initialLook){
  }
  // Reuse the paper, mesh and texture bindings across designs. A change of
  // ink does not disturb the insert, shoe finish, yaw or fold progression.
- function reprint(look){for(const print of plates)print(look)}
  return {render,resize,reprint,dress:insert.dress,destroy(){
    insert.dispose()
    for(const {mesh} of panels.values())mesh.geometry.dispose()
-   for(const m of maps.values()){m.map.dispose();m.dispose()}
+   for(const m of [inside,outer]){m.map.dispose();m.dispose()}
    lightEdge.dispose();fibres?.dispose();renderer.dispose();renderer.forceContextLoss()
  }}
 }

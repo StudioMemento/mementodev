@@ -4,18 +4,17 @@ import {horizontal,grip,whenRested} from './mobile'
 import {fold,viewWidth,assembly,openPose} from './carton'
 import {layIn} from './inlay-flat'
 
-import {branding as printPanel,design} from './print'
+import {design} from './print'
+import {press,projectSheet} from './print-sheet'
 import {kraft,inlays} from './media'
 const stock={}
-function branding(ctx,w,h,face,inside,look){
- printPanel(ctx,w,h,face,inside,0,stock,look)
-}
 async function loadStock(){
  if(stock.kraft)return
  const img=new Image()
  img.src=kraft;await img.decode();stock.kraft=img
 }
-function draw(canvas,p,print,yaw,pitch,printShoe,look){
+function draw(canvas,p,sheet,yaw,pitch,printShoe,look){
+ sheet.update(look)
  const pose=assembly(p),t=pose.fold
  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height
  const faces=fold(t,yaw,false,pitch)
@@ -27,27 +26,12 @@ function draw(canvas,p,print,yaw,pitch,printShoe,look){
   const u=[b[0]-a[0],b[1]-a[1]],v=[d[0]-a[0],d[1]-a[1]]
   const det=u[0]*v[1]-u[1]*v[0]
   if(Math.abs(det)<.01)continue
-  const inside=det>0&&!print
+  const inside=det>0
   const path=new Path2D()
   path.moveTo(...a);path.lineTo(...b);path.lineTo(...c);path.lineTo(...d);path.closePath()
-  const main=f.id==='main',ear=['ear','dust','tongue'].includes(f.id)
-  const grad=ctx.createLinearGradient(...a,...c)
-  const colors=inside?['#ba9978','#957457']:ear?['#272728','#171719']:main?['#535356','#131314']:f.id==='front'?['#404042','#212123']:['#2a2a2c','#151517']
-  grad.addColorStop(0,colors[0]);grad.addColorStop(1,colors[1])
-  ctx.fillStyle=grad;ctx.fill(path)
-  ctx.lineWidth=Math.max(.85,W/1200);ctx.strokeStyle='#ffffff31';ctx.stroke(path)
-  if(!ear){
-   ctx.save();ctx.clip(path)
-   const h=f.id==='main'?500:f.id==='label'||f.id==='right'?1550:300
-   ctx.setTransform(u[0]/1000,u[1]/1000,v[0]/h,v[1]/h,...a)
-   if(det<0){ctx.translate(0,h);ctx.scale(1,-1)}
-   if(!inside&&['label','right'].includes(f.id)){
-    if(f.id==='label'){ctx.translate(1000,0);ctx.rotate(Math.PI/2)}
-    else{ctx.translate(0,h);ctx.rotate(-Math.PI/2)}
-    branding(ctx,h,1000,f,false,look)
-   }else branding(ctx,1000,h,f,inside,look)
-   ctx.restore()
-  }
+  ctx.save();ctx.clip(path)
+  projectSheet(ctx,f,inside,sheet,a,u,v)
+  ctx.restore()
   if(f.key===0)layIn(ctx,f,pose,scale,project,printShoe)
  }
  if(t<.19)return faces.map(f=>({...f,p:f.p.map(project)}))
@@ -93,13 +77,14 @@ export default function Pack({active,selected}){
   const lost=e=>{e.preventDefault();switchTo2D(true)}
   el.addEventListener('webglcontextlost',lost)
   function init(v){
+   const sheet=v?null:press(1344,stock.kraft)
    if(dead){v?.destroy();return}
    view=v;applied.current=-1;mark(false);attach({view:v})
    el.dataset.engine=v?'webgl':'canvas'
    const drawNow=()=>{
     scheduled=0
     const p=value.current
-    const faces=view?view.render(p,yaw.current,pitch.current):draw(el,p,false,yaw.current,pitch.current,side.current,look.current)
+    const faces=view?view.render(p,yaw.current,pitch.current):draw(el,p,sheet,yaw.current,pitch.current,side.current,look.current)
     if(faces||plane.current.dataset.ink){
       dieline(plane.current,faces,assembly(p).fold)
       plane.current.dataset.ink=faces?'on':''
@@ -115,11 +100,11 @@ export default function Pack({active,selected}){
    }
    ro=watch(resize);ro.observe(el);resize()
   }
-  const cancelStart=whenRested(()=>loadStock().catch(()=>{}).then(async()=>{
+  const cancelStart=whenRested(()=>Promise.allSettled([loadStock(),document.fonts?.load("720 52px Inter")]).then(async()=>{
     if(dead)return
     if(fallback){init(null);return}
     const m=await import('./board')
-    if(!dead)init(m.makeBoard(el,branding,stock.kraft,look.current))
+    if(!dead)init(m.makeBoard(el,stock.kraft,look.current))
   }).catch(()=>{if(!dead)switchTo2D(true)}))
   return ()=>{dead=true;cancelStart();el.removeEventListener('webglcontextlost',lost);ro?.disconnect();view?.destroy();cancelAnimationFrame(scheduled);paint.current=()=>{}}
  },[fallback,resident])

@@ -1,6 +1,6 @@
 // Fixed orthographic elevation. Camera bounds and positions are derived
 // from this angle in both the measuring pass and the browser.
-export const elevation=8
+export const elevation=3
 export function rigScale(profile,size){
  return Math.min((profile==='porsche'?4.46:4.7)/Math.max(size.x,size.z),(profile==='off'?1.72:2.12)/size.y)
 }

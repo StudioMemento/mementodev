@@ -236,7 +236,7 @@ await output('studio/index.html',frame('studio',studioBody,studioAssets+'/studio
 for (const [file,direction] of [['uscita','diagonal'],['giu','down'],['destra','right'],['sinistra','left']]) {
   await output(`start/icons/chevron-${file}.svg`,sharpChevron(direction,'').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
 }
-await output('start/index.html',frame('start',startPage(contact, generalLegal.footer),'./styles.css','./start.js'));
+await output('start/index.html',frame('start',startPage(contact, generalLegal.footer, translatePage),'./styles.css','./start.js'));
 await output('legal/index.html',frame('legal',generalLegal.page,'/legal.css','/js/legal-heading.mjs'));
 function populate(html,id,content) {
   const slot = new RegExp('(<(?:div|nav)\\b[^>]*\\bid="'+id+'"[^>]*>)(\\s*</(?:div|nav)>)');

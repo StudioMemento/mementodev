@@ -1,5 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { posix } from 'node:path';
+import { menu } from '../levelup-lab/food-index.js';
 import { labAssets } from '../levelup-lab/media.js';
 import { detailMarkup, playerMarkup } from '../public/projects/project-layout.js';
 import { detail } from '../public/services/src/render.js';
@@ -67,7 +68,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       for (const item of [...catalogue.services, ...catalogue.bundles]) markup(detail(item), from);
     }
     if (html.includes('id="lu-mount"')) {
-      for (const asset of labAssets) add(asset,from);
+      for (const asset of [...labAssets,...menu.map(d=>d.photo)]) add(asset,from);
       add('/levelup/food/fx/LICENSE.md',from);
     }
     if (html.includes('id="demo-panel"')) {

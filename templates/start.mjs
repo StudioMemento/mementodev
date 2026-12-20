@@ -24,49 +24,57 @@ function contactCard({id, image, url, label, access, primary = false}) {
     <span class="card-legibility" aria-hidden="true"></span><span class="contact-title mm-type"${image==='email'?' id="mm-email-project"':''}>${text}</span>${corner}</a>`;
 }
 
-const places = [
-  {title:'Maniago', image:'maniago'},
-  {title:'Pordenone', image:'friuli', view:'provincia'},
-  {title:'Friuli Venezia Giulia', image:'friuli'},
-  {title:'Italia', image:'italia'},
-  {title:'Pianeta Terra', image:'terra', note:'Il terzo pianeta dal Sole.'},
-  {title:'Via Lattea', image:'galassia', note:'Alla prossima stella, gira a destra.'},
-];
+import places from './atlas.json' with {type:'json'}
 
-function entrance(data) {
-  const title = [data.addressLine,...places.map(x=>x.title)]
-  const arrow=(direction,number,label)=>`<button hidden type="button" class="rail-arrow" data-step="${number}" aria-controls="mm-map-link" aria-label="${label}">${chevronMark(direction,'location-arrow')}</button>`
-  const pin = `<span class="star-pin" aria-hidden="true"><span>Piazza Trento, 12</span><svg viewBox="0 0 24 32"><path fill="#ed4939" d="M12 32C10 22 2 17 2 11a10 10 0 1 1 20 0c0 6-8 11-10 21Z"/><circle cx="12" cy="11" r="4" fill="#922e24"/></svg></span>`
-  return `<div class="location-tour" role="region" aria-roledescription="carosello" aria-labelledby="location-title">
-    <div class="location-window">
-      <a class="location-card cut-frame mm-tab" id="mm-map-link" href="${escape(data.mapsUrl)}" aria-label="Apri in Google Maps: ${escape(data.addressLine)}, ${escape(data.addressCity)}. Lunedì – venerdì, 14:00 – 18:00."${external}>
-        <span class="location-scene is-current" data-place="studio">
-          <picture class="location-photo">
-            <img src="${photo('ingresso/vetrina',1535)}" srcset="${srcset('ingresso/vetrina',[640,1024,1535])}" sizes="${sizes.location}" width="1535" height="1025" alt="La vetrata di Memento in Piazza Trento a Maniago, illuminata dal sole della sera" decoding="async" fetchpriority="low" draggable="false">
-          </picture>
-          <span class="location-glass" aria-hidden="true"></span>
-          <span class="location-details">
-            <span class="location-fact"><strong>${escape(data.addressLine)}</strong><span>${escape(data.addressCity)}</span></span>
-            <span class="location-fact"><strong><time datetime="14:00">14:00</time> – <time datetime="18:00">18:00</time></strong><span>Lunedì – Venerdì</span></span>
-          </span>
+// Fixed-centre Web Mercator views. Each asset spans 1700 × 1000 map units.
+// Labels remain vector text, so they read clearly even on small displays.
+function entrance(data,t) {
+  function scene({title,id,points,span,scale,km},index){
+    return `<span class="location-scene${index===0?' is-current':''}" data-place="${id}" aria-hidden="${index!==0}">
+      <span class="atlas">
+        <img class="mm-true-colour" ${index?'data-src':'loading="lazy" src'}="${photos}/atlante/${id}-42.webp" width="2040" height="1200" alt="" decoding="async" draggable="false">
+        ${points.map(([label,x,y])=>`<span class="atlas-town${x<470||x>1255||(y>800&&id!=='piazza')?' is-wide':''}${x<850?' is-west':''}" style="left:${x/17}%;top:${y/10}%">${escape(t(label))}</span>`).join('')}
+      </span>
+      <span class="atlas-title">${escape(t(title))}</span>
+      <span class="atlas-scale" style="--scale:${(km/span*100).toFixed(4)}cqh">${escape(t(scale))}</span>
+    </span>`
+  }
+  const arrow=(direction,number,label)=>`<button type="button" class="atlas-key" data-step="${number}" aria-controls="mm-atlas" aria-label="${label}">${chevronMark(direction,'atlas-arrow')}</button>`
+  return `<a class="location-card cut-frame mm-tab" id="mm-map-link" href="${escape(data.mapsUrl)}" aria-label="Apri in Google Maps: ${escape(data.addressLine)}, ${escape(data.addressCity)}. Lunedì – venerdì, 14:00 – 18:00."${external}>
+        <picture class="location-photo">
+          <img src="${photo('ingresso/vetrina',1535)}" srcset="${srcset('ingresso/vetrina',[640,1024,1535])}" sizes="${sizes.location}" width="1535" height="1025" alt="La vetrata di Memento in Piazza Trento a Maniago, illuminata dal sole della sera" decoding="async" fetchpriority="low" draggable="false">
+        </picture>
+        <span class="location-glass" aria-hidden="true"></span>
+        <span class="location-details">
+          <span class="location-fact"><strong>${escape(data.addressLine)}</strong><span>${escape(data.addressCity)}</span></span>
+          <span class="location-fact"><strong><time datetime="14:00">14:00</time> – <time datetime="18:00">18:00</time></strong><span>Lunedì – Venerdì</span></span>
         </span>
-        ${places.map(({title,image,view,note})=>`<span class="location-scene" data-place="${view||image}" aria-hidden="true">
-          <span class="atlas"><img class="mm-true-colour" data-src="${photos}/luoghi/${image}-40.webp" alt="" draggable="false" decoding="async">${image==='galassia'?pin:''}</span>
-          <span class="location-glass" aria-hidden="true"></span>
-          <span class="location-caption"><strong>${title}</strong>${note?`<span>${note}</span>`:''}</span>
-          ${image==='galassia'?'':'<span class="location-source">Google Maps</span>'}
-        </span>`).join('')}
       </a>
-      ${arrow('left',-1,'Vista precedente')}${arrow('right',1,'Vista successiva')}
-    </div>
-    <div class="location-levels" role="group" aria-label="Scegli la distanza" hidden>
-      ${title.map((text,i)=>`<button type="button" aria-controls="mm-map-link" aria-label="${escape(text)}" title="${escape(text)}" aria-pressed="${i===0}"><i></i></button>`).join('')}
+  <div class="location-tour" role="region" aria-label="Mostra il percorso sulla mappa">
+    <a class="atlas-window cut-frame" id="mm-atlas" href="${escape(data.mapsUrl)}" aria-label="Apri la posizione dello studio"${external}>
+      ${places.map(scene).join('')}
+      <span class="atlas-pin" aria-hidden="true"><i></i></span>
+      <span class="atlas-north" aria-hidden="true"><svg viewBox="0 0 24 30" fill="currentColor"><path d="M12 2 22 28 12 22 2 28ZM12 9v10.5l5 3Z" fill-rule="evenodd"/></svg></span>
+      <span class="atlas-address">${escape(data.addressLine)}<br>Maniago</span>
+    </a>
+    <div class="atlas-deck" hidden>
+      <button type="button" class="atlas-play" aria-label="Avvia lo zoom" aria-controls="mm-atlas" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="atlas-go" d="M6 3.5 21 12 6 20.5Z"/><path class="atlas-pause" d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg>
+      </button>
+      ${arrow('left',-1,'Vista precedente')}
+      <span class="atlas-track">
+       <i aria-hidden="true"></i>
+       <span aria-hidden="true">${places.map(()=>'<b></b>').join('')}</span>
+       <input type="range" min="0" max="${places.length-1}" step="1" value="0" aria-label="Imposta la scala della mappa" aria-controls="mm-atlas">
+      </span>
+      ${arrow('right',1,'Vista successiva')}
     </div>
     <span class="mm-sr location-status" aria-live="polite" aria-atomic="true"></span>
+    <div class="atlas-sources"><a href="https://www.openstreetmap.org/copyright"${external}>© OpenStreetMap</a> · <a href="https://openfreemap.org/"${external}>OpenFreeMap</a> · <a href="https://openmaptiles.org/"${external}>© OpenMapTiles</a> · <a href="${photos}/atlante/credits.txt"${external}>Dati cartografici</a></div>
   </div>`
 }
 
-export function startPage(data, footer) {
+export function startPage(data, footer, t=x=>x) {
   const primary = [
     {id:'mm-email-studio',image:'email',url:'mailto:'+data.email,label:data.email,access:'Scrivi a '+data.email,primary:true},
     {id:'mm-phone-link',image:'telefono',url:'tel:'+data.phone,label:data.phoneLabel,access:'Chiama '+data.phoneLabel,primary:true}
@@ -100,7 +108,7 @@ export function startPage(data, footer) {
       <section class="contact-section content-width" id="contatti" tabindex="-1" aria-labelledby="contact-title"><h2 class="mm-sr" id="contact-title">Contatti</h2>
         <div class="email-grid">${primary.map(contactCard).join('')}</div><nav class="channels" aria-label="Altri modi per contattarci">${channels.map(contactCard).join('')}</nav>
       </section>
-      <section class="location-section content-width" aria-labelledby="location-title"><h2 class="mm-chapter mm-type" data-fit id="location-title"><span class="chapter-phrase"><span>Siamo qui!</span></span></h2>${entrance(data)}</section>
+      <section class="location-section content-width" aria-labelledby="location-title"><h2 class="mm-chapter mm-type" data-fit id="location-title"><span class="chapter-phrase"><span>Siamo qui!</span></span></h2>${entrance(data,t)}</section>
       <section class="faq-section content-width" id="faq" aria-labelledby="faq-title">
         <h2 class="mm-chapter mm-type" data-fit id="faq-title"><span class="chapter-phrase"><span>Domande</span> <span>frequenti</span></span></h2>
         ${faq}

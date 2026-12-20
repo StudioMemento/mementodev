@@ -203,10 +203,11 @@ export async function makeView(canvas,model,studio=false,shared=null) {
   }
   object=composeProduct(object,model.profile,studio)
   if(model.profile==='off'){
-   scene.environmentIntensity=.58;key.intensity=1.2;rim.intensity=1.75
+   scene.environmentIntensity=.54;key.intensity=1.09;rim.intensity=1.64
    const [normal]=maps
    const sheet=document.createElement('canvas')
-   sheet.width=sheet.height=studio?1536:1024
+   if(document.fonts)await document.fonts.load('720 52px Inter').catch(()=>{})
+   sheet.width=sheet.height=1536
    carton=new T.CanvasTexture(sheet)
    carton.colorSpace=T.SRGBColorSpace;carton.flipY=false
    carton.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
@@ -279,7 +280,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
    if(model.profile==='off'){
     const next=await texture(lines[0][i].map)
     if(ticket!==serial){next.dispose();return false}
-    boxAtlas(carton.image,i);carton.needsUpdate=true
+    if(applied<0){boxAtlas(carton.image);carton.needsUpdate=true}
     rubber.value=lines[0][i].rubber
     textile.forEach(m=>{if(!m.map)m.needsUpdate=true;m.map=next})
     currentMap?.dispose();currentMap=next
