@@ -1,7 +1,6 @@
 import { sharedLegal } from '../templates/legal.mjs';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { navigation, scrollCue, pageScrollTargets, glyphField, glyphAtlas, navigationLabel } from '../templates/navigation.mjs';
-import { homeWordMetrics } from '../templates/home-type.mjs';
 import { PAGES } from '../templates/home-config.mjs';
 import { contactEnding } from '../templates/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
@@ -150,7 +149,7 @@ const fontPreload='<link rel="preload" as="font" type="font/woff2" crossorigin h
 const commonHead=`${favicon}${fontPreload}${documentInput}`;
 // Opening a page, the surfaces appear as one front of glyphs reaches them. Set to false to open them at once.
 const INTRO=true;
-const introOf=slug=>INTRO && ['home','services','projects','levelup','start'].includes(slug) ? ' data-mm-intro' : '';
+const introOf=slug=>INTRO && ['services','projects','levelup','start'].includes(slug) ? ' data-mm-intro' : '';
 // schema.org for each section: who Memento is, where it is and how the pages relate.
 function structuredData(slug,url,page) {
   const name = page.heading || page.title, description = page.description;
@@ -185,47 +184,19 @@ function frame(slug,body,css,js,head='') {
   <title>${escape(page.title)}</title><meta name="description" content="${escape(page.description)}">
   ${head}<link rel="stylesheet" href="${css}">${sharedHead(slug)}${js ? `<script type="module" src="${js}"></script>` : ''}</head><body>${navigation(slug)}${body}</body></html>`;
 }
-const homeWordEm = Math.max(...PAGES.map(page => homeWordMetrics(page.title).width));
-// A pair of short trails catches the light on the active photograph. The SVG
-// symbols come from the same five letterforms as the surrounding glyph field.
-function homeCode(cardIndex) {
-  const alphabet = 'MENTO';
-  const columns = ['ENOTM', 'TNEM'];
-  const marks = columns.map((column, col) => Array.from(column, (letter, row) => {
-    const shape = alphabet[(alphabet.indexOf(letter) + cardIndex) % alphabet.length];
-    const phase = row * .24 + col * 2.45 - 2.9;
-    return `<use href="/navigation/home-glyph-atlas.svg#letter-${shape}" x="${col * 18}" y="${col * 7 + row * 10}" width="6" height="6" style="animation-delay:${phase.toFixed(2)}s"/>`;
-  }).join('')).join('');
-  return `<svg class="home-code" viewBox="0 0 25 48" aria-hidden="true" focusable="false">${marks}</svg>`;
-}
-function homeCard(page,i) {
-  const {left,right} = homeWordMetrics(page.title);
-  const photo = campaignPicture('home-'+page.slug,
-    `data-slider-art alt="${escape(page.alt)}" width="1440" height="720" decoding="async" draggable="false"${i ? '' : ' fetchpriority="high"'}`,i !== 0);
-  const letters = Array.from(page.title, letter => `<span aria-hidden="true">${escape(letter)}</span>`).join('');
-  return `<a class="home-card mm-tab" href="/${page.slug}/" draggable="false" aria-label="Apri ${navigationLabel(page.slug,page.label)}" data-page="${page.slug}"${i?' hidden':''}>
-    <div class="mm-slide-face">
-      <span class="home-photo">
-        <span class="home-exposure">${photo}${homeCode(i)}<span class="mm-slide-blur home-diffusion" aria-hidden="true"></span></span>
-        <span class="home-light" aria-hidden="true"></span>
-        <span class="home-film" aria-hidden="true"></span>
-      </span>
-      <span class="home-recess" aria-hidden="true"><span class="home-mono"></span><span class="home-side-art"></span></span>
-      <div class="home-front"><span class="home-rim" aria-hidden="true"></span><h2 class="mm-type home-type" style="--ink-start:-${left}em;--ink-end:-${right}em" data-mm-ink-block aria-label="${escape(page.title)}">${letters}</h2></div>
-    </div>
-  </a>`;
-}
-function arrow(id,label) {
-  return `<button type="button" class="home-arrow" data-no-swipe id="${id}" aria-label="${label}" hidden><span class="mm-ink-mark home-arrow-mark" aria-hidden="true"></span></button>`;
-}
 await output('navigation/glyph-field.svg',glyphField());
 await output('navigation/glyph-atlas.svg',glyphAtlas());
 await output('navigation/home-glyph-field.svg',glyphField(.80));
 await output('navigation/home-glyph-atlas.svg',glyphAtlas(.80));
 await output('navigation/type-facets.svg',facetTexture());
-await output('index.html',frame('home',`<main id="hub" style="--home-word-em:${homeWordEm.toFixed(5)}" aria-label="Esplora Memento" aria-roledescription="carosello" tabindex="-1"><h1 class="mm-sr">${escape(site.home.heading)}</h1>
-<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente')}${arrow('next','Sezione successiva')}
-<p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css','/js/home.mjs'));
+await output('index.html',frame('home',`<main id="hub" aria-label="Esplora Memento" tabindex="-1">
+  <h1 class="mm-sr">${escape(site.home.heading)}</h1>
+  <div id="seta-stage" aria-hidden="true"></div>
+  <a id="open-section" href="/studio/" draggable="false" aria-label="Apri Studio">
+    <h2 class="home-fallback">STUDIO</h2>
+  </a>
+  <p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p>
+</main>`,'/home.css','/js/home.mjs'));
 const studioAssets = '/studio/v30';
 // A photograph of the studio stands in while the model loads (or until a phone asks for it).
 const studioPoster = campaignPicture('home-studio','class="studio-poster-img" alt="" decoding="async" fetchpriority="low"','','studio-poster');

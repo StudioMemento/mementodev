@@ -1,8 +1,18 @@
-# Memento Design Studio · DEF47
+# Memento Design Studio · DEF48
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-Dopo aver estratto DEF47, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
+Dopo aver estratto DEF48, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
+
+## Home · DEF48
+
+La home apre Studio. Un collegamento a `/#levelup` posiziona la scena sul diamante, mentre `/levelup/` apre direttamente la pagina. La stessa distinzione vale per `studio`, `services`, `portfolio` e `start`, anche sotto `/en/`.
+
+- Rotellina, scorrimento verticale sul trackpad, trascinamento e frecce su e giù cambiano sezione. La sequenza si chiude tra Start e Studio.
+- La barra seleziona la scena. Il titolo, il modello o un secondo tocco sull'icona accesa aprono la pagina. I tasti da 1 a 5 permettono la selezione diretta. Invio apre la pagina dalla scena, R avvia o interrompe un giro delle cinque sezioni.
+- Le sagome in `public/js/seta-forms.mjs` pilotano sia il volume a schermo intero sia le lenti delle icone. La build rigenera tutte le mappe con `scripts/dock-glass.mjs`.
+- In `public/js/seta-scene.mjs` risiedono la luce, i filamenti, il disegno dei titoli e le transizioni. WebGL 2 disegna in tempo reale la superficie tridimensionale. In assenza di accelerazione il percorso Canvas calcola la stessa geometria. La preferenza di movimento ridotto mostra le scene ferme e cambia subito la selezione.
+- `public/js/home.mjs` collega i gesti, la cronologia e le destinazioni della pagina. Il controllo finale verifica i cinque collegamenti di entrambe le lingue. La tipografia segue `--content-width`, mentre firma e barra condividono `--mm-rail`.
 
 ## Studio 3D · V30
 
@@ -93,9 +103,9 @@ Il file lossless `studio-light-36.webp` (101.026 byte) contiene la mappa di rifl
 - I nomi cambiano senza modificare gli indirizzi delle schede esistenti. `pairNext` accosta le fotografie dello studio. `mobileWide` assegna due colonne anche su telefono alle schede Coricama Dark e HyperKnife Chaos.
 - Nella galleria il lato della scheda intermedia a contatto con quella esterna rimane libero da ombre interne.
 
-## Navigazione e interazioni · DEF47
+## Navigazione e interazioni · DEF48
 
-- La barra usa cinque icone in vetro, con il marchio originale di Studio in `public/studio/v30/studio-mark.webp`. I tagli diagonali seguono il bordo della lente. Il colore ambra si sposta al clic e tutte le icone mantengono le stesse dimensioni durante il cambio pagina. Cinque livelli di blur senza tinta diffondono le immagini verso il bordo.
+- La barra riprende le cinque sagome della home in vetro, con la sezione attiva illuminata in ambra. Firma e barra condividono gli allineamenti orizzontali.
 - In Start, “Siamo qui!” conserva la foto della vetrina e il collegamento alla sede. Otto checkpoint portano da Piazza Trento 12 a Maniago, Pordenone, Friuli Venezia Giulia, Italia, Europa, Terra e Via Lattea. Il globo è centrato sulle coordinate 46.1728195, 12.7091736. La galassia è illustrativa. I centri vicini sono posizionati in coordinate della tavola. Il perimetro di Piazza Trento segue i tracciati delle vie. La “i” conserva l’accesso alle attribuzioni dopo la comparsa iniziale. I crediti sono in `public/start/assets/atlante/credits.txt`. Lo slider supporta tocco, tastiera e trascinamento.
 - Su Start le dodici domande sono organizzate in tre schede illustrate. Il file `templates/start.json` alimenta anche i dati strutturati. Le traduzioni sono in `i18n/en/pages.json`.
 - La scheda finale “Ready to start?” di Servizi, Portfolio e LevelUp è generata da `templates/ready-card.mjs`. Le pagine condividono la misura dei titoli in `public/js/chapter-titles.mjs`.
@@ -103,14 +113,11 @@ Il file lossless `studio-light-36.webp` (101.026 byte) contiene la mappa di rifl
 
 - In Servizi i sei domini hanno altezza minima di una schermata stabile (`100svh`). La distanza interna tra titolo, immagine e indicatori resta indipendente da quella fra le sezioni. Su telefono i due titoli del catalogo sono sempre su due righe.
 - Le misure dei titoli usano il font Inter del sito e tengono conto dello spazio necessario a dipingere anche l’ultima lettera. Il calcolo si aggiorna al caricamento del font e al cambio di larghezza.
-- In Home la foto e il titolo condividono la stessa maschera. Sui telefoni il movimento viene calcolato una volta per fotogramma, con la stessa geometria di piega su WebKit e Chromium. Dopo il caricamento delle foto visibili, le altre due vengono preparate a bassa priorità se il risparmio dati è disattivato.
-- Sui dispositivi touch la luce diffusa del bordo viene disegnata una volta per sagoma. Durante lo scorrimento variano la posizione della maschera e l’intensità.
 - Nei popup del sito restano la firma in alto e la X in basso al centro. La barra e il selettore lingua riappaiono alla chiusura. La gestione del livello superiore dei dialoghi nativi è in `public/js/site.mjs`.
 - Il passaggio luminoso di Ready to Start attraversa una griglia fissa. Il ciclo automatico dura 7,8 secondi inclusa la pausa. A riposo il puntatore e il focus da tastiera avviano un passaggio più rapido. L’effetto si ferma fuori campo e con la preferenza di movimento ridotto.
 
 ## Funzioni conservate dalla DEF15
 
-- Durante lo swipe in Home, la parete di glifi conserva l’ultimo fotogramma. Il colore della foto, l’ombra e la luce seguono la stessa rotazione. Sui telefoni il bordo misura 1,12 px. Il focus raggiunge anche le righe adiacenti con circa un terzo dell’intensità.
 - La prossimità del puntatore tiene conto delle card laterali. Le etichette della barra restano visibili e l’ultima voce è START in entrambe le lingue.
 - Le distanze interne di Servizi usano `--catalogue-gap` per titoli, griglia e indicatori. Il popup divide l’altezza disponibile fra tre pannelli, i relativi intervalli e le fasce riservate alla firma e alla chiusura. Sui telefoni in orizzontale il testo si dispone su due colonne.
 - Il bordo di Ready to Start usa lo shader della DEF13 a velocità ridotta. La freccia esterna a destra fa parte dello stesso link.
@@ -125,7 +132,7 @@ npm ci
 npm run dev
 ```
 
-Apri `http://localhost:5173/levelup/#lu-shorts`. Con `npm run build` il generatore aggiorna le pagine e controlla i riferimenti alle risorse. `npm run preview` serve la build. Su Vercel la directory di output è `dist/` (generata dalla build, non va modificata a mano).
+Apri `http://localhost:5173/#levelup`. Con `npm run build` il generatore aggiorna le pagine e controlla i riferimenti alle risorse. `npm run preview` serve la build. Su Vercel la directory di output è `dist/` (generata dalla build, non va modificata a mano).
 
 Le destinazioni della navbar sono in `templates/home-config.mjs`. Lo shader in `scripts/dock-glass.mjs` calcola luci, trasparenze e mappe di rifrazione durante la build. Nei browser compatibili il filtro SVG in `templates/navigation.mjs` rifrange anche il contenuto sottostante. Lo stile e il fallback sono in `public/visuals.css`.
 
@@ -134,7 +141,7 @@ Le destinazioni della navbar sono in `templates/home-config.mjs`. Lo shader in `
 | Area | File e cartelle |
 | --- | --- |
 | Cookie, Privacy e Note legali | Testi e struttura in `templates/legal.mjs`, anagrafiche in `templates/dati-legali.json`, recapiti in `templates/start.json`, stile in `public/legal.css`. |
-| Home e navigazione | Destinazioni in `templates/home-config.mjs`, fotografie in `public/assets/home/`, glifi e icone in `public/navigation/`. |
+| Home e navigazione | Pagine in `templates/home-config.mjs`, scena in `public/js/seta-scene.mjs`, sagome in `public/js/seta-forms.mjs`, glifi e lenti in `public/navigation/`. |
 | Ready to Start | Fotografia e varianti responsive in `public/assets/ready/`, componente in `templates/ready-card.mjs`, bordo elettrico in `public/js/effects/ready-electric-shaders.mjs`. |
 | Servizi | Catalogo in `public/services/src/content.js`. Ogni servizio o bundle ha una propria cartella in `public/services/assets/`, con le immagini delle schede, le miniature e le varianti per il carosello. |
 | Portfolio | Griglia e popup in `public/projects/`. Ogni scheda ha un file in `dati/` e una cartella in `assets/` per copertine responsive, galleria e documenti. |

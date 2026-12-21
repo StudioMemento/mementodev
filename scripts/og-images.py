@@ -12,6 +12,10 @@ sources = json.load(open(os.path.join(ROOT, '.build', 'og-sources.json')))
 os.makedirs(OUT, exist_ok=True)
 manifest, keep = {}, set()
 for entry in sources:
+    if entry['src'].startswith('/assets/og/'):
+        manifest[entry['key']] = entry['src']
+        keep.add(os.path.basename(entry['src']))
+        continue
     image = Image.open(os.path.join(PUBLIC, entry['src'].lstrip('/').split('?')[0])).convert('RGB')
     scale = max(W / image.width, H / image.height)
     image = image.resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)

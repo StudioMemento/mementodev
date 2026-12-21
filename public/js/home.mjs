@@ -1,88 +1,223 @@
-import { layout } from './home-model.mjs';
-import { Slider } from './slider.mjs';
-import { bindHomeWheel } from './home-wheel.mjs';
-import { homeLighting } from './effects/home-lighting.mjs';
-import { homePortraitMedia } from './campaign-images.mjs';
+import {mountSeta} from './seta-scene.mjs';
+import {labels, slugs} from './seta-forms.mjs';
 
 const hub = document.querySelector('#hub');
-const cards = [...hub.querySelectorAll('.home-card')];
-const dock = [...document.querySelectorAll('.mm-dock a')];
-const previous = document.querySelector('#previous');
-const next = document.querySelector('#next');
+const stage = document.querySelector('#seta-stage');
+const open = document.querySelector('#open-section');
+const heading = open.querySelector('h2');
 const status = document.querySelector('#home-status');
-const lighting = homeLighting(cards);
-const portrait = matchMedia(homePortraitMedia);
-function hashIndex() {
-  const slug = location.hash.slice(1).toLowerCase();
-  return cards.findIndex(card => card.dataset.page === (slug === 'memento' ? 'studio' : slug === 'projects' ? 'portfolio' : slug));
-}
-let lastWidth=0, lastHeight=0, resizeAfterMotion=false;
-function sizeHome() {
-  const viewport = window.visualViewport;
-  const height = viewport?.scale === 1 ? Math.min(innerHeight, viewport.height) : innerHeight;
-  const width = document.documentElement.clientWidth;
-  // Browser chrome can send several sub-pixel height changes per swipe.
-  // Keep the hinge under the finger, but always honour a real rotation.
-  if (width === lastWidth && hub.classList.contains('is-moving')) {
-    resizeAfterMotion=true;
-    return;
-  }
-  if (width === lastWidth && Math.abs(lastHeight-height)<.75) return;
-  lastWidth=width; lastHeight=height;
-  const frame = layout(width, height, {
-    portrait:portrait.matches,
-    logoBottom:document.querySelector('.mm-lang').getBoundingClientRect().bottom,
-    arrowGap:parseFloat(getComputedStyle(next).marginTop),
-    arrowHeight:parseFloat(getComputedStyle(next).height),
-    dockTop:document.querySelector('.mm-dock').getBoundingClientRect().top
-  });
-  const sizes = {'--view-height':height, '--card-w':frame.width, '--card-h':frame.height,
-    '--card-pad':frame.padding, '--cut':frame.cut,
-    '--contact-before':frame.contactBefore, '--contact-after':frame.contactAfter};
-  for (const [name, value] of Object.entries(sizes)) hub.style.setProperty(name, value + 'px');
-  lighting.resize(frame);
-  for (const card of cards) {
-    card.querySelector('img').sizes = Math.ceil(frame.width) + 'px';
-  }
-}
-function markSection(index) {
-  dock.forEach((link, i) => {
-    if (i === index) link.setAttribute('aria-current', 'location');
+const dock = document.querySelector('.mm-dock');
+const links = slugs.map(id => dock.querySelector('[data-page="'+id+'"]'));
+const langs = [...document.querySelectorAll('[data-lang-switch]')];
+const root = document.documentElement;
+const wrap = n => (n%5+5)%5;
+const sign = Math.sign, abs = Math.abs;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const hashIndex = () => {
+  const key = location.hash.slice(1).toLowerCase();
+  return Math.max(0,slugs.indexOf(({memento:'studio',projects:'portfolio',servizi:'services'})[key]||key));
+};
+let active = hashIndex(), marked=-1, drag=null, locked=false, burst=null, reel=0;
+function mark(i) {
+  if(i===marked)return;
+  marked=i;
+  links.forEach((link,j)=>{
+    if(i===j)link.setAttribute('aria-current','location');
     else link.removeAttribute('aria-current');
   });
 }
-const initial = Math.max(0, hashIndex());
-const slider = new Slider(hub, {
-  cards:'.home-card', axis:'y', threeVisible:true, wheel:false, active:initial, fit:sizeHome,
-  paintCard:lighting.pose,
-  onSettle:markSection,
-  onCommit(index) {
-    const card = cards[index];
-    status.textContent = card.getAttribute('aria-label');
-    history.replaceState(history.state, '', '#' + card.dataset.page);
+function motion(moving) {
+  if(hub.classList.contains('is-moving')===moving)return;
+  hub.classList.toggle('is-moving',moving);
+  hub.dispatchEvent(new CustomEvent('memento:deck-motion',{bubbles:true,detail:{moving}}));
+}
+function sync(i, announce=true) {
+  const en=root.lang==='en'?1:0;
+  active=i;
+  mark(i);
+  open.href=links[i].href;
+  const name=links[i].querySelector('.mm-nav-label').textContent;
+  const action=(en?'Open ':'Apri ')+name;
+  open.setAttribute('aria-label',action);
+  heading.textContent=labels[en][i];
+  if(announce)status.textContent=action;
+  const hash='#'+slugs[i];
+  if((announce||location.hash) && location.hash!==hash) {
+    try{history.replaceState(history.state,'',hash)}catch{}
+  }
+  for(const a of langs)a.hash=location.hash;
+}
+sync(active,false);
+const scene=mountSeta(stage,{
+  guide:open,initial:active,transparent:true,lang:root.lang,
+  onSettle:sync,
+  onDraw(frame){
+    // Multi-section shortcuts interpolate the two chosen profiles directly.
+    mark(frame.f<.5?frame.a:frame.b);
+    motion(scene.moving||!!drag?.moving);
   }
 });
-bindHomeWheel(slider);
-markSection(initial);
-previous.hidden = next.hidden = false;
-previous.addEventListener('click', () => slider.step(-1));
-next.addEventListener('click', () => slider.step(1));
-document.addEventListener('keydown', event => {
-  if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
-  if (document.activeElement !== document.body && document.activeElement !== hub) return;
-  if (event.key === 'Enter') {
-    event.preventDefault();
-    hub.querySelector('.home-card[data-active=true]')?.click();
-  } else slider.key(event);
+function select(index) {
+  const next=wrap(index);
+  if(!scene.moving && next===active && scene.position===Math.round(scene.position))return;
+  scene.goTo(next,1070);
+}
+function advance(dir) {
+  if(dir>0)scene.next();
+  else scene.previous();
+}
+function cancelReel(){clearInterval(reel);reel=0}
+function playOnce(){
+  if(reel){cancelReel();return}
+  let left=5;
+  function tick(){
+    if(document.hidden||scene.moving)return;
+    advance(1);
+    if(!--left)cancelReel();
+  }
+  reel=setInterval(tick,2950);tick();
+}
+
+// A new stroke advances exactly one section. Keep inertial samples attached
+// to their stroke; small reversals at the end of a trackpad swipe are ignored.
+window.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||drag||abs(e.deltaY)<abs(e.deltaX) ||
+     (window.visualViewport?.scale||1)>1.01)return;
+  const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?hub.clientHeight:1);
+  if(!dy)return;
+  if(e.cancelable)e.preventDefault();
+  cancelReel();
+  const now=performance.now(),dir=sign(dy),amount=abs(dy);
+  const gap=burst?now-burst.time:Infinity;
+  const tail=burst?.fired && dir===burst.dir && amount<=burst.last && gap<520 && amount<18;
+  const newRun=burst?.fired && burst.tail && dir===burst.dir && gap>45 &&
+      amount>Math.max(14,burst.last*2.15);
+  if(!burst||(!tail&&gap>194)||newRun || dir!==burst.dir && amount>=5){
+    burst={time:now,dir,total:0,fired:false,last:0,peak:0,tail:false};
+  }
+  if(dir!==burst.dir)return;
+  burst.time=now;burst.last=amount;burst.peak=Math.max(burst.peak,amount);
+  if(burst.fired){
+    if(amount<burst.peak*.38)burst.tail=true;
+    return;
+  }
+  burst.total+=amount;
+  if(burst.total>=16){
+    burst.fired=true;
+    advance(dir);
+  }
+},{passive:false});
+
+function cancelDrag(){
+  if(!drag)return;
+  const old=drag; drag=null;
+  hub.classList.remove('is-dragging');
+  if(hub.hasPointerCapture?.(old.id))hub.releasePointerCapture(old.id);
+  if(old.moving)scene.settle(Math.round(old.base),370);
+}
+hub.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary){cancelDrag();return}
+  if(e.button||drag)return;
+  cancelReel();burst=null;locked=false;
+  if(scene.jumping || (window.visualViewport?.scale||1)>1.01){locked=true;return}
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moving:false};
+},{passive:true});
+hub.addEventListener('pointermove',e=>{
+  if(!drag){
+    if(e.pointerType!=='touch'&&e.isPrimary)scene.setPointer(2*e.clientX/hub.clientWidth-1,2*e.clientY/hub.clientHeight-1);
+    return;
+  }
+  if(e.pointerId!==drag.id)return;
+  const dy=drag.y-e.clientY,dx=drag.x-e.clientX;
+  if(!drag.moving){
+    if(Math.hypot(dx,dy)>7)locked=true;
+    if(abs(dy)<6||abs(dy)<abs(dx)*.93||scene.jumping)return;
+    drag.base=scene.position;drag.start=Math.round(drag.base);
+    drag.moving=true;locked=true;
+    hub.classList.add('is-dragging');
+    try{hub.setPointerCapture(e.pointerId)}catch{}
+    scene.clearPointer();
+  }
+  const span=Math.min(465,hub.clientHeight*.49);
+  const p=Math.min(drag.start+1,Math.max(drag.start-1,drag.base+dy/span));
+  if(!reduce.matches)scene.scrub(p);
+},{passive:true});
+function up(e){
+  if(e.pointerId!==drag?.id)return;
+  const old=drag; drag=null;
+  hub.classList.remove('is-dragging');
+  if(hub.hasPointerCapture?.(old.id))hub.releasePointerCapture(old.id);
+  const dy=old.y-e.clientY,dx=old.x-e.clientX;
+  if(abs(dx)>8||abs(dy)>8)locked=true;
+  const vertical=abs(dy)>abs(dx)*.92;
+  const flick=abs(dy)>18 && performance.now()-old.t<290;
+  const valid=vertical && (abs(dy)>Math.min(62,hub.clientHeight*.11)||flick);
+  if(!old.moving){if(valid)advance(sign(dy));return}
+  const dest=old.start+(valid?sign(dy):0);
+  scene.settle(dest,Math.min(1050,Math.max(225,(valid?882:530)*Math.pow(abs(dest-scene.position),.82))));
+}
+window.addEventListener('pointerup',up);
+window.addEventListener('pointercancel',e=>{if(e.pointerId===drag?.id)cancelDrag()});
+hub.addEventListener('lostpointercapture',e=>{if(e.target===hub&&e.pointerId===drag?.id)cancelDrag()});
+hub.addEventListener('pointerleave',()=>{if(!drag)scene.clearPointer()});
+window.addEventListener('blur',()=>{cancelDrag();scene.clearPointer();burst=null});
+open.addEventListener('click',e=>{
+  cancelReel();
+  if((e.detail&&locked)||scene.moving){e.preventDefault();locked=false}
 });
-window.addEventListener('hashchange', () => {
-  const index = hashIndex();
-  if (index >= 0) slider.select(index);
+
+// The dock is also a direct-access selector. Activating the lit symbol or
+// the central word opens its normal page. Modified clicks retain native URLs.
+dock.addEventListener('click',e=>{
+  const target=e.target.closest('a');
+  const i=links.indexOf(target);
+  if(i<0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.button)return;
+  cancelReel();
+  if(i===active&&!scene.moving)return;
+  e.preventDefault();
+  select(i);
+},true);
+root.querySelector('.mm-brand').addEventListener('click',e=>{
+  if(e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  e.preventDefault();cancelReel();select(0);
 });
-hub.addEventListener('memento:deck-motion',event => {
-  if (event.detail.moving || !resizeAfterMotion) return;
-  resizeAfterMotion=false;
-  slider.scheduleMeasure();
+window.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.repeat||drag)return;
+  const k=e.key;
+  if(k.toLowerCase()==='r'){playOnce();return}
+  cancelReel();burst=null;
+  if(/^[1-5]$/.test(k)){select(+k-1);return}
+  if(k==='Enter'&&(e.target===document.body||e.target===hub)){e.preventDefault();open.click();return}
+  if(!['ArrowUp','ArrowDown','PageUp','PageDown',' ','Home','End'].includes(k))return;
+  e.preventDefault();
+  if(k==='Home'||k==='End')select(k==='Home'?0:4);
+  else advance(k==='ArrowUp'||k==='PageUp'||k===' '&&e.shiftKey?-1:1);
 });
-window.visualViewport?.addEventListener('resize', () => slider.scheduleMeasure(), {passive:true});
-window.addEventListener('pageshow', () => slider.measure());
+window.addEventListener('hashchange',()=>{cancelReel();cancelDrag();select(hashIndex())});
+window.addEventListener('pagehide',e=>{cancelReel();if(!e.persisted)scene.destroy()});
+window.addEventListener('pageshow',e=>{if(e.persisted){scene.clearPointer();sync(scene.active,false)}});
+
+// The single-file edition can switch language without fetching a second page.
+if(root.hasAttribute('data-seta-preview')){
+  const title=hub.querySelector('h1'),italian=title.textContent;
+  for(const a of langs)a.addEventListener('click',e=>{
+    e.preventDefault();
+    const en=a.dataset.langSwitch==='en'?1:0;
+    root.lang=en?'en':'it';
+    title.textContent=en?'Memento Design Studio in Maniago, Italy: visual identities, websites and 3D experiences':italian;
+    root.querySelector('.mm-brand').setAttribute('aria-label',en?'Memento — back to home':'Memento — torna alla home');
+    dock.setAttribute('aria-label',en?'Main navigation':'Navigazione principale');
+    hub.setAttribute('aria-label',en?'Explore Memento':'Esplora Memento');
+    a.parentElement.setAttribute('aria-label',en?'Language':'Lingua');
+    for(const entry of langs){
+      if(entry===a)entry.setAttribute('aria-current','true');
+      else entry.removeAttribute('aria-current');
+    }
+    links[1].querySelector('.mm-nav-label').textContent=en?'Services':'Servizi';
+    links.forEach((link,j)=>{
+      link.href=new URL((en?'/en/':'/')+slugs[j]+'/',link.href).href;
+    });
+    scene.setLanguage(root.lang);
+    sync(active,false);
+  });
+}

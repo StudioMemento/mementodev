@@ -395,7 +395,7 @@ export function mountGlyphField(layer) {
     return sent;
   }
   atlas.onload = resize;
-  atlas.src = '/navigation/glyph-atlas.svg';
+  atlas.src = home ? '/navigation/home-glyph-atlas.svg' : '/navigation/glyph-atlas.svg';
   for (const query of [motion, forced, coarse]) {
     if (query.addEventListener) query.addEventListener('change', changePolicy);
     else query.addListener(changePolicy);
@@ -404,7 +404,7 @@ export function mountGlyphField(layer) {
   window.visualViewport?.addEventListener('resize', requestResize, {passive:true});
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('memento:modal-visibility', sync);
-  // Keep the last complete wall frame while the compositor turns the cards.
+  // Keep the last complete wall frame while the home changes shape or a gallery moves.
   document.addEventListener('memento:deck-motion', event => {
     movingDeck = event.detail.moving || !!document.querySelector('[data-mm-slider].is-moving');
     if (movingDeck) stop(); else start();

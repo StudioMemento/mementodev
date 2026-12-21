@@ -5,13 +5,14 @@ import { catalogue } from '../public/services/src/content.js';
 import { media } from '../public/services/src/media.js';
 
 const root = new URL('../', import.meta.url);
+const current=JSON.parse(await readFile(new URL('templates/og-images.json', root),'utf8'));
 const pages = {
-  home: '/assets/home/desktop/studio.webp',
+  home: current.home,
   studio: '/start/assets/ingresso/vetrina-1535.webp',
-  services: '/assets/home/desktop/services.webp',
-  portfolio: '/assets/home/desktop/portfolio.webp',
-  levelup: '/assets/home/desktop/levelup.webp',
-  start: '/assets/home/desktop/start.webp',
+  services: current.services,
+  portfolio: current.portfolio,
+  levelup: current.levelup,
+  start: current.start,
   legal: '/levelup/assets/desktop/step-preventivo.webp',
 };
 const list = Object.entries(pages).map(([key, src]) => ({key, src}));

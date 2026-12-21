@@ -143,16 +143,11 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
   -webkit-mask:var(--glass-clear) center/contain no-repeat;mask:var(--glass-clear) center/contain no-repeat;
 }
 @supports (backdrop-filter:url(#glass-services)) {
-  .mm-dock .mm-nav-symbol:not(.mm-studio-mark)::before {backdrop-filter:var(--refract) saturate(1.4);}
+  .mm-dock .mm-nav-symbol::before {backdrop-filter:var(--refract) saturate(1.4);}
 }
 .mm-dock .mm-nav-symbol::after {
   background:var(--glass-ink) center/contain no-repeat;
   filter:brightness(1.32) drop-shadow(0 1px 1.6px #000d);
-}
-.mm-dock .mm-studio-mark {--glass-clear:url('/studio/v30/studio-mark.webp');}
-.mm-dock .mm-studio-mark::after {
-  inset:18% 15%;-webkit-mask:var(--glass-clear) center/contain no-repeat;mask:var(--glass-clear) center/contain no-repeat;
-  background:linear-gradient(140deg,white,#a4a8aa 39%,white 61%,#c2c4c6);
 }
 .mm-dock .mm-lens {
   z-index:1;background:linear-gradient(120deg,transparent 39%,#fffc 49%,transparent 58%) 108% 0 / 300% 100% no-repeat;
@@ -280,7 +275,6 @@ html[data-memento-native] .mm-type {
 }
 .mm-type:is(h1,h2,h3,p),.fit-line,.explore-line,.hero-line,.legal-line {min-width:0;}
 /* The actual glyphs carry the pigment and the light, including inside transformed slides. */
-.home-card h2 {font-weight:var(--weight-light);letter-spacing:var(--tracking-display);line-height:1.04;}
 @supports ((background-clip:text) or (-webkit-background-clip:text)) {
   html[data-memento-native] .mm-type {
     background:var(--mm-title-ink) 0 0/100% 100% no-repeat;
@@ -374,7 +368,7 @@ html[data-memento-native] .mm-type {
 [data-mm-slider=y] {
   --free-rim:linear-gradient(0deg,transparent 0%,#000 9%,#000 91%,transparent 100%);
 }
-[data-mm-slider] .showcase-card::before,.gallery-slide .mm-slide-face::before,.home-rim {
+[data-mm-slider] .showcase-card::before,.gallery-slide .mm-slide-face::before {
   -webkit-mask-image:var(--free-rim);mask-image:var(--free-rim);
 }
 /* Give the SVG a real transparent margin on every side. The mask and
@@ -445,7 +439,7 @@ svg.mm-edge,span.mm-edge {
   }
 }
 @property --mm-deck-saturation {syntax:'<number>';inherits:true;initial-value:1;}
-[data-mm-slider] [data-slider-card] :is(.slide-visual,.bundle-visual,.card-art,.caption-diffusion,.gallery-photo,.gallery-fill-img,.home-photo) {
+[data-mm-slider] [data-slider-card] :is(.slide-visual,.bundle-visual,.card-art,.caption-diffusion,.gallery-photo,.gallery-fill-img) {
   filter:grayscale(calc(1 - var(--slide-focus,1) * var(--mm-focus-saturation,1) * var(--mm-deck-saturation,1)));
 }
 @media (--fine-hover) {
@@ -503,7 +497,7 @@ svg.mm-edge,span.mm-edge {
 
 @media (any-hover:hover) and (any-pointer:fine) {
   html[data-memento-native],html[data-memento-native] :is(a,button,summary,label,[role=button],[role=scrollbar],[tabindex],.carousel,.carousel-card,.showcase-card,.domain-link,.comparison input,.experience-media,canvas) {cursor:url('/navigation/cursor.svg') 3 3,auto;}
-  html[data-memento-native] :is(a[href],button:enabled,summary,label[for],label:has(input:enabled),[role=button],.gallery-slide,.home-card,.showcase-card,input[type=checkbox]):not([aria-disabled=true]) {cursor:url('/navigation/cursor-link.svg') 3 3,pointer;}
+  html[data-memento-native] :is(a[href],button:enabled,summary,label[for],label:has(input:enabled),[role=button],.gallery-slide,.showcase-card,input[type=checkbox]):not([aria-disabled=true]) {cursor:url('/navigation/cursor-link.svg') 3 3,pointer;}
   html[data-memento-native] :is(input:not([type=range]):not([type=checkbox]),textarea,[contenteditable=true]) {cursor:text;}
 }
 /* Each plate keeps an opaque free edge; its recessed hinge supplies the black relief. */
@@ -552,12 +546,12 @@ html[data-memento-native] :focus:not(.cut-frame) {outline-offset:0;}
 }
 
 /* One navigation component, also used by the Portfolio filter row. */
-html[data-memento-native] :is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.home-arrow,.demo-direction) {
+html[data-memento-native] :is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.demo-direction) {
   z-index:8;display:grid;place-items:center;box-sizing:border-box;touch-action:manipulation;
   width:var(--chevron-nav-hit);height:var(--chevron-nav-cross);
   border:0;background:transparent;padding:0;color:var(--color-ink-1);cursor:pointer;
 }
-html[data-memento-native] :is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.home-arrow,.demo-direction)[hidden] {display:none;}
+html[data-memento-native] :is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.demo-direction)[hidden] {display:none;}
 :is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.demo-direction)>.mm-chevron {
   display:block;width:auto;height:var(--chevron-nav-size);pointer-events:none;
 }
@@ -572,7 +566,7 @@ html[data-memento-native] :is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.
 html[data-memento-native] :is(.rail-arrow,.gallery-arrow)[data-step="-1"],html[data-memento-native] .rail-prev {padding-right:calc(2 * var(--chevron-inset));}
 html[data-memento-native] :is(.rail-arrow,.gallery-arrow)[data-step="1"],html[data-memento-native] .rail-next {padding-left:calc(2 * var(--chevron-inset));}
 .filters-slot {--slide-width:100%;}
-:is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.home-arrow,.demo-direction):focus-visible {
+:is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.demo-direction):focus-visible {
   outline:1px solid var(--accent-focus);outline-offset:-4px;
 }
 /* Outer glow of the chevrons. Corner chevrons get an amber halo sibling (see chevronMark);
@@ -588,14 +582,14 @@ html[data-memento-native] .mm-chevron-glow {
 }
 :is(a,button,summary,.mm-tab):is(:hover,:focus-visible,[data-mm-hover]) .mm-chevron-glow>i,
 [aria-current] .mm-chevron-glow>i {opacity:.9;}
-:is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.home-arrow,.demo-direction) {
+:is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.demo-direction) {
   filter:drop-shadow(0 1px 2px rgb(9 9 9 / .84)) drop-shadow(0 0 3px color-mix(in oklab,var(--amber-500) 18%,transparent));
   transition:filter var(--dur-base) var(--ease-out);
 }
-:is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.home-arrow,.demo-direction):is(:hover,:focus-visible) {
+:is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.demo-direction):is(:hover,:focus-visible) {
   filter:drop-shadow(0 1px 2px rgb(9 9 9 / .84)) drop-shadow(0 0 4px color-mix(in oklab,var(--amber-500) 75%,transparent)) drop-shadow(0 0 12px color-mix(in oklab,var(--amber-500) 35%,transparent));
 }
-@media (forced-colors:active) { .mm-chevron-glow {display:none;} :is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.home-arrow,.demo-direction) {filter:none;} }
+@media (forced-colors:active) { .mm-chevron-glow {display:none;} :is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next,.demo-direction) {filter:none;} }
 
 /* The display face and line metrics used by the LevelUp chapters. */
 .mm-chapter {

@@ -31,15 +31,14 @@ export function navigation(slug) {
     const href = `/${destination}/`;
     // The visible label is also the link's name: no aria-label/title needed.
     const map = '/navigation/' + id;
-    const studio = destination === "studio";
-    const lens = studio ? '' : `<svg width="0" height="0" aria-hidden="true" focusable="false"><defs>
+    const lens = `<svg width="0" height="0" aria-hidden="true" focusable="false"><defs>
       <filter id="glass-${id}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <feImage href="${map}-flow-37.png" width="100%" height="100%" preserveAspectRatio="none" result="normal"/>
+        <feImage href="${map}-flow-48.png" width="100%" height="100%" preserveAspectRatio="none" result="normal"/>
         <feDisplacementMap in="SourceGraphic" in2="normal" scale="8" xChannelSelector="R" yChannelSelector="G"/>
       </filter></defs></svg>`;
-    const glass = studio ? 'class="mm-nav-symbol mm-studio-mark"' :
-      `class="mm-nav-symbol" style="--glass-clear:url('${map}-ice-37.png');--glass-warm:url('${map}-amber-37.png');--refract:url(#glass-${id})"`;
-    return `<a class="mm-link" href="${href}"${current ? ` aria-current="${current}"` : ''}><span class="mm-nav-label">${label}</span>
+    const glass =
+      `class="mm-nav-symbol" style="--glass-clear:url('${map}-ice-48.png');--glass-warm:url('${map}-amber-48.png');--refract:url(#glass-${id})"`;
+    return `<a class="mm-link" data-page="${destination}" href="${href}"${current ? ` aria-current="${current}"` : ''}><span class="mm-nav-label">${label}</span>
       <span ${glass} aria-hidden="true">${lens}<i class="mm-bevel"></i><i class="mm-lens"></i></span></a>`;
   }).join('');
   const dock = `<nav class="mm-dock" aria-label="Navigazione principale">${links}</nav>`;

@@ -46,6 +46,8 @@ export async function fingerprint(publicDir, distDir) {
   await cp(publicDir, distDir, {recursive: true});
   // The unbundled LevelUp modules remain in the project for editing.
   await rm(new URL('levelup/src/',distDir),{recursive:true,force:true});
+  // Campaign helpers are used only by the page builder and the bundled LevelUp source.
+  await rm(new URL('js/campaign-images.mjs',distDir),{force:true});
   const all = await listFiles(distDir);
   const code = all.filter(file => CODE.test(file));
   const files = new Set(code);

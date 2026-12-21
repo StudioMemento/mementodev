@@ -1,5 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { posix } from 'node:path';
+import { slugs } from '../public/js/seta-forms.mjs';
 import { menu } from '../levelup-lab/food-index.js';
 import { labAssets } from '../levelup-lab/media.js';
 import { detailMarkup, playerMarkup } from '../public/projects/project-layout.js';
@@ -48,6 +49,19 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
     cssURLs(text, from);
   }
   function interactiveViews(html, from) {
+    // The full-screen link follows the five addresses actually served in the dock.
+    if (html.includes('id="seta-stage"')) {
+      const prefix = html.includes('<html lang="en"') ? '/en/' : '/';
+      const links = [...html.matchAll(/<a class="mm-link" data-page="([^"]+)" href="([^"]+)"/g)];
+      if (links.length !== slugs.length) throw Error('Numero di destinazioni errato in ' + from);
+      slugs.forEach((slug, index) => {
+        const path = prefix + slug + '/';
+        if (links[index][1] !== slug || links[index][2] !== path || !files.has(path.slice(1)+'index.html')) {
+          throw Error('Destinazione non valida in ' + from + ' → ' + path);
+        }
+        add(path, from);
+      });
+    }
     if (html.includes('id="project-view"')) {
       for (const project of portfolio) {
         add('/projects/dati/' + project.id + '.json', from);

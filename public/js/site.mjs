@@ -74,7 +74,7 @@ if(dock){
   let restore=()=>{}
   const hint=event=>{
     const link=event.target.closest('a[href]')
-    if(!link||link.href===location.href||prepared.has(link.href)||navigator.connection?.saveData)return
+    if(root.hasAttribute('data-seta-preview')||!link||link.href===location.href||prepared.has(link.href)||navigator.connection?.saveData)return
     const hint=document.createElement('link')
     hint.rel='prefetch';hint.as='document';hint.href=link.href
     document.head.append(hint)
@@ -118,7 +118,7 @@ function syncLanguageLinks(){
     link.href=url.pathname+url.search+url.hash;
   }
 }
-if(languageLinks.length){
+if(languageLinks.length&&!root.hasAttribute('data-seta-preview')){
   syncLanguageLinks();
   addEventListener('hashchange',syncLanguageLinks);
   // pushState/replaceState do not fire hashchange: refresh right before leaving.
