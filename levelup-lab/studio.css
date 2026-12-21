@@ -167,17 +167,8 @@
 
 #lu-merch{scroll-margin-bottom:54px}
 
-/* The image fills the exact same stage as its live counterpart. */
-.lu-stage>.lu-preview {display:grid;place-items:center;overflow:hidden}
-.lu-preview img{position:absolute;width:100%;height:100%;object-fit:contain;mask-image:linear-gradient(90deg,transparent,#000 4% 96%,transparent)}
-.lu-stage[data-live]>.lu-preview{display:none}
-.lu-preview picture{position:absolute;inset:0}
 .lu-stage .lu-retry{position:absolute;bottom:2%;padding:10px 19px;font:inherit;color:#fff;background:#141414f7;border:1px solid #fff4;border-radius:33px}
 .lu-retry:hover{color:var(--accent)}
-@media(prefers-reduced-motion:no-preference){
- .lu-stage > div:not(.lu-preview){animation:lu-in .36s ease-out}
-}
-@keyframes lu-in{from{opacity:.42}to{opacity:1}}
 
 /* Material, viewfinder and final artwork share one accent. */
 .lu-viewer .lu-turn:before{
@@ -290,7 +281,6 @@
 }
 .lu-stage .lu-kit :is(.splitdrag,.resize,.measure),.lu-stage .lu-edit .lu-cut{touch-action:pan-y pinch-zoom}
 @media (pointer:coarse),(max-width:767px){
- .lu-stage > div:not(.lu-preview){animation:none}
  .lu-stage{overflow-anchor:none}
  .lu-wheel .lu-stream,.lu-wheel .lu-stream iframe{pointer-events:none}
  .lu-cell .lu-display:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:#000;opacity:var(--muted,0)}

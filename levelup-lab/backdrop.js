@@ -1,72 +1,86 @@
-// Some fonts include a few transparent rows even in actualBoundingBox*.
-// Measure the pixels once per glyph, then draw the outline at the final size.
-const bounds=new Map()
-function measure(c,letter){
- const key=c.font+letter
- if(bounds.has(key))return bounds.get(key)
- const m=c.measureText(letter)
- const w=c.canvas.width=Math.ceil(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)+24
- const h=c.canvas.height=Math.ceil(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)+24
- c.font=font
- const x=12+m.actualBoundingBoxLeft,y=12+m.actualBoundingBoxAscent
- c.fillText(letter,x,y)
- const data=c.getImageData(0,0,w,h).data
- let l=w,r=0,t=h,b=0
- for(let v=0;v<h;v++){
-  let a=0,z=w-1
-  const start=v*w*4+3
-  while(a<w&&data[start+a*4]<96)a++
-  if(a===w)continue
-  while(z>a&&data[start+z*4]<96)z--
-  l=Math.min(l,a);r=Math.max(r,z);t=Math.min(t,v);b=v
- }
- const cell={letter,left:x-l,top:y-t,width:r-l+1,height:b-t+1}
- if(cell.width>0&&cell.height>0)bounds.set(key,cell)
- return cell
-}
+// Shape the full word with Inter’s own spacing. Its ink bounds determine
+// the intrinsic canvas height. CSS scales the entire image by width only.
 const font='720 520px Inter, Arial, sans-serif'
+const cache=new Map()
+function measureRun(name){
+ if(cache.has(name))return cache.get(name)
+ const probe=document.createElement('canvas'),p=probe.getContext('2d',{willReadFrequently:true})
+ p.font=font
+ const m=p.measureText(name)
+ const x=12+m.actualBoundingBoxLeft,y=12+m.actualBoundingBoxAscent
+ const w=probe.width=Math.ceil(x+m.actualBoundingBoxRight)+12
+ const h=probe.height=Math.ceil(y+m.actualBoundingBoxDescent)+12
+ p.font=font
+ p.fillText(name,x,y)
+ // Browser text metrics include a different amount of air on round glyphs.
+ // Sample all the letters as one line to find its optical top and sides.
+ const pixels=p.getImageData(0,0,w,h).data
+ let left=w,right=-1,top=h,bottom=-1
+ for(let row=0;row<h;row++){
+  const start=4*row*w+3
+  let l=0,r=w-1
+  while(l<w&&pixels[start+4*l]<80)l++
+  if(l===w)continue
+  while(r>l&&pixels[start+4*r]<80)r--
+  left=Math.min(left,l);right=Math.max(right,r);top=Math.min(top,row);bottom=row
+ }
+ probe.width=probe.height=1
+ const run=right<left?{left:m.actualBoundingBoxLeft,top:m.actualBoundingBoxAscent,width:m.width,height:m.actualBoundingBoxAscent+m.actualBoundingBoxDescent}
+   :{left:x-left,top:y-top,width:right-left+1,height:bottom-top+1}
+ cache.set(name,run)
+ return run
+}
+// Keep each word as a single shaped line. Build its tonal ramp once in
+// float precision, then quantise with stationary, monochrome dither.
+const painted=new Map()
 export function inscribe(canvas,name){
  const c=canvas.getContext('2d')
  if(!c)return
- const w=canvas.width,h=Math.round(canvas.height*.8)
- const probe=document.createElement('canvas').getContext('2d',{willReadFrequently:true})
- probe.font=font
- const glyphs=Array.from(name,letter=>measure(probe,letter))
- probe.canvas.width=1
- c.save()
- c.clearRect(0,0,w,canvas.height)
- c.font=font
- const gap=12
- const width=glyphs.reduce((sum,g)=>sum+g.width+gap,-gap)
- let x=0
- for(const g of glyphs){
-  c.save()
-  c.translate(x*w/width,-1)
-  c.scale(w/width,(h+3)/g.height)
-  c.fillText(g.letter,g.left,g.top)
-  c.restore()
-  x+=g.width+gap
+ const w=canvas.width,key=name+'-'+w
+ if(!painted.has(key)){
+  const m=measureRun(name),scale=(w-2)/m.width
+  const ink=document.createElement('canvas'),h=Math.ceil(m.height*scale)+10
+  ink.width=w;ink.height=h
+  const t=ink.getContext('2d',{willReadFrequently:true})
+  t.font=font;t.translate(1,5);t.scale(scale,scale);t.fillStyle='white';t.fillText(name,m.left,m.top)
+  const data=t.getImageData(0,0,w,h).data
+  // Use the flat baseline. Rounded overshoots (O, 0, S) can overlap the
+  // mirror by a couple of pixels, but flat letters always touch it.
+  function coverage(y){
+   let total=0
+   for(let i=4*w*y+3,n=i+4*w;i<n;i+=4)total+=data[i]
+   return total/(w*255)
+  }
+  let top=0,base=h-1
+  while(top<h-1&&coverage(top)<.0008)top++
+  while(base>top&&coverage(base)<.071)base--
+  // The curved 0 and the bottom of the 3 overshoot Inter's baseline.
+  // Reflect from the flat strokes, never from that overshoot.
+  const baseline=Math.floor(5+m.top*scale)-1
+  if(baseline>top&&baseline<base)base=baseline
+  const tail=Math.ceil((base-top)*.22),out=c.createImageData(w,base-top+1+tail)
+  let seed=127
+  for(let y=0;y<out.height;y++){
+   const r=y+top-base,ref=r>0,src=ref?base-r+1:y+top
+   const v=Math.max(0,Math.min(1,(src-top)/(base-top)))
+   const shade=78-52*(v*(1.9-.9*v))+4*v**8
+   const fade=ref?.63*(1-(r-1)/tail)**2.4:1
+   for(let x=0;x<w;x++){
+    const i=4*(y*w+x),a=data[4*(src*w+x)+3]
+    const below=ref&&y+top<h?data[4*((y+top)*w+x)+3]:0
+    if(!a&&!below)continue
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    const noise=(seed/4294967296-.5)*3.1
+    const value=shade+noise
+    out.data[i]=value;out.data[i+1]=value+.7;out.data[i+2]=value+2.7
+    out.data[i+3]=Math.max(a*fade,below)
+   }
+  }
+  // Limit retained bitmap memory on small devices.
+  if(painted.size>=2)painted.delete(painted.keys().next().value)
+  painted.set(key,out)
  }
- // Apply the ramp in page coordinates, after the individual transforms.
- const ramp=c.createLinearGradient(0,0,0,h)
- for(const [t,color] of [[0,'#e1dfdb'],[.2,'#b1b1b0'],[.55,'#57585c'],[.84,'#252629'],[1,'#36373b']])ramp.addColorStop(t,color)
- c.globalCompositeOperation='source-in'
- c.fillStyle=ramp;c.fillRect(0,0,w,h)
- c.globalCompositeOperation='source-over'
- // Reflect the same pixels at the baseline in one raster, including Firefox.
- const tail=canvas.height-h
- c.save()
- c.translate(0,2*h-1)
- c.scale(1,-1)
- c.drawImage(canvas,0,h-tail-1,w,tail+1,0,h-tail-1,w,tail+1)
- c.restore()
- c.beginPath();c.rect(0,h,w,tail);c.clip()
- c.globalCompositeOperation='destination-in'
- const mask=c.createLinearGradient(0,h,0,h+tail)
- mask.addColorStop(0,'rgba(0,0,0,.68)')
- mask.addColorStop(.31,'rgba(0,0,0,.31)')
- mask.addColorStop(.74,'rgba(0,0,0,.04)')
- mask.addColorStop(1,'transparent')
- c.fillStyle=mask;c.fillRect(0,h,w,tail)
- c.restore()
+ const out=painted.get(key)
+ canvas.height=out.height
+ c.putImageData(out,0,0)
 }

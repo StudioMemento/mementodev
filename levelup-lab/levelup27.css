@@ -94,9 +94,7 @@
 .lu-kit .device .shop .product{filter:none}
 .lu-kit .device .sizer{contain:layout paint style}
 
-.lu-section .lu-stage>.lu-preview img{mask-image:none;-webkit-mask-image:none}
 @media (max-width:767px),(pointer:coarse){
- html[data-memento-native=levelup] .lu-section .lu-stage>div:not(.lu-preview){animation:none}
 }
 
 /* The shop's own popup stays inside the simulated device. Its signature

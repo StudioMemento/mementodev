@@ -4,8 +4,7 @@ import {useRendererLifetime,useStageResize,tr,mod,clamp,Button,lite,Scrub,Icon} 
 import {viewAt} from './product'
 import {sets,cuts,lens,light,compose} from './scene'
 
-// Keep thin hardware readable in the film strip, including the still
-// shown while the shader is warming up. Do not alter the actual edit.
+// Keep thin hardware readable in the film strip without changing the edit.
 function previewAngle(model,deg){
  const a=deg*Math.PI/180
  if(['aorus','gpu','phone'].includes(model.profile)&&Math.abs(Math.cos(a))<.56){
@@ -18,13 +17,15 @@ const totalOf=list=>list.reduce((s,c)=>s+c.seconds,0)
 const begin=(l,i)=>totalOf(l.slice(0,i))
 const limits={seconds:[.75,4.5,.25]}
 const value=c=>c.seconds+'s'
-export function Edit({active,model,angle}){
- const watch=useStageResize(active)
+export function Edit({active,warm,model,angle}){
+ const watch=useStageResize(warm)
  const [list,set]=useState(defaults),[playing,run]=useState(!lite),[clip,select]=useState(0),[over,target]=useState(-1),[loaded,mark]=useState(false)
- const [bound,bind]=useState(active?model.profile:null)
+ const [bound,bind]=useState(warm?model.profile:null)
+ const [flat,useFlat]=useState(!!navigator.connection?.saveData)
  const [edition,applied]=useState(null)
  const rendered=edition===model&&loaded&&bound===model.profile
- const island=useRef(),film=useRef()
+ const [armed,arm]=useState(false),film=useRef()
+ useEffect(()=>arm(false),[model])
  const previews=useRef(new Map())
  const serial=useRef(5)
  function variations(i){
@@ -34,6 +35,7 @@ export function Edit({active,model,angle}){
   return {id:candidates[Math.floor(Math.random()*candidates.length)],azimuth:Math.random()*40-20,zoom:.95+Math.random()*.11,arc:.72+Math.random()*.65}
  }
  function focusCut(next,i){
+  arm(true)
   clock.current=begin(next,i)+.32*next[i].seconds
   run(false);set(next);report(null)
   requestAnimationFrame(()=>reveal(i))
@@ -54,6 +56,7 @@ export function Edit({active,model,angle}){
  const latest=useRef(model);latest.current=model
  const viewport=useRef(),wideMonitor=useRef(false)
  function shuffle(){
+  arm(false)
   const prev=new Set(list.map(c=>c.id)),ids=cuts.map((_,i)=>i),mix=a=>{
    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
    return a
@@ -77,22 +80,16 @@ export function Edit({active,model,angle}){
   if(x<area.scrollLeft||y>area.scrollLeft+area.clientWidth)area.scrollTo({left:x-(area.clientWidth-tile.offsetWidth)/2,behavior:lite?'instant':'smooth'})
  }
 
- const index=list.findIndex(item=>item.uid===clip),selected=list[index]
+ const index=list.findIndex(item=>item.uid===clip),selected=list[index]||list[0],enabled=armed&&!playing&&!producing&&index>=0
  useLayoutEffect(()=>{
-   const el=viewport.current,host=film.current,tools=island.current
-   const tile=track.current.querySelector('[data-cut="'+index+'"]')
+   const el=viewport.current,host=film.current
    let frame=0
    function align(){
     frame=0
     const left=el.scrollLeft,w=el.clientWidth
     host.toggleAttribute('data-back',left>1)
     host.toggleAttribute('data-next',el.scrollWidth-w-left>1)
-    if(!tools||!tile)return
-    const x=tile.offsetLeft-left,length=tile.offsetWidth,centre=x+length/2
-    const size=tools.offsetWidth,start=clamp(centre-size/2,0,w-size)
-    tools.style.left=start+'px'
-    tools.style.setProperty('--pin',clamp(centre-start,15,size-15)+'px')
-    tools.style.visibility=x+length<8||x>w-8?'hidden':'visible'
+
    }
    function schedule(){if(!frame)frame=requestAnimationFrame(align)}
    align()
@@ -105,8 +102,8 @@ export function Edit({active,model,angle}){
  const seek=n=>{clock.current=clamp(n,0,total-.001);draw.current()}
  // Keep the current material program between viewport entries. A product
  // change off screen is resolved once, when the visitor reaches the editor.
- useEffect(()=>{if(active)bind(model.profile)},[active,model.profile])
- useRendererLifetime(active,()=>bind(null))
+ useEffect(()=>{if(warm)bind(model.profile)},[warm,model.profile])
+ useRendererLifetime(warm,()=>bind(null))
  useEffect(()=>{
   mark(false);applied(null)
   if(!bound)return
@@ -125,27 +122,27 @@ export function Edit({active,model,angle}){
    }
   }
   ro=watch(resize);ro.observe(monitors);resize()
-  function lost(e){e.preventDefault();mark(false);v?.destroy();v=null;scene.current=null;draw.current()}
+  function lost(e){e.preventDefault();useFlat(true);mark(false);v?.destroy();v=null;scene.current=null;draw.current()}
   canvas.addEventListener('webglcontextlost',lost)
-  const cancelStart=navigator.connection?.saveData?null:whenRested(()=>{
+  const cancelStart=flat?null:whenRested(()=>{
    import('./turntable').then(m=>dead?null:m.makeView(canvas,model,true)).then(async next=>{
    if(!next)return
    if(dead){next.destroy();next.renderer.forceContextLoss();return}
    v=next;if(latest.current.profile===bound)await v.tint(latest.current.id)
    if(dead)return
    scene.current=v;resize();mark(true);draw.current()
-   }).catch(()=>{})
+   }).catch(()=>{if(!dead)useFlat(true)})
   })
   return ()=>{dead=true;cancelStart?.();ro.disconnect();canvas.removeEventListener('webglcontextlost',lost);v?.destroy();v?.renderer.forceContextLoss();scene.current=null}
- },[bound])
+ },[bound,flat])
  useEffect(()=>{
   let dead=false
   const v=scene.current
-  if(v&&active&&bound===model.profile)v.tint(model.id).then(ok=>{
+  if(v&&warm&&bound===model.profile)v.tint(model.id).then(ok=>{
    if(ok&&!dead&&v===scene.current&&v.tone===model.id&&latest.current===model){applied(model);draw.current()}
-  }).catch(()=>{if(!dead)mark(false)})
+  }).catch(()=>{if(!dead){mark(false);useFlat(true)}})
   return ()=>{dead=true}
- },[model,loaded,active,bound])
+ },[model,loaded,warm,bound])
  useEffect(()=>{
   previews.current.clear()
   for(const canvas of [surface.current,vertical.current])canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
@@ -153,7 +150,7 @@ export function Edit({active,model,angle}){
   return ()=>{job.current?.abort();job.current=null}
  },[model,angle])
  useEffect(()=>{
-  if(!active||!rendered)return
+  if(!warm||!rendered)return
   let cancelNext
   const queue=list.slice()
   const next=()=>{
@@ -184,11 +181,11 @@ export function Edit({active,model,angle}){
   }
   cancelNext=whenRested(next)
   return ()=>cancelNext?.()
- },[list,angle,model,active,rendered])
+ },[list,angle,model,warm,rendered])
  useEffect(()=>{
   let id,last,dead=false
   draw.current=()=>{
-   if(dead||!active||bound!==model.profile)return
+   if(dead||!warm||bound!==model.profile)return
    const t=clock.current=mod(clock.current,total)
    let i=0,local=t
    while(i<list.length-1&&local>=list[i].seconds){local-=list[i].seconds;i++}
@@ -207,9 +204,11 @@ export function Edit({active,model,angle}){
     if(src.width>src.height){light(v,s);compose(surface.current,src,s)}
     s.monitor=true;light(v,s,true)
     compose(vertical.current,src,s,true)
+    if(!vertical.current.parentNode.hasAttribute('data-painted'))vertical.current.parentNode.dataset.painted='' 
     return
    }
    else{
+    if(!flat)return
     src=first.current
     const path=viewAt(model,s.deg)
     if(src.getAttribute('src')!==path){
@@ -221,6 +220,7 @@ export function Edit({active,model,angle}){
    }
    if(wideMonitor.current)compose(surface.current,src,s)
    compose(vertical.current,src,s,true)
+    if(!vertical.current.parentNode.hasAttribute('data-painted'))vertical.current.parentNode.dataset.painted='' 
   }
   draw.current()
   let resume
@@ -234,9 +234,9 @@ export function Edit({active,model,angle}){
    }
    id=requestAnimationFrame(tick)
   }
-  if(active&&playing)id=requestAnimationFrame(tick)
+  if(active&&playing&&(rendered||flat))id=requestAnimationFrame(tick)
   return()=>{dead=true;resume?.();cancelAnimationFrame(id)}
- },[list,playing,active,angle,model,loaded,rendered,bound])
+ },[list,playing,active,warm,angle,model,loaded,rendered,bound,flat])
  function edit(i,key,x){
   run(false)
   const next=list.map((item,k)=>k===i?changeKey(item,key,x):item)
@@ -252,11 +252,12 @@ export function Edit({active,model,angle}){
   const a=drag.current
   if(!a)return
   if(a.drag&&a.to!=null&&a.to!==a.i)reorder(a.i,a.to)
-  else if(!a.drag&&!a.axis){run(false);seek(begin(list,a.i)+list[a.i].seconds*a.pct)}
+  else if(!a.drag&&!a.axis){arm(true);run(false);seek(begin(list,a.i)+list[a.i].seconds*Math.min(.999,a.pct))}
   drag.current=null;target(-1)
  }
  async function exportFilm(){
   if(job.current){job.current.abort();return}
+  arm(false)
   run(false)
   const token=job.current=new AbortController()
   report(0)
@@ -290,31 +291,22 @@ export function Edit({active,model,angle}){
    }}><i/></div>
  }
  const buttons=[
-  [playing?'pause':'play',playing?tr('Pausa','Pause'):tr('Riproduci','Play'),()=>run(!playing)],
+  [playing?'pause':'play',playing?tr('Pausa','Pause'):tr('Riproduci','Play'),()=>{arm(false);run(!playing)}],
   ['plus',tr('Aggiungi clip','Add clip'),append],
   ['shuffle',tr('Mescola','Shuffle'),shuffle],
-  ['again',tr('Ripristina clip','Reset clips'),()=>{clock.current=0;set(defaults());viewport.current.scrollLeft=0;run(false);report(null)}],
+  ['again',tr('Ripristina clip','Reset clips'),()=>{arm(false);clock.current=0;set(defaults());viewport.current.scrollLeft=0;run(false);report(null)}],
   [producing?'x':'download',producing?tr('Annulla','Cancel'):tr('Esporta reel','Export reel'),exportFilm]
  ]
  return <div className="cut-editor">
-  <img ref={first} src={model.views[0]} alt="" onLoad={()=>draw.current()}/>
-  <div className="cut-monitors">
+  <img ref={first} src={flat?model.views[0]:undefined} alt="" onLoad={()=>draw.current()}/>
+  <div className="cut-monitors" aria-busy={!flat&&!rendered}>
    <canvas ref={surface} aria-label="16:9"/><canvas ref={vertical} aria-label="9:16"/>
   </div>
 
   <div className="film-strip" inert={producing} ref={film}>
-   {!playing&&selected&&!producing&&<div className="clip-island" ref={island} role="group" aria-label={'Clip '+(index+1)+' · '+value(selected)}>
-    {handle(-1)}
-    <Button id="l" label={tr('Sposta a sinistra','Move left')} disabled={index===0} on={()=>reorder(index,index-1)}/>
-    <Button id="star" label={tr('Cambia ripresa','Change shot')} on={()=>remix(index)}/>
-    <Button id="trash" label={tr('Elimina clip','Delete clip')} disabled={list.length===1} on={()=>remove(index)}/>
-    <Button id="r" label={tr('Sposta a destra','Move right')} disabled={index===list.length-1} on={()=>reorder(index,index+1)}/>
-    {handle(1)}
-    <output className="clip-time">{value(selected)}</output>
-   </div>}
   <div ref={viewport} className="film-window"><div className="cut-film" style={{'--runtime':total,'--clips':list.length}} ref={track}>
-   {list.map((c,i)=><div className={'cut-item'+(over===i?' over':'')} key={c.uid} data-id={c.id} data-uid={c.uid} data-selected={!playing&&clip===c.uid?"":undefined} data-cut={i} style={{flex:c.seconds,'--sky':sets[c.id][1],'--foot':sets[c.id][2],'--key':sets[c.id][3]}}>
-    <button className="cut-main" type="button" aria-pressed={clip===c.uid} aria-label={'Clip '+(i+1)+' · '+sets[c.id][0]}
+   {list.map((c,i)=><div className={'cut-item'+(over===i?' over':'')} key={c.uid} data-id={c.id} data-uid={c.uid} data-selected={enabled&&clip===c.uid?"":undefined} data-cut={i} style={{flex:c.seconds,'--sky':sets[c.id][1],'--foot':sets[c.id][2],'--key':sets[c.id][3]}}>
+    <button className="cut-main" type="button" aria-pressed={enabled&&clip===c.uid} aria-label={'Clip '+(i+1)+' · '+sets[c.id][0]}
      onPointerDown={e=>{if(e.button||!e.isPrimary)return
       const box=e.currentTarget.getBoundingClientRect()
       drag.current={i,x:e.clientX,y:e.clientY,id:e.pointerId,pct:clamp((e.clientX-box.left)/box.width,0,.98)}}}
@@ -324,21 +316,30 @@ export function Edit({active,model,angle}){
        if(playing)run(false)
        return
       }
-      if(!a.drag){a.drag=true;run(false);seek(begin(list,i));grip(e)}
+      if(!a.drag){a.drag=true;arm(true);run(false);seek(begin(list,i));grip(e)}
       const n=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-cut]')
       a.to=n?+n.dataset.cut:null;target(a.to??-1)}}
      onPointerUp={drop} onPointerCancel={()=>{drag.current=null;target(-1)}}
-     onClick={e=>{if(!e.detail){run(false);seek(begin(list,i))}}}
+     onClick={e=>{if(!e.detail){arm(true);run(false);seek(begin(list,i))}}}
      onKeyDown={e=>{if(e.key==='Delete'){e.preventDefault();remove(i)}else if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();reorder(i,i+(e.key==='ArrowRight'?1:-1))}}}>
-      <img alt="" className="mm-true-colour" src={viewAt(model,previewAngle(model,lens(model,angle,c,.32).deg))}/>
-       <canvas key={[model.profile,model.id,angle,c.azimuth].join('/')} width="320" height="180" aria-hidden="true"/>
+      {flat?<img alt="" className="mm-true-colour" src={viewAt(model,previewAngle(model,lens(model,angle,c,.32).deg))}/>:
+       <canvas key={[model.profile,model.id,angle,c.azimuth].join('/')} width="320" height="180" aria-hidden="true"/>}
 
     </button>
     {clip===c.uid&&<i className="cut-head"/>}
    </div>)}
    </div></div></div>
-   <div className="cut-cue" inert={producing}><Scrub inputRef={seekbar} defaultValue={0} min={0} max={total} step=".001" aria-label={tr('Posizione nel reel','Reel position')} onValue={t=>{run(false);seek(t)}}/>
+   <div className="cut-cue" inert={producing}><Scrub inputRef={seekbar} defaultValue={0} min={0} max={total} step=".001" aria-label={tr('Posizione nel reel','Reel position')} onValue={t=>{arm(false);run(false);seek(t)}}/>
   </div>
+   <div className="clip-island" inert={!enabled} aria-disabled={!enabled} role="group" aria-label={!enabled?tr("Seleziona una clip","Select a clip"):'Clip '+(index+1)+' · '+value(selected)}>
+    {handle(-1)}
+    <Button id="l" label={tr('Sposta a sinistra','Move left')} disabled={!enabled||index===0} on={()=>reorder(index,index-1)}/>
+    <Button id="star" disabled={!enabled} label={tr('Cambia ripresa','Change shot')} on={()=>remix(index)}/>
+    <Button id="trash" label={tr('Elimina clip','Delete clip')} disabled={!enabled||list.length===1} on={()=>remove(index)}/>
+    <Button id="r" label={tr('Sposta a destra','Move right')} disabled={!enabled||index===list.length-1} on={()=>reorder(index,index+1)}/>
+    {handle(1)}
+    <output className="clip-time">{value(selected)}</output>
+   </div>
   <div className="cut-tools">{buttons.map(([id,label,fn,pressed],i)=><Button key={i} className="glass-key" id={id} active={pressed} label={label} on={fn} disabled={producing&&id!=='x'}/>)}</div>
   {output!==null&&<div className="cut-hint" role="status">{producing?output+' %':tr('Esportazione non supportata in questo browser.','This browser cannot export the video.')}</div>}
  </div>

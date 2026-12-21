@@ -16,11 +16,6 @@
  #levelup [data-scroll-focus] .mm-chevron{--mm-warm:1}
  #demo-panel[data-scroll-focus] #play-demo span{filter:drop-shadow(0 0 12px #ff8c56bb)}
  #demo-panel[data-scroll-focus] .experience-app[data-selected] .app-symbol{filter:drop-shadow(0 2px 8px rgb(var(--gel) / .64))}
- #levelup .lu-stage[data-scroll-focus] :is(.lu-scents,.lu-tools,.cut-tools,.workbar,.pack-tools,.sample-banks,.controlset) :is(button[aria-pressed=true],.lu-shutter,.cut-play){
-   filter:brightness(1.13) drop-shadow(0 0 6px #ff795059)!important
- }
- #levelup .lu-stage[data-scroll-focus] .lu-shutter:before{background:linear-gradient(140deg,#8b4128,#291510)!important}
- #levelup .lu-stage[data-scroll-focus] .lu-shutter{color:#ffcca7}
  .lu-stage[data-scroll-focus] .lu-shop-main .lu-order{color:#ffc795}
  .lead-card[data-scroll-focus] .lead-chevron{opacity:.94;transform:translateX(2px)}
  .lead-links[data-scroll-focus] .lead-arrow{transform:translateX(2px)}
@@ -76,12 +71,23 @@
 .short-frame:focus-within .short-front:before{opacity:1}
 .short-front :is(img,.short-toggle){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .short-front .short-toggle{z-index:2;cursor:grab}
-.short-frame[data-active=false] .short-toggle{cursor:pointer}
-.short-loop:active .short-toggle{cursor:grabbing}
+
+@media (any-hover:hover) and (any-pointer:fine){
+ html[data-memento-native] #lu-shorts .short-gallery :is(.short-frame,.short-toggle,.short-controls button,.short-controls button *){
+  cursor:url('/navigation/cursor-link.svg') 3 3,pointer
+ }
+}
 @media(max-width:767px){
- #lu-shorts .lu-stage{--movie:calc(100cqw * 16 / 9);--slide-width:100%}
+ #lu-shorts .lu-stage{--movie:calc(100cqw * 16 / 9);--slide-width:100cqw}
  #lu-shorts .short-rail{mask:none;-webkit-mask:none}
- #lu-shorts .short-loop{--mm-visible-cards:3}
+ #lu-shorts .short-frame{--k:clamp(7px,1.8cqw,14px)}
+ #lu-shorts .short-gallery .short-front:after{
+  background:linear-gradient(var(--contact-side,to right),#090909e6,#09090975 48%,#09090929)
+ }
+ #lu-shorts .short-loop{width:100vw;margin-left:calc(50% - 50vw);--mm-visible-cards:3}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){
+ #lu-shorts .short-loop{width:100vw;margin-left:calc(50% - 50vw);--mm-visible-cards:5}
 }
 @media (forced-colors:active){.short-rail{mask:none;-webkit-mask:none}}
 
@@ -93,5 +99,5 @@
 #lu-packaging .pack-tools .lu-btn[data-clasp] svg{width:21px;height:21px}
 #lu-packaging .pack-status{font:380 clamp(11px,1.3cqw,14px)/1.35 var(--font-sans);letter-spacing:-.012em;color:#d4d0ca}
 #lu-packaging .pack-status span{color:#ffa37f}
-#lu-packaging .shoe-pack:not([data-drawn]){opacity:0}
-#lu-packaging .lu-stage[data-live]:has(.shoe-pack:not([data-drawn]))>.lu-preview{display:grid}
+#lu-packaging .shoe-pack:not([data-drawn]) canvas{opacity:0;pointer-events:none}
+#lu-packaging .shoe-pack .pack-tools{position:relative;bottom:auto}

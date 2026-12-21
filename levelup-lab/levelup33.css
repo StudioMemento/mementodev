@@ -88,7 +88,9 @@
 #lu-packaging .pack-dock .pack-tools{display:grid;grid-template-columns:100%;grid-template-rows:38px auto;place-items:center;gap:2px;width:min(100%,410px)}
 #lu-packaging .pack-presets{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 #lu-packaging .pack-tools .lu-scrub{width:100%}
-#lu-packaging .pack-presets .pack-remix{grid-column:1/-1}
+#lu-packaging .pack-presets .pack-remix{grid-column:1/3}
+#lu-packaging .pack-presets .pack-reset{grid-column:3}
+#lu-packaging .pack-presets .pack-reset .lu-i{width:18px;height:18px}
 #lu-packaging .pack-tools .pack-presets .pack-remix svg{color:#ffb38f;stroke-width:1.55}
 @media (prefers-reduced-motion:no-preference){
  #lu-packaging .pack-remix svg{animation:pack-twinkle .42s ease-out}
@@ -108,7 +110,7 @@
 #lu-packaging .pack-tools button.lu-btn:before{display:block}
 /* One command strip, outside both the clip mask and its scroll viewport. */
 #lu-montaggio .lu-stage{height:calc(42.15cqw + clamp(64px,9cqw,106px) + 186px)}
-#lu-montaggio .film-strip{position:relative;width:100%;margin-top:62px;flex-shrink:0}
+#lu-montaggio .film-strip{position:relative;width:100%;margin-top:10px;flex-shrink:0}
 #lu-montaggio .film-window{margin:0;position:relative;touch-action:pan-x pan-y pinch-zoom}
 #lu-montaggio .cut-film{margin:0}
 #lu-montaggio .cut-item .cut-main:after{display:none}
@@ -118,7 +120,7 @@
 #lu-montaggio .cut-film{min-width:max(calc(104px * var(--clips)),calc(58px * var(--runtime)))}
 #lu-montaggio .cut-item .cut-main{touch-action:pan-x pan-y pinch-zoom}
 #lu-montaggio .clip-island{
- position:absolute;bottom:calc(100% + 10px);width:min(100%,252px);height:44px;
+ position:relative;flex:none;margin:0 auto 8px;width:var(--tools-width);height:44px;isolation:isolate;
  display:grid;grid-template-columns:repeat(6,1fr);align-items:stretch;z-index:5;
  color:#f6eee8;filter:drop-shadow(0 4px 8px #0007);animation:swatches-in .16s ease-out
 }
@@ -126,7 +128,12 @@
  content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(124deg,#36312e,#161616 48%,#252222);box-shadow:inset 0 0 0 1px #ffffff38;
  clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)
 }
-.clip-island:after{content:"";position:absolute;left:var(--pin);bottom:-3px;background:#ff9367;width:6px;height:6px;transform:translateX(-50%) rotate(45deg);box-shadow:0 0 9px #ff8e4a}
+.clip-island:after{content:"";position:absolute;inset:1px;z-index:-1;background:linear-gradient(125deg,#2c2b2b,#121213 52%,#202020);clip-path:polygon(8.5px 0,100% 0,100% calc(100% - 8.5px),calc(100% - 8.5px) 100%,0 100%,0 8.5px)}
+#lu-montaggio .clip-island:before{background:linear-gradient(145deg,#aaa,#363636 48%,#606060);box-shadow:none}
+#lu-montaggio .clip-island[aria-disabled=false]:before{background:linear-gradient(145deg,#ffd0a5,#a15532 34%,#484340 64%,#8d6453)}
+#lu-montaggio .clip-island[aria-disabled=true] :is(.lu-btn,.trim-handle){color:#807f80;opacity:1;cursor:default}
+#lu-montaggio .clip-island .trim-handle i{height:15px;width:5px;border-inline:1.5px solid;transform:none}
+#lu-montaggio .clip-island .lu-btn:nth-child(3){border-inline:1px solid #ffffff0f}
 #lu-montaggio .clip-island :is(.lu-btn,.trim-handle){display:grid;place-items:center;min-width:0;width:100%;height:44px;border:0;background:none;color:inherit;padding:0;box-shadow:none;clip-path:none;cursor:pointer}
 #lu-montaggio .clip-island .lu-btn:before,#lu-montaggio .clip-island .lu-btn:after{display:none}
 #lu-montaggio .clip-island .lu-btn:disabled{opacity:.23;cursor:default}

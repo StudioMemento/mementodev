@@ -36,15 +36,55 @@ function diffuse(map,color,offset=0){
  c.clearRect(0,0,1,h);c.globalCompositeOperation='source-over'
  map.needsUpdate=true
 }
+// The bevel and the housing share vertices, so tinting their vertices
+// would also stain the backplate. Assign only the inset facets of the two
+// rear vents to an unlit black material, in the unposed GLB coordinates.
+function darkenVent(mesh,root){
+ const g=mesh.geometry,idx=g.index.array,base=[],inset=[]
+ const local=new T.Matrix4().copy(root.matrixWorld).invert().multiply(mesh.matrixWorld)
+ const p=g.attributes.position
+ const points=Array.from({length:p.count},(_,i)=>new T.Vector3().fromBufferAttribute(p,i).applyMatrix4(local))
+ for(let i=0;i<idx.length;i+=3){
+  const tri=[idx[i],idx[i+1],idx[i+2]]
+  const face=tri.map(j=>points[j])
+  const cut=face.every(v=>v.y>.231&&v.x>1.019&&v.x<1.149&&v.z>-.132&&v.z<.143)
+   &&face.some(v=>v.y<.24)&&face.some(v=>v.y>.25)
+  const lip=face.every(v=>v.y>.25&&v.x>1.018&&v.x<1.12&&v.z>.47&&v.z<.606)
+  if(cut||lip)inset.push(...tri)
+  else base.push(...tri)
+ }
+ if(!inset.length)return
+ g.setIndex(base.concat(inset))
+ g.clearGroups()
+ g.addGroup(0,base.length,0);g.addGroup(base.length,inset.length,1)
+ mesh.material=[mesh.material,new T.MeshBasicMaterial({name:'Vent lining',color:0x030304,toneMapped:false,side:T.DoubleSide})]
+}
 export function strix(object){
+ object.updateMatrixWorld(true)
  const bar=texture(1024,64),halo=texture(512,96)
  const emblem=texture(256,4)
  object.traverse(o=>{
   if(!o.isMesh)return
   const m=o.material
   switch(m.name){
+   case 'ROGSTRIX':{
+    // The small front badge shared the exact depth of the bezel. Only
+    // lift those letters, along the outward normal in quantized units.
+    const p=o.geometry.attributes.position
+    for(let i=0;i<p.count;i++)if(p.getY(i)<100&&p.getX(i)>10000&&p.getZ(i)>6400){
+     p.setY(i,p.getY(i)-9)
+    }
+    p.needsUpdate=true
+    m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-1
+    break
+   }
+   case 'Gold':
+    m.color.set('#666970');m.metalness=0;m.roughness=.82;m.envMapIntensity=.38
+    m.emissive.set(0);break
    case 'Case':case 'PLATE':
-    m.color.set(m.name==='Case'?'#272931':'#191b20');m.metalness=.53;m.roughness=.42;break
+    m.color.set(m.name==='Case'?'#272931':'#191b20');m.metalness=.53;m.roughness=.42
+    if(m.name==='Case')darkenVent(o,object)
+    break
    case 'Fan':m.color.set('#1e2025');m.metalness=.59;m.roughness=.48;m.envMapIntensity=.6;break
    // The source groups the heat pipes under metalbolt. Limit their reflected
    // light through the vents independently from the fan hubs and housing.
@@ -53,13 +93,20 @@ export function strix(object){
     m.metalness=0;m.roughness=1;m.envMapIntensity=0
     m.onBeforeCompile=shader=>{
      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
-       outgoingLight=min(outgoingLight*.20,vec3(.002));
+       outgoingLight=min(outgoingLight*.025,vec3(.00036));
        #include <opaque_fragment>
      `)
     }
     break
    case 'Blackmetal':case 'radiator':
-    m.color.set('#101115');m.roughness=.84;m.metalness=.13;m.envMapIntensity=.08;break
+    m.map=null;m.metalness=0;m.color.set('#070709');m.roughness=1;m.envMapIntensity=0
+    m.onBeforeCompile=shader=>{
+     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+       outgoingLight=min(outgoingLight,vec3(.0019));
+       #include <opaque_fragment>
+     `)
+    }
+    break
    case 'ROGtextur':m.color.set('#52565d');m.roughness=.51;m.metalness=.39;break
    
    case 'ROGlogo':{
@@ -81,6 +128,10 @@ export function strix(object){
    }
   }
  })
+ // The black baffle ends behind the frame and leaves the fans, I/O
+ // bracket and backplate in front. Suppress the low-detail heat pipes.
+ const baffle=new T.Mesh(new T.BoxGeometry(2.72,.321,.991),new T.MeshBasicMaterial({color:0x030304,toneMapped:false}))
+ baffle.name='Radiator backing';baffle.position.set(.052,.015,.006);object.add(baffle)
  strip(object,2.64,.52,[.07,-.113,.612],0,halo,.76)
  return finish=>{
   const color=finish.id?finish.light:null

@@ -1,4 +1,4 @@
-import { clamp, EDGE, deckGeometry, deckPose, deckTransform, horizontalFold } from './effects/deck-pose.mjs';
+import { clamp, EDGE, deckGeometry, deckPose, deckTransform, projectedFold } from './effects/deck-pose.mjs';
 import { setDeckMoving, setDeckFrame } from './effects/surface-targets.mjs';
 import { MEDIA } from './media.mjs';
 
@@ -58,13 +58,18 @@ if (!pageSettled) addEventListener('load', () => {
 export class Slider {
   constructor(element, {
     cards = ':scope > .carousel-stage > *', axis = 'x', active = 0, loop = true,
-    threeVisible = false, wheel = true, fit, paintCard, onSelect, onSettle, onCommit, onOpen
+    threeVisible = false, linear = false, wheel = true, fit, paintCard, onSelect, onSettle, onCommit, onOpen
   } = {}) {
     this.element = element;
     this.cards = [...element.querySelectorAll(cards)];
     this.count = this.cards.length;
     this.vertical = axis === 'y';
-    this.planar = !this.vertical && matchMedia(MEDIA.touchAny).matches;
+    this.touch = matchMedia(MEDIA.touchAny).matches;
+    // A horizontal touch deck is a set of fixed-width layers. The video,
+    // picture, text and click target always travel together.
+    this.strip = !this.vertical && (linear || this.touch || matchMedia(MEDIA.phone).matches);
+    this.planar = !this.vertical && !this.strip && !paintCard;
+    if (this.strip) element.dataset.mmStrip = '';
     this.threeVisible = threeVisible;
     this.loop = loop && this.count > 1;
     this.fit = fit;
@@ -84,7 +89,7 @@ export class Slider {
     const nodes = [...this.cards];
     // Preserve real pagination and URLs. Extra DOM slots exist only for a collection
     // of 2–5 items, when one face must enter before its opposite copy leaves.
-    while (this.loop && nodes.length < (threeVisible ? 3 : 2 * EDGE)) {
+    while (this.loop && nodes.length < (this.strip ? 5 : threeVisible ? 3 : 2 * EDGE)) {
       for (const original of this.cards) {
         const copy = original.cloneNode(true);
         copy.querySelectorAll('.mm-edge').forEach(edge=>edge.remove());
@@ -170,7 +175,10 @@ export class Slider {
     Object.assign(this, {width, height, room});
     const size = this.vertical ? height : width;
     this.geometry = deckGeometry(size, room, compact);
-    this.stride = Math.max(40, this.geometry.stride);
+    if (this.strip) {
+      this.geometry.edge = Math.min(2.5, Math.max(2, (room / size + 1) / 2 + .35));
+      this.stride = width + clamp(Math.round(width * .025), 6, 12);
+    } else this.stride = Math.max(40, this.geometry.stride);
     // The fade follows the rail and its available room, even mid-swipe.
     const flank = this.geometry.gutter * size;
     this.element.style.setProperty('--mm-fan-width', flank + 'px');
@@ -183,9 +191,12 @@ export class Slider {
   render() {
     if (!this.geometry) return;
     const nearest = Math.round(this.current);
+    // During a touch the continuous pose alone controls the visible focus.
+    // Commit the ARIA state, announcement and effects once, at rest.
+    const holding = (this.strip || this.touch) && (this.motion !== null || this.pointer !== null);
     const active = this.loop ? this.mod(nearest) : clamp(nearest, 0, this.count - 1);
     const next = new Set(), length = this.items.length;
-    if (active !== this.active && this.element.contains(document.activeElement) && document.activeElement.closest('[data-slider-card]')) {
+    if (!holding && active !== this.active && this.element.contains(document.activeElement) && document.activeElement.closest('[data-slider-card]')) {
       this.focusAfterSettle = true;
       if (!this.element.hasAttribute('tabindex')) this.element.tabIndex = -1;
       this.element.focus({preventScroll:true});
@@ -196,11 +207,12 @@ export class Slider {
       if (!this.loop && (slot < 0 || slot >= length)) continue;
       const item = this.items[this.loop ? wrap(slot, length) : slot];
       const front = slot === nearest;
-      const quality = front || (!this.saveData && (this.vertical || amount < (this.near ? 2.45 : 1.65))) ? 2 : 1;
+      const warm = this.near && (this.strip || this.touch) && amount <= 2.5;
+      const quality = front || (!this.saveData && (warm || this.vertical || amount < (this.near ? 2.45 : 1.65))) ? 2 : 1;
       if (item.loaded < quality && (amount < edge || (!this.saveData && amount <= edge + .5))) {
         // On Home the two folded photographs are visible on first paint.
         // Fetch them at low priority while leaving hidden images for idle time.
-        const firstWing=this.vertical && amount<=1 && !this.saveData;
+        const firstWing=(this.vertical || warm) && amount<=1 && !this.saveData;
         if (!front && !firstWing && !pageSettled && !this.pointer) waitingSliders.add(this);
         else {
           if (this.vertical && !front) {
@@ -213,20 +225,38 @@ export class Slider {
           }
         }
       }
-      if (amount >= edge || (this.threeVisible && Math.abs(slot - nearest) > 1)) continue;
+      if (amount >= edge || (this.threeVisible && !this.strip && !this.touch && Math.abs(slot - nearest) > 1)) continue;
       next.add(item);
       if (!this.visible.has(item)) {
         item.card.style.visibility = 'visible';
         item.card.setAttribute('data-slide-visible', '');
       }
-      if (item.active !== front || item.card.dataset.active === undefined) this.mark(item, front);
+      if (!holding && item.active !== front) this.mark(item, front);
+      if (this.strip) {
+        const style = item.card.style;
+        const x = distance * this.stride;
+        const k = Math.min(1, amount);
+        const focus = 1 - k * k * (3 - 2 * k);
+        // Keep the content layer intact even through the loop seam.
+        // Only a fully offstage card can change sides.
+        if (x !== item.x) {
+          item.x = x;
+          style.transform = 'translate3d(calc(-50% + ' + x.toFixed(3) + 'px),-50%,0)';
+        }
+        if (item.focus !== focus) {
+          item.focus = focus;
+          style.setProperty('--slide-focus', focus.toFixed(3));
+          style.setProperty('--mm-depth-alpha', (1 - focus).toFixed(3));
+        }
+        continue;
+      }
       const pose = deckPose(distance, this.geometry), style = item.card.style;
       // The outside face is transparent at the instant its slot changes sides.
       const fadeEnd = this.threeVisible ? 1.5 : edge;
       const t = clamp((fadeEnd - amount) * 2, 0, 1);
       const alpha = t * t * (3 - 2 * t);
       if (alpha !== item.alpha) { item.alpha=alpha; style.opacity=String(alpha); }
-      style.zIndex = String(front ? 4 : amount < 1.5 ? 3 : 2);
+      if (!this.touch && !this.planar) style.zIndex = String(front ? 4 : amount < 1.5 ? 3 : 2);
       const side = pose.sign < 0 ? 'before' : 'after';
       if (item.card.dataset.depthSide !== side) item.card.dataset.depthSide = side;
       // The photograph, contact shadow and illuminated path use this exact pose.
@@ -236,7 +266,7 @@ export class Slider {
         if(!this.vertical) style.setProperty('--mm-depth-alpha',pose.shadow.toFixed(3));
       }
       style.transform = this.planar
-        ? horizontalFold(item.card, pose, this.geometry, this.height)
+        ? projectedFold(pose, this.geometry)
         : this.paintCard?.(item.card, pose, this.geometry) ?? deckTransform(pose, this.geometry, this.vertical);
 
     }
@@ -244,7 +274,7 @@ export class Slider {
       if (next.has(item)) continue;
       item.card.style.visibility = 'hidden';
       item.card.removeAttribute('data-slide-visible');
-      if (item.active) this.mark(item, false);
+      if (item.active && !holding) this.mark(item, false);
     }
     this.visible = next;
     // Keep both neighbours ready to turn. Projected outer wings participate
@@ -253,7 +283,11 @@ export class Slider {
     const adjacent = [center,center-1,center+1].map(i=>this.items[this.loop ? wrap(i,length) : i])
       .filter(item=>next.has(item)).map(item=>item.card);
     setDeckFrame(this.element,this.width,this.height,adjacent,next);
-    if (active !== this.active) {
+    // A long fling may have taken the original slot out of the paint set.
+    if (!holding && this.committed && !next.has(this.committed) && this.committed.active)
+      this.mark(this.committed,false);
+    if (!holding) this.committed=this.items[center];
+    if (!holding && active !== this.active) {
       this.active = active;
       this.onSettle?.(active);
       this.element.dispatchEvent(new CustomEvent('memento:slide-active', {bubbles:true}));
@@ -279,12 +313,13 @@ export class Slider {
     this.raf = 0;
     // Coalesce input to one paint. Late frames (image decode, background
     // tabs) must pass through the same intermediate poses as normal frames.
-    const dt = clamp(time - this.previous, 1, 30);
+    const elapsed = Math.max(0, time - this.previous);
+    const dt = clamp(elapsed, 1, this.touch ? 64 : 30);
     this.previous = time;
     const gap = this.target - this.current;
     if (this.motion === 'drag' || this.motion === 'wheel') {
       const travel = this.motion === 'wheel' ? gap * (1-Math.exp(-dt/36)) : gap;
-      const delta = clamp(travel, -.18, .18);
+      const delta = this.strip && this.motion === 'drag' ? travel : clamp(travel, -.18, .18);
       this.current += delta;
       this.velocity = delta / dt;
       this.render();
@@ -293,8 +328,12 @@ export class Slider {
       return;
     }
     if (this.motion !== 'settle') return;
-    // Keep the angular speed bounded when the user jumps several dots.
-    const step = Math.min(dt, .2 / Math.max(.001, Math.abs(this.velocity), Math.abs(gap)*SPRING*.45));
+    // The critically damped spring is analytic. Integrate actual elapsed
+    // time for a single horizontal step, even when a frame is late. Only
+    // bound the angular speed on longer jumps and the vertical home deck.
+    const step = !this.vertical && Math.abs(gap) <= 1.001
+      ? Math.min(elapsed, 850)
+      : Math.min(dt, .2 / Math.max(.001, Math.abs(this.velocity), Math.abs(gap)*SPRING*.45));
     const offset = this.current - this.target;
     const blend = this.velocity + SPRING * offset, decay = Math.exp(-SPRING * step);
     this.current = this.target + (offset + blend * step) * decay;
@@ -334,6 +373,8 @@ export class Slider {
     // This bound makes the final approach monotone while carrying release velocity.
     this.velocity = Math.sign(gap) * clamp(Math.sign(gap) * speed, 0, Math.abs(gap) * SPRING);
     this.motion = 'settle';
+    // A queued drag frame may predate the final pointer sample.
+    if (!this.vertical) this.previous = performance.now();
     if (this.reduced.matches || Math.abs(gap) < .00005) this.finish();
     else this.requestFrame();
   }
@@ -386,8 +427,8 @@ export class Slider {
 
   installInput() {
     const root = this.element;
-    const horizontalPage=(root.id==='benefits'||root.id==='shorts-deck') && 'PointerEvent' in window;
-    const touchEvents = !horizontalPage && 'ontouchstart' in window;
+    const usePointers='PointerEvent' in window && CSS.supports('touch-action',this.vertical?'pan-x':'pan-y');
+    const touchEvents = !usePointers && 'ontouchstart' in window;
     this.listen(root, 'pointerdown', event => {
       if (event.pointerType === 'touch' && touchEvents) return;
       if (event.isPrimary === false) { this.cancelInput(); return; }
@@ -410,7 +451,7 @@ export class Slider {
       if (event.target === root && this.owns('pointer', event.pointerId)) this.end(this.pointer.last, true);
     });
 
-    if(horizontalPage)return;
+    if(usePointers)return;
     // Keep the original touch target while the projected faces cross on iOS.
     this.listen(root, 'touchstart', event => {
       if (event.touches.length !== 1) { this.cancelInput(); return; }
@@ -545,7 +586,6 @@ export class Slider {
     waitingSliders.delete(this);
     this.proximity?.disconnect();
     this.element.removeAttribute('data-mm-near');
-    if(this.planar) for(const card of this.cards) card.style.removeProperty('clip-path');
     this.observer.disconnect();
     cancelAnimationFrame(this.resizeFrame);
     this.stopFrame();
@@ -557,6 +597,7 @@ export class Slider {
     this.element.classList.remove('is-dragging');
     setDeckMoving(this.element, false);
     delete this.element.dataset.mmSlider;
+    delete this.element.dataset.mmStrip;
     this.element.style.removeProperty('--mm-fan-width');
     this.element.style.removeProperty('--mm-fan-inset');
   }

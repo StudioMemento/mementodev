@@ -1,7 +1,7 @@
 Memento Design Studio · Piazza Trento 12, Maniago
 46.1728195° N, 12.7091736° E · Web Mercator
 Cartografia e rilievi elaborati per la pagina Start. Le scale sono riferite
-al centro. Il profilo iniziale indica l'edificio, senza delimitare i locali.
+al centro. Il contorno di Piazza Trento segue i tracciati stradali ed è indicativo.
 La vista europea è un riferimento geografico indicativo.
 
 © OpenStreetMap contributors · ODbL 1.0

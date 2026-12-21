@@ -51,8 +51,8 @@ function dieline(el,faces,progress){
  ctx.lineWidth=d*1.1;ctx.strokeStyle='#fff9ed';ctx.stroke(score)
  ctx.restore()
 }
-export default function Pack({active,selected}){
- const watch=useStageResize(active)
+export default function Pack({active,warm,selected}){
+ const watch=useStageResize(warm)
  const tone=selected[0]
  const look=useRef(),sequence=useRef(0)
  const [edition,setEdition]=useState(0)
@@ -65,11 +65,11 @@ export default function Pack({active,selected}){
  }
  const [board,attach]=useState(null),[loaded,mark]=useState(false)
  const goal=useRef(null),side=useRef(),applied=useRef(-1),first=useRef(true)
- const plane=useRef(),pitch=useRef(0),ref=useRef(),hand=useRef(),value=useRef(still.matches?openPose:.416),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{}),[progress,set]=useState(value.current)
+ const plane=useRef(),pitch=useRef(0),ref=useRef(),hand=useRef(),value=useRef(still.matches||navigator.connection?.saveData?openPose:.416),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{}),[progress,set]=useState(value.current)
  const [fallback,switchTo2D]=useState(()=>!!navigator.connection?.saveData)
- const [resident,keep]=useState(active)
- useEffect(()=>{if(active)keep(true)},[active])
- useRendererLifetime(active,()=>{attach(null);mark(false);keep(false)})
+ const [resident,keep]=useState(warm)
+ useEffect(()=>{if(warm)keep(true)},[warm])
+ useRendererLifetime(warm,()=>{attach(null);mark(false);keep(false)})
  useEffect(()=>{
   if(!resident)return
   let dead=false,view,ro,scheduled=0
@@ -92,7 +92,7 @@ export default function Pack({active,selected}){
    }
    paint.current=()=>{if(!scheduled)scheduled=requestAnimationFrame(drawNow)}
    const resize=()=>{
-    const r=Math.min(devicePixelRatio,el.clientWidth<600?1.6:1.75,1320/el.clientWidth)
+    const r=Math.min(devicePixelRatio,el.clientWidth<600?1.6:1.75,Math.min(2304,Math.max(1320,el.clientWidth/Math.max(1,el.parentElement.clientWidth)*1200))/el.clientWidth)
     const w=Math.max(1,Math.round(el.clientWidth*r)),h=Math.max(1,Math.round(el.clientHeight*r))
     plane.current.width=w;plane.current.height=h
     if(view)view.resize(w,h);else {el.width=w;el.height=h}
@@ -109,7 +109,7 @@ export default function Pack({active,selected}){
   return ()=>{dead=true;cancelStart();el.removeEventListener('webglcontextlost',lost);ro?.disconnect();view?.destroy();cancelAnimationFrame(scheduled);paint.current=()=>{}}
  },[fallback,resident])
  useEffect(()=>{
-   if(!board||!active||applied.current===tone)return
+   if(!board||!warm||applied.current===tone)return
    let stale=false
    async function load(){
      if(board.view){
@@ -122,17 +122,17 @@ export default function Pack({active,selected}){
      }
      if(stale)return
      applied.current=tone;mark(true)
-     if(first.current&&!still.matches&&!navigator.connection?.saveData){
-       value.current=.416
-       animate(openPose)
-     }
-     if(first.current&&(still.matches||navigator.connection?.saveData))update(openPose)
-     first.current=false
      paint.current()
    }
    load().catch(()=>{if(!stale){if(board.view)switchTo2D(true);else mark(true)}})
    return()=>{stale=true}
- },[board,active,tone])
+ },[board,warm,tone])
+ useEffect(()=>{
+   if(!loaded||!active||!first.current)return
+   first.current=false
+   if(!still.matches&&!navigator.connection?.saveData)animate(openPose)
+   else update(openPose)
+ },[loaded,active])
  function cancel(){goal.current=null;cancelAnimationFrame(frame.current)}
  useEffect(()=>{
    // An interrupted automatic move should never leave the product floating
@@ -147,8 +147,9 @@ export default function Pack({active,selected}){
  },[active])
  function update(p){value.current=p;set(p);paint.current()}
  function animate(to){
+   first.current=false
    cancel();goal.current=to
-   const origin=value.current,a=yaw.current,b=pitch.current,start=performance.now(),duration=still.matches?0:Math.abs(to-origin)*3030+520
+   const origin=value.current,a=Math.atan2(Math.sin(yaw.current),Math.cos(yaw.current)),b=pitch.current,start=performance.now(),duration=still.matches?0:Math.abs(to-origin)*3030+520
    function tick(now){
     const u=duration?clamp((now-start)/duration):1,f=.26*u+.74*u*u*(3-2*u)
     yaw.current=a*(1-f);pitch.current=b*(1-f);update(origin+(to-origin)*f)
@@ -161,24 +162,30 @@ export default function Pack({active,selected}){
  const status=progress<.02?tr('Fustella','Dieline'):progress<.416?tr('Montaggio','Assembly'):
   progress<.554?tr('Inserto sagomato','Fitted insert'):progress<.689?tr('Inserimento','Insertion'):
   latched?tr('Paio inserito','Pair in place'):progress<.735?tr('Fissaggio','Securing'):progress<.98?tr('Chiusura','Closing'):tr('Confezione chiusa','Box closed')
- return <div className="shoe-pack" data-drawn={loaded?'':undefined}>
+ return <div className="shoe-pack" aria-busy={!loaded} data-drawn={loaded?'':undefined}>
   <canvas key={String(fallback)+String(resident)} ref={ref} aria-label={tr('Scatola automontante Memento OFF in 3D','Memento OFF self-locking mailer in 3D')} tabIndex={0}
    onDoubleClick={()=>animate(value.current)}
    onKeyDown={e=>{
     if(e.key==='Home'){e.preventDefault();animate(value.current);return}
-    const dir={ArrowLeft:[.2,0],ArrowRight:[-.2,0],ArrowUp:[0,.2],ArrowDown:[0,-.2]}[e.key]
+    const dir={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.2],ArrowDown:[0,-.2]}[e.key]
     if(dir){e.preventDefault();cancel();yaw.current+=dir[0];pitch.current+=dir[1];paint.current()}
    }}
    onPointerDown={e=>{if(e.isPrimary&&!e.button){hand.current={id:e.pointerId,x:e.clientX,y:e.clientY,a:yaw.current,b:pitch.current};grip(e)}}}
    onPointerMove={e=>{const h=hand.current
-    if(!h||h.id!==e.pointerId||e.pointerType==='touch'&&!horizontal(h,e))return
+    if(!h||h.id!==e.pointerId)return
+    if(e.pointerType==='touch'&&!horizontal(h,e))return
     // A vertical page scroll across the window must not pause assembly.
     if(!h.orbit){
      if(Math.hypot(e.clientX-h.x,e.clientY-h.y)<3)return
-     cancel();h.orbit=true;h.a=yaw.current;h.b=pitch.current
+     first.current=false;cancel();h.orbit=true;h.a=yaw.current;h.b=pitch.current
+     // A horizontal gesture never also changes elevation. Mouse users
+     // can still inspect the underside with a separate vertical drag.
+     h.axis=h.axis||(Math.abs(e.clientX-h.x)>=Math.abs(e.clientY-h.y)?'x':'y')
+     h.scale=Math.PI*2/Math.max(1,e.currentTarget.parentElement.clientWidth)
+     h.vertical=Math.PI/Math.max(1,e.currentTarget.clientHeight)
     }
-    yaw.current=h.a-(e.clientX-h.x)*Math.PI*2/e.currentTarget.clientWidth
-    pitch.current=h.b-(e.clientY-h.y)*Math.PI/e.currentTarget.clientHeight
+    if(h.axis==='x')yaw.current=h.a+(e.clientX-h.x)*h.scale
+    else pitch.current=h.b-(e.clientY-h.y)*h.vertical
     paint.current()
    }}
    onLostPointerCapture={()=>hand.current=null}
@@ -186,7 +193,7 @@ export default function Pack({active,selected}){
   <canvas ref={plane} className="die-ink" aria-hidden="true"/>
   <div className="pack-dock">
    <div className="pack-tools">
-    <Scrub min={0} max={1} step={.001} value={progress} style={{'--pos':progress*100+'%'}} aria-label={tr('Monta la scatola','Assemble box')} aria-valuetext={status+' · '+Math.round(progress*100)+'%'} onValue={p=>{cancel();update(p)}}/>
+    <Scrub min={0} max={1} step={.001} value={progress} style={{'--pos':progress*100+'%'}} aria-label={tr('Monta la scatola','Assemble box')} aria-valuetext={status+' · '+Math.round(progress*100)+'%'} onValue={p=>{first.current=false;cancel();update(p)}}/>
     <div className="pack-presets">
      <Button id="flat" label={tr('Fustella stampata','Printed dieline')} active={progress<.03} on={()=>animate(0)}/>
      <Button id="openbox" label={tr('Confezione aperta con le due scarpe','Open box with both shoes')} active={latched} on={()=>animate(openPose)}/>
@@ -194,6 +201,7 @@ export default function Pack({active,selected}){
      <Button id="sparkles" className="pack-remix" label={tr('Genera una nuova grafica','Generate new artwork')} on={remix}>
       <svg key={edition} className="lu-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#lu-s-sparkles"/></svg>
      </Button>
+     <Button id="again" className="pack-reset" label={tr('Ripristina la vista','Reset view')} on={()=>animate(value.current)}/>
     </div>
     <span className="sr-only" aria-live="polite">{edition>0?tr('Nuova grafica applicata, variante ','New artwork applied, variation ')+edition:''}</span>
   </div></div>

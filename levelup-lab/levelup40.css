@@ -1,36 +1,26 @@
-/* One reserved height includes both rows of controls. Only the space above
+/* One reserved height includes the controls. Only the space above
    them is a size container, so the projection follows the actual usable area. */
 #lu-modello .lu-stage[data-lab]{
  --space:clamp(4px,.75cqw,8px);
  --square:min(clamp(42px,min(6.6vh,6.6cqw),58px),calc((100cqw - 6 * var(--space))/7));
  --bar:calc(2 * var(--square) + var(--space));
  --separation:clamp(8px,2vh,26px);
- height:80vh;height:min(80dvh,calc(112cqw + var(--bar) + var(--separation)));scroll-margin-block-end:6vh;overflow-anchor:none
+ height:80vh;height:min(80svh,calc(94cqw + var(--bar) + var(--separation)));min-height:calc(58cqw + var(--bar) + var(--separation));scroll-margin-block-end:6vh;overflow-anchor:none
 }
 #lu-modello .lu-viewer .lu-turn{
  bottom:calc(var(--bar) + var(--separation));container-type:size;
  scroll-margin-block-start:calc(44px - var(--memento-safe-top,90px));
- overflow:hidden;overflow:clip;touch-action:pan-y pinch-zoom
+ overflow:visible;touch-action:pan-y pinch-zoom
 }
 #lu-modello .lu-scene{position:absolute;inset:0;pointer-events:none;isolation:isolate}
 #lu-modello .lu-scene .lu-inscription{
  position:absolute;z-index:0;left:50%;top:var(--cap);
- width:var(--span);height:calc(var(--rise) * 1.25);max-width:none;aspect-ratio:auto;
+ width:var(--span);height:auto;max-width:none;aspect-ratio:auto;
  transform:translateX(-50%)
-}
-#lu-modello .lu-disc{
- position:absolute;z-index:1;left:50%;top:var(--y);translate:-50% -50%;
- width:var(--diameter);height:calc(2 * var(--dy));
- background:radial-gradient(ellipse closest-side,#111214 0%,#1d1e21 35%,#242529cc 54%,#20212668 74%,#13141715 90%,transparent)
-}
-#lu-modello .lu-scene[data-webgl=true] .lu-disc{visibility:hidden}
-#lu-modello .lu-scene[data-webgl=false] .lu-disc:after{
- content:'';position:absolute;inset:10% 12%;
- background:radial-gradient(ellipse closest-side,#000 20%,transparent)
 }
 #lu-modello .lu-scene .lu-stand{
  z-index:2;left:50%;top:calc(var(--y) - var(--upper));translate:-50% 0;
- width:var(--diameter);height:calc(var(--upper) + var(--dy));aspect-ratio:auto
+ width:var(--gate);height:calc(var(--upper) + var(--dy));aspect-ratio:auto
 }
 #lu-modello .lu-turn .lu-stand canvas{inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none}
 #lu-modello .lu-turn .lu-stand img{
@@ -44,10 +34,41 @@
  }
  #lu-modello .lu-viewer .lu-turn{top:clamp(6px,calc(115px - 22vh),48px)}
 }
+/* A short landscape phone leaves one row between the product and the dock. */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){
+ #lu-modello .lu-stage[data-lab],#lu-shorts .lu-stage[data-lab]{
+  --top-clearance:calc(var(--brand-top) + var(--brand-height) + 6px);
+  --usable:calc(100svh - var(--top-clearance) - var(--memento-safe-bottom) - 8px);
+  scroll-margin-block-end:calc(var(--memento-safe-top) - var(--top-clearance) + 8px)
+ }
+ #lu-modello .lu-stage[data-lab]{
+  --square:min(44px,11svh,calc((100cqw - 12 * var(--space))/11));
+  --bar:var(--square);--separation:4px;
+  height:var(--usable);min-height:0
+ }
+ #lu-modello .lu-viewer .lu-turn{top:0}
+ #lu-modello .lu-scene .lu-inscription{
+  -webkit-mask-image:linear-gradient(#000 min(56%,65cqh),transparent 100cqh);
+  mask-image:linear-gradient(#000 min(56%,65cqh),transparent 100cqh)
+ }
+ #lu-modello .lu-config{
+  --shutter:var(--square);
+  width:calc(11 * var(--square) + 12 * var(--space));
+  grid-template-columns:1fr 1fr var(--square);grid-template-rows:var(--square);column-gap:calc(2 * var(--space))
+ }
+ #lu-modello .lu-config .lu-tools{grid-row:1;grid-column:2}
+ #lu-modello .lu-config .lu-tools.lu-camera-slot{grid-row:1;grid-column:3}
+ #lu-modello .lu-config .lu-shutter .lu-i{width:60%}
+ #lu-shorts .lu-stage[data-lab]{--movie:calc(var(--usable) - 60px);--slide-width:calc(var(--movie) * .5625)}
+}
 /* Keep the original cut and all horizontal gesture targets above the video. */
-#lu-shorts .short-player{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1;opacity:var(--slide-focus,1)}
+#lu-shorts .short-player{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1;opacity:0}
+#lu-shorts .short-player[data-decoded]{opacity:var(--slide-focus,1)}
+@media(prefers-reduced-motion:no-preference){
+ #lu-shorts .short-loop:not(.is-moving) .short-player{transition:opacity .16s ease-out}
+}
 #lu-shorts .short-front .short-toggle{background:none;border:0}
-#lu-shorts .short-frame[data-active=true] .short-toggle{cursor:pointer}
+
 #lu-shorts .short-play{z-index:3}
 #lu-shorts .short-play :is(svg,b){
  width:17%;max-width:62px;padding:4%;box-sizing:content-box;border-radius:50%;
@@ -55,6 +76,34 @@
 }
 #lu-shorts .short-play b{width:auto;max-width:none;border-radius:0;font:500 14px/1.2 Inter,sans-serif}
 #lu-shorts .short-controls .short-sound[data-muted=false]{color:#ffac79}
-#lu-shorts .short-progress{position:absolute;left:6%;right:6%;bottom:3%;height:2px;pointer-events:none;z-index:3;background:#fff3;overflow:hidden}
+#lu-shorts .short-progress{opacity:var(--slide-focus,1);position:absolute;left:6%;right:6%;bottom:3%;height:2px;pointer-events:none;z-index:3;background:#fff3;overflow:hidden}
 #lu-shorts .short-progress i{display:block;width:100%;height:100%;background:#fffc;transform:scaleX(0);transform-origin:0 50%;transition:transform .23s linear}
 @media (prefers-reduced-motion:reduce){#lu-shorts .short-progress i{transition:none}}
+
+/* Cards retain their original poster and decoder throughout a swipe. */
+#lu-shorts .short-loop.reel-strip{
+ --rail-width:min(100vw,calc(3 * var(--slide-width) + 12px));
+ width:var(--rail-width);margin-left:calc(50% - .5 * var(--rail-width));overflow:clip;
+ --k:clamp(7px,1.8cqw,14px);
+ --clip:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k))
+}
+.reel-track{position:absolute;inset:0}
+#lu-shorts .reel-poster{
+ position:absolute;top:50%;left:50%;width:var(--slide-width);height:100%;
+ padding:0;border:0;background:#141416;clip-path:var(--clip);transition:none;overflow:hidden;
+ touch-action:pan-y pinch-zoom;visibility:hidden
+}
+.reel-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#lu-shorts .reel-poster .short-player[data-decoded]{opacity:1}
+#lu-shorts .reel-poster:before{content:'';position:absolute;inset:0;z-index:4;background:#09090985;opacity:var(--mm-depth-alpha);pointer-events:none}
+#lu-shorts .reel-poster:focus-visible{outline:2px solid #ff9a6f;outline-offset:-3px}
+#lu-shorts .reel-poster:after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(140deg,#ffe4c5,#ff8756 48%,#ffb47c);opacity:var(--slide-focus,0);clip-path:polygon(evenodd,var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k),var(--k) 0,calc(var(--k) + .4px) 1px,1px calc(var(--k) + .4px),1px calc(100% - 1px),calc(100% - var(--k) - .4px) calc(100% - 1px),calc(100% - 1px) calc(100% - var(--k) - .4px),calc(100% - 1px) 1px,calc(var(--k) + .4px) 1px)}
+
+#lu-packaging .lu-stage,#lu-packaging .shoe-pack{overflow:visible}
+#lu-packaging .shoe-pack canvas{width:100vw;max-width:none;justify-self:center}
+#lu-modello :is(.lu-stage,.product-stack,.lu-viewer,.lu-scene){overflow:visible}
+
+#lu-modello .lu-stand{overflow:clip}
+#lu-modello .lu-scene{clip-path:inset(0 calc(50% - 50vw) 0)}
+#lu-packaging .lu-stage{height:calc(min(106cqw,76svh) + 143px)}
+#lu-packaging .shoe-pack canvas{height:calc(100% + min(5cqw,4svh))}

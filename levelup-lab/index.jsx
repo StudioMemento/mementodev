@@ -1,4 +1,4 @@
-import {Component,useState,useLayoutEffect,useEffect,lazy,Suspense} from 'react'
+import {Component,useState,useEffect,lazy,Suspense} from 'react'
 import {createRoot} from 'react-dom/client'
 import {createPortal} from 'react-dom'
 import {useVisibility,tr} from './ui'
@@ -17,19 +17,13 @@ class SafeSection extends Component{
  componentDidCatch(error){console.warn(this.props.node.dataset.lab,error);this.props.retry(this.props.node)}
  render(){return this.state.failed?null:this.props.children}
 }
-// Hide the image only after a section has committed. If the component
-// suspends again or unmounts on error the static artwork comes back.
-function Mounted({node,children}){
- useLayoutEffect(()=>{
-  node.setAttribute('data-live','')
-  return ()=>node.removeAttribute('data-live')
- },[node])
- return children
-}
+// Mount real controls as the section approaches. The fixed stage owns its
+// dimensions from the HTML paint, independent of JS and network timing.
 function Island({node,...props}){
- const {active,near}=useVisibility(node)
+ const {active,near,warm}=useVisibility(node)
  const name=node.dataset.lab,Part=parts[name]
- return near?<Suspense fallback={null}><Mounted node={node}><Part key={name==='campagna'?props.model.profile:name} {...props} name={name} active={active}/></Mounted></Suspense>:null
+ return near?<Suspense fallback={null}><Part key={name==='campagna'?props.model.profile:name}
+    {...props} name={name} warm={warm} active={active}/></Suspense>:null
 }
 function Lab({nodes,retry}){
  const [product,pick]=useState(0)

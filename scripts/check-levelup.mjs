@@ -5,7 +5,7 @@ import {checkInsert} from './check-insert.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {checkPanels} from './check-carton.mjs'
-import {fold} from '../levelup-lab/carton.js'
+import {fold,viewWidth,assembly,openPose} from '../levelup-lab/carton.js'
 import {menu,courses,sections} from '../levelup-lab/food-index.js'
 import {models,lines,reels,labAssets,foodQR,printPlates,studioLight} from '../levelup-lab/media.js'
 const unique=(items,count)=>assert.equal(new Set(items).size,count)
@@ -19,7 +19,7 @@ for(const p of places){
  const bytes=readFileSync(new URL('../public/start/assets/atlante/'+p.id+'-'+p.edition+'.webp',import.meta.url))
  assert.equal(bytes.toString('ascii',8,12),'WEBP')
 }
-assert.ok(lines.flat().every(m=>m.tilt===0))
+assert.ok(lines.flat().every(m=>m.tilt===15))
 assert.deepEqual(sections.map(s=>s.length),[12,12,12,6,6,6,12,6])
 assert.equal(design().mode,0)
 const looks=Array.from({length:78},(_,i)=>design(i+1))
@@ -49,7 +49,7 @@ unique(lines[1].map(m=>m.screen),5)
 for (const [i,m] of lines[1].entries()){
  assert.ok(labAssets.includes(m.screen))
  assert.ok(m.screen.endsWith('silk-42-'+i+'.webp'))
- m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-43v'+i+'-'+j+'.webp')))
+ m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-45v'+i+'-'+j+'.webp')))
 }
 assert.deepEqual(lines[0].map(m=>m.rubber),[1,0,1,-1,-1])
 assert.deepEqual(lines[1].map(m=>m.label.name),['Arancione cosmico','Argento','Blu profondo','Black','Gun Metal'])
@@ -68,7 +68,7 @@ unique(lines[1].map(m=>m.light),5)
 for (const [i,key] of ['decal','tangerine','ocean','obsidian','mint'].entries()){
  const model=lines[0][i]
  assert.ok(model.id===i&&model.map.endsWith('off-32-'+key+'.webp'))
- model.views.forEach((v,j)=>assert.ok(v.endsWith('off-43v'+i+'-'+j+'.webp')))
+ model.views.forEach((v,j)=>assert.ok(v.endsWith('off-45v'+i+'-'+j+'.webp')))
 }
 const food=JSON.parse(readFileSync(new URL('../public/levelup/food/catalog.json',import.meta.url)))
 for(const d of menu){
@@ -100,7 +100,7 @@ for (const [i,line] of lines.entries()){
    assert.ok(data.images.length>0&&data.images.every(im=>im.mimeType==='image/webp'))
    assert.ok(data.materials.some(m=>m.name.includes(['Body_Paint','Case','Material.035'][i-2])))
    unique(line.map(v=>v.light),5)
-   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith(model.profile+'-43v'+v.id+'-'+j+'.webp')))
+   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith(model.profile+(model.profile==='gpu'?'-46v':'-45v')+v.id+'-'+j+'.webp')))
  }
  if(model.profile==='phone')assert.ok(data.materials.some(m=>m.name==='BsXHDwLKqtDOfrW'))
  console.log(model.name+' · '+faces+' triangoli · '+primitives.length+' primitive · '+buffer.length+' byte')
@@ -117,8 +117,40 @@ unique(sections.flat().map(d=>d.key),food.items.length)
 assert.ok(sections.every(section=>section.length>0))
 const distances=f=>f.p.map((p,i)=>Math.hypot(...p.map((x,j)=>x-f.p[(i+1)%4][j])))
 const rest=fold(0,0,true)
+// The frame must be invariant over the entire orbit, including the back
+// of the printed net. Test the narrowest and widest common layouts.
+for(const [clientWidth,clientHeight,column] of [[390,346,312],[1600,768,960],[844,319,590]]){
+ const gate={clientWidth,clientHeight,parentElement:{clientWidth:column}}
+ for(const t of [0,.15,.4,.55,.72,.84,1]){
+  const width=viewWidth(gate,t,fold(t,0,true),30)
+  for(let i=0;i<32;i++){
+   const faces=fold(t,Math.PI*i/16,true,Math.PI*i/11)
+   assert.ok(Math.abs(width-viewWidth(gate,t,faces,30))<1e-8)
+   for(const face of faces)for(const [x,y,z] of face.p){
+    assert.ok(2*Math.max(Math.abs(x),Math.abs(y)*clientWidth/clientHeight)*30/(30-z)<width)
+   }
+  }
+ }
+}
+for(const [i,[x,y,z]] of rest[0].p.entries()){
+ const opposite=fold(0,Math.PI,true)[0].p[i]
+ assert.ok(Math.abs(opposite[0]+x)+Math.abs(opposite[1]-y)+Math.abs(opposite[2]+z)<1e-8)
+}
 const sub=(x,y)=>x.map((v,i)=>v-y[i])
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0)
+// Horizontal drags leave the centre of the base and the direction of
+// the upright edges fixed, including after a separate elevation gesture.
+for(const p of [openPose,.85,1])for(const pitch of [0,.28,-.4]){
+ const t=assembly(p).fold
+ const axis=yaw=>{
+  const [base,back]=fold(t,yaw,true,pitch)
+  const pivot=base.p[0].map((x,i)=>(x+base.p[2][i])/2)
+  return [...pivot,...sub(back.p[3],back.p[0])]
+ }
+ const start=axis(0)
+ for(let i=1;i<=48;i++)
+  assert.ok(Math.hypot(...sub(start,axis(Math.PI*i/24)))<1e-8,'Yaw must stay on the box axis')
+}
 function hinged(parent,child){
  // A return or tab can be narrower than the parent edge.
  return parent.crease.some(i=>{

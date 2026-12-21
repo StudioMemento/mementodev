@@ -61,6 +61,40 @@ if(tour){
  const range=tour.querySelector('input'),track=range.parentNode,marks=[...track.querySelectorAll('b')]
  const caption=tour.querySelector('.atlas-title'),live=tour.querySelector('.location-status')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),en=document.documentElement.lang==='en'
+ // Attribution stays visible for the first five seconds of actual viewing.
+ const info=tour.querySelector('.atlas-info'),key=info.querySelector('button'),credits=info.querySelector('.atlas-sources')
+ key.hidden=false
+ let timer,attribution,manual=false,inView=false
+ function expand(open){
+  clearTimeout(timer)
+  credits.hidden=!open
+  key.setAttribute('aria-expanded',String(open))
+ }
+ function toggleCredits(open){
+  manual=true;attribution?.disconnect();expand(open)
+ }
+ function count(){
+  clearTimeout(timer)
+  if(manual||document.hidden||!inView||!scenes[0].querySelector('img').naturalWidth)return
+  timer=setTimeout(()=>{
+   if(!info.contains(document.activeElement)&&!info.matches(':hover'))toggleCredits(false)
+  },5300)
+ }
+ if('IntersectionObserver' in window){
+  attribution=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;count()},{threshold:.22})
+  attribution.observe(info)
+  scenes[0].querySelector('img').addEventListener('load',count,{once:true})
+  document.addEventListener('visibilitychange',count)
+ }
+ key.addEventListener('click',()=>toggleCredits(credits.hidden))
+ info.addEventListener('pointerleave',count)
+ document.addEventListener('pointerdown',e=>{if(manual&&!credits.hidden&&!info.contains(e.target))expand(false)},{passive:true})
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!credits.hidden&&(manual||info.contains(document.activeElement))){
+   const focus=info.contains(document.activeElement)
+   toggleCredits(false);if(focus)key.focus({preventScroll:true})
+  }
+ })
  const last=scenes.length-1
  let shown=0,target=0,ticket=0,move,suppressUntil=0,hand
  function status(i){

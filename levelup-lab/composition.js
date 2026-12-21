@@ -5,7 +5,7 @@ import {Box3,Group,Vector3} from 'three'
 // handset by a half turn and stand it on its long edge. No negative scale.
 function pair(source){
  const box=new Box3().setFromObject(source,true)
- const {y:length}=box.getSize(new Vector3())
+ const {x:breadth,y:length,z:depth}=box.getSize(new Vector3())
  const centre=box.getCenter(new Vector3())
  const pair=new Group()
  const landscape=source.clone()
@@ -16,8 +16,10 @@ function pair(source){
   phone.position.copy(centre).applyQuaternion(phone.quaternion).negate()
   const bounds=new Box3().setFromObject(phone,true)
   phone.position.y-=bounds.min.y
-  phone.position.x+=(wide?.090:-.195)*length
-  phone.position.z+=(wide?-.078:.078)*length
+  // Register the left edges of both bodies into an L. The two
+  // camera plateaus face each other, with a 0.7 mm clearance.
+  phone.position.x+=(wide?0:(breadth-length)/2)
+  phone.position.z+=(wide?-.5:.5)*(depth+.0007)
   pair.add(phone)
  }
  return pair

@@ -3,13 +3,19 @@ import {createPortal} from 'react-dom'
 import {tr,Icon} from './ui'
 import {reels} from './media'
 import {Slider} from '../public/js/slider.mjs'
+import {handheld} from './mobile'
 
-// A single video follows the actual front face, including cloned loop slots.
-// All starts are inline and muted. Sound is enabled only by a user gesture.
 export function Shorts({active}){
+ const [touch,setTouch]=useState(handheld.matches)
+ useEffect(()=>{
+  const update=()=>setTouch(handheld.matches)
+  handheld.addEventListener('change',update)
+  return ()=>handheld.removeEventListener('change',update)
+ },[])
  const [index,select]=useState(0),[screen,project]=useState(null)
  const [muted,mute]=useState(true),[paused,pause]=useState(false),[error,fail]=useState(false)
  const rail=useRef(),deck=useRef(),player=useRef(),progress=useRef()
+ const recent=useRef(null)
  const item=reels[index]
  const label=step=>step<0?tr('Reel precedente','Previous reel'):tr('Reel successivo','Next reel')
  const play=video=>{
@@ -37,41 +43,97 @@ export function Shorts({active}){
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d={step<0?'M15.5 3.5 7 12l8.5 8.5':'M8.5 3.5 17 12l-8.5 8.5'}/></svg>
  </button>
  useLayoutEffect(()=>{
+   if(touch){
+    const slider=new Slider(rail.current,{
+      cards:':scope > .reel-track > .reel-poster',linear:true,active:index,
+      onOpen:toggle,onCommit:select
+    })
+    deck.current=slider
+    project(null)
+    return ()=>{slider.destroy();deck.current=null}
+   }
    function center(i){
     const face=rail.current.querySelector('.short-frame[data-active=true] .short-front')
     select(i);project(face)
    }
    const slider=new Slider(rail.current,{
-    cards:':scope > .short-rail > .short-frame',
-    onOpen:toggle,onSettle:center,onCommit:center
+    cards:':scope > .short-rail > .short-frame',active:index,
+    // Do not reparent the playing element at the midpoint of a drag.
+    onOpen:toggle,onCommit:center
    })
    deck.current=slider
    center(slider.active)
    return ()=>{slider.destroy();deck.current=null}
- },[])
+ },[touch])
  useLayoutEffect(()=>{
+  if(!active)return
+  // The decoder belongs to its own card. Keep the last paused frame on
+  // its neighbour for a reversal, at most two sources even after a fling.
+  if(touch){
+   const el=rail.current.querySelector('[data-slide="'+index+'"] video')
+   if(!el)return
+   for(const v of rail.current.querySelectorAll('video[src]')){
+    if(v!==el&&v!==recent.current){v.removeAttribute('data-decoded');v.removeAttribute('src');v.load()}
+   }
+   player.current=el
+   recent.current=el
+  }
   const el=player.current
   if(!el)return
   mute(true);pause(false);fail(false)
   el.muted=el.defaultMuted=true
   el.playsInline=true
-  el.src=item.src
+  if(progress.current){progress.current.style.transitionDuration='0s';progress.current.style.transform='scaleX(0)'}
+  const reveal=()=>{
+   if(player.current!==el||el.readyState<2)return
+   el.setAttribute('data-decoded','')
+  }
+  // Register only once the new source has data. On a reused video an
+  // earlier registration can be consumed by the outgoing decoder.
+  let frame,fallback
+  function decoded(){
+   if(el.readyState<2||frame!=null)return
+   if(!el.requestVideoFrameCallback){reveal();return}
+   frame=el.requestVideoFrameCallback(reveal)
+   fallback=setTimeout(reveal,145)
+  }
+  el.addEventListener('loadeddata',decoded,{once:true})
+  el.addEventListener('playing',decoded,{once:true})
+  if(el.getAttribute('src')!==item.src)el.src=item.src
+  else decoded()
   play(el)
   return ()=>{
+   clearTimeout(fallback)
+   if(frame!=null)el.cancelVideoFrameCallback?.(frame)
+   el.removeEventListener('loadeddata',decoded)
+   el.removeEventListener('playing',decoded)
    el.pause()
-   el.removeAttribute('src')
-   el.load()
+   if(touch)player.current=null
+   else {el.removeAttribute('data-decoded');el.removeAttribute('src');el.load()}
   }
- },[active,screen,item])
+ },[active,screen,item,touch])
+ useEffect(()=>{
+  if(!touch||active)return
+  const root=rail.current
+  const timer=setTimeout(()=>{
+   for(const el of root.querySelectorAll('video[src]')){
+    el.removeAttribute('data-decoded');el.removeAttribute('src');el.load()
+   }
+   recent.current=null
+  },4000)
+  return ()=>clearTimeout(timer)
+ },[touch,active])
  const action=error?tr('Riprova','Retry'):paused?tr('Riproduci','Play'):tr('Pausa','Pause')
  useEffect(()=>{
   if(!screen)return
   const key=screen.querySelector('.short-toggle')
+  if(!key)return
   key.setAttribute('aria-label',action+' · '+item.title)
   return ()=>key.setAttribute('aria-label',item.title)
  },[screen,action,item])
  function tick(e){
   const v=e.currentTarget
+  if(player.current!==v)return
   const bar=progress.current
   if(!bar||!(v.duration>0))return
   // Snap back to the start on loop, then let the next update animate.
@@ -80,9 +142,24 @@ export function Shorts({active}){
  }
  const audioLabel=muted?tr('Attiva audio','Unmute'):tr('Disattiva audio','Mute')
  return <div className="short-gallery">
-  <div id="shorts-deck" ref={rail} className="short-loop" role="region"
+  <div id="shorts-deck" ref={rail} className={touch?"short-loop reel-strip":"short-loop"} role="region"
    aria-roledescription={tr('Carosello','Carousel')} aria-label="Memento Reel">
-   <div className="short-rail">{reels.map((r,i)=>
+   {touch?<div className="reel-track">
+    {reels.map((r,i)=><button key={r.key} type="button" className="reel-poster" data-slide={i}
+       aria-label={i===index?action+' · '+r.title:r.title}>
+       <img alt="" src={r.cover} decoding="async" draggable="false"/>
+       <video className="short-player" muted playsInline loop preload="none" disablePictureInPicture aria-hidden="true"
+        onTimeUpdate={tick} onPlaying={e=>{if(player.current===e.currentTarget){pause(false);fail(false)}}}
+        onPause={e=>{if(player.current===e.currentTarget&&e.currentTarget.paused)pause(true)}}
+        onError={e=>{if(e.currentTarget===player.current&&e.currentTarget.hasAttribute('src')){fail(true);pause(true)}}}/>
+       {i===index&&<>
+        {paused&&<span className="short-play" aria-hidden="true">
+         {error?<b>{tr('Tocca per riprovare','Tap to retry')}</b>:<svg viewBox="0 0 32 32"><path fill="currentColor" d="M10 6 26 16 10 26Z"/></svg>}
+        </span>}
+        <span className="short-progress" aria-hidden="true"><i ref={progress}/></span>
+       </>}
+    </button>)}
+   </div>:<div className="short-rail">{reels.map((r,i)=>
     <div key={r.key} className="short-frame mm-tab" data-slide={i} role="group" aria-label={r.title}>
      <div className="short-front mm-slide-face">
       <img className="short-diffuse" alt="" draggable="false" decoding="async" data-src={r.cover}/>
@@ -90,9 +167,9 @@ export function Shorts({active}){
       <button type="button" className="short-toggle" data-slide-primary="" aria-label={r.title}/>
      </div><span className="lu-halo" aria-hidden="true"/>
     </div>
-   )}</div>
+   )}</div>}
   </div>
-  {screen&&active&&createPortal(<>
+  {!touch&&screen&&active&&createPortal(<>
     <video ref={player} key={item.key} className="short-player" poster={item.cover} muted autoPlay playsInline loop
      preload="auto" disablePictureInPicture aria-label={item.title}
      onTimeUpdate={tick} onPlay={()=>pause(false)} onPlaying={()=>{pause(false);fail(false)}}

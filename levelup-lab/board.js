@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {press,sheetUV} from './print-sheet'
+import {setGate} from './framing'
 import {makeInsert} from './inlay'
 import {fold,viewWidth,assembly} from './carton'
 
@@ -9,7 +10,7 @@ export function makeBoard(canvas,stock,initialLook){
  const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
  if(!context)throw Error('WebGL2')
  const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
- const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,90)
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(18,1,1,90)
  const main=new T.DirectionalLight('#fff8ef',2.2),rim=new T.DirectionalLight('#dae5ff',1.62)
  main.position.set(-4,7,5);rim.position.set(6,4,-3)
  scene.add(new T.HemisphereLight('#fff','#ece7e2',1.38),main,rim)
@@ -52,9 +53,9 @@ export function makeBoard(canvas,stock,initialLook){
  function render(progress,yaw,pitch){
   const pose=assembly(progress),t=pose.fold
   const faces=fold(t,yaw,true,pitch)
-  const x=viewWidth(canvas,t,faces)*.5,y=x*canvas.height/canvas.width
-  Object.assign(camera,{left:-x,right:x,top:y,bottom:-y})
-  camera.updateProjectionMatrix()
+  const distance=camera.position.z
+  const w=viewWidth(canvas,t,faces,distance)
+  setGate(camera,distance,w,w*canvas.height/canvas.width)
   for(const f of faces){
     const {mesh}=panels.get(f.key)
     const p=f.p.map(([x,y,z])=>new T.Vector3(x,-y,z))
@@ -68,9 +69,10 @@ export function makeBoard(canvas,stock,initialLook){
      pos.setXYZ(i,v.x,v.y,v.z)
      pos.setXYZ(i+4,v.x-n.x*.016,v.y-n.y*.016,v.z-n.z*.016)
     }
-    // Orthographic projection and flat panels let us skip the hidden print.
-    mesh.geometry.groups[0].count=n.z>=0?6:0
-    mesh.geometry.groups[1].count=n.z<=0?6:0
+    // Choose the printed side using the ray through the panel.
+    const facing=distance*n.z-p[0].dot(n)
+    mesh.geometry.groups[0].count=facing>=0?6:0
+    mesh.geometry.groups[1].count=facing<=0?6:0
     pos.needsUpdate=true
     mesh.geometry.computeVertexNormals()
   }

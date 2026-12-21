@@ -1,0 +1,75 @@
+/* One outer width for the clip editor and its five transport buttons. */
+#lu-montaggio .cut-editor {
+ --key-size:clamp(44px,6.6cqw,55px);
+ --tool-gap:clamp(7px,1.7cqw,14px);
+ --tools-width:min(100%, calc(5 * var(--key-size) + 4 * var(--tool-gap)))
+}
+@media(max-width:767px){
+ #lu-montaggio .cut-editor{--key-size:clamp(40px,14cqw,47px);--tool-gap:clamp(6px,3cqw,13px)}
+}
+#lu-montaggio .cut-editor .cut-tools{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--tool-gap);
+ width:var(--tools-width);margin-inline:auto;padding-inline:0
+}
+#lu-montaggio .cut-editor .cut-tools button{
+ width:100%;height:auto;min-width:0;max-width:none;aspect-ratio:1;margin:0
+}
+#lu-montaggio .clip-island[aria-disabled=true] :is(.lu-btn,.trim-handle){opacity:1;color:#89898d}
+#lu-montaggio .clip-island[aria-disabled=false]:before{background:var(--mm-active-edge)}
+
+/* The exact glass, bevel and bottom highlight shared with the navigation.
+   The edge is a cutout above the glass, never a tint over the inactive key. */
+#levelup .lu-stage :is(.lu-scents,.lu-tools,.cut-tools,.short-controls,.pack-presets,.workbar,.lu-upload)
+ button:is(.lu-model-select,.lu-scent,.glass-key,.lu-btn,.btn,.upload-logo) {
+ --k46:clamp(6px,.78cqw,9px);
+ --shape46:polygon(var(--k46) 0,100% 0,100% calc(100% - var(--k46)),calc(100% - var(--k46)) 100%,0 100%,0 var(--k46));
+ --tool-surface:linear-gradient(135deg,#fffb,transparent 15% 80%,#fff5 94%,#eee),
+  radial-gradient(ellipse at 60% 113%,#ccd7e63b,transparent 65%),#121317bd;
+ --tool-edge:linear-gradient(135deg,#fff,#aab0b4 12%,#6e7175 31%,#414346 62%,#8d8e90 82%,#fff);
+ --tool-shadow:inset 1px 2px 3px #fff3,inset 0 -2px 2px #fff2,inset 0 0 6px #ccd7e62b;
+ clip-path:var(--shape46)!important;
+ background:var(--tool-surface)!important;box-shadow:var(--tool-shadow)!important;
+ color:#f4f4f5;filter:none!important;touch-action:manipulation
+}
+#levelup .lu-stage :is(.lu-scents,.lu-tools,.cut-tools,.short-controls,.pack-presets,.workbar,.lu-upload)
+ button:is(.lu-model-select,.lu-scent,.glass-key,.lu-btn,.btn,.upload-logo)::before {
+ content:'';position:absolute;display:block;inset:0;z-index:1;pointer-events:none;
+ background:var(--tool-edge)!important;box-shadow:none!important;
+ --c:var(--k46);
+ clip-path:polygon(evenodd,var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c),var(--c) 0,
+   calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),
+   calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) 1px,calc(var(--c) + .414px) 1px)!important
+}
+#levelup .lu-stage :is(.lu-scents,.lu-tools,.cut-tools,.short-controls,.pack-presets,.workbar,.lu-upload)
+ button:is([aria-pressed=true],[data-muted=false],:active:enabled,:focus-visible,.active) {
+ --tool-surface:var(--mm-active-glass);
+ --tool-shadow:var(--mm-active-shine);--tool-edge:var(--mm-active-edge);color:#fff!important
+}
+#levelup .lu-stage :is(.lu-scents,.lu-tools,.cut-tools,.short-controls,.pack-presets,.workbar,.lu-upload)
+ button:is([aria-pressed=true],[data-muted=false],:active:enabled,:focus-visible,.active) svg {
+ color:#fff;filter:drop-shadow(0 1px 1.1px #441406) drop-shadow(0 0 2px #fff6)
+}
+@media(hover:hover) and (pointer:fine){
+ #levelup .lu-stage :is(.lu-scents,.lu-tools,.cut-tools,.short-controls,.pack-presets,.workbar,.lu-upload)
+ button:hover:enabled:not([aria-pressed=true],[data-muted=false],:active,:focus-visible,.active){
+  --tool-edge:var(--mm-active-edge);color:#ffbd94
+ }
+}
+#levelup .lu-stage .merch-switch button[aria-expanded=true]{
+ background:var(--mm-active-glass);box-shadow:var(--mm-active-shine);color:white
+}
+#levelup .lu-stage .merch-switch button[aria-expanded=true] :is(small,span){color:inherit}
+
+/* Only a slow first frame needs an indicator. No whole-stage picture,
+   overlay or artificial transition between two different UIs. */
+.lu-stage:empty:after,
+.lu-stage :is(.lu-scene,.shoe-pack,.cut-monitors)[aria-busy=true]:after {
+ content:'';position:absolute;top:50%;left:50%;width:44px;height:2px;z-index:3;pointer-events:none;
+ transform:translateX(-50%);background:linear-gradient(90deg,transparent,#ffb787,transparent);
+ animation:lu-wait 1.15s .32s ease-in-out infinite alternate backwards
+}
+#lu-packaging .shoe-pack[aria-busy=true]:after{top:calc(50% - 72px)}
+@keyframes lu-wait{from{opacity:0;transform:translateX(-50%) scaleX(.24)}to{opacity:.9;transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){
+ .lu-stage:empty:after,.lu-stage [aria-busy=true]:after{animation:none}
+}

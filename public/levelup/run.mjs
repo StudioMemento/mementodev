@@ -2,8 +2,8 @@
 const stages=[...document.querySelectorAll('[data-lab]')]
 const en=document.documentElement.lang==='en'
 function retry(node){
- const fallback=node.querySelector('.lu-preview')
- if(!fallback||fallback.querySelector('button'))return
+ const fallback=node
+ if(fallback.querySelector('.lu-retry'))return
  const button=document.createElement('button')
  button.type='button'
  button.className='lu-retry'
@@ -24,6 +24,6 @@ if(!('IntersectionObserver' in window))start()
 else{
  const boot=new IntersectionObserver(rows=>{
   if(rows.some(row=>row.isIntersecting)){boot.disconnect();start()}
- },{rootMargin:'660px 0px'})
+ },{rootMargin:Math.max(740,innerHeight)+'px 0px'})
  stages.forEach(el=>boot.observe(el))
 }

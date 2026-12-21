@@ -62,15 +62,9 @@ const renamed = await fingerprint(new URL('public/', root), new URL('dist/', roo
       throw Error('LevelUp titles must end in ? or ! in '+file);
     if(!html.includes('Ready to start?')||!html.includes('class="mm-blur mm-blur-top"')||!html.includes('class="mm-blur mm-blur-bottom"'))
       throw Error('Incomplete LevelUp navigation in '+file);
-    const previews=[...html.matchAll(/data-lab="([^"]+)"[^>]*>([\s\S]*?)<\/picture>/g)];
-    if(previews.length!==stages.length)throw Error('Incomplete LevelUp sections in '+file);
-    for(const [i,[,id,markup]] of previews.entries()){
-      const path='/levelup/assets/stills/'+id;
-      const lang=locale&&['campagna','layout','menu-food','merch'].includes(id)?'-en':'';
-      if(id!==stages[i]||!markup.includes(path+'-mobile'+lang+'.webp')||!markup.includes(path+lang+'.webp')){
-        throw Error('Missing or misplaced LevelUp preview '+stages[i]+' in '+file);
-      }
-    }
+    const labs=[...html.matchAll(/<div class="lu-stage" data-lab="([^"]+)"><\/div>/g)].map(m=>m[1]);
+    if(labs.join()!==stages.join()||html.includes('/levelup/assets/stills/'))
+      throw Error('LevelUp requires eight correctly ordered live stages in '+file);
     await writeFile(file,html.replace(link,()=>'<style id="lu-studio">'+css+'</style>'));
   }
   await rm(sheet);
@@ -95,6 +89,6 @@ const fileCount = await checkAssets(new URL('dist/', root), routes, ORIGIN, port
   if (unknown.size) throw Error('Script inline non ammessi dalla Content-Security-Policy. Aggiungi a script-src in vercel.json:\n' + [...unknown].join('\n'));
 }
 const revision = (await readJSON('package.json')).version.split('.')[0];
-console.log(`Memento DEF43 · R${revision} · ${pages.length} pagine indicizzabili per lingua (IT + EN) · ${fileCount} file pubblici verificati · ${renamed.size} script e CSS con hash in dist/.`);
+console.log(`Memento DEF46 · R${revision} · ${pages.length} pagine indicizzabili per lingua (IT + EN) · ${fileCount} file pubblici verificati · ${renamed.size} script e CSS con hash in dist/.`);
 const missing = [...new Set([...en.missing])];
 if (missing.length) console.log(`Testi senza traduzione nelle pagine inglesi (${missing.length}). Aggiungili a i18n/en/pages.json:\n` + missing.slice(0, 40).map(s => '  · ' + s).join('\n') + (missing.length > 40 ? '\n  …' : ''));

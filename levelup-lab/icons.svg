@@ -1,7 +1,7 @@
-<symbol id="lu-s-sparkles" viewBox="0 0 24 24"><path d="M10 4C11 10 12 11 18 12C12 13 11 14 10 20C9 14 8 13 2 12C8 11 9 10 10 4Z M18 1.8Q18.4 5.6 22.2 6Q18.4 6.4 18 10.2Q17.6 6.4 13.8 6Q17.6 5.6 18 1.8ZM19 16v5m-2.5-2.5h5"/></symbol>
+<symbol id="lu-s-sparkles" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4.5c.95 6 2.3 7.45 8.3 8.5-6 1.1-7.35 2.5-8.3 8.5C9 15.5 7.7 14.1 1.7 13 7.7 11.95 9 10.5 10 4.5Z"/><path d="M18.5 1.4c.46 2.92 1.12 3.6 4.1 4.1-2.98.5-3.64 1.18-4.1 4.1-.48-2.92-1.15-3.6-4.1-4.1 2.95-.5 3.62-1.18 4.1-4.1Z" stroke="none" fill="currentColor"/></symbol>
 <symbol id="lu-s-plus" viewBox="0 0 24 24"><path d="M12 3.5v17M3.5 12h17"/></symbol>
 <symbol id="lu-s-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
-<symbol id="lu-s-cube" viewBox="0 0 24 24"><path d="M12 1.8 21 7v10l-9 5.2L3 17V7zm0 20V12l9-5M3 7l9 5M7.5 4.4l9 5.2"/></symbol>
+<symbol id="lu-s-cube" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 4.9v10.2L12 22l-9-4.9V6.9Zm-9 5 9 5 9-5m-9 5v10M7.5 4.5l9 5"/></symbol>
 
 
 <symbol id="lu-s-film" viewBox="0 0 24 24"><path d="M3 10h18v10H3zM3 10 2 5l17.8-3 1 4.8zM6 4.5l3.3 4m3-5.3L15.5 7m-6.3 6.2 5 2-5 2.4z"/></symbol>
@@ -11,10 +11,10 @@
 
 <symbol id="lu-s-play" viewBox="0 0 24 24"><path d="M6 3.5 20 12 6 20.5Z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="lu-s-pause" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16" stroke-width="3.25"/></symbol>
-<symbol id="lu-s-camera" viewBox="0 0 24 24"><path d="M2 8a1.5 1.5 0 0 1 1.5-1.5H7l1.5-2.8h7L17 6.5h3.5A1.5 1.5 0 0 1 22 8v10.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5Z"/><circle cx="12" cy="12.8" r="4.25"/><path d="M18 9h1"/></symbol>
+<symbol id="lu-s-camera" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8h4.2l2-3.2h6.6l2 3.2h4.2v11.2h-19z"/><circle cx="12" cy="13" r="3.55"/></symbol>
 
 <symbol id="lu-s-scan" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M2 12h20m-15 3v2m3-2v2m4-2v2m3-2v2M7 7h3m4 0h3"/></symbol>
-<symbol id="lu-s-flat" viewBox="0 0 24 24"><path d="M2 7h20v10H2zM9 7V2h6v5m0 10v5H9v-5M9 7v10m6-10v10"/></symbol>
+<symbol id="lu-s-flat" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M2.3 7.7h6V2.5h7.4v5.2h6v8.6h-6v5.2H8.3v-5.2h-6zM8.3 7.7v8.6m7.4-8.6v8.6"/></symbol>
 <symbol id="lu-s-bag" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7zM8 10V6a4 4 0 1 1 8 0v4"/></symbol>
 <symbol id="lu-s-heart" viewBox="0 0 24 24"><path d="M12 21 3.5 12C-2 5 7 0 12 7c5-7 14-2 8.5 5Z"/></symbol>
 <symbol id="lu-s-share" viewBox="0 0 24 24"><path d="M3 10 22 2l-8 20-3-9zm8 3L22 2"/></symbol>
@@ -38,13 +38,13 @@
 <symbol id="lu-s-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 1 5 5m0-5-5 5"/></symbol>
 
 <symbol id="lu-s-ink" viewBox="0 0 24 24"><path d="M20 3C14-2-2 14 3 20S26 9 20 3ZM4 3c6-5 22 11 17 17S-2 9 4 3Z"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
-<symbol id="lu-s-star" viewBox="0 0 24 24"><path d="M12 1q0 11 11 11-11 0-11 11Q12 12 1 12 12 12 12 1Z"/></symbol>
+<symbol id="lu-s-star" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1.25 6.9 3.1 8.7 10 10-6.9 1.3-8.75 3.1-10 10C10.7 15.1 8.9 13.3 2 12 8.9 10.7 10.7 8.9 12 2Z"/></symbol>
 <symbol id="lu-s-tap" viewBox="0 0 24 24"><path d="M8.5 12V5a1.6 1.6 0 0 1 3.2 0v6-2a1.55 1.55 0 0 1 3.1 0v2.5-1.4a1.5 1.5 0 0 1 3 0v2.5-1.3a1.48 1.48 0 0 1 2.96 0v4.3q0 5.8-4.6 6.1H12c-2.5 0-3.1-1.2-4.7-3l-4.1-5a1.7 1.7 0 0 1 2.3-2.4l3 2.4z" fill="#12110f"/><path d="M5.2 7.5a5 5 0 1 1 9.7-1.7"/></symbol>
 <symbol id="lu-s-x" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
 <symbol id="lu-s-r" viewBox="0 0 24 24"><path d="m8 3 9 9-9 9"/></symbol>
 <symbol id="lu-s-l" viewBox="0 0 24 24"><path d="m16 3-9 9 9 9"/></symbol>
 <symbol id="lu-s-ok" viewBox="0 0 24 24"><path d="m3 13 6 6L21 5"/></symbol>
-<symbol id="lu-s-again" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7.8M3 4v7h7"/></symbol>
+<symbol id="lu-s-again" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8.3 8.3 0 1 1 1.5 7.3M4 4.4V10h5.6"/></symbol>
 <symbol id="lu-s-handle" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></symbol>
 
 <symbol id="lu-s-dots" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></symbol>
@@ -72,10 +72,10 @@
 <symbol id="lu-s-turn" viewBox="0 0 24 24"><path d="M5 8h14v10H5zM2 5c4-5 15-5 20 0m-4-1 4 1-.5-4M2 20c4 4 16 4 20 0"/></symbol><symbol id="lu-s-lock" viewBox="0 0 24 24"><path d="M5 10h14v10l-2 2H5ZM7.5 10V6.4a4.5 4.5 0 0 1 9 0V10M12 14v4"/></symbol>
 <symbol id="lu-s-unlock" viewBox="0 0 24 24"><path d="M5 10h14v10l-2 2H5ZM7.5 10V6.4a4.5 4.5 0 0 1 9 0M12 14v4"/></symbol>
 
-<symbol id="lu-s-openbox" viewBox="0 0 24 24"><path d="m3 9 9 4 9-4v9l-9 4-9-4zm0 0 4-6h10l4 6M3 9l9-3 9 3m-9 4v9M7 3l5 3 5-3"/></symbol>
+<symbol id="lu-s-openbox" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="m3.3 9.5 8.7 4.1 8.7-4.1V18L12 22l-8.7-4zm0 0 3-6h11.4l3 6M12 13.6V22M6.3 8.7h11.4"/></symbol>
 <symbol id="lu-s-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1.4 15h11.2L19 6M10 10v7m4-7v7"/></symbol>
-<symbol id="lu-s-model-off" viewBox="0 0 28 28"><path d="M2.5 17.5V10l2-1c1.7 2.4 4.2 2.4 5.6.1l1.5-2 5.5 5.6c2.6 2 6.4 1 8.4 4.4v2.2l-3.8 1.3H3zM2.6 17.2l16.5.8 6.1-.9m-15-4 2.9-2.8m.3 4.4 2.6-2.3"/></symbol>
-<symbol id="lu-s-model-porsche" viewBox="0 0 28 28"><path d="m3.3 11 2.1 1L8 7.3q6-1.6 12 0l2.7 4.7 2.1-1M5.5 12q-2.8 1-2.8 5v4.1h4v-1.6h14.6v1.6h4V17q0-3.9-2.7-5-8.6-1.1-17.1 0ZM6 14.8l3.3 1m12.7-1-3.3 1M11 17h6"/></symbol>
-<symbol id="lu-s-model-phone" viewBox="0 0 28 28"><rect x="7" y="2.5" width="14" height="23" rx="3"/><path d="M12 5h4m-5 17.5h6"/></symbol>
-<symbol id="lu-s-model-gpu" viewBox="0 0 28 28"><path d="M1 6h2v16M3 8h20.8L26 10v9H3m3 0v2.5h7.5V19"/><circle cx="7.5" cy="13.5" r="2.65"/><circle cx="14.5" cy="13.5" r="2.65"/><circle cx="21.5" cy="13.5" r="2.65"/></symbol>
-<symbol id="lu-s-model-aorus" viewBox="0 0 28 28"><path d="M5 3h18v22H5zM10 6h7v7h-7zM7.5 6v7M20 6v7M8 16h12M8 19h8m-8 3h8m3-3h1.5v3H19z"/></symbol>
+<symbol id="lu-s-model-off" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17V9.5l2-1c1.9 1.8 3.8 1.7 5.3-.1l1.6-2 4.8 5.2 4.6 1.8c1.3.5 1.7 1.6 1.7 3V18H2zM2 15h19m-8.8-7-2 2.2m4.2.1-1.6 1.8"/></symbol>
+<symbol id="lu-s-model-porsche" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M.8 15.1l.36-2.8c.09-.76.58-1.09 1.37-1.37l2.5-.78 3.43-2.04c1.78-.99 4.77-1.03 6.46.07l3.79 2.64c2.54.56 4.49 1.53 4.49 3.03v1.25l-2.16.33a2.42 2.42 0 0 1-4.8.13H7.92a2.42 2.42 0 0 1-4.8-.13Z"/></symbol>
+<symbol id="lu-s-model-phone" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="6.1" y="2" width="11.8" height="20" rx="2.7"/><path d="M10.7 4.8h2.6" stroke-width="1.85"/></symbol>
+<symbol id="lu-s-model-gpu" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5h2v14M3 7h16.5l2 2v7H3m3 2h7"/><circle cx="8" cy="11.5" r="2.45"/><circle cx="16" cy="11.5" r="2.45"/></symbol>
+<symbol id="lu-s-model-aorus" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4.3 2.7h15.4v18.6H4.3zM7.5 6H13v5.5H7.5zm9 0v5.5m-9 3.1h9m-9 3.1h6"/></symbol>

@@ -162,12 +162,15 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
   content:"";position:absolute;bottom:13px;width:var(--plate-size);height:var(--plate-size);pointer-events:none;
   background:radial-gradient(closest-side,#ff8239a8,transparent);transform:scale(1.63);
 }
-.mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-nav-symbol {
-  --edge:linear-gradient(140deg,#fff2df,#ffb37b 27%,#df7640 61%,#ffe4b9 91%);
-  --bounce:#ff9044b8;
-  background:linear-gradient(135deg,#ffe6c3,transparent 22% 72%,#ffa465a0,#fff0e2),
+:root {
+  --mm-active-edge:linear-gradient(140deg,#fff2df,#ffb37b 27%,#df7640 61%,#ffe4b9 91%);
+  --mm-active-glass:linear-gradient(135deg,#ffe6c3,transparent 22% 72%,#ffa465a0,#fff0e2),
     radial-gradient(ellipse at 50% 118%,#ff8728,transparent 75%),#b33f15c4;
-  box-shadow:inset 0 1px 3px #fff8,inset 0 -2px 3px #ffbd82,inset 0 0 9px var(--bounce);
+  --mm-active-shine:inset 0 1px 3px #fff8,inset 0 -2px 3px #ffbd82,inset 0 0 9px #ff9044b8;
+}
+.mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-nav-symbol {
+  --edge:var(--mm-active-edge);--bounce:#ff9044b8;
+  background:var(--mm-active-glass);box-shadow:var(--mm-active-shine);
 }
 .mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-nav-symbol::after{filter:brightness(1.65) drop-shadow(0 1px 1.1px #441406)}
 @media (--fine-hover) {
@@ -610,3 +613,18 @@ html[data-memento-native] .mm-chevron-glow {
   .mm-chapter .chapter-phrase>span {display:block;font-size:15cqw;}
 }
 
+
+/* Let the compositor move one layer per touch card. No perspective, changing
+   filters or child 3D surfaces. A separate veil attenuates the side cards. */
+:is(.carousel,.gallery-carousel)[data-mm-strip] {overflow:clip}
+:is(.carousel,.gallery-carousel)[data-mm-strip] [data-slider-card] > .mm-slide-face {
+  transform:none;backface-visibility:visible;-webkit-backface-visibility:visible;
+}
+:is(.carousel,.gallery-carousel)[data-mm-strip] [data-slider-card] :is(.slide-visual,.bundle-visual,.card-art,.caption-diffusion,.gallery-photo,.gallery-fill-img) {
+  filter:none;transition:none;
+}
+:is(.carousel,.gallery-carousel)[data-mm-strip] [data-slider-card] > .mm-slide-face::after {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:9;
+  opacity:var(--mm-depth-alpha,0);background:rgb(9 9 9 / .56);transition:none;
+}
+[data-mm-strip][data-mm-near] [data-slide-visible] {will-change:transform}

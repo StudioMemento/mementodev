@@ -1,6 +1,6 @@
 import {makeFloor} from './reflection'
 import {composeProduct} from './composition'
-import {rigScale} from './framing'
+import {rigScale,setGate,optics} from './framing'
 import {carPaint} from './paint'
 import {strix,aorus} from './hardware'
 import {boxAtlas,panels} from './print'
@@ -137,7 +137,7 @@ function cartonUV(mesh,lid){
 export async function makeView(canvas,model,studio=false,shared=null) {
   const hardware=shared||await createStudio(canvas)
   const {gl,renderer,env}=hardware
-  const scene=new T.Scene(),camera=studio?new T.OrthographicCamera(-1,1,1,-1,.1,65):null
+  const scene=new T.Scene(),camera=studio?new T.PerspectiveCamera(20,1,.2,65):null
   const rig=new T.Group()
   const key=new T.DirectionalLight('#fff9f3',1.56),rim=new T.DirectionalLight('#e4efff',3.8)
   if(env)scene.environment=env.texture
@@ -350,7 +350,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     }
     rig.add(contact)
   }else{
-    const box=model.profile==='off',car=model.profile==='porsche'
+    const box=model.profile==='off',car=model.profile==='porsche',board=model.profile==='aorus' 
     const width=box?4.225:size.x,depth=box?2.633:size.z
     const map=document.createElement('canvas')
     map.width=640;map.height=432
@@ -358,6 +358,15 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     for(const [blur,a,x,y] of [[48,.48,18,-8],[16,.58,5,0],[4,.9,1,0]]){
       ctx.fillStyle='rgba(0,0,0,'+a+')';ctx.filter='blur('+blur+'px)'
       ctx.beginPath();ctx.roundRect(160+x,108+y,320,216,box?3:65);ctx.fill()
+    }
+    if(board){
+      // Narrow contact under the PCB edge, broader diffuse occlusion
+      // towards the sockets. The old shadow used the entire heatsink depth.
+      ctx.clearRect(0,0,640,432)
+      for(const [blur,a,x,y,w,h] of [[40,.37,149,106,342,132],[15,.69,158,104,324,49],[3,.95,161,110,318,19],[3,.78,341,127,107,24]]){
+       ctx.filter='blur('+blur+'px)';ctx.fillStyle='rgba(0,0,0,'+a+')'
+       ctx.beginPath();ctx.roundRect(x,y,w,h,7);ctx.fill()
+      }
     }
     if(car){
       // Four fixed contact patches underneath the wheels.
@@ -374,7 +383,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     contact.add(plane)
     contact.name='floor';rig.add(contact)
   }
-  const centerY=size.y*unit*.5
+  const {center:centerY,distance}=optics(size,unit)
   // Only studio shots need a gate. Keep a small set of support points
   // on the actual silhouette. The light/shadow planes never enter the gate.
   const supports=[],eye=new T.Vector3(),matrix=new T.Matrix4(),aim=new T.Vector3()
@@ -401,9 +410,9 @@ export async function makeView(canvas,model,studio=false,shared=null) {
    })
   }
   const floor=rig.getObjectByName('floor')
-  // All outputs use parallel projection. Only the interactive viewer
-  // has a mirror, and stills for the campaign use an isolated framing.
-  const still=new T.OrthographicCamera(-1,1,1,-1,2.2,24)
+  // The campaign uses the same camera as the rotating viewer with a
+  // centred 2:1 crop, without the shadow or the mirror.
+  const still=new T.PerspectiveCamera(20,2,.2,65)
   if(!studio)podium=makeFloor(model,scene,floor,renderer)
   function film(s,tall){
    const preview=s.thumbnail
@@ -412,7 +421,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
    renderer.setViewport(0,canvas.height-h,w,h)
    if(preview){renderer.setScissor(0,canvas.height-h,w,h);renderer.setScissorTest(true)}
    const tilt=T.MathUtils.degToRad(s.tilt),rot=T.MathUtils.degToRad(s.deg)
-   const r=12
+   const r=distance
    rig.rotation.y=rot
    // The frame follows a point in product space for detail shots.
    aim.set(...s.target).applyAxisAngle(up,rot)
@@ -427,7 +436,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     let l=Infinity,b=Infinity,t=-Infinity,rgt=-Infinity
     for(const point of supports){
      eye.copy(point).applyMatrix4(matrix)
-     const x=eye.x,y=eye.y
+     const k=r/(-eye.z),x=eye.x*k,y=eye.y*k
      l=Math.min(l,x);rgt=Math.max(rgt,x);t=Math.max(t,y);b=Math.min(b,y)
     }
     const wide=(rgt-l)/aspect,high=t-b
@@ -441,9 +450,7 @@ export async function makeView(canvas,model,studio=false,shared=null) {
    }
    cx-=s.offset[0]*span*aspect*.5
    cy-=s.offset[1]*span*.5
-   camera.left=cx-span*aspect*.5;camera.right=cx+span*aspect*.5
-   camera.bottom=cy-span*.5;camera.top=cy+span*.5
-   camera.updateProjectionMatrix()
+   setGate(camera,r,span*aspect,span,cx,cy)
    renderer.render(scene,camera)
    if(preview)renderer.setScissorTest(false)
    if(s.monitor)submitted()
@@ -453,9 +460,9 @@ export async function makeView(canvas,model,studio=false,shared=null) {
     rig.rotation.y=T.MathUtils.degToRad(deg)
     if(isolated){
      const a=T.MathUtils.degToRad(tilt),size=3.025/zoom
-     still.left=-size;still.right=size;still.top=size/2;still.bottom=-size/2
-     still.position.set(0,centerY+10*Math.sin(a),10*Math.cos(a))
-     still.lookAt(0,centerY,0);still.updateProjectionMatrix()
+     still.position.set(0,centerY+distance*Math.sin(a),distance*Math.cos(a))
+     still.lookAt(0,centerY,0)
+     setGate(still,distance,size*2,size)
      floor.visible=podium.plate.visible=false
      try{renderer.render(scene,still)}
      finally{floor.visible=podium.plate.visible=true}

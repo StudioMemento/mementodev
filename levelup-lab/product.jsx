@@ -15,8 +15,8 @@ function Backdrop({name}){
   else paint()
   return ()=>{current=false}
  },[name])
- return <><canvas ref={ref} className="lu-inscription" width="1920" height="1200" aria-hidden="true"/>
-  <div className="lu-disc" aria-hidden="true"/></>
+ return <><canvas ref={ref} className="lu-inscription" width="1920" aria-hidden="true"/>
+</>
 }
 
 export const viewAt=(model,d)=>model.views[mod(Math.round((d-model.angle)/360*model.views.length),model.views.length)]
@@ -25,19 +25,19 @@ const displayOrder=[0,2,1,3,4]
 
 // Build a scene only for a product the visitor selects. A selection only
 // commits once its scene can replace the last frame in the same canvas.
-export function Turntable({active,model,tone,editions,variant,pickModel,angle:initial,setShot,selected}){
+export function Turntable({active,warm:prepareScene,model,tone,editions,variant,pickModel,angle:initial,setShot,selected}){
  const cn=useRef(),card=useRef(),fallback=useRef(),stage=useRef(),hand=useRef(),draw=useRef(()=>{}),angle=useRef(initial),frame=useRef()
  const [ready,readyToSee]=useState(false),[supported,support]=useState(!navigator.connection?.saveData),[flash,blink]=useState(false)
  const current=useRef(model),choices=useRef(selected),pool=useRef(),switchId=useRef(0)
  current.current=model;choices.current=selected
  const rendered=useRef(null),force=useRef(),generation=useRef(0)
  const [visibleTint,showTint]=useState(-1),[waiting,wait]=useState(-1)
- const watch=useStageResize(active),layout=useRef()
+ const watch=useStageResize(prepareScene),layout=useRef()
  function measure(){
    const el=card.current,m=current.current
-   const f=framing(m,measurements[m.profile],el.clientWidth,el.clientHeight)
+   const f=framing(m,measurements[m.profile],el.clientWidth,el.clientHeight,document.documentElement.clientWidth)
    layout.current=f
-   for(const k of ['diameter','dy','span','rise','y','cap','upper','sheet','offset'])
+   for(const k of ['diameter','gate','dy','span','y','cap','upper','sheet','offset'])
     el.style.setProperty('--'+k,f[k]+'px')
  }
  useLayoutEffect(()=>{
@@ -49,9 +49,9 @@ export function Turntable({active,model,tone,editions,variant,pickModel,angle:in
    observer.observe(card.current)
    return ()=>observer.disconnect()
  },[model.profile])
- const [warm,load]=useState(active)
- useEffect(()=>{if(active)load(true)},[active])
- useRendererLifetime(active,()=>{readyToSee(false);showTint(-1);load(false)})
+ const [warm,load]=useState(prepareScene)
+ useEffect(()=>{if(prepareScene)load(true)},[prepareScene])
+ useRendererLifetime(prepareScene,()=>{readyToSee(false);showTint(-1);load(false)})
  function paint(v){
    const m=current.current
    v.render(angle.current,m.tilt,m.zoom)
@@ -60,9 +60,9 @@ export function Turntable({active,model,tone,editions,variant,pickModel,angle:in
  function display(v){
    if(v.profile!==current.current.profile)return
    stage.current=v
-   const f=layout.current,w=f.diameter,h=f.upper+f.dy
+   const f=layout.current,w=f.gate,h=f.upper+f.dy
    const ratio=Math.min(Math.max(devicePixelRatio,1.25),handheld.matches?2.45:2,
-     (handheld.matches?1250:1840)/Math.max(w,h))
+     (handheld.matches?1500:2880)/Math.max(w,h))
    const width=Math.max(2,Math.round(w*ratio)),height=Math.max(2,Math.round(h*ratio))
    if(cn.current.width!==width||cn.current.height!==height||v.layout!==f){
     v.resize(width,height,f)
@@ -150,14 +150,14 @@ export function Turntable({active,model,tone,editions,variant,pickModel,angle:in
     if(stage.current.pending()){draw.current();return}
     paint(stage.current)
    }
-   else {const src=viewAt(model,angle.current);if(fallback.current.getAttribute('src')!==src)fallback.current.src=src}
+   else if(!supported&&fallback.current){const src=viewAt(model,angle.current);if(fallback.current.getAttribute('src')!==src)fallback.current.src=src}
 
    card.current.setAttribute('aria-valuenow',Math.floor(mod(angle.current,360)))
   }
   draw.current=()=>{if(!frame.current&&active)frame.current=requestAnimationFrame(step)}
   if(!ready||rendered.current!==angle.current)draw.current()
   return ()=>{cancelAnimationFrame(frame.current);frame.current=null}
- },[active,ready,model])
+ },[active,ready,model,supported])
  useEffect(()=>{
    const v=stage.current
    if(!v||!ready)return
@@ -219,10 +219,10 @@ export function Turntable({active,model,tone,editions,variant,pickModel,angle:in
      p.moved=true;angle.current=p.origin+delta;draw.current()}}
     onPointerUp={release} onPointerCancel={cancel} onLostPointerCapture={e=>{if(e.target===e.currentTarget)release(e)}}
     onKeyDown={e=>{if(['ArrowRight','ArrowLeft','Home','End','Enter'].includes(e.key)){e.preventDefault();if(e.key==='Enter')capture(true);else rotate(({Home:-angle.current,End:359-angle.current,ArrowRight:15,ArrowLeft:-15})[e.key])}}}>
-    <div className="lu-scene" data-webgl={ready}>
+    <div className="lu-scene" data-webgl={ready} aria-busy={supported&&!ready}>
      <Backdrop name={model.name}/>
      <div className="lu-stand">
-    <img key={model.id} alt="" src={ready?undefined:viewAt(model,initial)} ref={fallback} style={{opacity:ready?0:1}}/>
+    {!supported&&<img key={model.id} alt="" src={viewAt(model,initial)} ref={fallback}/>}
     <canvas key={String(warm&&supported)} ref={cn} data-finish={visibleTint} style={{opacity:ready?1:0}}/>
      </div>
     </div>
@@ -273,8 +273,8 @@ export function Campaign({shot,model,angle,options}){
    </button>
   </div>
   <div className="lu-tools">
-    <Button className="glass-key" id="again" label={tr('Ripristina tutti i formati','Reset all formats')} on={()=>{show(-1);pick(0)}}/>
     {['print','web','mobile'].map((ico,i)=><Button className="glass-key" key={i} id={ico} active={focus===i} label={names[i]} on={()=>toggle(i)}/>)}
+    <Button className="glass-key" id="again" label={tr('Ripristina tutti i formati','Reset all formats')} on={()=>{show(-1);pick(0)}}/>
   </div>
  </div>
 }

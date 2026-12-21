@@ -65,37 +65,55 @@ export function useSwipe(step){
   onClickCapture(e){if(e.detail&&performance.now()<until.current){e.preventDefault();e.stopPropagation()}}
  }
 }
+// Two budgets: mount the light DOM in the next viewport and prepare its
+// render surface closer in. Video and animation run only in the viewport.
 export function useVisibility(node){
- const [near,arm]=useState(false),[active,show]=useState(false)
+ const [near,arm]=useState(false),[active,show]=useState(false),[warm,prime]=useState(false)
  useEffect(()=>{
-  if(!("IntersectionObserver" in window)){arm(true);show(true);return}
-  let inView=false,armed=false,cancel=()=>{}
-  const threshold=node.dataset.lab==='shorts'?.51:handheld.matches?.32:.15
-  const activate=()=>{
-   if(!inView||document.hidden)return
-   if(!armed){arm(true);armed=true}
-   show(true)
+  if(!('IntersectionObserver' in window)){arm(true);prime(true);show(true);return}
+  const name=node.dataset.lab
+  const heavy=['modello','montaggio','packaging','menu-food'].includes(name)
+  const threshold=name==='shorts'?.49:.06
+  let inView=false,close=false,cancel=()=>{}
+  const approach=new IntersectionObserver(([e])=>{
+   if(e.isIntersecting){approach.disconnect();arm(true)}
+  },{rootMargin:Math.round(innerHeight*(navigator.connection?.saveData ? .25 : .92))+'px 0px'})
+  const engage=()=>{
+   if(document.hidden)return
+   arm(true)
+   if(heavy&&(close||inView))prime(true)
+   if(inView)show(true)
   }
-  const update=()=>{
+  function update(){
    cancel()
-   if(!inView||document.hidden){show(false);return}
-   cancel=whenRested(activate)
+   if(!inView||document.hidden)show(false)
+   if(document.hidden||!(inView||close))prime(false)
+   if(document.hidden||!(inView||close))return
+   if(heavy||name==='shorts')cancel=whenRested(engage)
+   else engage()
   }
-  // An inert WebP has the final layout. Fast flings can skip entire chapters
-  // without compiling a shader, loading an iframe or decoding a model.
+  const prep=heavy&&!navigator.connection?.saveData?new IntersectionObserver(([e])=>{
+   if(close===e.isIntersecting)return
+   close=e.isIntersecting
+   if(close)arm(true)
+   update()
+  },{rootMargin:Math.round(Math.min(420,.38*innerHeight))+'px 0px'}):null
   const visible=new IntersectionObserver(([e])=>{
    const height=Math.min(e.boundingClientRect.height,e.rootBounds?.height||innerHeight)
    const hit=e.isIntersecting&&e.intersectionRect.height>=threshold*height
    if(hit===inView)return
-   inView=hit;update()
-  },{threshold:[0,.12,.15,.25,.32,.4,.51,.7,1]})
-  visible.observe(node)
+   inView=hit
+   if(hit)arm(true)
+   update()
+  },{threshold:[0,.015,.03,.06,.12,.25,.32,.4,.49,.7,1]})
+  approach.observe(node);visible.observe(node);prep?.observe(node)
+  function interact(){if(!scrolling()){inView=true;engage()}}
   document.addEventListener('visibilitychange',update)
-  function engage(){if(!scrolling()&&inView)activate()}
-  node.addEventListener('pointerdown',engage,{passive:true})
-  return ()=>{cancel();visible.disconnect();document.removeEventListener('visibilitychange',update);node.removeEventListener('pointerdown',engage)}
+  node.addEventListener('pointerdown',interact,{passive:true})
+  return ()=>{cancel();approach.disconnect();visible.disconnect();prep?.disconnect()
+    document.removeEventListener('visibilitychange',update);node.removeEventListener('pointerdown',interact)}
  },[node])
- return {near,active}
+ return {near,active,warm:active||warm}
 }
 export const goTo=id=>document.getElementById('lu-'+id)?.scrollIntoView({block:'center',behavior:still.matches?'instant':'smooth'})
 

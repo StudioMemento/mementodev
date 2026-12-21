@@ -2,10 +2,20 @@
 .short-play svg{width:18%;max-width:62px;filter:drop-shadow(0 1px 4px #0006)}
 .lu-stage .cut-editor :is(.cut-monitors canvas,.cut-item){
  --cut:clamp(10px,1.35cqw,23px);clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
-.lu-stage .cut-editor .cut-item{--cut:clamp(6px,.8cqw,12px);background:#333}
-.lu-stage .cut-editor .cut-item[data-selected]{background:var(--lu-hot);box-shadow:none}
-.lu-stage .cut-editor .cut-item .cut-main{clip-path:inherit}
-.lu-stage .cut-editor .cut-item[data-selected] .cut-main{inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);box-shadow:none}
+/* The outer polygon is the stroke. Offset the inner diagonal by the
+   normal distance of the stroke instead of clipping a rectangular border. */
+.lu-stage .cut-editor .cut-item{
+ --rim:1.35px;--cut:clamp(6px,.8cqw,12px);
+ background:linear-gradient(140deg,#cccaca,#777779 47%,#cacaca)
+}
+.lu-stage .cut-editor .cut-item:is([data-selected],.over,:focus-within,:has([aria-pressed=true])){
+ --rim:2px;background:linear-gradient(132deg,#ffe4c6,#ff794d 54%,#ffb379)
+}
+.lu-stage .cut-editor .cut-item .cut-main{
+ --inner:calc(var(--cut) - .585786 * var(--rim));
+ inset:var(--rim);width:auto;height:auto;border:none;box-shadow:none;
+ clip-path:polygon(var(--inner) 0,100% 0,100% calc(100% - var(--inner)),calc(100% - var(--inner)) 100%,0 100%,0 var(--inner))
+}
 .lu-stage .cut-editor .cut-edge{
  display:grid;place-items:center;cursor:ew-resize;color:#fffc;
  filter:drop-shadow(0 1px 3px #000) drop-shadow(0 0 1px #0009)
