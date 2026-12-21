@@ -1,13 +1,13 @@
 import {useEffect,useRef,useState} from 'react'
 import {useRendererLifetime,useStageResize,Button,Scrub,clamp,still,tr} from './ui'
-import {horizontal,grip,whenRested} from './mobile'
-import {fold,viewWidth,assembly,openPose} from './carton'
+import {grip,whenRested} from './mobile'
+import {fold,boardFrame,assembly,openPose,projectPanels} from './carton'
 import {layIn} from './inlay-flat'
 
 import {design} from './print'
 import {press,projectSheet} from './print-sheet'
 import {kraft,inlays} from './media'
-const stock={}
+const stock={},touchSurface=matchMedia('(any-pointer:coarse)')
 async function loadStock(){
  if(stock.kraft)return
  const img=new Image()
@@ -18,8 +18,9 @@ function draw(canvas,p,sheet,yaw,pitch,printShoe,look){
  const pose=assembly(p),t=pose.fold
  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height
  const faces=fold(t,yaw,false,pitch)
- const scale=W/viewWidth(canvas,t,faces)
- const project=([x,y])=>[W/2+x*scale,H/2+y*scale]
+ const {width,center}=boardFrame(canvas,t,faces,pitch)
+ const scale=W/width
+ const project=([x,y])=>[W/2+x*scale,H/2+(y-center)*scale]
  ctx.clearRect(0,0,W,H)
  for(const f of faces){
   const [a,b,c,d]=f.p.map(project)
@@ -34,7 +35,25 @@ function draw(canvas,p,sheet,yaw,pitch,printShoe,look){
   ctx.restore()
   if(f.key===0)layIn(ctx,f,pose,scale,project,printShoe)
  }
- if(t<.19)return faces.map(f=>({...f,p:f.p.map(project)}))
+ return projectPanels(faces,canvas,width,center)
+}
+// Capture a two-axis touch only over the projected carton. Use an invisible
+// convex hull instead of trapping page scroll on a full-width canvas.
+function hitShape(target,canvas,panels){
+ if(!target||!touchSurface.matches)return
+ const points=panels.flatMap(f=>f.p).sort((a,b)=>a[0]-b[0]||a[1]-b[1])
+ const turn=([x,y],b,c)=>(b[0]-x)*(c[1]-y)-(b[1]-y)*(c[0]-x)
+ function chain(list){
+  const out=[]
+  for(const p of list){
+   while(out.length>=2&&turn(out[out.length-2],out[out.length-1],p)<=0)out.pop()
+   out.push(p)
+  }
+  out.pop();return out
+ }
+ const hull=chain(points).concat(chain(points.reverse()))
+ const polygon=hull.map(([x,y])=>(100*x/canvas.width).toFixed(2)+'% '+(100*y/canvas.height).toFixed(2)+'%')
+ target.style.clipPath='polygon('+polygon.join(',')+')'
 }
 // Project the real hinges onto the ink layer. No perimeter strokes.
 function dieline(el,faces,progress){
@@ -65,7 +84,7 @@ export default function Pack({active,warm,selected}){
  }
  const [board,attach]=useState(null),[loaded,mark]=useState(false)
  const goal=useRef(null),side=useRef(),applied=useRef(-1),first=useRef(true)
- const plane=useRef(),pitch=useRef(0),ref=useRef(),hand=useRef(),value=useRef(still.matches||navigator.connection?.saveData?openPose:.416),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{}),[progress,set]=useState(value.current)
+ const hit=useRef(),plane=useRef(),pitch=useRef(0),ref=useRef(),hand=useRef(),value=useRef(still.matches||navigator.connection?.saveData?openPose:.416),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{}),[progress,set]=useState(value.current)
  const [fallback,switchTo2D]=useState(()=>!!navigator.connection?.saveData)
  const [resident,keep]=useState(warm)
  useEffect(()=>{if(warm)keep(true)},[warm])
@@ -85,9 +104,11 @@ export default function Pack({active,warm,selected}){
     scheduled=0
     const p=value.current
     const faces=view?view.render(p,yaw.current,pitch.current):draw(el,p,sheet,yaw.current,pitch.current,side.current,look.current)
-    if(faces||plane.current.dataset.ink){
-      dieline(plane.current,faces,assembly(p).fold)
-      plane.current.dataset.ink=faces?'on':''
+    hitShape(hit.current,el,faces)
+    const t=assembly(p).fold
+    if(t<.19||plane.current.dataset.ink){
+      dieline(plane.current,t<.19?faces:null,t)
+      plane.current.dataset.ink=t<.19?'on':''
     }
    }
    paint.current=()=>{if(!scheduled)scheduled=requestAnimationFrame(drawNow)}
@@ -149,7 +170,7 @@ export default function Pack({active,warm,selected}){
  function animate(to){
    first.current=false
    cancel();goal.current=to
-   const origin=value.current,a=Math.atan2(Math.sin(yaw.current),Math.cos(yaw.current)),b=pitch.current,start=performance.now(),duration=still.matches?0:Math.abs(to-origin)*3030+520
+   const origin=value.current,a=Math.atan2(Math.sin(yaw.current),Math.cos(yaw.current)),b=Math.atan2(Math.sin(pitch.current),Math.cos(pitch.current)),start=performance.now(),duration=still.matches?0:Math.abs(to-origin)*3030+520
    function tick(now){
     const u=duration?clamp((now-start)/duration):1,f=.26*u+.74*u*u*(3-2*u)
     yaw.current=a*(1-f);pitch.current=b*(1-f);update(origin+(to-origin)*f)
@@ -158,38 +179,49 @@ export default function Pack({active,warm,selected}){
    }
    frame.current=requestAnimationFrame(tick)
  }
+ const stopDrag=()=>{hand.current=null}
+ const orbit={
+  onDoubleClick:()=>animate(value.current),
+  onPointerDown(e){
+   if(!e.isPrimary||e.button)return
+   const el=e.currentTarget
+   hand.current={id:e.pointerId,x:e.clientX,y:e.clientY,
+    horizontal:2*Math.PI/Math.max(1,el.parentElement.clientWidth),
+    vertical:Math.PI/Math.max(1,el.clientHeight)}
+   grip(e)
+  },
+  onPointerMove(e){
+   const h=hand.current
+   if(!h||h.id!==e.pointerId)return
+   const x=e.clientX-h.x,y=e.clientY-h.y
+   if(!h.orbit){
+    if(Math.hypot(x,y)<(e.pointerType==='touch'?6:3))return
+    if(e.pointerType==='touch'&&e.currentTarget===ref.current&&Math.abs(y)>Math.abs(x))return
+    first.current=false;cancel();h.orbit=true;h.a=yaw.current;h.b=pitch.current
+   }
+   // Elevation and azimuth share the same starting pose. Neither is
+   // derived from the other or from the previous pointer sample.
+   yaw.current=h.a+x*h.horizontal
+   pitch.current=h.b-y*h.vertical
+   paint.current()
+  },
+  onLostPointerCapture:stopDrag,onPointerCancel:stopDrag,onPointerUp:stopDrag
+ }
  const latched=progress>=.735&&progress<=.76
  const status=progress<.02?tr('Fustella','Dieline'):progress<.416?tr('Montaggio','Assembly'):
   progress<.554?tr('Inserto sagomato','Fitted insert'):progress<.689?tr('Inserimento','Insertion'):
   latched?tr('Paio inserito','Pair in place'):progress<.735?tr('Fissaggio','Securing'):progress<.98?tr('Chiusura','Closing'):tr('Confezione chiusa','Box closed')
  return <div className="shoe-pack" aria-busy={!loaded} data-drawn={loaded?'':undefined}>
   <canvas key={String(fallback)+String(resident)} ref={ref} aria-label={tr('Scatola automontante Memento OFF in 3D','Memento OFF self-locking mailer in 3D')} tabIndex={0}
-   onDoubleClick={()=>animate(value.current)}
+   {...orbit}
+   aria-description={tr('Trascina sulla scatola o usa i tasti freccia per ruotare. Home ricentra la vista.','Drag on the box or use the arrow keys to rotate. Home resets the view.')}
    onKeyDown={e=>{
     if(e.key==='Home'){e.preventDefault();animate(value.current);return}
     const dir={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.2],ArrowDown:[0,-.2]}[e.key]
     if(dir){e.preventDefault();cancel();yaw.current+=dir[0];pitch.current+=dir[1];paint.current()}
    }}
-   onPointerDown={e=>{if(e.isPrimary&&!e.button){hand.current={id:e.pointerId,x:e.clientX,y:e.clientY,a:yaw.current,b:pitch.current};grip(e)}}}
-   onPointerMove={e=>{const h=hand.current
-    if(!h||h.id!==e.pointerId)return
-    if(e.pointerType==='touch'&&!horizontal(h,e))return
-    // A vertical page scroll across the window must not pause assembly.
-    if(!h.orbit){
-     if(Math.hypot(e.clientX-h.x,e.clientY-h.y)<3)return
-     first.current=false;cancel();h.orbit=true;h.a=yaw.current;h.b=pitch.current
-     // A horizontal gesture never also changes elevation. Mouse users
-     // can still inspect the underside with a separate vertical drag.
-     h.axis=h.axis||(Math.abs(e.clientX-h.x)>=Math.abs(e.clientY-h.y)?'x':'y')
-     h.scale=Math.PI*2/Math.max(1,e.currentTarget.parentElement.clientWidth)
-     h.vertical=Math.PI/Math.max(1,e.currentTarget.clientHeight)
-    }
-    if(h.axis==='x')yaw.current=h.a+(e.clientX-h.x)*h.scale
-    else pitch.current=h.b-(e.clientY-h.y)*h.vertical
-    paint.current()
-   }}
-   onLostPointerCapture={()=>hand.current=null}
-   onPointerCancel={()=>hand.current=null} onPointerUp={()=>hand.current=null}/>
+  />
+  <div ref={hit} className="pack-orbit" aria-hidden="true" {...orbit}/>
   <canvas ref={plane} className="die-ink" aria-hidden="true"/>
   <div className="pack-dock">
    <div className="pack-tools">

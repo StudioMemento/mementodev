@@ -2,7 +2,7 @@ import * as T from 'three'
 import {press,sheetUV} from './print-sheet'
 import {setGate} from './framing'
 import {makeInsert} from './inlay'
-import {fold,viewWidth,assembly} from './carton'
+import {fold,boardFrame,cameraDistance,assembly,projectPanels} from './carton'
 
 // Millboard panels have two printed surfaces, four edge strips and distinct UVs.
 // Only the corner positions change, so the mesh buffers and textures stay resident.
@@ -44,18 +44,16 @@ export function makeBoard(canvas,stock,initialLook){
   const mesh=new T.Mesh(g,[inside,outer,lightEdge]);mesh.frustumCulled=false
   scene.add(mesh);panels.set(f.key,{mesh})
  }
- // The column sets the physical scale of the stock. Folding and orbiting
- // never feed the changing bounding box back into the camera.
+ // Use the same column, pivot and elevation as the Canvas renderer.
  function resize(w,h){
   renderer.setSize(w,h,false)
-  camera.position.z=30
  }
  function render(progress,yaw,pitch){
   const pose=assembly(progress),t=pose.fold
   const faces=fold(t,yaw,true,pitch)
-  const distance=camera.position.z
-  const w=viewWidth(canvas,t,faces,distance)
-  setGate(camera,distance,w,w*canvas.height/canvas.width)
+  const distance=camera.position.z=cameraDistance(t)
+  const {width:w,center}=boardFrame(canvas,t,faces,pitch,distance)
+  setGate(camera,distance,w,w*canvas.height/canvas.width,0,-center)
   for(const f of faces){
     const {mesh}=panels.get(f.key)
     const p=f.p.map(([x,y,z])=>new T.Vector3(x,-y,z))
@@ -77,10 +75,7 @@ export function makeBoard(canvas,stock,initialLook){
     mesh.geometry.computeVertexNormals()
   }
   renderer.render(scene,camera)
-  if(t<.19)return faces.map(f=>({...f,p:f.p.map(([x,y,z])=>{
-    const point=new T.Vector3(x,-y,z).project(camera)
-    return [(point.x+1)*canvas.width*.5,(1-point.y)*canvas.height*.5]
-  })}))
+  return projectPanels(faces,canvas,w,center,distance)
  }
  // Reuse the paper, mesh and texture bindings across designs. A change of
  // ink does not disturb the insert, shoe finish, yaw or fold progression.

@@ -6,17 +6,42 @@ const pi=Math.PI,s=Math.sin,c=Math.cos
 const W=2.53,D=1.2,H=1.56,S=H-.030,bridge=.118,inner=S-.022
 const front=W-.069,cap=W-bridge-.035,lip=W-.033,length=2*D+.032,apron=H-.047
 const span=2*(W+S+bridge+inner)
-// A sphere around the hinge centre is invariant under yaw and pitch.
-// Project its silhouette once for each fold. A wider gate adds side room
-// without making camera distance depend on the corner nearest the lens.
-export function viewWidth(canvas,t,faces,distance=0){
+// Frame a complete horizontal revolution at the chosen elevation. Each
+// vertex traces a circle around the upright axis. Its vertical extrema in
+// perspective occur at the nearest and furthest points of the circle.
+// This keeps scale and pivot steady while orbiting, without reserving a
+// sphere of empty space above and below an open carton.
+export function boardFrame(canvas,t,faces,pitch=0,distance=0){
  const width=canvas.clientWidth,height=Math.max(1,canvas.clientHeight)
  const column=canvas.parentElement?.clientWidth||width
- const field=span*1.052-4.45*ramp(t,.27,.65)-.64*ramp(t,.76,1)
- let r2=0
- for(const face of faces)for(const [x,y,z] of face.p)r2=Math.max(r2,x*x+y*y+z*z)
- const radius=Math.sqrt(r2/(distance?1-r2/(distance*distance):1))
- return Math.max(field*width/column,2.045*radius*Math.max(1,width/height))
+ const a=pitch-Math.max(0,pi/2-cameraTilt(t)),u=c(a),v=s(a)
+ let left=0,top=Infinity,bottom=-Infinity
+ for(const face of faces)for(const [x,y,z] of face.p){
+  const axis=y*u+z*v,r=Math.hypot(x,z*u-y*v)
+  const depth=distance-axis*v
+  const side=distance?r*distance/Math.sqrt(depth*depth-(r*u)**2):r
+  const front=(axis*u-r*v)*(distance?distance/(depth-r*u):1)
+  const back=(axis*u+r*v)*(distance?distance/(depth+r*u):1)
+  left=Math.max(left,side)
+  top=Math.min(top,front,back);bottom=Math.max(bottom,front,back)
+ }
+ const field=span*1.04-4.9*ramp(t,.27,.65)-.78*ramp(t,.76,1)
+ // Keep room for the board thickness and avoid an edge-on zoom.
+ const usable=Math.max(bottom-top+.16, (field*.72))
+ const w=Math.max(field*width/column,2*left+.18,usable*width/height)
+ return {width:w,center:(top+bottom)/2}
+}
+// Screen coordinates are shared by the dashed folds and touch surface.
+export function projectPanels(faces,canvas,width,center,distance=0){
+ const scale=canvas.width/width
+ return faces.map(f=>({...f,p:f.p.map(([x,y,z])=>{
+  const perspective=distance?distance/(distance-z):1
+  return [canvas.width/2+x*perspective*scale,canvas.height/2+(y*perspective-center)*scale]
+ })}))
+}
+export function cameraDistance(t){return 30-5*ramp(t,.42,.65)*(1-ramp(t,.78,1))}
+function cameraTilt(t){
+ return pi-.62*ramp(t,.50,.65)*(1-ramp(t,.72,.865))-1.95*ramp(t,.04,.47)-.34*ramp(t,.48,.76)+.13*ramp(t,.78,1)
 }
 function ramp(t,a=0,b=1){const f=Math.max(0,Math.min(1,(t-a)/(b-a)));return f*f*(3-2*f)}
 export function fold(t=0,yaw=0,ordered=false,pitch=0){
@@ -27,10 +52,10 @@ export function fold(t=0,yaw=0,ordered=false,pitch=0){
  // the apron swings over the front edge, then slide them between the layers.
  const lid=end+turn(.724,.881),wing=turn(.65,.724)
  const lock=lid+turn(.882,1),tongue=turn(.711,.844)
- // Track the hinge and ease over the rim. Maintain a constant camera distance.
+ // Track the hinge and ease over the rim. Keep the pivot on the base centre.
  const lift=ramp(t,.025,.245),seal=ramp(t,.72,.90)
- const spin=-.43*ramp(t,.045,.36)-.145*ramp(t,.62,.94)
- const tilt=pi-.68*ramp(t,.50,.65)*(1-ramp(t,.72,.865))-1.95*ramp(t,.04,.47)-.34*ramp(t,.48,.76)+.13*ramp(t,.78,1)
+ const spin=-.43*ramp(t,.045,.36)-.145*ramp(t,.62,.94)-.175*ramp(t,.43,.65)*(1-ramp(t,.75,.93))
+ const tilt=cameraTilt(t)
  const cy=-(D+(apron+.032)/2)*(1-lift)-.52*lift*(1-ramp(t,.33,.60))
  const cz=lift*(1.74-1.23*seal)-.23*ramp(t,.74,.80)*(1-ramp(t,.80,.88))
  // Keep the clean screen-space flip on a flat sheet. Once the box is

@@ -1,14 +1,10 @@
 /* One outer width for the clip editor and its five transport buttons. */
-#lu-montaggio .cut-editor {
- --key-size:clamp(44px,6.6cqw,55px);
- --tool-gap:clamp(7px,1.7cqw,14px);
- --tools-width:min(100%, calc(5 * var(--key-size) + 4 * var(--tool-gap)))
-}
-@media(max-width:767px){
- #lu-montaggio .cut-editor{--key-size:clamp(40px,14cqw,47px);--tool-gap:clamp(6px,3cqw,13px)}
+#lu-montaggio .cut-editor{
+ --tools-width:min(100%,var(--mm-rail));
+ --key-size:clamp(40px,calc((var(--mm-rail) - 28px)/5),52px)
 }
 #lu-montaggio .cut-editor .cut-tools{
- display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--tool-gap);
+ display:grid;grid-template-columns:repeat(5,minmax(0,var(--key-size)));gap:6px;justify-content:space-between;
  width:var(--tools-width);margin-inline:auto;padding-inline:0
 }
 #lu-montaggio .cut-editor .cut-tools button{

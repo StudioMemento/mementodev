@@ -36,7 +36,7 @@
 }
 /* A short landscape phone leaves one row between the product and the dock. */
 @media (pointer:coarse) and (orientation:landscape) and (max-height:500px){
- #lu-modello .lu-stage[data-lab],#lu-shorts .lu-stage[data-lab]{
+ #lu-modello .lu-stage[data-lab],#lu-shorts .lu-stage[data-lab],#lu-packaging .lu-stage[data-lab]{
   --top-clearance:calc(var(--brand-top) + var(--brand-height) + 6px);
   --usable:calc(100svh - var(--top-clearance) - var(--memento-safe-bottom) - 8px);
   scroll-margin-block-end:calc(var(--memento-safe-top) - var(--top-clearance) + 8px)
@@ -105,5 +105,25 @@
 
 #lu-modello .lu-stand{overflow:clip}
 #lu-modello .lu-scene{clip-path:inset(0 calc(50% - 50vw) 0)}
-#lu-packaging .lu-stage{height:calc(min(106cqw,76svh) + 143px)}
-#lu-packaging .shoe-pack canvas{height:calc(100% + min(5cqw,4svh))}
+#lu-packaging .lu-stage{
+ height:calc(min(100cqw,68svh) + 135px);
+ max-height:max(280px,100svh - var(--brand-top) - var(--brand-height) - var(--memento-safe-bottom) - 16px)
+}
+#lu-packaging .shoe-pack{grid-template-rows:minmax(0,1fr) 135px}
+#lu-packaging .shoe-pack canvas{height:100%}
+#lu-packaging .pack-orbit{display:none}
+@media(any-pointer:coarse){
+ #lu-packaging .pack-orbit{
+  display:block;position:relative;z-index:2;grid-area:1/1;place-self:center;
+  width:100vw;height:100%;clip-path:inset(50%);pointer-events:auto;
+  cursor:grab;touch-action:pinch-zoom;-webkit-tap-highlight-color:transparent
+ }
+ #lu-packaging .pack-orbit:active{cursor:grabbing}
+}
+/* Allow all five commands to remain in reach on short landscape phones. */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){
+ #lu-packaging .lu-stage[data-lab]{height:var(--usable);min-height:0;max-height:none}
+ #lu-packaging .shoe-pack{grid-template-rows:minmax(0,1fr) 84px}
+ #lu-packaging .pack-presets{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #lu-packaging .pack-presets :is(.pack-remix,.pack-reset){grid-column:auto}
+}

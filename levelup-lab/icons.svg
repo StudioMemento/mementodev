@@ -75,7 +75,7 @@
 <symbol id="lu-s-openbox" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="m3.3 9.5 8.7 4.1 8.7-4.1V18L12 22l-8.7-4zm0 0 3-6h11.4l3 6M12 13.6V22M6.3 8.7h11.4"/></symbol>
 <symbol id="lu-s-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1.4 15h11.2L19 6M10 10v7m4-7v7"/></symbol>
 <symbol id="lu-s-model-off" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17V9.5l2-1c1.9 1.8 3.8 1.7 5.3-.1l1.6-2 4.8 5.2 4.6 1.8c1.3.5 1.7 1.6 1.7 3V18H2zM2 15h19m-8.8-7-2 2.2m4.2.1-1.6 1.8"/></symbol>
-<symbol id="lu-s-model-porsche" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M.8 15.1l.36-2.8c.09-.76.58-1.09 1.37-1.37l2.5-.78 3.43-2.04c1.78-.99 4.77-1.03 6.46.07l3.79 2.64c2.54.56 4.49 1.53 4.49 3.03v1.25l-2.16.33a2.42 2.42 0 0 1-4.8.13H7.92a2.42 2.42 0 0 1-4.8-.13Z"/></symbol>
+<symbol id="lu-s-model-porsche" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" d="M1.25 14.8 1.6 12.2 4.5 11c2.4-1.08 3.34-3.13 6.85-3.13 2.92 0 4.12 1.71 6.5 3.33 2.32.55 4.68 1.24 4.9 3.6"/></symbol>
 <symbol id="lu-s-model-phone" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="6.1" y="2" width="11.8" height="20" rx="2.7"/><path d="M10.7 4.8h2.6" stroke-width="1.85"/></symbol>
 <symbol id="lu-s-model-gpu" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5h2v14M3 7h16.5l2 2v7H3m3 2h7"/><circle cx="8" cy="11.5" r="2.45"/><circle cx="16" cy="11.5" r="2.45"/></symbol>
 <symbol id="lu-s-model-aorus" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4.3 2.7h15.4v18.6H4.3zM7.5 6H13v5.5H7.5zm9 0v5.5m-9 3.1h9m-9 3.1h6"/></symbol>

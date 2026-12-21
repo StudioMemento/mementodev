@@ -27,6 +27,30 @@ export function Edit({active,warm,model,angle}){
  const [armed,arm]=useState(false),film=useRef()
  useEffect(()=>arm(false),[model])
  const previews=useRef(new Map())
+ // Selection and the playhead are independent. Leaving the selection
+ // keeps the exact current frame and all edits, including trimmed lengths.
+ useEffect(()=>{
+  if(!armed)return
+  if(!active){arm(false);return}
+  const host=film.current.closest('.cut-editor')
+  function outside(e){
+   if(host.contains(e.target)&&e.target.closest?.('.cut-main, .clip-island'))return
+   arm(false)
+  }
+  function escape(e){
+   if(e.key!=='Escape')return
+   if(host.querySelector('.clip-island')?.contains(document.activeElement))
+    host.querySelector('.cut-main[aria-pressed=true]')?.focus({preventScroll:true})
+   arm(false)
+  }
+  const events=['pointerdown','click','focusin']
+  for(const name of events)document.addEventListener(name,outside,true)
+  document.addEventListener('keydown',escape,true)
+  return ()=>{
+   for(const name of events)document.removeEventListener(name,outside,true)
+   document.removeEventListener('keydown',escape,true)
+  }
+ },[armed,active])
  const serial=useRef(5)
  function variations(i){
   const pool=cuts.map((_,n)=>n).filter(n=>!list.some(c=>c.id===n))
@@ -34,8 +58,8 @@ export function Edit({active,warm,model,angle}){
   const candidates=pool.length?pool:cuts.map((_,n)=>n).filter(n=>![list[i]?.id,list[i-1]?.id,list[i+1]?.id].includes(n))
   return {id:candidates[Math.floor(Math.random()*candidates.length)],azimuth:Math.random()*40-20,zoom:.95+Math.random()*.11,arc:.72+Math.random()*.65}
  }
- function focusCut(next,i){
-  arm(true)
+ function focusCut(next,i,editing=true){
+  arm(editing)
   clock.current=begin(next,i)+.32*next[i].seconds
   run(false);set(next);report(null)
   requestAnimationFrame(()=>reveal(i))
@@ -43,7 +67,7 @@ export function Edit({active,warm,model,angle}){
  function remix(i){focusCut(list.map((c,k)=>k===i?{...c,...variations(i)}:c),i)}
  function append(){
   const cut={...variations(list.length),uid:serial.current++,seconds:2}
-  focusCut([...list,cut],list.length)
+  focusCut([...list,cut],list.length,false)
  }
  function remove(i){
   if(list.length<2)return
@@ -334,7 +358,7 @@ export function Edit({active,warm,model,angle}){
    <div className="clip-island" inert={!enabled} aria-disabled={!enabled} role="group" aria-label={!enabled?tr("Seleziona una clip","Select a clip"):'Clip '+(index+1)+' · '+value(selected)}>
     {handle(-1)}
     <Button id="l" label={tr('Sposta a sinistra','Move left')} disabled={!enabled||index===0} on={()=>reorder(index,index-1)}/>
-    <Button id="star" disabled={!enabled} label={tr('Cambia ripresa','Change shot')} on={()=>remix(index)}/>
+    <Button id="star" className="cut-spark" disabled={!enabled} label={tr('Cambia ripresa','Change shot')} on={()=>remix(index)}/>
     <Button id="trash" label={tr('Elimina clip','Delete clip')} disabled={!enabled||list.length===1} on={()=>remove(index)}/>
     <Button id="r" label={tr('Sposta a destra','Move right')} disabled={!enabled||index===list.length-1} on={()=>reorder(index,index+1)}/>
     {handle(1)}

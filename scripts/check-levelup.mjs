@@ -5,7 +5,7 @@ import {checkInsert} from './check-insert.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {checkPanels} from './check-carton.mjs'
-import {fold,viewWidth,assembly,openPose} from '../levelup-lab/carton.js'
+import {fold,boardFrame,cameraDistance,assembly,openPose} from '../levelup-lab/carton.js'
 import {menu,courses,sections} from '../levelup-lab/food-index.js'
 import {models,lines,reels,labAssets,foodQR,printPlates,studioLight} from '../levelup-lab/media.js'
 const unique=(items,count)=>assert.equal(new Set(items).size,count)
@@ -100,7 +100,7 @@ for (const [i,line] of lines.entries()){
    assert.ok(data.images.length>0&&data.images.every(im=>im.mimeType==='image/webp'))
    assert.ok(data.materials.some(m=>m.name.includes(['Body_Paint','Case','Material.035'][i-2])))
    unique(line.map(v=>v.light),5)
-   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith(model.profile+(model.profile==='gpu'?'-46v':'-45v')+v.id+'-'+j+'.webp')))
+   for(const v of line)v.views.forEach((url,j)=>assert.ok(url.endsWith(model.profile+(model.profile==='gpu'?'-47v':'-45v')+v.id+'-'+j+'.webp')))
  }
  if(model.profile==='phone')assert.ok(data.materials.some(m=>m.name==='BsXHDwLKqtDOfrW'))
  console.log(model.name+' · '+faces+' triangoli · '+primitives.length+' primitive · '+buffer.length+' byte')
@@ -117,17 +117,21 @@ unique(sections.flat().map(d=>d.key),food.items.length)
 assert.ok(sections.every(section=>section.length>0))
 const distances=f=>f.p.map((p,i)=>Math.hypot(...p.map((x,j)=>x-f.p[(i+1)%4][j])))
 const rest=fold(0,0,true)
-// The frame must be invariant over the entire orbit, including the back
-// of the printed net. Test the narrowest and widest common layouts.
-for(const [clientWidth,clientHeight,column] of [[390,346,312],[1600,768,960],[844,319,590]]){
+// No zoom or lateral motion during a horizontal orbit at any chosen
+// pitch. Check both WebGL and Canvas, with every corner inside the gate.
+for(const [clientWidth,clientHeight,column] of [[390,312,312],[1600,712,960],[844,265,590]]){
  const gate={clientWidth,clientHeight,parentElement:{clientWidth:column}}
- for(const t of [0,.15,.4,.55,.72,.84,1]){
-  const width=viewWidth(gate,t,fold(t,0,true),30)
-  for(let i=0;i<32;i++){
-   const faces=fold(t,Math.PI*i/16,true,Math.PI*i/11)
-   assert.ok(Math.abs(width-viewWidth(gate,t,faces,30))<1e-8)
-   for(const face of faces)for(const [x,y,z] of face.p){
-    assert.ok(2*Math.max(Math.abs(x),Math.abs(y)*clientWidth/clientHeight)*30/(30-z)<width)
+ for(const t of [0,.15,.4,.55,.65,.72,.84,1])for(const distance of [0,cameraDistance(t)]){
+  for(const pitch of [0,.4,-.78,1.3,-1.7,2.4,Math.PI]){
+   const front=boardFrame(gate,t,fold(t,0,true,pitch),pitch,distance)
+   for(let i=0;i<24;i++){
+    const faces=fold(t,Math.PI*i/12,true,pitch)
+    const {width,center}=boardFrame(gate,t,faces,pitch,distance)
+    assert.ok(Math.abs(width-front.width)+Math.abs(center-front.center)<1e-8,'Horizontal orbit moved the lens')
+    for(const face of faces)for(const [x,y,z] of face.p){
+     const k=distance?distance/(distance-z):1
+     assert.ok(2*Math.max(Math.abs(x*k),Math.abs(y*k-center)*clientWidth/clientHeight)<width)
+    }
    }
   }
  }

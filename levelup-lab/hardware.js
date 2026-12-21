@@ -36,28 +36,36 @@ function diffuse(map,color,offset=0){
  c.clearRect(0,0,1,h);c.globalCompositeOperation='source-over'
  map.needsUpdate=true
 }
-// The bevel and the housing share vertices, so tinting their vertices
-// would also stain the backplate. Assign only the inset facets of the two
-// rear vents to an unlit black material, in the unposed GLB coordinates.
-function darkenVent(mesh,root){
+// The source batches the I/O plate with the cooler, the two connector
+// rows together and the power sockets with the trim. Split only the index
+// ranges. The shared positions, normals and UVs stay on the original mesh.
+function finishFaces(mesh,root,select,material){
  const g=mesh.geometry,idx=g.index.array,base=[],inset=[]
  const local=new T.Matrix4().copy(root.matrixWorld).invert().multiply(mesh.matrixWorld)
  const p=g.attributes.position
  const points=Array.from({length:p.count},(_,i)=>new T.Vector3().fromBufferAttribute(p,i).applyMatrix4(local))
  for(let i=0;i<idx.length;i+=3){
   const tri=[idx[i],idx[i+1],idx[i+2]]
-  const face=tri.map(j=>points[j])
-  const cut=face.every(v=>v.y>.231&&v.x>1.019&&v.x<1.149&&v.z>-.132&&v.z<.143)
-   &&face.some(v=>v.y<.24)&&face.some(v=>v.y>.25)
-  const lip=face.every(v=>v.y>.25&&v.x>1.018&&v.x<1.12&&v.z>.47&&v.z<.606)
-  if(cut||lip)inset.push(...tri)
+  if(select(tri.map(j=>points[j])))inset.push(...tri)
   else base.push(...tri)
  }
- if(!inset.length)return
+ if(!inset.length){material.dispose();return}
  g.setIndex(base.concat(inset))
  g.clearGroups()
  g.addGroup(0,base.length,0);g.addGroup(base.length,inset.length,1)
- mesh.material=[mesh.material,new T.MeshBasicMaterial({name:'Vent lining',color:0x030304,toneMapped:false,side:T.DoubleSide})]
+ mesh.material=[mesh.material,material]
+}
+// Test vertices in the unposed GLB frame. The long lower row is PCIe.
+function connectorFinish(){
+ return new T.MeshStandardMaterial({name:'Connector housing',color:'#686b71',metalness:0,roughness:.79,envMapIntensity:.42,side:T.DoubleSide})
+}
+function darkenVent(mesh,root){
+ finishFaces(mesh,root,face=>{
+  const cut=face.every(v=>v.y>.231&&v.x>1.019&&v.x<1.149&&v.z>-.132&&v.z<.143)
+   &&face.some(v=>v.y<.24)&&face.some(v=>v.y>.25)
+  const lip=face.every(v=>v.y>.25&&v.x>1.018&&v.x<1.12&&v.z>.47&&v.z<.606)
+  return cut||lip
+ },new T.MeshBasicMaterial({name:'Vent lining',color:0x030304,toneMapped:false,side:T.DoubleSide}))
 }
 export function strix(object){
  object.updateMatrixWorld(true)
@@ -79,8 +87,10 @@ export function strix(object){
     break
    }
    case 'Gold':
-    m.color.set('#666970');m.metalness=0;m.roughness=.82;m.envMapIntensity=.38
-    m.emissive.set(0);break
+    m.name='PCIe gold';m.color.set('#e5ad38');m.metalness=.83;m.roughness=.32;m.envMapIntensity=1.2
+    m.emissive.set(0)
+    finishFaces(o,object,face=>face.every(v=>v.z>.53),connectorFinish())
+    break
    case 'Case':case 'PLATE':
     m.color.set(m.name==='Case'?'#272931':'#191b20');m.metalness=.53;m.roughness=.42
     if(m.name==='Case')darkenVent(o,object)
@@ -97,6 +107,7 @@ export function strix(object){
        #include <opaque_fragment>
      `)
     }
+    if(m.name==='Plastic')finishFaces(o,object,face=>face.every(v=>v.x>.5&&v.z>.36),connectorFinish())
     break
    case 'Blackmetal':case 'radiator':
     m.map=null;m.metalness=0;m.color.set('#070709');m.roughness=1;m.envMapIntensity=0
@@ -106,6 +117,8 @@ export function strix(object){
        #include <opaque_fragment>
      `)
     }
+    if(m.name==='radiator')finishFaces(o,object,face=>face.every(v=>v.x< -1.384),
+      new T.MeshStandardMaterial({name:'I/O bracket',color:'#c4c9cf',metalness:.86,roughness:.36,envMapIntensity:1.04,side:T.DoubleSide}))
     break
    case 'ROGtextur':m.color.set('#52565d');m.roughness=.51;m.metalness=.39;break
    
