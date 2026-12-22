@@ -1,6 +1,6 @@
 {
   "id": "clothing-nur",
-  "order": 59,
+  "order": 60,
   "title": "NUR",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/clothing-nur/04-small.webp",
       "smallWidth": 680,
       "alt": "NUR · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/clothing-nur/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-nur/05-small.webp",
-      "smallWidth": 680,
-      "alt": "NUR · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/clothing-nur/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-nur/06-small.webp",
-      "smallWidth": 680,
-      "alt": "NUR · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#clothing/nur",
-      "embed": "https://mementosl.vercel.app/#clothing/nur"
+      "embed": "https://mementosl.vercel.app/#clothing/nur",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-nur/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-nur/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "La luce separa la giacca dalla maglia.\nIl look propone toni di grigio.",
-    "index": 4
+    "copy": "Due strati scuri, una luce di taglio.\nTrova il bordo della giacca sulla maglia.",
+    "index": 0,
+    "look": true
   }
 }

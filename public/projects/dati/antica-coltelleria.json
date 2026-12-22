@@ -9,140 +9,92 @@
   "format": "Menù editoriale",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/antica-coltelleria/cover.webp?v=30",
-    "width": 640,
-    "height": 640,
-    "small": "/projects/assets/antica-coltelleria/cover-small.webp?v=30",
-    "smallWidth": 320
+    "src": "/projects/assets/antica-coltelleria/cover.webp?v=50",
+    "width": 940,
+    "height": 940,
+    "small": "/projects/assets/antica-coltelleria/cover-small.webp?v=50",
+    "smallWidth": 440
   },
   "gallery": [
     {
-      "src": "/projects/assets/antica-coltelleria/menu-01.webp",
-      "width": 1700,
-      "height": 1700,
-      "small": "/projects/assets/antica-coltelleria/menu-01-small.webp",
+      "src": "/projects/assets/antica-coltelleria/mockup-01.webp",
+      "width": 1550,
+      "height": 1550,
+      "small": "/projects/assets/antica-coltelleria/mockup-01-small.webp",
       "smallWidth": 680,
-      "alt": "Antica Coltelleria · Copertina"
+      "alt": "Antica Coltelleria · Menù stampato 1"
     },
     {
-      "src": "/projects/assets/antica-coltelleria/menu-02.webp",
-      "width": 1700,
-      "height": 1700,
-      "small": "/projects/assets/antica-coltelleria/menu-02-small.webp",
+      "src": "/projects/assets/antica-coltelleria/mockup-05.webp",
+      "width": 1550,
+      "height": 1550,
+      "small": "/projects/assets/antica-coltelleria/mockup-05-small.webp",
       "smallWidth": 680,
-      "alt": "Antica Coltelleria · Pizze speciali 1"
+      "alt": "Antica Coltelleria · Menù stampato 2"
     },
     {
-      "src": "/projects/assets/antica-coltelleria/menu-03.webp",
-      "width": 1700,
-      "height": 1700,
-      "small": "/projects/assets/antica-coltelleria/menu-03-small.webp",
+      "src": "/projects/assets/antica-coltelleria/mockup-02.webp",
+      "width": 1550,
+      "height": 1550,
+      "small": "/projects/assets/antica-coltelleria/mockup-02-small.webp",
       "smallWidth": 680,
-      "alt": "Antica Coltelleria · Pizze speciali 2"
+      "alt": "Antica Coltelleria · Menù stampato 3"
     },
     {
-      "src": "/projects/assets/antica-coltelleria/menu-04.webp",
-      "width": 1700,
-      "height": 1700,
-      "small": "/projects/assets/antica-coltelleria/menu-04-small.webp",
+      "src": "/projects/assets/antica-coltelleria/mockup-08.webp",
+      "width": 1550,
+      "height": 1550,
+      "small": "/projects/assets/antica-coltelleria/mockup-08-small.webp",
       "smallWidth": 680,
-      "alt": "Antica Coltelleria · Pizze speciali 3"
+      "alt": "Antica Coltelleria · Menù stampato 4"
     },
     {
-      "src": "/projects/assets/antica-coltelleria/menu-05.webp",
-      "width": 1700,
-      "height": 1700,
-      "small": "/projects/assets/antica-coltelleria/menu-05-small.webp",
+      "src": "/projects/assets/antica-coltelleria/mockup-09.webp",
+      "width": 1550,
+      "height": 1550,
+      "small": "/projects/assets/antica-coltelleria/mockup-09-small.webp",
       "smallWidth": 680,
-      "alt": "Antica Coltelleria · Pizze bianche"
+      "alt": "Antica Coltelleria · Menù stampato 5"
     },
     {
-      "src": "/projects/assets/antica-coltelleria/menu-06.webp",
-      "width": 1700,
-      "height": 1700,
-      "small": "/projects/assets/antica-coltelleria/menu-06-small.webp",
+      "src": "/projects/assets/antica-coltelleria/mockup-06.webp",
+      "width": 1550,
+      "height": 1550,
+      "small": "/projects/assets/antica-coltelleria/mockup-06-small.webp",
       "smallWidth": 680,
-      "alt": "Antica Coltelleria · Pizze classiche 1"
+      "alt": "Antica Coltelleria · Menù stampato 6"
     },
     {
-      "src": "/projects/assets/antica-coltelleria/menu-07.webp",
-      "width": 1700,
-      "height": 1700,
-      "small": "/projects/assets/antica-coltelleria/menu-07-small.webp",
+      "src": "/projects/assets/antica-coltelleria/mockup-07.webp",
+      "width": 1550,
+      "height": 1550,
+      "small": "/projects/assets/antica-coltelleria/mockup-07-small.webp",
       "smallWidth": 680,
-      "alt": "Antica Coltelleria · Pizze classiche 2"
+      "alt": "Antica Coltelleria · Menù stampato 7"
     },
     {
-      "src": "/projects/assets/antica-coltelleria/menu-08.webp",
-      "width": 1700,
-      "height": 1700,
-      "small": "/projects/assets/antica-coltelleria/menu-08-small.webp",
+      "src": "/projects/assets/antica-coltelleria/mockup-10.webp",
+      "width": 1550,
+      "height": 1550,
+      "small": "/projects/assets/antica-coltelleria/mockup-10-small.webp",
       "smallWidth": 680,
-      "alt": "Antica Coltelleria · Stuzzicherie"
+      "alt": "Antica Coltelleria · Menù stampato 8"
     },
     {
-      "src": "/projects/assets/antica-coltelleria/menu-09.webp",
-      "width": 1700,
-      "height": 1700,
-      "small": "/projects/assets/antica-coltelleria/menu-09-small.webp",
+      "src": "/projects/assets/antica-coltelleria/mockup-11.webp",
+      "width": 1550,
+      "height": 1550,
+      "small": "/projects/assets/antica-coltelleria/mockup-11-small.webp",
       "smallWidth": 680,
-      "alt": "Antica Coltelleria · Taglieri"
+      "alt": "Antica Coltelleria · Menù stampato 9"
     },
     {
-      "src": "/projects/assets/antica-coltelleria/menu-10.webp",
-      "width": 1700,
-      "height": 1700,
-      "small": "/projects/assets/antica-coltelleria/menu-10-small.webp",
+      "src": "/projects/assets/antica-coltelleria/mockup-03.webp",
+      "width": 1550,
+      "height": 1550,
+      "small": "/projects/assets/antica-coltelleria/mockup-03-small.webp",
       "smallWidth": 680,
-      "alt": "Antica Coltelleria · Cucina"
-    },
-    {
-      "src": "/projects/assets/antica-coltelleria/menu-11.webp",
-      "width": 1700,
-      "height": 1700,
-      "small": "/projects/assets/antica-coltelleria/menu-11-small.webp",
-      "smallWidth": 680,
-      "alt": "Antica Coltelleria · Hamburger"
-    },
-    {
-      "src": "/projects/assets/antica-coltelleria/menu-12.webp",
-      "width": 1700,
-      "height": 1700,
-      "small": "/projects/assets/antica-coltelleria/menu-12-small.webp",
-      "smallWidth": 680,
-      "alt": "Antica Coltelleria · Sandwich"
-    },
-    {
-      "src": "/projects/assets/antica-coltelleria/menu-13.webp",
-      "width": 1700,
-      "height": 1700,
-      "small": "/projects/assets/antica-coltelleria/menu-13-small.webp",
-      "smallWidth": 680,
-      "alt": "Antica Coltelleria · Contorni"
-    },
-    {
-      "src": "/projects/assets/antica-coltelleria/menu-14.webp",
-      "width": 1700,
-      "height": 1700,
-      "small": "/projects/assets/antica-coltelleria/menu-14-small.webp",
-      "smallWidth": 680,
-      "alt": "Antica Coltelleria · Bibite"
-    },
-    {
-      "src": "/projects/assets/antica-coltelleria/menu-15.webp",
-      "width": 1700,
-      "height": 1700,
-      "small": "/projects/assets/antica-coltelleria/menu-15-small.webp",
-      "smallWidth": 680,
-      "alt": "Antica Coltelleria · Origine storia"
-    },
-    {
-      "src": "/projects/assets/antica-coltelleria/menu-16.webp",
-      "width": 1700,
-      "height": 1700,
-      "small": "/projects/assets/antica-coltelleria/menu-16-small.webp",
-      "smallWidth": 680,
-      "alt": "Antica Coltelleria · Retro copertina"
+      "alt": "Antica Coltelleria · Menù stampato 10"
     }
   ],
   "players": [
@@ -274,7 +226,15 @@
     }
   ],
   "vision": {
-    "copy": "Titoli e colonne organizzano il menù.\nI clienti trovano subito piatti e prezzi.",
-    "index": 8
-  }
+    "copy": "Apri il menù e segui il colore della brace.\nHai già scelto cosa ordinare?",
+    "index": 0,
+    "image": {
+      "src": "/projects/assets/antica-coltelleria/cover.webp?v=50",
+      "width": 940,
+      "height": 940,
+      "small": "/projects/assets/antica-coltelleria/cover-small.webp?v=50",
+      "smallWidth": 440
+    }
+  },
+  "shareArt": true
 }

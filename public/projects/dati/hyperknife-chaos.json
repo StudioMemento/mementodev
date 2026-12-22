@@ -1,6 +1,6 @@
 {
   "id": "hyperknife-chaos",
-  "order": 30,
+  "order": 31,
   "title": "HyperKnife Chaos",
   "domains": [
     "3d",
@@ -33,44 +33,12 @@
       "alt": "HyperKnife Chaos · Fotogramma 16"
     },
     {
-      "src": "/projects/assets/hyperknife-chaos/01.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/hyperknife-chaos/01-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Chaos · Fotogramma 1"
-    },
-    {
-      "src": "/projects/assets/hyperknife-chaos/02.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/hyperknife-chaos/02-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Chaos · Fotogramma 2"
-    },
-    {
-      "src": "/projects/assets/hyperknife-chaos/03.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/hyperknife-chaos/03-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Chaos · Fotogramma 3"
-    },
-    {
       "src": "/projects/assets/hyperknife-chaos/04.webp",
       "width": 1536,
       "height": 864,
       "small": "/projects/assets/hyperknife-chaos/04-small.webp",
       "smallWidth": 680,
       "alt": "HyperKnife Chaos · Fotogramma 4"
-    },
-    {
-      "src": "/projects/assets/hyperknife-chaos/05.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/hyperknife-chaos/05-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Chaos · Fotogramma 5"
     },
     {
       "src": "/projects/assets/hyperknife-chaos/06.webp",
@@ -81,44 +49,12 @@
       "alt": "HyperKnife Chaos · Fotogramma 6"
     },
     {
-      "src": "/projects/assets/hyperknife-chaos/07.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/hyperknife-chaos/07-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Chaos · Fotogramma 7"
-    },
-    {
       "src": "/projects/assets/hyperknife-chaos/08.webp",
       "width": 1536,
       "height": 864,
       "small": "/projects/assets/hyperknife-chaos/08-small.webp",
       "smallWidth": 680,
       "alt": "HyperKnife Chaos · Fotogramma 8"
-    },
-    {
-      "src": "/projects/assets/hyperknife-chaos/09.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/hyperknife-chaos/09-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Chaos · Fotogramma 9"
-    },
-    {
-      "src": "/projects/assets/hyperknife-chaos/10.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/hyperknife-chaos/10-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Chaos · Fotogramma 10"
-    },
-    {
-      "src": "/projects/assets/hyperknife-chaos/11.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/hyperknife-chaos/11-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Chaos · Fotogramma 11"
     },
     {
       "src": "/projects/assets/hyperknife-chaos/12.webp",
@@ -129,28 +65,12 @@
       "alt": "HyperKnife Chaos · Fotogramma 12"
     },
     {
-      "src": "/projects/assets/hyperknife-chaos/13.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/hyperknife-chaos/13-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Chaos · Fotogramma 13"
-    },
-    {
       "src": "/projects/assets/hyperknife-chaos/14.webp",
       "width": 1536,
       "height": 864,
       "small": "/projects/assets/hyperknife-chaos/14-small.webp",
       "smallWidth": 680,
       "alt": "HyperKnife Chaos · Fotogramma 14"
-    },
-    {
-      "src": "/projects/assets/hyperknife-chaos/15.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/hyperknife-chaos/15-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Chaos · Fotogramma 15"
     },
     {
       "src": "/projects/assets/hyperknife-chaos/17.webp",
@@ -166,12 +86,34 @@
       "type": "video",
       "label": "Film",
       "url": "https://www.youtube.com/watch?v=93Dd0RJMKWo",
-      "embed": "https://www.youtube-nocookie.com/embed/93Dd0RJMKWo?autoplay=1&playsinline=1&rel=0"
+      "embed": "https://www.youtube-nocookie.com/embed/93Dd0RJMKWo?autoplay=1&playsinline=1&rel=0",
+      "poster": {
+        "src": "/projects/assets/hyperknife-chaos/cover-wide.webp",
+        "width": 1152,
+        "height": 564,
+        "small": "/projects/assets/hyperknife-chaos/cover-wide-small.webp",
+        "smallWidth": 560
+      }
+    },
+    {
+      "type": "reel",
+      "label": "Destruction Sim",
+      "url": "https://www.youtube.com/shorts/OlnWSW5gM5I",
+      "embed": "https://www.youtube-nocookie.com/embed/OlnWSW5gM5I?autoplay=1&playsinline=1&rel=0",
+      "posterIndex": 2
+    },
+    {
+      "type": "reel",
+      "label": "Product Visualization",
+      "url": "https://www.youtube.com/shorts/_osCepDHbME",
+      "embed": "https://www.youtube-nocookie.com/embed/_osCepDHbME?autoplay=1&playsinline=1&rel=0",
+      "posterIndex": 4
     }
   ],
   "vision": {
-    "copy": "I frammenti si ricompongono in 3D.\nLa sequenza presenta la linea Chaos.",
-    "index": 8
+    "copy": "Ferma l’istante in cui tutto va in pezzi.\nPoi scopri come abbiamo simulato l’impatto.",
+    "index": 0,
+    "useWideCover": true
   },
   "sharingIndex": 0,
   "mobileWide": true

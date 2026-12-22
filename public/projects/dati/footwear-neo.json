@@ -1,10 +1,11 @@
 {
   "id": "footwear-neo",
-  "order": 58,
+  "order": 59,
   "title": "NEO",
   "domains": [
     "3d",
-    "design"
+    "design",
+    "video"
   ],
   "format": "Calzatura digitale",
   "layout": "square",
@@ -47,35 +48,37 @@
       "small": "/projects/assets/footwear-neo/04-small.webp",
       "smallWidth": 680,
       "alt": "NEO · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/footwear-neo/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-neo/05-small.webp",
-      "smallWidth": 680,
-      "alt": "NEO · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/footwear-neo/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-neo/06-small.webp",
-      "smallWidth": 680,
-      "alt": "NEO · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#footwear/neo",
-      "embed": "https://mementosl.vercel.app/#footwear/neo"
+      "embed": "https://mementosl.vercel.app/#footwear/neo",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/footwear-neo/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/footwear-neo/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
+    },
+    {
+      "type": "reel",
+      "label": "Render vs Wireframe",
+      "url": "https://www.youtube.com/shorts/3J3F4wgugrU",
+      "embed": "https://www.youtube-nocookie.com/embed/3J3F4wgugrU?autoplay=1&playsinline=1&rel=0",
+      "posterIndex": 0
     }
   ],
   "vision": {
-    "copy": "La vista obliqua rivela il motivo laterale.\nIl motivo valorizza lo stivale in vetrina.",
-    "index": 4
+    "copy": "Riconosci il Chelsea dal profilo?\nSegui l’elastico fino alla suola scolpita.",
+    "index": 0,
+    "look": true
   }
 }

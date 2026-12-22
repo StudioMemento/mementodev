@@ -1,6 +1,6 @@
 {
   "id": "hyperknife-sleek",
-  "order": 28,
+  "order": 29,
   "title": "HyperKnife Sleek",
   "domains": [
     "3d",
@@ -33,14 +33,6 @@
       "alt": "HyperKnife Sleek · Fotogramma 3"
     },
     {
-      "src": "/projects/assets/hyperknife-sleek/01.webp",
-      "width": 1536,
-      "height": 1080,
-      "small": "/projects/assets/hyperknife-sleek/01-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Sleek · Moodboard 1"
-    },
-    {
       "src": "/projects/assets/hyperknife-sleek/02.webp",
       "width": 1536,
       "height": 864,
@@ -70,11 +62,19 @@
       "type": "video",
       "label": "Film",
       "url": "https://www.youtube.com/watch?v=iEElyrH-6Zs",
-      "embed": "https://www.youtube-nocookie.com/embed/iEElyrH-6Zs?autoplay=1&playsinline=1&rel=0"
+      "embed": "https://www.youtube-nocookie.com/embed/iEElyrH-6Zs?autoplay=1&playsinline=1&rel=0",
+      "poster": {
+        "src": "/projects/assets/hyperknife-sleek/cover-wide.webp",
+        "width": 960,
+        "height": 472,
+        "small": "/projects/assets/hyperknife-sleek/cover-wide-small.webp",
+        "smallWidth": 480
+      }
     }
   ],
   "vision": {
-    "copy": "Un fascio di luce traccia il profilo in 3D.\nLo spot distingue la linea Sleek.",
-    "index": 2
+    "copy": "Un solo fascio di luce scorre sul metallo.\nIl tuo sguardo lo segue fino alla punta.",
+    "index": 0,
+    "useWideCover": true
   }
 }

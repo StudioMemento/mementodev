@@ -17,14 +17,6 @@
   },
   "gallery": [
     {
-      "src": "/projects/assets/productvis/studio.webp",
-      "width": 1586,
-      "height": 992,
-      "small": "/projects/assets/productvis/studio-small.webp",
-      "smallWidth": 680,
-      "alt": "ProductVis · Presentazione del modello in studio"
-    },
-    {
       "src": "/projects/assets/productvis/editor.webp",
       "width": 1280,
       "height": 720,
@@ -39,14 +31,6 @@
       "small": "/projects/assets/productvis/materiali-small.webp",
       "smallWidth": 680,
       "alt": "ProductVis · Controlli delle finiture e dei materiali"
-    },
-    {
-      "src": "/projects/assets/productvis/scenari.webp",
-      "width": 1248,
-      "height": 702,
-      "small": "/projects/assets/productvis/scenari-small.webp",
-      "smallWidth": 680,
-      "alt": "ProductVis · Libreria degli ambienti di scena"
     },
     {
       "src": "/projects/assets/productvis/acqua.webp",
@@ -77,16 +61,42 @@
     {
       "type": "web",
       "label": "Esperienza",
-      "actionLabel": "Avvia l’esperienza",
       "url": "https://productvis.vercel.app/",
       "embed": "https://productvis.vercel.app/",
-      "posterIndex": 4,
-      "focusX": 50
+      "previews": [
+        [
+          0.5214,
+          "/levelup/assets/preview/productvis-phone.webp"
+        ],
+        [
+          0.669,
+          "/levelup/assets/preview/productvis-tall.webp"
+        ],
+        [
+          1.0744,
+          "/levelup/assets/preview/productvis-mid.webp"
+        ],
+        [
+          1.3418,
+          "/levelup/assets/preview/productvis-desk.webp"
+        ],
+        [
+          1.6562,
+          "/levelup/assets/preview/productvis-wide.webp"
+        ]
+      ]
     }
   ],
   "vision": {
+    "copy": "Sposta una luce sulla carrozzeria.\nHai appena cambiato il tono dello spot.",
     "index": 0,
-    "copy": "L’editor 3D regola luci e materiali.\nIl team confronta i set per lo spot."
+    "image": {
+      "src": "/projects/assets/productvis/vision-50.webp",
+      "width": 1120,
+      "height": 452,
+      "small": "/projects/assets/productvis/vision-50-small.webp",
+      "smallWidth": 660
+    }
   },
   "experienceProject": true,
   "sharingIndex": 0

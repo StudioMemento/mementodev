@@ -1,6 +1,6 @@
 {
   "id": "clothing-karl",
-  "order": 51,
+  "order": 52,
   "title": "KARL",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/clothing-karl/04-small.webp",
       "smallWidth": 680,
       "alt": "KARL · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/clothing-karl/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-karl/05-small.webp",
-      "smallWidth": 680,
-      "alt": "KARL · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/clothing-karl/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-karl/06-small.webp",
-      "smallWidth": 680,
-      "alt": "KARL · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#clothing/karl",
-      "embed": "https://mementosl.vercel.app/#clothing/karl"
+      "embed": "https://mementosl.vercel.app/#clothing/karl",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-karl/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-karl/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "Il modello abbina bordeaux e antracite.\nLa scheda propone un completo estivo.",
-    "index": 4
+    "copy": "Prova il bordeaux sull’antracite.\nBasta un capo per scaldare tutto il look.",
+    "index": 0,
+    "look": true
   }
 }

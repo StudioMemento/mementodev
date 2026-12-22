@@ -25,6 +25,18 @@ export class ExperiencePlayer {
     this.data = data;
     this.board = section.querySelector('.experience-board');
     this.dialog = section.querySelector('.experience-dialog');
+    if (data.previews?.length) {
+      const img = this.board.querySelector('.experience-poster img');
+      this.viewport = new ResizeObserver(([entry])=>{
+        const {width,height}=entry.contentRect;
+        if(!width || !height || !this.board || this.board.classList.contains('is-ready')) return;
+        const ratio=width/height;
+        const diff=([aspect])=>Math.abs(Math.log(aspect/ratio));
+        const [,src]=data.previews.reduce((a,b)=>diff(a)<diff(b)?a:b);
+        if (img.getAttribute('src')!==src) img.src=src;
+      });
+      this.viewport.observe(this.board);
+    }
     this.dialog.oncancel = event => {
       event.preventDefault();
       event.stopPropagation();
@@ -35,6 +47,9 @@ export class ExperiencePlayer {
   detach() {
     this.collapse();
     clearTimeout(this.timer);
+    clearTimeout(this.reveal);
+    this.viewport?.disconnect();
+    this.viewport=null;
     this.generation++;
     this.media?.dispose?.();
     this.media?.remove();
@@ -51,6 +66,7 @@ export class ExperiencePlayer {
     const ready = () => {
       if (this.generation !== generation) return;
       clearTimeout(this.timer);
+      this.viewport?.disconnect();
       this.board.classList.add('is-ready');
       this.board.removeAttribute('aria-busy');
       status.hidden = true;
@@ -67,7 +83,12 @@ export class ExperiencePlayer {
       this.board.removeAttribute('aria-busy');
     };
     media.classList.add('experience-media');
-    media.addEventListener('load',ready);
+    media.addEventListener('load',()=>{
+      if(this.generation !== generation) return;
+      // Give the embedded app time to paint its first frame behind the still.
+      if(data.type==='web') this.reveal=setTimeout(ready,data.revealMs ?? 460);
+      else ready();
+    });
     media.addEventListener('error',delayed);
     if (media instanceof HTMLIFrameElement) {
       media.title = data.label + ' · ' + this.section.dataset.title;

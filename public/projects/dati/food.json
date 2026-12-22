@@ -5,7 +5,8 @@
   "domains": [
     "web",
     "3d",
-    "design"
+    "design",
+    "video"
   ],
   "format": "Menù digitale interattivo",
   "layout": "wide",
@@ -31,14 +32,6 @@
       "small": "/projects/assets/food/intro-small.webp",
       "smallWidth": 680,
       "alt": "Memento Food · Apertura del menù digitale"
-    },
-    {
-      "src": "/projects/assets/food/panini.webp",
-      "width": 1536,
-      "height": 1024,
-      "small": "/projects/assets/food/panini-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Food · Panino e patate al bancone"
     },
     {
       "src": "/projects/assets/food/scelta.webp",
@@ -71,47 +64,60 @@
       "small": "/projects/assets/food/allergeni-small.webp",
       "smallWidth": 680,
       "alt": "Memento Food · Pannello degli allergeni"
-    },
-    {
-      "src": "/projects/assets/food/drink.webp",
-      "width": 1536,
-      "height": 1024,
-      "small": "/projects/assets/food/drink-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Food · Cocktail e bevande"
-    },
-    {
-      "src": "/projects/assets/food/dolci.webp",
-      "width": 1536,
-      "height": 1024,
-      "small": "/projects/assets/food/dolci-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Food · Tiramisù della casa"
-    },
-    {
-      "src": "/projects/assets/food/ingresso.webp",
-      "width": 1672,
-      "height": 941,
-      "small": "/projects/assets/food/ingresso-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Food · Ingresso del locale di sera"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Esperienza",
-      "actionLabel": "Avvia l’esperienza",
       "url": "https://mementofood.vercel.app/",
       "embed": "https://mementofood.vercel.app/",
-      "posterIndex": 1,
-      "focusX": 77
+      "previews": [
+        [
+          0.5214,
+          "/levelup/assets/preview/food-phone.webp"
+        ],
+        [
+          0.669,
+          "/levelup/assets/preview/food-tall.webp"
+        ],
+        [
+          1.0744,
+          "/levelup/assets/preview/food-mid.webp"
+        ],
+        [
+          1.3418,
+          "/levelup/assets/preview/food-desk.webp"
+        ],
+        [
+          1.6562,
+          "/levelup/assets/preview/food-wide.webp"
+        ]
+      ]
+    },
+    {
+      "type": "reel",
+      "label": "Memento Food",
+      "url": "https://www.youtube.com/shorts/KG1R-wqIudo",
+      "embed": "https://www.youtube-nocookie.com/embed/KG1R-wqIudo?autoplay=1&playsinline=1&rel=0",
+      "poster": {
+        "src": "/levelup/assets/lab/reels/food-39.webp",
+        "width": 256,
+        "height": 384
+      }
     }
   ],
   "vision": {
-    "index": 6,
-    "copy": "Un tocco separa gli strati del panino.\nChi ordina verifica ingredienti e allergeni."
+    "copy": "Smonta il tuo burger con un tocco.\nDa quale strato cominceresti?",
+    "index": 0,
+    "image": {
+      "src": "/projects/assets/food/vision-50.webp",
+      "width": 1120,
+      "height": 452,
+      "small": "/projects/assets/food/vision-50-small.webp",
+      "smallWidth": 660
+    }
   },
   "experienceProject": true,
-  "sharingIndex": 1
+  "sharingIndex": 0
 }

@@ -1,6 +1,6 @@
 {
   "id": "clothing-dyson",
-  "order": 39,
+  "order": 40,
   "title": "DYSON",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/clothing-dyson/04-small.webp",
       "smallWidth": 680,
       "alt": "DYSON · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/clothing-dyson/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-dyson/05-small.webp",
-      "smallWidth": 680,
-      "alt": "DYSON · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/clothing-dyson/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-dyson/06-small.webp",
-      "smallWidth": 680,
-      "alt": "DYSON · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#clothing/dyson",
-      "embed": "https://mementosl.vercel.app/#clothing/dyson"
+      "embed": "https://mementosl.vercel.app/#clothing/dyson",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-dyson/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-dyson/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "Le cuciture 3D strutturano il piumino.\nLa silhouette distingue la linea invernale.",
-    "index": 4
+    "copy": "Quanto volume può avere un piumino digitale?\nGuarda di lato come si gonfia tra le cuciture.",
+    "index": 0,
+    "look": true
   }
 }

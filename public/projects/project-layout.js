@@ -4,7 +4,7 @@ import {escapeHTML, photo} from './media.js';
 import {icon, chevronMark} from '../js/interface-icons.mjs';
 
 const labels = {
-  web: [t('Avvia l’esperienza'),'play'], video: [t('Guarda il film'),'play'],
+  web: [t('Avvia l’esperienza'),'play'], video: [t('Guarda il film'),'play'], reel: [t('Guarda il film'),'play'],
   model: [t('Esplora il modello'),'cube'], sketchfab: [t('Esplora il modello'),'cube'], pdf: [t('Sfoglia il documento'),'book']
 };
 
@@ -14,16 +14,19 @@ export function playerMarkup(project, index = 0) {
   const [start,mark] = labels[media.type];
   const poster = media.poster || project.gallery[media.posterIndex ?? 0];
   const name = escapeHTML(project.title + ' · ' + media.label);
+  const paper = media.pages?.[0];
+  const preview = media.previews
+    ? '<img class="mm-true-colour" alt="" draggable="false" decoding="async">'
+    : photo(poster,{eager:!index,className:'mm-true-colour'+(poster.alpha?' art-alpha':'')});
   return `<div class="experience-tools">
-    <h3 class="experience-label">${escapeHTML(media.label)}</h3>
     <a class="experience-tool" href="${escapeHTML(localPath(media.url))}" target="_blank" rel="noopener noreferrer" aria-label="${isEnglish ? `Open ${name} in a new tab` : `Apri ${name} in una nuova scheda`}" title="${t('Apri in una nuova scheda')}">${icon('link')}</a>
     <button class="experience-tool" type="button" data-action="experience-expand" aria-label="${t('Espandi')} ${name}" title="${t('Espandi')}">${icon('expand')}</button>
   </div>
   <dialog class="experience-dialog" role="group" aria-label="${name}">
-    <div class="experience-board cut-frame mm-tab" data-type="${media.type}" aria-label="${name}" role="group">
-      <div class="experience-poster"${media.focusX != null ? ` style="--poster-x:${Number(media.focusX)}%"` : ''}>${photo(poster,{eager:true,className:poster.alpha?'art-alpha':''})}</div>
+    <div class="experience-board cut-frame mm-tab" data-type="${media.type}" ${paper ? `data-document="${paper.width/paper.height>1.3?'single':'spread'}"` : ''} aria-label="${name}" role="group">
+      <div class="experience-poster" aria-hidden="true">${preview}</div>
       <div class="experience-stage"></div>
-      <button class="experience-start" type="button" data-action="experience-start"><span class="experience-play">${icon(mark)}</span><span class="experience-start-label">${escapeHTML(media.actionLabel || start)}</span></button>
+      <button class="experience-start" type="button" data-action="experience-start" aria-label="${escapeHTML(start)} · ${name}"><span class="experience-play">${icon(mark)}</span></button>
       <p class="experience-status" role="status" hidden></p>
       <button class="experience-exit" type="button" data-action="experience-collapse" data-expanded-control hidden aria-label="${t('Riduci player')}">${icon('collapse')}</button>
       <button class="project-close expanded-project-close" type="button" data-action="close-project" data-expanded-control hidden aria-label="${t('Chiudi progetto')}">${icon('close')}</button>
@@ -47,14 +50,18 @@ function galleryMarkup({gallery, title}) {
 export function detailMarkup(project) {
   const name = escapeHTML(project.title);
   const vision = project.vision;
-  const visionImage = (vision.useWideCover && project.cover?.wide) || project.gallery[vision.index];
+  const visionImage = vision.image || (vision.useWideCover && project.cover?.wide) || project.gallery[vision.index];
+  const art = vision.look
+    ? `<div class="vision-look" aria-hidden="true">${[2,0,3].map(i=>photo(project.gallery[i],{className:'mm-true-colour'})).join('')}</div>`
+    : photo(visionImage,{className:'vision-image mm-true-colour'});
   return `<header class="project-heading content-width">
     <h2 id="selected-title" class="mm-type" aria-label="${name}">${name}</h2>
     <p class="project-domains">${project.domains.map(key=>escapeHTML(domains[key])).join(' · ')}</p></header>
-    ${project.players.map((media,i)=>`<section class="experience-section content-width" aria-label="${t('Player di')} ${name} · ${escapeHTML(media.label)}">${playerMarkup(project,i)}</section>`).join('')}
-    ${galleryMarkup(project)}
+    ${project.players.map((media,i)=>`<section class="experience-section content-width" ${media.type==='reel'?'data-reel':''} aria-label="${t('Player di')} ${name} · ${escapeHTML(media.label)}">${playerMarkup(project,i)}</section>`).join('')}
+    ${project.gallery.length>1 ? galleryMarkup(project) : ''}
     <section class="vision-section content-width cut-frame mm-tab" aria-labelledby="vision-heading">
-      ${photo(visionImage,{className:visionImage.alpha?'vision-image art-alpha':'vision-image'})}
-      <div class="vision-body"><h3 id="vision-heading" class="mm-type">VISION</h3><p>${escapeHTML(vision.copy).replaceAll('\n','<br>')}</p></div>
+      ${art}
+      <div class="vision-mist" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="vision-body"><h3 id="vision-heading">VISION</h3><p>${vision.copy.split('\n').map(line=>`<span>${escapeHTML(line)}</span>`).join(' ')}</p></div>
     </section>`;
 }

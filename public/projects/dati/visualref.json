@@ -18,12 +18,12 @@
   },
   "gallery": [
     {
-      "src": "/projects/assets/visualref/viewport.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/visualref/viewport-small.webp",
+      "src": "/projects/assets/visualref/opening.webp",
+      "width": 1440,
+      "height": 816,
+      "small": "/projects/assets/visualref/opening-small.webp",
       "smallWidth": 680,
-      "alt": "VisualRef · Area di lavoro con anteprima orizzontale"
+      "alt": "VisualRef · Apertura della timeline"
     },
     {
       "src": "/projects/assets/visualref/colore.webp",
@@ -50,22 +50,6 @@
       "alt": "VisualRef · Controlli della scena su fondo sabbia"
     },
     {
-      "src": "/projects/assets/visualref/verticale.webp",
-      "width": 1280,
-      "height": 720,
-      "small": "/projects/assets/visualref/verticale-small.webp",
-      "smallWidth": 680,
-      "alt": "VisualRef · Composizione nel formato verticale"
-    },
-    {
-      "src": "/projects/assets/visualref/ripresa.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/visualref/ripresa-small.webp",
-      "smallWidth": 680,
-      "alt": "VisualRef · Inquadratura su fondo scuro"
-    },
-    {
       "src": "/projects/assets/visualref/timeline.webp",
       "width": 1536,
       "height": 864,
@@ -86,17 +70,31 @@
     {
       "type": "web",
       "label": "Esperienza",
-      "actionLabel": "Avvia l’esperienza",
       "url": "https://visualref.vercel.app/",
       "embed": "https://visualref.vercel.app/",
-      "posterIndex": 2,
-      "focusX": 47
+      "previews": [
+        [
+          0.5,
+          "/projects/assets/visualref/mobile.webp"
+        ],
+        [
+          1.68,
+          "/projects/assets/visualref/opening.webp"
+        ]
+      ]
     }
   ],
   "vision": {
-    "index": 5,
-    "copy": "La timeline combina le riprese 3D.\nIl brand può vedere lo spot in anteprima."
+    "copy": "Scegli due inquadrature e accostale.\nChe ritmo vuoi dare al tuo spot?",
+    "index": 0,
+    "image": {
+      "src": "/projects/assets/visualref/cover.webp?v=30",
+      "width": 768,
+      "height": 768,
+      "small": "/projects/assets/visualref/cover-small.webp?v=30",
+      "smallWidth": 352
+    }
   },
   "experienceProject": true,
-  "sharingIndex": 2
+  "sharingIndex": 0
 }

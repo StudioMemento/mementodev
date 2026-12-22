@@ -18,44 +18,12 @@
   },
   "gallery": [
     {
-      "src": "/projects/assets/elite/villa.webp",
-      "width": 1728,
-      "height": 741,
-      "small": "/projects/assets/elite/villa-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Elite · Facciata della villa"
-    },
-    {
-      "src": "/projects/assets/elite/sala.webp",
-      "width": 1728,
-      "height": 741,
-      "small": "/projects/assets/elite/sala-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Elite · Sala e identità del ristorante"
-    },
-    {
       "src": "/projects/assets/elite/apertura.webp",
       "width": 1600,
       "height": 900,
       "small": "/projects/assets/elite/apertura-small.webp",
       "smallWidth": 680,
       "alt": "Memento Elite · Ingresso nel sito del ristorante"
-    },
-    {
-      "src": "/projects/assets/elite/brigata.webp",
-      "width": 1450,
-      "height": 967,
-      "small": "/projects/assets/elite/brigata-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Elite · Brigata al lavoro in cucina"
-    },
-    {
-      "src": "/projects/assets/elite/capesante.webp",
-      "width": 1300,
-      "height": 867,
-      "small": "/projects/assets/elite/capesante-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Elite · Capesante sul piatto verde"
     },
     {
       "src": "/projects/assets/elite/piatto.webp",
@@ -80,30 +48,48 @@
       "small": "/projects/assets/elite/cantina-small.webp",
       "smallWidth": 680,
       "alt": "Memento Elite · Selezione della cantina"
-    },
-    {
-      "src": "/projects/assets/elite/eventi.webp",
-      "width": 1450,
-      "height": 623,
-      "small": "/projects/assets/elite/eventi-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Elite · Servizio al tavolo per eventi privati"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Esperienza",
-      "actionLabel": "Avvia l’esperienza",
       "url": "https://mementoelite.vercel.app/",
       "embed": "https://mementoelite.vercel.app/",
-      "posterIndex": 1,
-      "focusX": 59
+      "previews": [
+        [
+          0.5214,
+          "/levelup/assets/preview/elite-phone.webp"
+        ],
+        [
+          0.669,
+          "/levelup/assets/preview/elite-tall.webp"
+        ],
+        [
+          1.0744,
+          "/levelup/assets/preview/elite-mid.webp"
+        ],
+        [
+          1.3418,
+          "/levelup/assets/preview/elite-desk.webp"
+        ],
+        [
+          1.6562,
+          "/levelup/assets/preview/elite-wide.webp"
+        ]
+      ]
     }
   ],
   "vision": {
-    "index": 8,
-    "copy": "La carta illustrata abbina piatti e vini.\nL’ospite può scegliere e prenotare."
+    "copy": "Crea hype e prepara il cliente,\nancora prima di vivere l’esperienza!",
+    "index": 0,
+    "image": {
+      "src": "/projects/assets/elite/vision-50.webp",
+      "width": 1120,
+      "height": 452,
+      "small": "/projects/assets/elite/vision-50-small.webp",
+      "smallWidth": 660
+    }
   },
   "experienceProject": true,
   "sharingIndex": 0

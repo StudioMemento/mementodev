@@ -3,7 +3,7 @@ import {t, isEnglish, translator} from '../js/lang.mjs';
 const {localize} = translator(isEnglish ? (await import('./strings-en.js')).dictionary : null);
 import {detailMarkup} from './project-layout.js';
 import {Slider} from '../js/slider.mjs';
-import {fitInk} from '../js/fit-ink.mjs';
+import {catalogueLayout} from './grid.js';
 import {fitProjectTitle} from './title-fit.js';
 import {ExperiencePlayer} from './experience.js';
 import { MEDIA } from '../js/media.mjs';
@@ -22,11 +22,18 @@ function updateCatalogue(next) {
   for (const button of filters.querySelectorAll('button')) {
     button.setAttribute('aria-pressed',String(button.dataset.domain === domain));
   }
-  let visible = 0;
+  const matches = [];
   for (const tile of tiles.values()) {
     tile.hidden = domain !== 'all' && !tile.dataset.domains.split(' ').includes(domain);
-    if (!tile.hidden) visible++;
+    if (!tile.hidden) matches.push(tile);
   }
+  const visible=matches.length;
+  const layout=catalogueLayout(matches.map(tile=>({
+    id:tile.dataset.id,layout:tile.classList.contains('wide')?'wide':'square',
+    mobileWide:tile.classList.contains('mobile-wide'),pairNext:tile.dataset.pair,
+    panorama:tile.hasAttribute('data-panorama')
+  })));
+  matches.forEach((tile,i)=>layout[i].forEach((span,j)=>tile.style.setProperty('--s'+(j+2),span)));
   document.querySelector('#empty-state').hidden = visible !== 0;
   announce(visible + (visible === 1 ? t(' progetto') : t(' progetti')));
   document.dispatchEvent(new Event('memento:view-change'));
@@ -35,8 +42,7 @@ let headingWidth = 0, headingFrame = 0;
 function checkTitle() {
   if (!active || !view.open) return;
   fitProjectTitle(stack.querySelector('#selected-title'),projectName(active));
-  const vision=stack.querySelector('#vision-heading');
-  if (vision) fitInk(vision,vision.clientWidth);
+
 }
 const titleObserver = new ResizeObserver(entries => {
   const width = entries.at(-1).contentRect.width;

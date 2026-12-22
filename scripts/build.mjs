@@ -8,6 +8,7 @@ const run = (script, lang) => execFileSync(process.execPath, [script], {cwd: roo
 await import('./check-levelup.mjs');
 await import('./measure-products.mjs');
 await import('./check-studio.mjs');
+await import('./check-portfolio.mjs');
 await import('./dock-glass.mjs');
 await writeDictionaries();
 await import('./levelup-lab.mjs');

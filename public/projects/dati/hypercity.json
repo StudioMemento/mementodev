@@ -26,14 +26,6 @@
       "alt": "HyperCity · Fotogramma 17"
     },
     {
-      "src": "/projects/assets/hypercity/13.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/13-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Fotogramma 13"
-    },
-    {
       "src": "/projects/assets/hypercity/14.webp",
       "width": 1536,
       "height": 1536,
@@ -48,22 +40,6 @@
       "small": "/projects/assets/hypercity/15-small.webp",
       "smallWidth": 680,
       "alt": "HyperCity · Fotogramma 15"
-    },
-    {
-      "src": "/projects/assets/hypercity/16.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/16-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Fotogramma 16"
-    },
-    {
-      "src": "/projects/assets/hypercity/18.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/18-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Fotogramma 18"
     },
     {
       "src": "/projects/assets/hypercity/19.webp",
@@ -82,204 +58,12 @@
       "alt": "HyperCity · Fotogramma 20"
     },
     {
-      "src": "/projects/assets/hypercity/21.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/21-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Fotogramma 21"
-    },
-    {
-      "src": "/projects/assets/hypercity/22.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/22-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Fotogramma 22"
-    },
-    {
       "src": "/projects/assets/hypercity/23.webp",
       "width": 1536,
       "height": 1536,
       "small": "/projects/assets/hypercity/23-small.webp",
       "smallWidth": 680,
       "alt": "HyperCity · Fotogramma 23"
-    },
-    {
-      "src": "/projects/assets/hypercity/24.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/24-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Fotogramma 24"
-    },
-    {
-      "src": "/projects/assets/hypercity/25.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/25-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Fotogramma 25"
-    },
-    {
-      "src": "/projects/assets/hypercity/26.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/26-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Fotogramma 26"
-    },
-    {
-      "src": "/projects/assets/hypercity/27.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/27-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Fotogramma 27"
-    },
-    {
-      "src": "/projects/assets/hypercity/28.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/28-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Fotogramma 28"
-    },
-    {
-      "src": "/projects/assets/hypercity/29.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/29-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Fotogramma 29"
-    },
-    {
-      "src": "/projects/assets/hypercity/30.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/30-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Fotogramma 30"
-    },
-    {
-      "src": "/projects/assets/hypercity/31.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/31-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Fotogramma 31"
-    },
-    {
-      "src": "/projects/assets/hypercity/32.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/32-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Fotogramma 32"
-    },
-    {
-      "src": "/projects/assets/hypercity/33.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/33-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Fotogramma 33"
-    },
-    {
-      "src": "/projects/assets/hypercity/01.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/01-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Studio dei volumi 1"
-    },
-    {
-      "src": "/projects/assets/hypercity/02.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/02-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Studio dei volumi 2"
-    },
-    {
-      "src": "/projects/assets/hypercity/03.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/03-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Studio dei volumi 3"
-    },
-    {
-      "src": "/projects/assets/hypercity/04.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/04-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Studio dei volumi 4"
-    },
-    {
-      "src": "/projects/assets/hypercity/05.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/05-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Studio dei volumi 5"
-    },
-    {
-      "src": "/projects/assets/hypercity/06.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/06-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Studio dei volumi 6"
-    },
-    {
-      "src": "/projects/assets/hypercity/07.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/07-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Studio dei volumi 7"
-    },
-    {
-      "src": "/projects/assets/hypercity/08.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/08-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Studio dei volumi 8"
-    },
-    {
-      "src": "/projects/assets/hypercity/09.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/09-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Studio dei volumi 9"
-    },
-    {
-      "src": "/projects/assets/hypercity/10.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/10-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Studio dei volumi 10"
-    },
-    {
-      "src": "/projects/assets/hypercity/11.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/11-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Studio dei volumi 11"
-    },
-    {
-      "src": "/projects/assets/hypercity/12.webp",
-      "width": 1536,
-      "height": 1536,
-      "small": "/projects/assets/hypercity/12-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperCity · Studio dei volumi 12"
     }
   ],
   "players": [
@@ -291,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Il breakdown svela il set della città 3D.\nIl cliente segue le fasi dello spot.",
-    "index": 16
+    "copy": "Vola tra i grattacieli di HyperCity.\nPoi scopri come abbiamo costruito la città.",
+    "index": 3
   }
 }

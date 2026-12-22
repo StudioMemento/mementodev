@@ -33,39 +33,12 @@
       "alpha": true
     },
     {
-      "src": "/projects/assets/desk/02.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/desk/02-small.webp",
-      "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 2",
-      "alpha": true
-    },
-    {
       "src": "/projects/assets/desk/03.webp",
       "width": 1536,
       "height": 864,
       "small": "/projects/assets/desk/03-small.webp",
       "smallWidth": 680,
       "alt": "Desk · Vista del progetto 3",
-      "alpha": true
-    },
-    {
-      "src": "/projects/assets/desk/04.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/desk/04-small.webp",
-      "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 4",
-      "alpha": true
-    },
-    {
-      "src": "/projects/assets/desk/05.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/desk/05-small.webp",
-      "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 5",
       "alpha": true
     },
     {
@@ -78,48 +51,12 @@
       "alpha": true
     },
     {
-      "src": "/projects/assets/desk/07.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/desk/07-small.webp",
-      "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 7",
-      "alpha": true
-    },
-    {
-      "src": "/projects/assets/desk/08.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/desk/08-small.webp",
-      "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 8",
-      "alpha": true
-    },
-    {
       "src": "/projects/assets/desk/09.webp",
       "width": 1536,
       "height": 864,
       "small": "/projects/assets/desk/09-small.webp",
       "smallWidth": 680,
       "alt": "Desk · Vista del progetto 9",
-      "alpha": true
-    },
-    {
-      "src": "/projects/assets/desk/10.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/desk/10-small.webp",
-      "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 10",
-      "alpha": true
-    },
-    {
-      "src": "/projects/assets/desk/11.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/desk/11-small.webp",
-      "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 11",
       "alpha": true
     },
     {
@@ -132,23 +69,6 @@
       "alpha": true
     },
     {
-      "src": "/projects/assets/desk/13.webp",
-      "width": 1536,
-      "height": 898,
-      "small": "/projects/assets/desk/13-small.webp",
-      "smallWidth": 680,
-      "alt": "Desk · Wireframe 13"
-    },
-    {
-      "src": "/projects/assets/desk/14.webp",
-      "width": 1536,
-      "height": 1152,
-      "small": "/projects/assets/desk/14-small.webp",
-      "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 14",
-      "alpha": true
-    },
-    {
       "src": "/projects/assets/desk/15.webp",
       "width": 1536,
       "height": 1152,
@@ -158,48 +78,12 @@
       "alpha": true
     },
     {
-      "src": "/projects/assets/desk/16.webp",
-      "width": 1536,
-      "height": 1152,
-      "small": "/projects/assets/desk/16-small.webp",
-      "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 16",
-      "alpha": true
-    },
-    {
-      "src": "/projects/assets/desk/17.webp",
-      "width": 1536,
-      "height": 1152,
-      "small": "/projects/assets/desk/17-small.webp",
-      "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 17",
-      "alpha": true
-    },
-    {
       "src": "/projects/assets/desk/18.webp",
       "width": 1536,
       "height": 1152,
       "small": "/projects/assets/desk/18-small.webp",
       "smallWidth": 680,
       "alt": "Desk · Vista del progetto 18",
-      "alpha": true
-    },
-    {
-      "src": "/projects/assets/desk/19.webp",
-      "width": 1536,
-      "height": 1152,
-      "small": "/projects/assets/desk/19-small.webp",
-      "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 19",
-      "alpha": true
-    },
-    {
-      "src": "/projects/assets/desk/20.webp",
-      "width": 1536,
-      "height": 1152,
-      "small": "/projects/assets/desk/20-small.webp",
-      "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 20",
       "alpha": true
     },
     {
@@ -227,7 +111,8 @@
     }
   ],
   "vision": {
-    "copy": "Il modello 3D ruota nel browser.\nChi arreda valuta ingombri e proporzioni.",
-    "index": 10
+    "copy": "Gira intorno alla scrivania.\nImmaginala nel tuo spazio di lavoro.",
+    "index": 0,
+    "useWideCover": true
   }
 }

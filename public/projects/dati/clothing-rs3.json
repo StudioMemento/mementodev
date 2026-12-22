@@ -1,6 +1,6 @@
 {
   "id": "clothing-rs3",
-  "order": 67,
+  "order": 68,
   "title": "RS3 Clothing",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/clothing-rs3/04-small.webp",
       "smallWidth": 680,
       "alt": "RS3 Clothing · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/clothing-rs3/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-rs3/05-small.webp",
-      "smallWidth": 680,
-      "alt": "RS3 Clothing · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/clothing-rs3/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-rs3/06-small.webp",
-      "smallWidth": 680,
-      "alt": "RS3 Clothing · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#clothing/rs3",
-      "embed": "https://mementosl.vercel.app/#clothing/rs3"
+      "embed": "https://mementosl.vercel.app/#clothing/rs3",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-rs3/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-rs3/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "La texture segue le pieghe della giacca.\nLe fiamme rosse distinguono RS3.",
-    "index": 4
+    "copy": "Cerca il rosso sulla giacca nera.\nIl disegno segue ogni piega del tessuto.",
+    "index": 0,
+    "look": true
   }
 }

@@ -1,8 +1,8 @@
-# Memento Design Studio · DEF49
+# Memento Design Studio · DEF50
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-Dopo aver estratto DEF49, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
+Dopo aver estratto DEF50, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
 ## Home
 
@@ -16,7 +16,7 @@ La home apre Studio. Un collegamento a `/#levelup` posiziona la scena sul diaman
 
 ## Studio 3D · DEF49
 
-Questa versione completa di mementodev include le modifiche a Studio della revisione 49.1. La build legge i file direttamente da `templates/`, `public/`, `scripts/` e `i18n/`. Il log termina con `Memento DEF49`.
+Questa versione completa di mementodev include le modifiche a Studio della revisione 49.1. La build legge i file direttamente da `templates/`, `public/`, `scripts/` e `i18n/`. Il log termina con `Memento DEF50`.
 
 - Su `/studio/` e `/en/studio/`, Interno, Esterno e Azione condividono la stessa riga. L’audio è accanto a IT ed EN.
 - In vista interna la camera può attraversare gli arredi. Le pareti e la vetrata delimitano lo spazio di movimento.
@@ -97,19 +97,16 @@ Il file lossless `studio-light-36.webp` (101.026 byte) contiene la mappa di rifl
 - Le tre domande sono facoltative. Le grafiche Orb, Threads e Silk di React Bits sono in `public/levelup/assets/brief/`. Le trame si muovono a riposo. Alla selezione, il movimento si accentua, la scheda si illumina e accanto alla risposta compare una spunta. Tocca nuovamente per deselezionarla. Le trame restano ferme con movimento ridotto. La bozza conserva le note personali mentre cambiano le opzioni. Copia trasferisce il messaggio negli appunti. Azzera ripristina il testo iniziale e cancella le risposte, i riferimenti e le note personali. L’invio va confermato nel programma di posta o in WhatsApp.
 - Il banner condiviso “Ready to start?” usa tre risoluzioni della nuova immagine `ignition` in `public/assets/ready/`.
 
-## Portfolio · DEF38
+## Portfolio · DEF50
 
-- La pagina si apre con “Ecco alcuni progetti!”. Le copertine mostrano il nome. I domini compaiono sotto il titolo del progetto e restano disponibili per filtrare il catalogo.
-- Il nome e i domini precedono un player per ogni elemento di `players`. Ogni riquadro ha i suoi comandi. I siti e i filmati partono su richiesta. I PDF mostrano subito la copertina, con il collegamento al documento originale nella barra.
-- `public/projects/paper.js` usa le immagini WebP di `players[].pages` in ordine di lettura. Per un nuovo documento esportare ogni pagina e la relativa anteprima, indicando URL e dimensioni nel JSON. La copertina resta a destra, il retro a sinistra. Si sfoglia con le frecce, toccando il foglio o scorrendo in orizzontale. Con lo zoom attivo si può trascinare la pagina. La preferenza per il movimento ridotto disattiva la rotazione.
-- La scheda VISION chiude ogni progetto con la scritta grande quanto il margine interno e con spazio per la X.
+Il catalogo “Esplora i nostri progetti!” contiene 74 schede in italiano e inglese. La build verifica i sette filtri su griglie da due, tre e quattro colonne, gli abbinamenti dei video e la sequenza delle pagine. Il layout iniziale e i filtri usano la stessa funzione in `public/projects/grid.js`. Le icone delle categorie usano il materiale della navbar e le sagome di `scripts/category-glass.mjs`.
 
-- Portfolio Hero V2 aggiorna 52 WebP per 23 progetti. I percorsi delle immagini aggiornate usano il parametro `v=30` per rinnovare la cache in entrambe le lingue. Le gallerie e le altre 50 copertine restano invariate.
+Ogni scheda è in `public/projects/dati/`. Gli indici delle immagini partono da zero. I contenuti editoriali in `vision.copy` hanno due righe. Le foto panoramiche in `vision.image` e le composizioni dello showroom sono illustrative. Per le geometrie dei componenti meccanici fa fede il modello nel visore.
 
-- Le 73 schede hanno una Vision in italiano e inglese. La prima frase descrive il lavoro tecnico, la seconda il suo valore per il cliente. La build controlla il punto finale e la separazione con un solo `\n`.
-- Le prime undici esperienze hanno tra sei e nove immagini ciascuna. In una scheda, `vision.index` indica la foto dietro il testo, `players[].posterIndex` seleziona il poster del player e `sharingIndex` controlla la foto di condivisione. Gli indici partono da zero. Con `vision.useWideCover` la Vision usa la copertina orizzontale per evitare scritte sovrapposte.
-- I nomi cambiano senza modificare gli indirizzi delle schede esistenti. `pairNext` accosta le fotografie dello studio. `mobileWide` assegna due colonne anche su telefono alle schede Coricama Dark e HyperKnife Chaos.
-- Nella galleria il lato della scheda intermedia a contatto con quella esterna rimane libero da ombre interne.
+- I siti usano le catture in `players[].previews`. Ogni coppia indica il rapporto fra larghezza e altezza, poi il percorso della cattura. Il player sceglie la proporzione più vicina e dissolve l’anteprima durante l’apertura. YouTube si carica solo quando si avvia un video. I reel verticali usano `type: "reel"` e mantengono il link allo Short.
+- Le guide di Via Roma, Cardoheaven e Casa Runcis si leggono a pagina singola. Nei menù quadrati il foglio iniziale e il retro sono centrati. Le pagine interne si affiancano da 540 px di larghezza del player. Sono disponibili tastiera, tocco e scorrimento orizzontale. Il collegamento sopra il riquadro apre il PDF originale.
+- Per aggiornare un PDF, esportare le pagine in WebP, inserire gli indirizzi in ordine di lettura in `players[].pages` e assegnare la prima pagina a `poster`. Le gallerie di Casa Runcis e Antica Coltelleria mostrano le applicazioni stampate. I file di lavorazione restano fuori dal pacchetto.
+- Per provare le viste locali, eseguire `npm run preview` dopo la build, poi visitare `/portfolio/`, `/portfolio/#progetto/via-roma` e `/en/portfolio/#progetto/casa-runcis`.
 
 ## Navigazione e interazioni
 

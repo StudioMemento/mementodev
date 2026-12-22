@@ -1,6 +1,6 @@
 {
   "id": "meccanica-corona-epicicloidale",
-  "order": 34,
+  "order": 35,
   "title": "Corona epicicloidale",
   "domains": [
     "3d",
@@ -9,36 +9,20 @@
   "format": "Modello meccanico",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/meccanica-corona-epicicloidale/cover.webp?v=30",
-    "width": 640,
-    "height": 640,
-    "small": "/projects/assets/meccanica-corona-epicicloidale/cover-small.webp?v=30",
-    "smallWidth": 320
+    "src": "/projects/assets/meccanica-corona-epicicloidale/cover.webp?v=50",
+    "width": 452,
+    "height": 452,
+    "small": "/projects/assets/meccanica-corona-epicicloidale/cover-small.webp?v=50",
+    "smallWidth": 308
   },
   "gallery": [
     {
-      "src": "/projects/assets/meccanica-corona-epicicloidale/01.webp",
-      "width": 1400,
-      "height": 1100,
-      "small": "/projects/assets/meccanica-corona-epicicloidale/01-small.webp",
-      "smallWidth": 680,
-      "alt": "Corona epicicloidale · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/meccanica-corona-epicicloidale/02.webp",
-      "width": 1400,
-      "height": 1100,
-      "small": "/projects/assets/meccanica-corona-epicicloidale/02-small.webp",
-      "smallWidth": 680,
-      "alt": "Corona epicicloidale · Vista opposta"
-    },
-    {
-      "src": "/projects/assets/meccanica-corona-epicicloidale/03.webp",
-      "width": 1400,
-      "height": 1100,
-      "small": "/projects/assets/meccanica-corona-epicicloidale/03-small.webp",
-      "smallWidth": 680,
-      "alt": "Corona epicicloidale · Dettaglio del profilo"
+      "src": "/projects/assets/meccanica-corona-epicicloidale/vision-50.webp",
+      "width": 1120,
+      "height": 452,
+      "small": "/projects/assets/meccanica-corona-epicicloidale/vision-50-small.webp",
+      "smallWidth": 660,
+      "alt": "Corona epicicloidale · Composizione del progetto"
     }
   ],
   "players": [
@@ -56,7 +40,15 @@
     }
   ],
   "vision": {
-    "copy": "Il render evidenzia la dentatura interna.\nIl cliente vede anche i dettagli interni.",
-    "index": 1
-  }
+    "copy": "Entra nel cuore del riduttore.\nOsserva la dentatura dall’interno.",
+    "index": 0,
+    "image": {
+      "src": "/projects/assets/meccanica-corona-epicicloidale/vision-50.webp",
+      "width": 1120,
+      "height": 452,
+      "small": "/projects/assets/meccanica-corona-epicicloidale/vision-50-small.webp",
+      "smallWidth": 660
+    }
+  },
+  "shareArt": true
 }

@@ -57,76 +57,12 @@
       "alt": "Coricama Grafite · Fotogramma 3"
     },
     {
-      "src": "/projects/assets/coricama-grafite/04.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/coricama-grafite/04-small.webp",
-      "smallWidth": 680,
-      "alt": "Coricama Grafite · Fotogramma 4"
-    },
-    {
-      "src": "/projects/assets/coricama-grafite/05.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/coricama-grafite/05-small.webp",
-      "smallWidth": 680,
-      "alt": "Coricama Grafite · Fotogramma 5"
-    },
-    {
-      "src": "/projects/assets/coricama-grafite/06.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/coricama-grafite/06-small.webp",
-      "smallWidth": 680,
-      "alt": "Coricama Grafite · Fotogramma 6"
-    },
-    {
-      "src": "/projects/assets/coricama-grafite/07.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/coricama-grafite/07-small.webp",
-      "smallWidth": 680,
-      "alt": "Coricama Grafite · Fotogramma 7"
-    },
-    {
-      "src": "/projects/assets/coricama-grafite/08.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/coricama-grafite/08-small.webp",
-      "smallWidth": 680,
-      "alt": "Coricama Grafite · Fotogramma 8"
-    },
-    {
-      "src": "/projects/assets/coricama-grafite/09.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/coricama-grafite/09-small.webp",
-      "smallWidth": 680,
-      "alt": "Coricama Grafite · Fotogramma 9"
-    },
-    {
       "src": "/projects/assets/coricama-grafite/10.webp",
       "width": 1536,
       "height": 864,
       "small": "/projects/assets/coricama-grafite/10-small.webp",
       "smallWidth": 680,
       "alt": "Coricama Grafite · Fotogramma 10"
-    },
-    {
-      "src": "/projects/assets/coricama-grafite/11.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/coricama-grafite/11-small.webp",
-      "smallWidth": 680,
-      "alt": "Coricama Grafite · Fotogramma 11"
-    },
-    {
-      "src": "/projects/assets/coricama-grafite/13.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/coricama-grafite/13-small.webp",
-      "smallWidth": 680,
-      "alt": "Coricama Grafite · Fotogramma 13"
     },
     {
       "src": "/projects/assets/coricama-grafite/14.webp",
@@ -137,22 +73,6 @@
       "alt": "Coricama Grafite · Fotogramma 14"
     },
     {
-      "src": "/projects/assets/coricama-grafite/15.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/coricama-grafite/15-small.webp",
-      "smallWidth": 680,
-      "alt": "Coricama Grafite · Fotogramma 15"
-    },
-    {
-      "src": "/projects/assets/coricama-grafite/16.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/coricama-grafite/16-small.webp",
-      "smallWidth": 680,
-      "alt": "Coricama Grafite · Fotogramma 16"
-    },
-    {
       "src": "/projects/assets/coricama-grafite/17.webp",
       "width": 1536,
       "height": 864,
@@ -161,52 +81,12 @@
       "alt": "Coricama Grafite · Fotogramma 17"
     },
     {
-      "src": "/projects/assets/coricama-grafite/18.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/coricama-grafite/18-small.webp",
-      "smallWidth": 680,
-      "alt": "Coricama Grafite · Fotogramma 18"
-    },
-    {
       "src": "/projects/assets/coricama-grafite/19.webp",
       "width": 1536,
       "height": 864,
       "small": "/projects/assets/coricama-grafite/19-small.webp",
       "smallWidth": 680,
       "alt": "Coricama Grafite · Fotogramma 19"
-    },
-    {
-      "src": "/projects/assets/coricama-grafite/20.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/coricama-grafite/20-small.webp",
-      "smallWidth": 680,
-      "alt": "Coricama Grafite · Fotogramma 20"
-    },
-    {
-      "src": "/projects/assets/coricama-grafite/21.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/coricama-grafite/21-small.webp",
-      "smallWidth": 680,
-      "alt": "Coricama Grafite · Fotogramma 21"
-    },
-    {
-      "src": "/projects/assets/coricama-grafite/22.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/coricama-grafite/22-small.webp",
-      "smallWidth": 680,
-      "alt": "Coricama Grafite · Fotogramma 22"
-    },
-    {
-      "src": "/projects/assets/coricama-grafite/23.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/coricama-grafite/23-small.webp",
-      "smallWidth": 680,
-      "alt": "Coricama Grafite · Fotogramma 23"
     }
   ],
   "players": [
@@ -214,11 +94,26 @@
       "type": "video",
       "label": "Film",
       "url": "https://www.youtube.com/watch?v=ppApzJZJU38",
-      "embed": "https://www.youtube-nocookie.com/embed/ppApzJZJU38?autoplay=1&playsinline=1&rel=0"
+      "embed": "https://www.youtube-nocookie.com/embed/ppApzJZJU38?autoplay=1&playsinline=1&rel=0",
+      "poster": {
+        "src": "/projects/assets/coricama-grafite/cover-wide.webp",
+        "width": 960,
+        "height": 472,
+        "small": "/projects/assets/coricama-grafite/cover-wide-small.webp",
+        "smallWidth": 480
+      }
+    },
+    {
+      "type": "reel",
+      "label": "3D cinematic breakdown",
+      "url": "https://www.youtube.com/shorts/ILB4wyWAsaU",
+      "embed": "https://www.youtube-nocookie.com/embed/ILB4wyWAsaU?autoplay=1&playsinline=1&rel=0",
+      "posterIndex": 6
     }
   ],
   "vision": {
-    "copy": "I primi piani isolano i riflessi sul metallo.\nLo spot presenta la finitura Grafite.",
-    "index": 11
+    "copy": "Segui il riflesso lungo il manico.\nBasta un raggio di luce per svelare la grafite.",
+    "index": 0,
+    "useWideCover": true
   }
 }

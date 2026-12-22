@@ -9,85 +9,75 @@
   "format": "Negozio e lookbook interattivo",
   "layout": "wide",
   "cover": {
-    "src": "/projects/assets/memento-fashion/cover.webp?v=30",
-    "width": 768,
-    "height": 768,
-    "small": "/projects/assets/memento-fashion/cover-small.webp?v=30",
-    "smallWidth": 352,
+    "src": "/projects/assets/memento-fashion/cover.webp?v=50",
+    "width": 452,
+    "height": 452,
+    "small": "/projects/assets/memento-fashion/cover-small.webp?v=50",
+    "smallWidth": 308,
     "wide": {
-      "src": "/projects/assets/memento-fashion/cover-wide.webp?v=30",
-      "width": 1152,
-      "height": 564,
-      "small": "/projects/assets/memento-fashion/cover-wide-small.webp?v=30",
+      "src": "/projects/assets/memento-fashion/cover-wide.webp?v=50",
+      "width": 926,
+      "height": 452,
+      "small": "/projects/assets/memento-fashion/cover-wide-small.webp?v=50",
       "smallWidth": 560
     }
   },
   "gallery": [
     {
-      "src": "/projects/assets/memento-fashion/home.webp",
-      "width": 1585,
-      "height": 892,
-      "small": "/projects/assets/memento-fashion/home-small.webp",
+      "src": "/projects/assets/memento-fashion/oversize.webp",
+      "width": 1425,
+      "height": 891,
+      "small": "/projects/assets/memento-fashion/oversize-small.webp",
       "smallWidth": 680,
-      "alt": "Memento Fashion · Campagna in città sulla home dello shop"
+      "alt": "Memento Fashion · Campagna Oversize"
     },
     {
-      "src": "/projects/assets/memento-fashion/lookbook.webp",
-      "width": 1585,
-      "height": 892,
-      "small": "/projects/assets/memento-fashion/lookbook-small.webp",
+      "src": "/projects/assets/memento-fashion/unisex.webp",
+      "width": 1425,
+      "height": 891,
+      "small": "/projects/assets/memento-fashion/unisex-small.webp",
       "smallWidth": 680,
-      "alt": "Memento Fashion · Lookbook della collezione donna"
+      "alt": "Memento Fashion · Collezione unisex"
     },
     {
-      "src": "/projects/assets/memento-fashion/denim.webp",
-      "width": 1585,
-      "height": 892,
-      "small": "/projects/assets/memento-fashion/denim-small.webp",
+      "src": "/projects/assets/memento-fashion/sartoria.webp",
+      "width": 1425,
+      "height": 891,
+      "small": "/projects/assets/memento-fashion/sartoria-small.webp",
       "smallWidth": 680,
-      "alt": "Memento Fashion · Campagna dedicata al denim"
-    },
-    {
-      "src": "/projects/assets/memento-fashion/catalogo.webp",
-      "width": 1585,
-      "height": 892,
-      "small": "/projects/assets/memento-fashion/catalogo-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Fashion · Catalogo donna con filtri"
-    },
-    {
-      "src": "/projects/assets/memento-fashion/taglie.webp",
-      "width": 1585,
-      "height": 892,
-      "small": "/projects/assets/memento-fashion/taglie-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Fashion · Scheda dei jeans e scelta della taglia"
-    },
-    {
-      "src": "/projects/assets/memento-fashion/negozio.webp",
-      "width": 1536,
-      "height": 1024,
-      "small": "/projects/assets/memento-fashion/negozio-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Fashion · Vetrina digitale su schermo"
+      "alt": "Memento Fashion · Sartoria"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Esperienza",
-      "actionLabel": "Avvia l’esperienza",
       "url": "https://mementofashion.vercel.app/",
       "embed": "https://mementofashion.vercel.app/",
-      "posterIndex": 5,
-      "focusX": 50
+      "previews": [
+        [
+          0.5,
+          "/projects/assets/memento-fashion/mobile.webp"
+        ],
+        [
+          1.68,
+          "/projects/assets/memento-fashion/oversize.webp"
+        ]
+      ]
     }
   ],
   "vision": {
-    "index": 2,
-    "copy": "Ogni look rimanda alle schede dei capi.\nChi acquista trova taglie e abbinamenti.",
-    "useWideCover": true
+    "copy": "Ti piace il look della campagna Oversize?\nApri la foto e scegli i capi da indossare.",
+    "index": 0,
+    "image": {
+      "src": "/projects/assets/memento-fashion/vision-50.webp",
+      "width": 1120,
+      "height": 452,
+      "small": "/projects/assets/memento-fashion/vision-50-small.webp",
+      "smallWidth": 660
+    }
   },
   "experienceProject": true,
-  "sharingIndex": 1
+  "sharingIndex": 0,
+  "shareArt": true
 }

@@ -22,6 +22,6 @@ for (const name of (await readdir(dir)).filter(n => n.endsWith('.json')).sort())
   const project = JSON.parse(await readFile(new URL(name, dir), 'utf8'));
   // The largest landscape image of the gallery crops best to 1200×630.
   const best = [...project.gallery].sort((a, b) => (b.width / b.height >= 1.2) - (a.width / a.height >= 1.2) || b.width * b.height - a.width * a.height)[0];
-  list.push({key: 'project:' + project.id, src: (project.gallery[project.sharingIndex] ?? best).src});
+  list.push({key: 'project:' + project.id, src: (project.shareArt ? project.vision.image || project.cover : project.gallery[project.sharingIndex] ?? best).src});
 }
 console.log(JSON.stringify(list, null, 1));

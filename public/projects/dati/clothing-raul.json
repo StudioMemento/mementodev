@@ -1,6 +1,6 @@
 {
   "id": "clothing-raul",
-  "order": 63,
+  "order": 64,
   "title": "RAUL",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/clothing-raul/04-small.webp",
       "smallWidth": 680,
       "alt": "RAUL · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/clothing-raul/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-raul/05-small.webp",
-      "smallWidth": 680,
-      "alt": "RAUL · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/clothing-raul/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-raul/06-small.webp",
-      "smallWidth": 680,
-      "alt": "RAUL · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#clothing/raul",
-      "embed": "https://mementosl.vercel.app/#clothing/raul"
+      "embed": "https://mementosl.vercel.app/#clothing/raul",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-raul/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-raul/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "Le pieghe in 3D danno peso al tessuto.\nIl look mostra come abbinarlo ai jeans.",
-    "index": 4
+    "copy": "Guarda dove la maglia incontra i jeans.\nLe pieghe raccontano il peso del tessuto.",
+    "index": 0,
+    "look": true
   }
 }

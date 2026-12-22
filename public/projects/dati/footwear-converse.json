@@ -1,6 +1,6 @@
 {
   "id": "footwear-converse",
-  "order": 38,
+  "order": 39,
   "title": "CONVERSE",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/footwear-converse/04-small.webp",
       "smallWidth": 680,
       "alt": "CONVERSE · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/footwear-converse/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-converse/05-small.webp",
-      "smallWidth": 680,
-      "alt": "CONVERSE · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/footwear-converse/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-converse/06-small.webp",
-      "smallWidth": 680,
-      "alt": "CONVERSE · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#footwear/converse",
-      "embed": "https://mementosl.vercel.app/#footwear/converse"
+      "embed": "https://mementosl.vercel.app/#footwear/converse",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/footwear-converse/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/footwear-converse/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "La texture riproduce la trama della tela.\nIl dettaglio valorizza la finitura vissuta.",
-    "index": 4
+    "copy": "Dalla trama della tela al puntale in gomma,\nritrova le tue sneaker nel mondo digitale.",
+    "index": 0,
+    "look": true
   }
 }

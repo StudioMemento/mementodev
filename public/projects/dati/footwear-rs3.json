@@ -1,6 +1,6 @@
 {
   "id": "footwear-rs3",
-  "order": 64,
+  "order": 65,
   "title": "RS3 Footwear",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/footwear-rs3/04-small.webp",
       "smallWidth": 680,
       "alt": "RS3 Footwear · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/footwear-rs3/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-rs3/05-small.webp",
-      "smallWidth": 680,
-      "alt": "RS3 Footwear · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/footwear-rs3/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-rs3/06-small.webp",
-      "smallWidth": 680,
-      "alt": "RS3 Footwear · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#footwear/rs3",
-      "embed": "https://mementosl.vercel.app/#footwear/rs3"
+      "embed": "https://mementosl.vercel.app/#footwear/rs3",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/footwear-rs3/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/footwear-rs3/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "Il render separa i pannelli bianchi e neri.\nLa scarpa completa il look RS3.",
-    "index": 4
+    "copy": "Taglia il bianco con un segno nero.\nQuanti pannelli compongono la sneaker?",
+    "index": 0,
+    "look": true
   }
 }

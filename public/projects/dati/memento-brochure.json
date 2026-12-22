@@ -1,21 +1,30 @@
 {
   "id": "memento-brochure",
-  "order": 25,
+  "order": 26,
   "title": "Memento Brochure",
   "domains": [
     "design",
-    "branding"
+    "branding",
+    "video"
   ],
   "format": "Brochure di studio",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/memento-brochure/cover.webp?v=30",
-    "width": 640,
-    "height": 640,
-    "small": "/projects/assets/memento-brochure/cover-small.webp?v=30",
-    "smallWidth": 320
+    "src": "/projects/assets/memento-brochure/cover.webp?v=50",
+    "width": 452,
+    "height": 452,
+    "small": "/projects/assets/memento-brochure/cover-small.webp?v=50",
+    "smallWidth": 308
   },
   "gallery": [
+    {
+      "src": "/projects/assets/memento-brochure/03.webp",
+      "width": 1536,
+      "height": 1024,
+      "small": "/projects/assets/memento-brochure/03-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Brochure · Tavola 3"
+    },
     {
       "src": "/projects/assets/memento-brochure/07.webp",
       "width": 1536,
@@ -23,14 +32,6 @@
       "small": "/projects/assets/memento-brochure/07-small.webp",
       "smallWidth": 680,
       "alt": "Memento Brochure · Tavola 7"
-    },
-    {
-      "src": "/projects/assets/memento-brochure/01.webp",
-      "width": 1536,
-      "height": 1024,
-      "small": "/projects/assets/memento-brochure/01-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Brochure · Tavola 1"
     },
     {
       "src": "/projects/assets/memento-brochure/02.webp",
@@ -41,49 +42,33 @@
       "alt": "Memento Brochure · Tavola 2"
     },
     {
-      "src": "/projects/assets/memento-brochure/03.webp",
-      "width": 1536,
-      "height": 1024,
-      "small": "/projects/assets/memento-brochure/03-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Brochure · Tavola 3"
-    },
-    {
-      "src": "/projects/assets/memento-brochure/04.webp",
-      "width": 1536,
-      "height": 1024,
-      "small": "/projects/assets/memento-brochure/04-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Brochure · Tavola 4"
-    },
-    {
-      "src": "/projects/assets/memento-brochure/06.webp",
-      "width": 1536,
-      "height": 1024,
-      "small": "/projects/assets/memento-brochure/06-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Brochure · Tavola 6"
-    },
-    {
       "src": "/projects/assets/memento-brochure/08.webp",
       "width": 1536,
       "height": 1024,
       "small": "/projects/assets/memento-brochure/08-small.webp",
       "smallWidth": 680,
       "alt": "Memento Brochure · Tavola 8"
-    },
-    {
-      "src": "/projects/assets/memento-brochure/09.webp",
-      "width": 1536,
-      "height": 1024,
-      "small": "/projects/assets/memento-brochure/09-small.webp",
-      "smallWidth": 680,
-      "alt": "Memento Brochure · Tavola 9"
     }
   ],
-  "players": [],
+  "players": [
+    {
+      "type": "reel",
+      "label": "Brand Identity in 8 seconds",
+      "url": "https://www.youtube.com/shorts/GEdAhKKNnSg",
+      "embed": "https://www.youtube-nocookie.com/embed/GEdAhKKNnSg?autoplay=1&playsinline=1&rel=0",
+      "posterIndex": 0
+    }
+  ],
   "vision": {
-    "copy": "Le pieghe scandiscono immagini e testi.\nLa brochure presenta i nostri servizi.",
-    "index": 4
-  }
+    "copy": "Apri una piega alla volta.\nScopri cosa possiamo creare insieme.",
+    "index": 0,
+    "image": {
+      "src": "/projects/assets/memento-brochure/vision-50.webp",
+      "width": 1120,
+      "height": 452,
+      "small": "/projects/assets/memento-brochure/vision-50-small.webp",
+      "smallWidth": 660
+    }
+  },
+  "shareArt": true
 }

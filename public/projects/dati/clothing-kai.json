@@ -1,6 +1,6 @@
 {
   "id": "clothing-kai",
-  "order": 49,
+  "order": 50,
   "title": "KAI",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/clothing-kai/04-small.webp",
       "smallWidth": 680,
       "alt": "KAI · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/clothing-kai/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-kai/05-small.webp",
-      "smallWidth": 680,
-      "alt": "KAI · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/clothing-kai/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-kai/06-small.webp",
-      "smallWidth": 680,
-      "alt": "KAI · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#clothing/kai",
-      "embed": "https://mementosl.vercel.app/#clothing/kai"
+      "embed": "https://mementosl.vercel.app/#clothing/kai",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-kai/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-kai/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "Il render definisce collo e pieghe.\nL’abbinamento propone un look da sera.",
-    "index": 4
+    "copy": "Una camicia bianca per il tuo avatar.\nLa porteresti con un paio di bermuda?",
+    "index": 0,
+    "look": true
   }
 }

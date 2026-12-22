@@ -55,14 +55,6 @@
       "small": "/projects/assets/hyperknife-epic/04-small.webp",
       "smallWidth": 680,
       "alt": "HyperKnife Epic · Fotogramma 4"
-    },
-    {
-      "src": "/projects/assets/hyperknife-epic/05.webp",
-      "width": 1536,
-      "height": 1080,
-      "small": "/projects/assets/hyperknife-epic/05-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Epic · Moodboard 5"
     }
   ],
   "players": [
@@ -70,11 +62,19 @@
       "type": "video",
       "label": "Film",
       "url": "https://www.youtube.com/watch?v=U7Nc6Mb14eU",
-      "embed": "https://www.youtube-nocookie.com/embed/U7Nc6Mb14eU?autoplay=1&playsinline=1&rel=0"
+      "embed": "https://www.youtube-nocookie.com/embed/U7Nc6Mb14eU?autoplay=1&playsinline=1&rel=0",
+      "poster": {
+        "src": "/projects/assets/hyperknife-epic/cover-wide.webp",
+        "width": 960,
+        "height": 472,
+        "small": "/projects/assets/hyperknife-epic/cover-wide-small.webp",
+        "smallWidth": 480
+      }
     }
   ],
   "vision": {
-    "copy": "Il controluce scolpisce i volumi in 3D.\nIl film introduce la collezione Epic.",
-    "index": 2
+    "copy": "Prima compare il profilo.\nPoi il controluce svela l’intera lama.",
+    "index": 0,
+    "useWideCover": true
   }
 }

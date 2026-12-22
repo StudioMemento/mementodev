@@ -5,7 +5,8 @@
   "domains": [
     "web",
     "3d",
-    "design"
+    "design",
+    "video"
   ],
   "format": "Configuratore di prodotto 3D",
   "layout": "square",
@@ -18,22 +19,6 @@
   },
   "gallery": [
     {
-      "src": "/projects/assets/knives/showroom.webp",
-      "width": 1152,
-      "height": 648,
-      "small": "/projects/assets/knives/showroom-small.webp",
-      "smallWidth": 680,
-      "alt": "Knives · Schermata iniziale dello showroom"
-    },
-    {
-      "src": "/projects/assets/knives/hyper.webp",
-      "width": 1600,
-      "height": 800,
-      "small": "/projects/assets/knives/hyper-small.webp",
-      "smallWidth": 680,
-      "alt": "Knives · Hyper su fondo grafite"
-    },
-    {
       "src": "/projects/assets/knives/catalogo.webp",
       "width": 1152,
       "height": 648,
@@ -42,36 +27,12 @@
       "alt": "Knives · Interfaccia della collezione Vertex"
     },
     {
-      "src": "/projects/assets/knives/vertex.webp",
-      "width": 1600,
-      "height": 800,
-      "small": "/projects/assets/knives/vertex-small.webp",
+      "src": "/projects/assets/knives/showroom.webp",
+      "width": 1152,
+      "height": 648,
+      "small": "/projects/assets/knives/showroom-small.webp",
       "smallWidth": 680,
-      "alt": "Knives · Vertex in luce iridescente"
-    },
-    {
-      "src": "/projects/assets/knives/edge.webp",
-      "width": 1600,
-      "height": 800,
-      "small": "/projects/assets/knives/edge-small.webp",
-      "smallWidth": 680,
-      "alt": "Knives · Edge in studio"
-    },
-    {
-      "src": "/projects/assets/knives/tris.webp",
-      "width": 1600,
-      "height": 800,
-      "small": "/projects/assets/knives/tris-small.webp",
-      "smallWidth": 680,
-      "alt": "Knives · Tris in luce radente"
-    },
-    {
-      "src": "/projects/assets/knives/quad.webp",
-      "width": 1600,
-      "height": 800,
-      "small": "/projects/assets/knives/quad-small.webp",
-      "smallWidth": 680,
-      "alt": "Knives · Quad in toni caldi"
+      "alt": "Knives · Schermata iniziale dello showroom"
     },
     {
       "src": "/projects/assets/knives/ritratto.webp",
@@ -86,17 +47,54 @@
     {
       "type": "web",
       "label": "Esperienza",
-      "actionLabel": "Avvia l’esperienza",
       "url": "https://knives.vercel.app/",
       "embed": "https://knives.vercel.app/",
-      "posterIndex": 1,
-      "focusX": 50
+      "previews": [
+        [
+          0.5214,
+          "/levelup/assets/preview/knives-phone.webp"
+        ],
+        [
+          0.669,
+          "/levelup/assets/preview/knives-tall.webp"
+        ],
+        [
+          1.0744,
+          "/levelup/assets/preview/knives-mid.webp"
+        ],
+        [
+          1.3418,
+          "/levelup/assets/preview/knives-desk.webp"
+        ],
+        [
+          1.6562,
+          "/levelup/assets/preview/knives-wide.webp"
+        ]
+      ]
+    },
+    {
+      "type": "reel",
+      "label": "Memento Knives",
+      "url": "https://www.youtube.com/shorts/y7MlWmVYybM",
+      "embed": "https://www.youtube-nocookie.com/embed/y7MlWmVYybM?autoplay=1&playsinline=1&rel=0",
+      "poster": {
+        "src": "/levelup/assets/lab/reels/knives-39.webp",
+        "width": 256,
+        "height": 384
+      }
     }
   ],
   "vision": {
-    "index": 5,
-    "copy": "Il configuratore simula le finiture in 3D.\nChi acquista confronta le varianti online."
+    "copy": "Scegli il manico, cambia la lama.\nGira il coltello finché lo senti tuo.",
+    "index": 0,
+    "image": {
+      "src": "/projects/assets/knives/vision-50.webp",
+      "width": 1120,
+      "height": 452,
+      "small": "/projects/assets/knives/vision-50-small.webp",
+      "smallWidth": 660
+    }
   },
   "experienceProject": true,
-  "sharingIndex": 3
+  "sharingIndex": 0
 }

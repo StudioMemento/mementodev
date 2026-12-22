@@ -1,6 +1,6 @@
 {
   "id": "footwear-jordan",
-  "order": 42,
+  "order": 43,
   "title": "JORDAN",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/footwear-jordan/04-small.webp",
       "smallWidth": 680,
       "alt": "JORDAN · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/footwear-jordan/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-jordan/05-small.webp",
-      "smallWidth": 680,
-      "alt": "JORDAN · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/footwear-jordan/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-jordan/06-small.webp",
-      "smallWidth": 680,
-      "alt": "JORDAN · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#footwear/jordan",
-      "embed": "https://mementosl.vercel.app/#footwear/jordan"
+      "embed": "https://mementosl.vercel.app/#footwear/jordan",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/footwear-jordan/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/footwear-jordan/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "La texture imita il tratto a matita.\nLa grafica distingue la sneaker in vetrina.",
-    "index": 4
+    "copy": "Immagina di indossare uno schizzo.\nOgni tratto di matita avvolge la scarpa.",
+    "index": 0,
+    "look": true
   }
 }

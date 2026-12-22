@@ -1,6 +1,6 @@
 {
   "id": "footwear-vyper",
-  "order": 66,
+  "order": 67,
   "title": "VYPER",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/footwear-vyper/04-small.webp",
       "smallWidth": 680,
       "alt": "VYPER · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/footwear-vyper/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-vyper/05-small.webp",
-      "smallWidth": 680,
-      "alt": "VYPER · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/footwear-vyper/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-vyper/06-small.webp",
-      "smallWidth": 680,
-      "alt": "VYPER · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#footwear/vyper",
-      "embed": "https://mementosl.vercel.app/#footwear/vyper"
+      "embed": "https://mementosl.vercel.app/#footwear/vyper",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/footwear-vyper/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/footwear-vyper/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "La luce separa le fasce dal fondo chiaro.\nIl contrasto caratterizza la linea Vyper.",
-    "index": 4
+    "copy": "Dalle righe scure al puntale nero,\nsegui il contrasto sulla tela chiara.",
+    "index": 0,
+    "look": true
   }
 }

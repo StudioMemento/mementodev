@@ -1,6 +1,6 @@
 {
   "id": "footwear-lakrem",
-  "order": 46,
+  "order": 47,
   "title": "LAKREM",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/footwear-lakrem/04-small.webp",
       "smallWidth": 680,
       "alt": "LAKREM · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/footwear-lakrem/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-lakrem/05-small.webp",
-      "smallWidth": 680,
-      "alt": "LAKREM · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/footwear-lakrem/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-lakrem/06-small.webp",
-      "smallWidth": 680,
-      "alt": "LAKREM · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#footwear/lakrem",
-      "embed": "https://mementosl.vercel.app/#footwear/lakrem"
+      "embed": "https://mementosl.vercel.app/#footwear/lakrem",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/footwear-lakrem/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/footwear-lakrem/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "Il render evidenzia i bordi colorati.\nIl motivo distingue la scarpa in vetrina.",
-    "index": 4
+    "copy": "Segui il bordo rosso fino al tallone.\nPoi prova a rifare il percorso in blu.",
+    "index": 0,
+    "look": true
   }
 }

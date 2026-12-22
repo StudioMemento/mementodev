@@ -117,7 +117,7 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 }
 /* One footprint for idle, hover, press and current page. Cut both layers
    along the same 45-degree facets as the product configurator. */
-.mm-dock .mm-nav-symbol{
+:is(.mm-dock,.filters) .mm-nav-symbol{
   --c:calc(var(--plate-size) * .19);
   --glass-ink:var(--glass-clear);--bounce:#ccd7e63b;
   --edge:linear-gradient(135deg,#fff,#aab0b4 12%,#6e7175 31%,#414346 62%,#8d8e90 82%,#fff);
@@ -129,27 +129,27 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
   box-shadow:inset 1px 2px 3px #fff3,inset 0 -2px 2px #fff2,inset 0 0 6px var(--bounce);
   -webkit-backdrop-filter:blur(4px) saturate(1.35);backdrop-filter:blur(4px) saturate(1.35);
 }
-.mm-dock .mm-bevel {
+:is(.mm-dock,.filters) .mm-bevel {
   position:absolute;inset:0;z-index:2;background:var(--edge);
   clip-path:polygon(evenodd,var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c),var(--c) 0,
     calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),
     calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) 1px,calc(var(--c) + .414px) 1px);
 }
-.mm-dock .mm-nav-symbol svg {position:absolute;display:block;}
-.mm-dock .mm-nav-symbol::before,.mm-dock .mm-nav-symbol::after,.mm-dock .mm-lens {
+:is(.mm-dock,.filters) .mm-nav-symbol svg {position:absolute;display:block;}
+:is(.mm-dock,.filters) .mm-nav-symbol::before,:is(.mm-dock,.filters) .mm-nav-symbol::after,:is(.mm-dock,.filters) .mm-lens {
   position:absolute;inset:15%;content:"";pointer-events:none;
 }
-.mm-dock .mm-nav-symbol::before,.mm-dock .mm-lens {
+:is(.mm-dock,.filters) .mm-nav-symbol::before,:is(.mm-dock,.filters) .mm-lens {
   -webkit-mask:var(--glass-clear) center/contain no-repeat;mask:var(--glass-clear) center/contain no-repeat;
 }
 @supports (backdrop-filter:url(#glass-services)) {
-  .mm-dock .mm-nav-symbol::before {backdrop-filter:var(--refract) saturate(1.4);}
+  :is(.mm-dock,.filters) .mm-nav-symbol::before {backdrop-filter:var(--refract) saturate(1.4);}
 }
-.mm-dock .mm-nav-symbol::after {
+:is(.mm-dock,.filters) .mm-nav-symbol::after {
   background:var(--glass-ink) center/contain no-repeat;
   filter:brightness(1.32) drop-shadow(0 1px 1.6px #000d);
 }
-.mm-dock .mm-lens {
+:is(.mm-dock,.filters) .mm-lens {
   z-index:1;background:linear-gradient(120deg,transparent 39%,#fffc 49%,transparent 58%) 108% 0 / 300% 100% no-repeat;
   transition:background-position .42s var(--ease-out);
 }

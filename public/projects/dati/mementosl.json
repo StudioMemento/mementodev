@@ -33,36 +33,12 @@
       "alt": "Metaverse · Gamma nello showroom virtuale"
     },
     {
-      "src": "/projects/assets/mementosl/wireframe.webp",
-      "width": 1440,
-      "height": 810,
-      "small": "/projects/assets/mementosl/wireframe-small.webp",
-      "smallWidth": 680,
-      "alt": "Metaverse · Struttura poligonale di Gamma"
-    },
-    {
       "src": "/projects/assets/mementosl/dyson.webp",
       "width": 1440,
       "height": 810,
       "small": "/projects/assets/mementosl/dyson-small.webp",
       "smallWidth": 680,
       "alt": "Metaverse · Piumino Dyson sul manichino"
-    },
-    {
-      "src": "/projects/assets/mementosl/den.webp",
-      "width": 1600,
-      "height": 900,
-      "small": "/projects/assets/mementosl/den-small.webp",
-      "smallWidth": 680,
-      "alt": "Metaverse · Look in denim della serie Den"
-    },
-    {
-      "src": "/projects/assets/mementosl/lvx.webp",
-      "width": 1421,
-      "height": 905,
-      "small": "/projects/assets/mementosl/lvx-small.webp",
-      "smallWidth": 680,
-      "alt": "Metaverse · Grafica a fiamme della sneaker LVX"
     },
     {
       "src": "/projects/assets/mementosl/scarpe.webp",
@@ -87,31 +63,43 @@
       "small": "/projects/assets/mementosl/jordan-small.webp",
       "smallWidth": 680,
       "alt": "Metaverse · Jordan con texture illustrata"
-    },
-    {
-      "src": "/projects/assets/mementosl/volumi.webp",
-      "width": 1600,
-      "height": 900,
-      "small": "/projects/assets/mementosl/volumi-small.webp",
-      "smallWidth": 680,
-      "alt": "Metaverse · Studio in grigio dei volumi di Jordan"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Esperienza",
-      "actionLabel": "Avvia l’esperienza",
       "url": "https://mementosl.vercel.app/",
       "embed": "https://mementosl.vercel.app/",
-      "posterIndex": 4,
-      "focusX": 50
+      "previews": [
+        [
+          0.5214,
+          "/levelup/assets/preview/gamma-phone.webp"
+        ],
+        [
+          0.669,
+          "/levelup/assets/preview/gamma-tall.webp"
+        ],
+        [
+          1.0744,
+          "/levelup/assets/preview/gamma-mid.webp"
+        ],
+        [
+          1.3418,
+          "/levelup/assets/preview/gamma-desk.webp"
+        ],
+        [
+          1.6562,
+          "/levelup/assets/preview/gamma-wide.webp"
+        ]
+      ]
     }
   ],
   "vision": {
-    "index": 5,
-    "copy": "La scena alterna render e wireframe.\nIl cliente valuta il look per l’avatar."
+    "copy": "Dal primo filo alla suola delle scarpe,\nscegli cosa indosserà il tuo avatar.",
+    "index": 0,
+    "useWideCover": true
   },
   "experienceProject": true,
-  "sharingIndex": 5
+  "sharingIndex": 0
 }

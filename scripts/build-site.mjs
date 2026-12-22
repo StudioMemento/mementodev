@@ -77,8 +77,8 @@ const portfolio = await Promise.all(projectFiles.map(async name => {
   if (project.sharingIndex != null && !project.gallery[project.sharingIndex]) throw Error('Anteprima di condivisione non valida per '+project.id);
   const localized=projectText.localize(project);
   const lines=localized.vision.copy.split('\n');
-  if (lines.length !== 2 || lines.some(line => !/^[^.!?]+\.$/u.test(line.trim()))) {
-    throw Error('Vision richiede due frasi su due righe per '+lang+'/'+project.id);
+  if (lines.length !== 2 || lines.some(line => !line.trim()) || !/[.!?]$/u.test(lines[1].trim())) {
+    throw Error('Vision richiede due righe di testo per '+lang+'/'+project.id);
   }
   for (const player of project.players) {
     if (player.posterIndex != null && !project.gallery[player.posterIndex]) throw Error('Poster non disponibile per '+project.id);

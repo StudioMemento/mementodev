@@ -1,10 +1,11 @@
 {
   "id": "footwear-hyqos",
-  "order": 40,
+  "order": 41,
   "title": "HYQOS",
   "domains": [
     "3d",
-    "design"
+    "design",
+    "video"
   ],
   "format": "Calzatura digitale",
   "layout": "square",
@@ -47,35 +48,37 @@
       "small": "/projects/assets/footwear-hyqos/04-small.webp",
       "smallWidth": 680,
       "alt": "HYQOS · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/footwear-hyqos/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-hyqos/05-small.webp",
-      "smallWidth": 680,
-      "alt": "HYQOS · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/footwear-hyqos/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-hyqos/06-small.webp",
-      "smallWidth": 680,
-      "alt": "HYQOS · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#footwear/hyqos",
-      "embed": "https://mementosl.vercel.app/#footwear/hyqos"
+      "embed": "https://mementosl.vercel.app/#footwear/hyqos",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/footwear-hyqos/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/footwear-hyqos/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
+    },
+    {
+      "type": "reel",
+      "label": "Render vs Wireframe",
+      "url": "https://www.youtube.com/shorts/pgcvEhK50Ic",
+      "embed": "https://www.youtube-nocookie.com/embed/pgcvEhK50Ic?autoplay=1&playsinline=1&rel=0",
+      "posterIndex": 0
     }
   ],
   "vision": {
-    "copy": "La luce disegna i rilievi della suola.\nIl profilo massiccio distingue lo stivale.",
-    "index": 4
+    "copy": "Quanto in alto vuoi arrivare?\nGuarda la suola platform dal basso.",
+    "index": 0,
+    "look": true
   }
 }

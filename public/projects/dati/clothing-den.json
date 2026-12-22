@@ -1,6 +1,6 @@
 {
   "id": "clothing-den",
-  "order": 35,
+  "order": 36,
   "title": "DEN",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/clothing-den/04-small.webp",
       "smallWidth": 680,
       "alt": "DEN · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/clothing-den/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-den/05-small.webp",
-      "smallWidth": 680,
-      "alt": "DEN · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/clothing-den/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-den/06-small.webp",
-      "smallWidth": 680,
-      "alt": "DEN · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#clothing/den",
-      "embed": "https://mementosl.vercel.app/#clothing/den"
+      "embed": "https://mementosl.vercel.app/#clothing/den",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-den/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-den/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "Le texture riproducono l’usura dei jeans.\nIl cliente sceglie il lavaggio dei jeans.",
-    "index": 4
+    "copy": "Guarda il denim all’altezza del ginocchio.\nAnche un avatar può avere i suoi jeans vissuti.",
+    "index": 0,
+    "look": true
   }
 }

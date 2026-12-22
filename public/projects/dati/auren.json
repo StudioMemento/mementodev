@@ -26,14 +26,6 @@
       "alt": "Auren · Apertura del sito della fragranza"
     },
     {
-      "src": "/projects/assets/auren/flacone.webp",
-      "width": 1728,
-      "height": 1121,
-      "small": "/projects/assets/auren/flacone-small.webp",
-      "smallWidth": 680,
-      "alt": "Auren · Flacone nel canyon al tramonto"
-    },
-    {
       "src": "/projects/assets/auren/passaggio.webp",
       "width": 1728,
       "height": 1121,
@@ -66,22 +58,6 @@
       "alt": "Auren · Paesaggio dell’ambra"
     },
     {
-      "src": "/projects/assets/auren/note.webp",
-      "width": 1728,
-      "height": 1121,
-      "small": "/projects/assets/auren/note-small.webp",
-      "smallWidth": 680,
-      "alt": "Auren · Le tre note della fragranza"
-    },
-    {
-      "src": "/projects/assets/auren/essenza.webp",
-      "width": 1728,
-      "height": 1121,
-      "small": "/projects/assets/auren/essenza-small.webp",
-      "smallWidth": 680,
-      "alt": "Auren · Dettaglio dell’essenza in movimento"
-    },
-    {
       "src": "/projects/assets/auren/acquisto.webp",
       "width": 1728,
       "height": 1121,
@@ -94,17 +70,43 @@
     {
       "type": "web",
       "label": "Esperienza",
-      "actionLabel": "Avvia l’esperienza",
       "url": "https://mementoauren.vercel.app/",
       "embed": "https://mementoauren.vercel.app/",
-      "posterIndex": 1,
-      "focusX": 50
+      "previews": [
+        [
+          0.5214,
+          "/levelup/assets/preview/auren-phone.webp"
+        ],
+        [
+          0.669,
+          "/levelup/assets/preview/auren-tall.webp"
+        ],
+        [
+          1.0744,
+          "/levelup/assets/preview/auren-mid.webp"
+        ],
+        [
+          1.3418,
+          "/levelup/assets/preview/auren-desk.webp"
+        ],
+        [
+          1.6562,
+          "/levelup/assets/preview/auren-wide.webp"
+        ]
+      ]
     }
   ],
   "vision": {
-    "index": 6,
-    "copy": "Lo scroll attraversa tre paesaggi.\nOgni scena evoca una nota del profumo."
+    "copy": "Che paesaggio ha un profumo?\nScorri dal bergamotto all’ambra per scoprirlo.",
+    "index": 0,
+    "image": {
+      "src": "/projects/assets/auren/vision-50.webp",
+      "width": 1120,
+      "height": 452,
+      "small": "/projects/assets/auren/vision-50-small.webp",
+      "smallWidth": 660
+    }
   },
   "experienceProject": true,
-  "sharingIndex": 1
+  "sharingIndex": 0
 }

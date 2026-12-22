@@ -1,6 +1,6 @@
 {
   "id": "clothing-jeff",
-  "order": 47,
+  "order": 48,
   "title": "JEFF",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/clothing-jeff/04-small.webp",
       "smallWidth": 680,
       "alt": "JEFF · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/clothing-jeff/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-jeff/05-small.webp",
-      "smallWidth": 680,
-      "alt": "JEFF · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/clothing-jeff/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-jeff/06-small.webp",
-      "smallWidth": 680,
-      "alt": "JEFF · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#clothing/jeff",
-      "embed": "https://mementosl.vercel.app/#clothing/jeff"
+      "embed": "https://mementosl.vercel.app/#clothing/jeff",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-jeff/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-jeff/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "La vista laterale mostra le tasche cargo.\nIl look abbina polo e bermuda.",
-    "index": 4
+    "copy": "Fai mezzo giro intorno al look.\nLe tasche cargo cambiano il profilo degli shorts.",
+    "index": 0,
+    "look": true
   }
 }

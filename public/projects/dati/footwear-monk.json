@@ -1,6 +1,6 @@
 {
   "id": "footwear-monk",
-  "order": 54,
+  "order": 55,
   "title": "MONK",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/footwear-monk/04-small.webp",
       "smallWidth": 680,
       "alt": "MONK · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/footwear-monk/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-monk/05-small.webp",
-      "smallWidth": 680,
-      "alt": "MONK · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/footwear-monk/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-monk/06-small.webp",
-      "smallWidth": 680,
-      "alt": "MONK · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#footwear/monk",
-      "embed": "https://mementosl.vercel.app/#footwear/monk"
+      "embed": "https://mementosl.vercel.app/#footwear/monk",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/footwear-monk/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/footwear-monk/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "Il 3D accosta pelle e gomma opaca.\nChi acquista confronta le due finiture.",
-    "index": 4
+    "copy": "Lascia che la pelle catturi la luce.\nGuarda come si spegne sulla gomma opaca.",
+    "index": 0,
+    "look": true
   }
 }

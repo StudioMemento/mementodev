@@ -4,49 +4,26 @@
   "title": "Studio 3D",
   "domains": [
     "web",
-    "3d"
+    "3d",
+    "video"
   ],
   "format": "Tour virtuale dello studio",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/studio-velo/cover.webp?v=30",
-    "width": 768,
-    "height": 768,
-    "small": "/projects/assets/studio-velo/cover-small.webp?v=30",
-    "smallWidth": 352
+    "src": "/projects/assets/studio-velo/cover.webp?v=50",
+    "width": 452,
+    "height": 452,
+    "small": "/projects/assets/studio-velo/cover-small.webp?v=50",
+    "smallWidth": 308
   },
   "gallery": [
     {
-      "src": "/projects/assets/studio-velo/esterno.webp",
-      "width": 1600,
-      "height": 900,
-      "small": "/projects/assets/studio-velo/esterno-small.webp",
-      "smallWidth": 680,
-      "alt": "Studio 3D · Vista d’insieme sulla città illuminata"
-    },
-    {
-      "src": "/projects/assets/studio-velo/assonometria.webp",
+      "src": "/projects/assets/studio-velo/opening.webp",
       "width": 1440,
-      "height": 810,
-      "small": "/projects/assets/studio-velo/assonometria-small.webp",
+      "height": 840,
+      "small": "/projects/assets/studio-velo/opening-small.webp",
       "smallWidth": 680,
-      "alt": "Studio 3D · Vista assonometrica dello studio"
-    },
-    {
-      "src": "/projects/assets/studio-velo/interno.webp",
-      "width": 1440,
-      "height": 810,
-      "small": "/projects/assets/studio-velo/interno-small.webp",
-      "smallWidth": 680,
-      "alt": "Studio 3D · Dettaglio della disposizione interna"
-    },
-    {
-      "src": "/projects/assets/studio-velo/orbita.webp",
-      "width": 1440,
-      "height": 810,
-      "small": "/projects/assets/studio-velo/orbita-small.webp",
-      "smallWidth": 680,
-      "alt": "Studio 3D · Prospetto laterale durante la rotazione"
+      "alt": "Studio 3D · Apertura dello studio interattivo"
     },
     {
       "src": "/projects/assets/studio-velo/postazioni.webp",
@@ -57,20 +34,20 @@
       "alt": "Studio 3D · Postazioni di lavoro e schermo centrale"
     },
     {
-      "src": "/projects/assets/studio-velo/finestra.webp",
-      "width": 1440,
-      "height": 810,
-      "small": "/projects/assets/studio-velo/finestra-small.webp",
-      "smallWidth": 680,
-      "alt": "Studio 3D · Scrivania accanto all’ingresso"
-    },
-    {
       "src": "/projects/assets/studio-velo/attesa.webp",
       "width": 1440,
       "height": 810,
       "small": "/projects/assets/studio-velo/attesa-small.webp",
       "smallWidth": 680,
       "alt": "Studio 3D · Poltrone e illuminazione della zona di attesa"
+    },
+    {
+      "src": "/projects/assets/studio-velo/finestra.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/studio-velo/finestra-small.webp",
+      "smallWidth": 680,
+      "alt": "Studio 3D · Scrivania accanto all’ingresso"
     },
     {
       "src": "/projects/assets/studio-velo/libreria.webp",
@@ -85,17 +62,43 @@
     {
       "type": "web",
       "label": "Esperienza",
-      "actionLabel": "Avvia l’esperienza",
       "url": "/studio/",
       "embed": "/studio/",
-      "posterIndex": 1,
-      "focusX": 50
+      "previews": [
+        [
+          0.5,
+          "/projects/assets/studio-velo/mobile.webp"
+        ],
+        [
+          1.68,
+          "/projects/assets/studio-velo/opening.webp"
+        ]
+      ]
+    },
+    {
+      "type": "reel",
+      "label": "Turning a blank canvas into an experience",
+      "url": "https://www.youtube.com/shorts/MudAfTyoa00",
+      "embed": "https://www.youtube-nocookie.com/embed/MudAfTyoa00?autoplay=1&playsinline=1&rel=0",
+      "poster": {
+        "src": "/levelup/assets/lab/reels/studio-39.webp",
+        "width": 256,
+        "height": 384
+      }
     }
   ],
   "vision": {
-    "index": 6,
-    "copy": "Il tour 3D passa dagli esterni agli interni.\nI clienti visitano lo studio a distanza."
+    "copy": "Guarda lo studio dall’alto, poi entra.\nQuale scrivania scegli?",
+    "index": 0,
+    "image": {
+      "src": "/projects/assets/studio-velo/vision-50.webp",
+      "width": 1120,
+      "height": 452,
+      "small": "/projects/assets/studio-velo/vision-50-small.webp",
+      "smallWidth": 660
+    }
   },
   "experienceProject": true,
-  "sharingIndex": 2
+  "sharingIndex": 0,
+  "shareArt": true
 }

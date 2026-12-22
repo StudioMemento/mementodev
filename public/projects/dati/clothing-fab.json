@@ -1,6 +1,6 @@
 {
   "id": "clothing-fab",
-  "order": 41,
+  "order": 42,
   "title": "FAB",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/clothing-fab/04-small.webp",
       "smallWidth": 680,
       "alt": "FAB · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/clothing-fab/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-fab/05-small.webp",
-      "smallWidth": 680,
-      "alt": "FAB · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/clothing-fab/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-fab/06-small.webp",
-      "smallWidth": 680,
-      "alt": "FAB · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#clothing/fab",
-      "embed": "https://mementosl.vercel.app/#clothing/fab"
+      "embed": "https://mementosl.vercel.app/#clothing/fab",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-fab/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-fab/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "La luce rivela le coste del bomber.\nIl catalogo propone un look da college.",
-    "index": 4
+    "copy": "Lascia scorrere la luce sul bomber.\nOgni costa disegna una piccola ombra.",
+    "index": 0,
+    "look": true
   }
 }

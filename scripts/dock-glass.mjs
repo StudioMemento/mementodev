@@ -28,6 +28,9 @@ function bake(id) {
     }
     return (inside?1:-1)*Math.sqrt(best)*scale + grow;
   };
+  return renderGlass(field);
+}
+function renderGlass(field) {
   const maps=['ice','amber','flow'].map(()=>Buffer.alloc(N*N*4));
   for(let j=0;j<N;j++) for(let i=0;i<N;i++){
     const x=(i+.5)*32/N,y=(j+.5)*32/N,k=(j*N+i)*4;
@@ -76,4 +79,12 @@ for(const [i,{id}] of PAGES.entries()){
   const maps=bake(i);
   await Promise.all(['ice','amber','flow'].map((type,i)=>
     writeFile(new URL('../public/navigation/'+id+'-'+type+'-48.png',import.meta.url),png(maps[i]))));
+}
+
+import { symbols } from './category-glass.mjs';
+for (const [id,field] of Object.entries(symbols)){
+  const [ink,,flow]=renderGlass(field);
+  for (const [type,map] of [['ice',ink],['flow',flow]]) {
+    await writeFile(new URL('../public/navigation/filter-'+id+'-'+type+'-50.png',import.meta.url),png(map));
+  }
 }

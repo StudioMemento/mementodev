@@ -1,6 +1,6 @@
 {
   "id": "clothing-gordo",
-  "order": 45,
+  "order": 46,
   "title": "GORDO",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/clothing-gordo/04-small.webp",
       "smallWidth": 680,
       "alt": "GORDO · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/clothing-gordo/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-gordo/05-small.webp",
-      "smallWidth": 680,
-      "alt": "GORDO · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/clothing-gordo/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-gordo/06-small.webp",
-      "smallWidth": 680,
-      "alt": "GORDO · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#clothing/gordo",
-      "embed": "https://mementosl.vercel.app/#clothing/gordo"
+      "embed": "https://mementosl.vercel.app/#clothing/gordo",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-gordo/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-gordo/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "Le texture ricreano l’usura del denim.\nIl lavaggio dà carattere al completo.",
-    "index": 4
+    "copy": "Parti da un paio di jeans nuovi.\nDove lasceresti i primi segni di usura?",
+    "index": 0,
+    "look": true
   }
 }

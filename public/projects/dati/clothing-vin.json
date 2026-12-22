@@ -1,6 +1,6 @@
 {
   "id": "clothing-vin",
-  "order": 71,
+  "order": 72,
   "title": "VIN",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/clothing-vin/04-small.webp",
       "smallWidth": 680,
       "alt": "VIN · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/clothing-vin/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-vin/05-small.webp",
-      "smallWidth": 680,
-      "alt": "VIN · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/clothing-vin/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-vin/06-small.webp",
-      "smallWidth": 680,
-      "alt": "VIN · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#clothing/vin",
-      "embed": "https://mementosl.vercel.app/#clothing/vin"
+      "embed": "https://mementosl.vercel.app/#clothing/vin",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-vin/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-vin/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "La luce separa il bianco dai toni grafite.\nIl look suggerisce un abbinamento.",
-    "index": 4
+    "copy": "Accosta il bianco alla grafite.\nDove cade il tuo sguardo?",
+    "index": 0,
+    "look": true
   }
 }

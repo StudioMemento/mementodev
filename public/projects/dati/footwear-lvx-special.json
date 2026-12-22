@@ -1,6 +1,6 @@
 {
   "id": "footwear-lvx-special",
-  "order": 50,
+  "order": 51,
   "title": "LVX SPECIAL",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/footwear-lvx-special/04-small.webp",
       "smallWidth": 680,
       "alt": "LVX SPECIAL · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/footwear-lvx-special/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-lvx-special/05-small.webp",
-      "smallWidth": 680,
-      "alt": "LVX SPECIAL · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/footwear-lvx-special/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-lvx-special/06-small.webp",
-      "smallWidth": 680,
-      "alt": "LVX SPECIAL · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#footwear/lvx-special",
-      "embed": "https://mementosl.vercel.app/#footwear/lvx-special"
+      "embed": "https://mementosl.vercel.app/#footwear/lvx-special",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/footwear-lvx-special/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/footwear-lvx-special/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "La texture riproduce i riflessi argentati.\nIl decoro distingue l’edizione speciale.",
-    "index": 4
+    "copy": "Trova il primo riflesso argentato.\nPoi gira la sneaker e cercane un altro.",
+    "index": 0,
+    "look": true
   }
 }

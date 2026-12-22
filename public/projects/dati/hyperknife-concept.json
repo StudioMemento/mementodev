@@ -1,6 +1,6 @@
 {
   "id": "hyperknife-concept",
-  "order": 27,
+  "order": 28,
   "title": "HyperKnife Concept",
   "domains": [
     "design",
@@ -9,11 +9,11 @@
   "format": "Disegno di prodotto",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/hyperknife-concept/cover.webp?v=30",
-    "width": 768,
-    "height": 768,
-    "small": "/projects/assets/hyperknife-concept/cover-small.webp?v=30",
-    "smallWidth": 352
+    "src": "/projects/assets/hyperknife-concept/cover.webp?v=50",
+    "width": 452,
+    "height": 452,
+    "small": "/projects/assets/hyperknife-concept/cover-small.webp?v=50",
+    "smallWidth": 308
   },
   "gallery": [
     {
@@ -25,28 +25,12 @@
       "alt": "HyperKnife Concept · Tavola 3"
     },
     {
-      "src": "/projects/assets/hyperknife-concept/01.webp",
-      "width": 1700,
-      "height": 870,
-      "small": "/projects/assets/hyperknife-concept/01-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Concept · Tavola 1"
-    },
-    {
       "src": "/projects/assets/hyperknife-concept/02.webp",
       "width": 1700,
       "height": 870,
       "small": "/projects/assets/hyperknife-concept/02-small.webp",
       "smallWidth": 680,
       "alt": "HyperKnife Concept · Tavola 2"
-    },
-    {
-      "src": "/projects/assets/hyperknife-concept/04.webp",
-      "width": 1700,
-      "height": 870,
-      "small": "/projects/assets/hyperknife-concept/04-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Concept · Tavola 4"
     },
     {
       "src": "/projects/assets/hyperknife-concept/05.webp",
@@ -63,22 +47,6 @@
       "small": "/projects/assets/hyperknife-concept/06-small.webp",
       "smallWidth": 680,
       "alt": "HyperKnife Concept · Tavola 6"
-    },
-    {
-      "src": "/projects/assets/hyperknife-concept/07.webp",
-      "width": 1700,
-      "height": 870,
-      "small": "/projects/assets/hyperknife-concept/07-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Concept · Tavola 7"
-    },
-    {
-      "src": "/projects/assets/hyperknife-concept/08.webp",
-      "width": 1700,
-      "height": 870,
-      "small": "/projects/assets/hyperknife-concept/08-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Concept · Tavola 8"
     },
     {
       "src": "/projects/assets/hyperknife-concept/09.webp",
@@ -99,8 +67,16 @@
   ],
   "players": [],
   "vision": {
-    "copy": "Tre viste ortogonali descrivono la forma.\nIl cliente valuta il concept prima del 3D.",
-    "index": 5
+    "copy": "Quante linee servono per disegnare una lama?\nSegui la matita dal profilo al meccanismo.",
+    "index": 0,
+    "image": {
+      "src": "/projects/assets/hyperknife-concept/vision-50.webp",
+      "width": 1120,
+      "height": 452,
+      "small": "/projects/assets/hyperknife-concept/vision-50-small.webp",
+      "smallWidth": 660
+    }
   },
-  "sharingIndex": 5
+  "sharingIndex": 0,
+  "shareArt": true
 }

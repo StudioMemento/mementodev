@@ -1,6 +1,6 @@
 {
   "id": "footwear-adidas",
-  "order": 36,
+  "order": 37,
   "title": "ADIDAS",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/footwear-adidas/04-small.webp",
       "smallWidth": 680,
       "alt": "ADIDAS · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/footwear-adidas/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-adidas/05-small.webp",
-      "smallWidth": 680,
-      "alt": "ADIDAS · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/footwear-adidas/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-adidas/06-small.webp",
-      "smallWidth": 680,
-      "alt": "ADIDAS · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#footwear/adidas",
-      "embed": "https://mementosl.vercel.app/#footwear/adidas"
+      "embed": "https://mementosl.vercel.app/#footwear/adidas",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/footwear-adidas/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/footwear-adidas/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "La vista laterale isola le fasce in rilievo.\nIl profilo rende riconoscibile la sneaker.",
-    "index": 4
+    "copy": "Riconosci le tre strisce anche in ombra?\nGuarda come emergono dalla tomaia.",
+    "index": 0,
+    "look": true
   }
 }

@@ -70,6 +70,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
         for (const [index, player] of project.players.entries()) {
           markup(playerMarkup(project,index), from);
           if (player.embed) add(player.embed,from);
+          for (const [,src] of player.previews || []) add(src,from);
           if (player.type === 'pdf') {
             for (const page of player.pages) {
               add(page.src,from);

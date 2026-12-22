@@ -1,6 +1,6 @@
 {
   "id": "clothing-nad",
-  "order": 57,
+  "order": 58,
   "title": "NAD",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/clothing-nad/04-small.webp",
       "smallWidth": 680,
       "alt": "NAD · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/clothing-nad/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-nad/05-small.webp",
-      "smallWidth": 680,
-      "alt": "NAD · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/clothing-nad/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-nad/06-small.webp",
-      "smallWidth": 680,
-      "alt": "NAD · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#clothing/nad",
-      "embed": "https://mementosl.vercel.app/#clothing/nad"
+      "embed": "https://mementosl.vercel.app/#clothing/nad",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-nad/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-nad/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "La mappa colore isola i toni ocra.\nI colori suggeriscono abbinamenti.",
-    "index": 4
+    "copy": "Porta un tocco di ocra nel guardaroba.\nCon quale giacca lo abbineresti?",
+    "index": 0,
+    "look": true
   }
 }

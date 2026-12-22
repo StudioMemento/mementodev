@@ -1,6 +1,6 @@
 {
   "id": "hyperknife-modeling",
-  "order": 24,
+  "order": 25,
   "title": "HyperKnife Modeling",
   "domains": [
     "3d",
@@ -33,14 +33,6 @@
       "alt": "HyperKnife Modeling · Tavola 1"
     },
     {
-      "src": "/projects/assets/hyperknife-modeling/03.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/hyperknife-modeling/03-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Modeling · Tavola 3"
-    },
-    {
       "src": "/projects/assets/hyperknife-modeling/04.webp",
       "width": 1536,
       "height": 864,
@@ -55,14 +47,6 @@
       "small": "/projects/assets/hyperknife-modeling/05-small.webp",
       "smallWidth": 680,
       "alt": "HyperKnife Modeling · Tavola 5"
-    },
-    {
-      "src": "/projects/assets/hyperknife-modeling/06.webp",
-      "width": 1536,
-      "height": 864,
-      "small": "/projects/assets/hyperknife-modeling/06-small.webp",
-      "smallWidth": 680,
-      "alt": "HyperKnife Modeling · Tavola 6"
     }
   ],
   "players": [
@@ -74,7 +58,7 @@
     }
   ],
   "vision": {
-    "copy": "Le viste 3D mettono a fuoco i volumi.\nIl cliente valuta il design da ogni lato.",
-    "index": 3
+    "copy": "Segui il profilo della lama fino al perno.\nOra gira il modello e guarda come si innesta.",
+    "index": 2
   }
 }

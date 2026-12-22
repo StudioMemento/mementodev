@@ -1,6 +1,6 @@
 {
   "id": "footwear-kimbo",
-  "order": 44,
+  "order": 45,
   "title": "KIMBO",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/footwear-kimbo/04-small.webp",
       "smallWidth": 680,
       "alt": "KIMBO · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/footwear-kimbo/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-kimbo/05-small.webp",
-      "smallWidth": 680,
-      "alt": "KIMBO · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/footwear-kimbo/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-kimbo/06-small.webp",
-      "smallWidth": 680,
-      "alt": "KIMBO · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#footwear/kimbo",
-      "embed": "https://mementosl.vercel.app/#footwear/kimbo"
+      "embed": "https://mementosl.vercel.app/#footwear/kimbo",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/footwear-kimbo/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/footwear-kimbo/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "La luce radente separa le superfici nere.\nLa suola alta caratterizza il modello.",
-    "index": 4
+    "copy": "Pelle nera su una suola nera.\nUn riflesso segna il confine.",
+    "index": 0,
+    "look": true
   }
 }

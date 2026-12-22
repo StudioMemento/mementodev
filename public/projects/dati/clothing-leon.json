@@ -1,6 +1,6 @@
 {
   "id": "clothing-leon",
-  "order": 55,
+  "order": 56,
   "title": "LEON",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/clothing-leon/04-small.webp",
       "smallWidth": 680,
       "alt": "LEON · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/clothing-leon/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-leon/05-small.webp",
-      "smallWidth": 680,
-      "alt": "LEON · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/clothing-leon/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-leon/06-small.webp",
-      "smallWidth": 680,
-      "alt": "LEON · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#clothing/leon",
-      "embed": "https://mementosl.vercel.app/#clothing/leon"
+      "embed": "https://mementosl.vercel.app/#clothing/leon",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-leon/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-leon/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "Il 3D mostra il taglio dei pantaloni.\nLa scheda aiuta a scegliere la vestibilità.",
-    "index": 4
+    "copy": "Segui la gamba dei pantaloni fino all’orlo.\nQuanto tessuto lasceresti sulla scarpa?",
+    "index": 0,
+    "look": true
   }
 }

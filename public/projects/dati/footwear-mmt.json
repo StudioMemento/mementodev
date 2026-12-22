@@ -1,6 +1,6 @@
 {
   "id": "footwear-mmt",
-  "order": 52,
+  "order": 53,
   "title": "MMT",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/footwear-mmt/04-small.webp",
       "smallWidth": 680,
       "alt": "MMT · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/footwear-mmt/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-mmt/05-small.webp",
-      "smallWidth": 680,
-      "alt": "MMT · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/footwear-mmt/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-mmt/06-small.webp",
-      "smallWidth": 680,
-      "alt": "MMT · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#footwear/mmt",
-      "embed": "https://mementosl.vercel.app/#footwear/mmt"
+      "embed": "https://mementosl.vercel.app/#footwear/mmt",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/footwear-mmt/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/footwear-mmt/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "La vista di profilo mostra la suola a onde.\nLa curva rende il modello riconoscibile.",
-    "index": 4
+    "copy": "Quante onde conti sotto la tomaia?\nSegui la suola dal tallone alla punta.",
+    "index": 0,
+    "look": true
   }
 }

@@ -1,6 +1,6 @@
 {
   "id": "clothing-rayden",
-  "order": 65,
+  "order": 66,
   "title": "RAYDEN",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/clothing-rayden/04-small.webp",
       "smallWidth": 680,
       "alt": "RAYDEN · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/clothing-rayden/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-rayden/05-small.webp",
-      "smallWidth": 680,
-      "alt": "RAYDEN · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/clothing-rayden/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/clothing-rayden/06-small.webp",
-      "smallWidth": 680,
-      "alt": "RAYDEN · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#clothing/rayden",
-      "embed": "https://mementosl.vercel.app/#clothing/rayden"
+      "embed": "https://mementosl.vercel.app/#clothing/rayden",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-rayden/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-rayden/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "Il render accosta grigio e nero.\nIl look propone una felpa bicolore.",
-    "index": 4
+    "copy": "Parti dal nero e alleggeriscilo col grigio.\nQuale tono scegli per il denim?",
+    "index": 0,
+    "look": true
   }
 }

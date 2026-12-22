@@ -1,6 +1,6 @@
 {
   "id": "footwear-xtreme",
-  "order": 68,
+  "order": 69,
   "title": "XTREME",
   "domains": [
     "3d",
@@ -47,35 +47,30 @@
       "small": "/projects/assets/footwear-xtreme/04-small.webp",
       "smallWidth": 680,
       "alt": "XTREME · Vista posteriore"
-    },
-    {
-      "src": "/projects/assets/footwear-xtreme/05.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-xtreme/05-small.webp",
-      "smallWidth": 680,
-      "alt": "XTREME · Vista a tre quarti"
-    },
-    {
-      "src": "/projects/assets/footwear-xtreme/06.webp",
-      "width": 1254,
-      "height": 1254,
-      "small": "/projects/assets/footwear-xtreme/06-small.webp",
-      "smallWidth": 680,
-      "alt": "XTREME · Studio del volume in matcap"
     }
   ],
   "players": [
     {
       "type": "web",
       "label": "Showroom MementoSL",
-      "actionLabel": "Entra nello showroom",
       "url": "https://mementosl.vercel.app/#footwear/xtreme",
-      "embed": "https://mementosl.vercel.app/#footwear/xtreme"
+      "embed": "https://mementosl.vercel.app/#footwear/xtreme",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/footwear-xtreme/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/footwear-xtreme/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
     }
   ],
   "vision": {
-    "copy": "Il modello 3D riproduce il pendente.\nIl dettaglio dà personalità alla sneaker.",
-    "index": 4
+    "copy": "C’è un pendente nascosto tra i lacci.\nRiesci a trovarlo al primo sguardo?",
+    "index": 0,
+    "look": true
   }
 }
