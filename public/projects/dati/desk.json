@@ -98,16 +98,10 @@
   ],
   "players": [
     {
-      "type": "model",
-      "label": "Modello 3D",
-      "url": "/projects/viewer/#desk",
-      "embed": "/projects/viewer/#desk",
-      "model": "https://mementodev.vercel.app/portfolio/assets/import-r46/models/hyper-desk.glb",
-      "orbit": "32deg 67deg auto",
-      "turntable": {
-        "directory": "https://mementodev.vercel.app/portfolio/assets/import-r46/models/hyper-desk-360",
-        "frames": 30
-      }
+      "type": "sketchfab",
+      "label": "Modello 3D su Sketchfab",
+      "url": "https://sketchfab.com/3d-models/modern-office-desk-gameready-1309b1a1e56c45af83cb0108ff5dda4a",
+      "embed": "https://sketchfab.com/models/1309b1a1e56c45af83cb0108ff5dda4a/embed?autostart=1"
     }
   ],
   "vision": {

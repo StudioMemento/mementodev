@@ -1,30 +1,42 @@
-# Memento Design Studio · DEF50
+# Memento Design Studio · DEF51 + Seta VIII
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-Dopo aver estratto DEF50, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
+Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-## Home
+## Home con Seta VIII
+
+Le cinque destinazioni usano il monogramma, il campionario a ventaglio, la cartella, il diamante e le scintille. Il profilo di ogni apertura si trova in `apertures`. Lo stesso profilo genera l’incavo passante sulla home e la trasparenza delle icone piccole. Il colore di ogni scena si regola in `moods`. La navbar conserva l’ambra per indicare la pagina attiva.
+
+## Dock, lettere e movimento
+
+Il dock e la firma usano la stessa larghezza, definita da `--mm-rail`. L’altezza del dock è 46 px su desktop e 44 px fino a 520 px di larghezza e in orizzontale su schermi bassi. Le icone mantengono le aperture passanti e due tagli diagonali. La luce arancione segnala la voce attiva. Le voci hanno un nome accessibile in italiano e inglese. I menu interni conservano le proprie etichette.
+
+Sulla home il primo tocco seleziona la scena e il secondo apre la pagina. Con una scena già selezionata si può aprire la relativa pagina toccando il titolo, il modello o l’icona illuminata. Sulle pagine interne un singolo tocco sul dock apre la destinazione.
+
+I titoli usano i contorni di Inter Display, peso 620. In `public/js/seta-scene.mjs`, `makeLetter` costruisce solidi chiusi, con facce triangolate, pareti interne ed esterne e piccoli smussi. Il valore `typeDepth` è 0,48 su un’altezza nominale di 2. `capIndex` contiene la triangolazione dei contorni interni allo smusso. Se si modificano i profili dei caratteri o si aggiungono lettere, occorre ricalcolarla. La gestione della profondità è affidata a WebGL 2.
+
+La camera vede i lati delle lettere durante il movimento. Ogni lettera ruota e si assottiglia di profilo durante la trasformazione. Il cambio di sezione dura in genere 1,22 secondi. I glifi restano distribuiti sullo sfondo e oscillano con una fase che avanza da sinistra a destra, indipendente dalle scie di luce. I chevron seguono il centro proiettato dei tagli del cubo in alto a sinistra e in basso a destra.
+
+Il renderer calcola la rifrazione campionando le onde dietro le lettere e l’intera scena dietro il vetro in primo piano. Le mappe di spostamento delle icone, del dock e del selettore lingua usano i filtri SVG su `backdrop-filter` quando il browser li supporta. Sugli altri browser restano i riflessi e la trasparenza. Con il movimento ridotto attivo, la scena è ferma e la selezione cambia subito. Senza WebGL 2, Canvas proietta i volumi con luci e rifrazione semplificate.
 
 La home apre Studio. Un collegamento a `/#levelup` posiziona la scena sul diamante, mentre `/levelup/` apre direttamente la pagina. La stessa distinzione vale per `studio`, `services`, `portfolio` e `start`, anche sotto `/en/`.
 
 - Rotellina, scorrimento verticale sul trackpad, trascinamento e frecce su e giù cambiano sezione. La sequenza si chiude tra Start e Studio.
 - La barra seleziona la scena. Il titolo, il modello o un secondo tocco sull'icona accesa aprono la pagina. I tasti da 1 a 5 permettono la selezione diretta. Invio apre la pagina dalla scena, R avvia o interrompe un giro delle cinque sezioni.
 - Le sagome in `public/js/seta-forms.mjs` pilotano sia il volume a schermo intero sia le lenti delle icone. La build rigenera tutte le mappe con `scripts/dock-glass.mjs`.
-- In `public/js/seta-scene.mjs` risiedono la luce, i filamenti, il disegno dei titoli e le transizioni. WebGL 2 disegna in tempo reale la superficie tridimensionale. In assenza di accelerazione il percorso Canvas calcola la stessa geometria. La preferenza di movimento ridotto mostra le scene ferme e cambia subito la selezione.
-- `public/js/home.mjs` collega i gesti, la cronologia e le destinazioni della pagina. Il controllo finale verifica i cinque collegamenti di entrambe le lingue. La tipografia segue `--content-width`, mentre firma e barra condividono `--mm-rail`.
+- In `public/js/seta-scene.mjs` risiedono la luce, i filamenti, il disegno dei titoli e le transizioni. WebGL 2 disegna in tempo reale la superficie tridimensionale. La preferenza di movimento ridotto mostra le scene ferme e cambia subito la selezione.
+- `public/js/home.mjs` collega i gesti, la cronologia e le destinazioni della pagina. Il controllo finale verifica i cinque collegamenti di entrambe le lingue. Il titolo rimane su una riga e la sua larghezza segue il collegamento centrale. Il dock riserva la propria altezza tramite `--memento-safe-bottom` in `site.css`. Le pagine Studio e LevelUp mantengono lo spazio per i propri comandi.
 
-## Studio 3D · DEF49
+## Studio 3D · DEF51
 
-Questa versione completa di mementodev include le modifiche a Studio della revisione 49.1. La build legge i file direttamente da `templates/`, `public/`, `scripts/` e `i18n/`. Il log termina con `Memento DEF50`.
+Apri `/studio/` oppure `/en/studio/`. In alto il selettore IT/EN è quello del resto del sito. La barra inferiore riunisce Azione, levetta, campo visivo, Esterno, Interno e audio. Azione occupa due spazi. La levetta controlla l’orbita all’esterno e il movimento fra le pareti all’interno.
 
-- Su `/studio/` e `/en/studio/`, Interno, Esterno e Azione condividono la stessa riga. L’audio è accanto a IT ed EN.
-- In vista interna la camera può attraversare gli arredi. Le pareti e la vetrata delimitano lo spazio di movimento.
-- Su mobile la vista esterna permette di variare il FOV da 20° a 48°. Il valore resta impostato al cambio di vista. Tocca di nuovo Esterno per tornare a 32°.
-- Il modulo `public/studio/v30/studio-camera.mjs` associa i cartelloni agli otto progetti del portfolio. La build controlla i collegamenti in entrambe le lingue.
-
-
-Le pagine `/studio/` e `/en/studio/` usano la scena V30, la città, gli avatar di Nuru e Gian, il pannello Azioni e l’audio locale. Il template è in `templates/studio.html` e i file del visore sono in `public/studio/v30/`. Il modulo `studio-stream.mjs` controlla la lunghezza dei modelli GLB sia compressi sia decompressi. Aggiorna entrambe le misure se cambi i modelli.
+- Trascina un dito per guardarti attorno. All’interno, trascina verso l’alto per alzare lo sguardo. Per uno spostamento laterale usa due dita parallele. Restano disponibili le frecce e i tasti W, A, S, D.
+- Su mobile il cursore FOV appare in Interno. Allarga o avvicina due dita per variare la distanza all’esterno e la focale all’interno. Su desktop la vista esterna ha anche un controllo da 20° a 48°. La vista interna va da 24° a 110°. Premi di nuovo la vista attiva per tornare all’inquadratura iniziale.
+- I due schermi verticali mostrano in loop, senza audio, i montaggi locali di Memento Food e Memento Knives. Un tocco apre il relativo Short YouTube in riproduzione automatica silenziosa. In modalità a movimento ridotto, con risparmio dati o con il renderer di riserva, gli schermi usano le anteprime statiche. I player YouTube richiedono una connessione.
+- In `public/studio/v30/studio-reels.mjs`, `reelScreens` associa posizione e ID ai progetti del Portfolio. L’ordine corrisponde alle due metà di `reel-screens.mp4` e `reel-screens.webp`. Per cambiare i contenuti, aggiorna entrambe le risorse. L’MP4 H.264 affianca due video 192 × 384 a 15 fps. Il player si ferma quando la scheda è nascosta o si entra nello studio.
+- Il template è in `templates/studio.html` e i file del visore sono in `public/studio/v30/`. Il modulo `studio-stream.mjs` controlla la lunghezza dei modelli GLB sia compressi sia decompressi. Aggiorna entrambe le misure se cambi i modelli.
 
 ## LevelUp · DEF47
 
@@ -97,14 +109,18 @@ Il file lossless `studio-light-36.webp` (101.026 byte) contiene la mappa di rifl
 - Le tre domande sono facoltative. Le grafiche Orb, Threads e Silk di React Bits sono in `public/levelup/assets/brief/`. Le trame si muovono a riposo. Alla selezione, il movimento si accentua, la scheda si illumina e accanto alla risposta compare una spunta. Tocca nuovamente per deselezionarla. Le trame restano ferme con movimento ridotto. La bozza conserva le note personali mentre cambiano le opzioni. Copia trasferisce il messaggio negli appunti. Azzera ripristina il testo iniziale e cancella le risposte, i riferimenti e le note personali. L’invio va confermato nel programma di posta o in WhatsApp.
 - Il banner condiviso “Ready to start?” usa tre risoluzioni della nuova immagine `ignition` in `public/assets/ready/`.
 
-## Portfolio · DEF50
+## Portfolio · DEF51
 
 Il catalogo “Esplora i nostri progetti!” contiene 74 schede in italiano e inglese. La build verifica i sette filtri su griglie da due, tre e quattro colonne, gli abbinamenti dei video e la sequenza delle pagine. Il layout iniziale e i filtri usano la stessa funzione in `public/projects/grid.js`. Le icone delle categorie usano il materiale della navbar e le sagome di `scripts/category-glass.mjs`.
+
+Il dock delle categorie segue i margini della griglia. Scegli la categoria con un tocco oppure usa i tasti freccia con il focus sul dock. Le miniature rimangono a colori. La X chiude il progetto anche dopo aver navigato in un sito incorporato e ripristina il filtro e la posizione precedenti.
+
+Se il ritaglio è al massimo del 5% per lato, l’immagine riempie la scheda senza fascia sfocata. Negli altri casi si vede tutta la foto. Per cambiare la soglia modifica `coverFits` in `public/projects/project-layout.js`. Desk apre il modello Modern Office Desk su Sketchfab.
 
 Ogni scheda è in `public/projects/dati/`. Gli indici delle immagini partono da zero. I contenuti editoriali in `vision.copy` hanno due righe. Le foto panoramiche in `vision.image` e le composizioni dello showroom sono illustrative. Per le geometrie dei componenti meccanici fa fede il modello nel visore.
 
 - I siti usano le catture in `players[].previews`. Ogni coppia indica il rapporto fra larghezza e altezza, poi il percorso della cattura. Il player sceglie la proporzione più vicina e dissolve l’anteprima durante l’apertura. YouTube si carica solo quando si avvia un video. I reel verticali usano `type: "reel"` e mantengono il link allo Short.
-- Le guide di Via Roma, Cardoheaven e Casa Runcis si leggono a pagina singola. Nei menù quadrati il foglio iniziale e il retro sono centrati. Le pagine interne si affiancano da 540 px di larghezza del player. Sono disponibili tastiera, tocco e scorrimento orizzontale. Il collegamento sopra il riquadro apre il PDF originale.
+- Le guide di Via Roma, Cardoheaven e Casa Runcis si leggono a pagina singola. Da 540 px di larghezza del player i menù quadrati si sfogliano a doppia pagina. Il dorso rimane al centro, la copertina a destra e il retro a sinistra. Sotto questa soglia si vede una pagina alla volta. Sono disponibili tastiera, tocco e scorrimento orizzontale. Il collegamento sopra il riquadro apre il PDF originale.
 - Per aggiornare un PDF, esportare le pagine in WebP, inserire gli indirizzi in ordine di lettura in `players[].pages` e assegnare la prima pagina a `poster`. Le gallerie di Casa Runcis e Antica Coltelleria mostrano le applicazioni stampate. I file di lavorazione restano fuori dal pacchetto.
 - Per provare le viste locali, eseguire `npm run preview` dopo la build, poi visitare `/portfolio/`, `/portfolio/#progetto/via-roma` e `/en/portfolio/#progetto/casa-runcis`.
 
@@ -123,10 +139,10 @@ Ogni scheda è in `public/projects/dati/`. Gli indici delle immagini partono da 
 
 ## Funzioni conservate dalla DEF15
 
-- La prossimità del puntatore tiene conto delle card laterali. Le etichette della barra restano visibili e l’ultima voce è START in entrambe le lingue.
+- La prossimità del puntatore tiene conto delle card laterali. L’ultima voce del dock è START in entrambe le lingue.
 - Le distanze interne di Servizi usano `--catalogue-gap` per titoli, griglia e indicatori. Il popup divide l’altezza disponibile fra tre pannelli, i relativi intervalli e le fasce riservate alla firma e alla chiusura. Sui telefoni in orizzontale il testo si dispone su due colonne.
 - Il bordo di Ready to Start usa lo shader della DEF13 a velocità ridotta. La freccia esterna a destra fa parte dello stesso link.
-- Le variabili `--chevron-nav-size` e `--chevron-nav-gap` in `public/visuals.css` regolano le frecce. Lo spazio del selettore IT/EN dipende da `--memento-safe-top` in `public/site.css`.
+- Le variabili `--chevron-nav-size` e `--chevron-nav-gap` in `public/visuals.css` regolano le frecce nelle sezioni. La home usa `--size` in `public/home.css`. Lo spazio del selettore IT/EN dipende da `--memento-safe-top` in `public/site.css`.
 
 ## Avvio locale
 
@@ -180,7 +196,7 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
 - Cache (`vercel.json`): un anno `immutable` per i file con hash nel nome (texture dello Studio, chunk, font); un giorno + stale-while-revalidate per `.glb`, `.gz`, `.bin`, `.wasm`, video, PDF e immagini.
 - Font: `InterVariable-<hash>.woff2` è un subset (stessi caratteri e assi, solo le funzioni tipografiche usate): da 98 a 62 KB. Se cambiate font, rigenerate il nome con l'hash.
 - Gli slider preparano le immagini vicine e aggiornano le schede una volta per fotogramma. Il rilascio del dito prosegue dalla posizione visualizzata. Nei Reel, video e copertine sono locali e viene attivato un solo video alla volta.
-- Le etichette della barra sono sempre leggibili. Le frecce hanno un’area di tocco larga almeno 44 px.
+- I nomi delle icone sono disponibili ai lettori di schermo. Le frecce hanno un’area di tocco larga almeno 44 px.
 
 ## Sprint 3 (DEF4)
 

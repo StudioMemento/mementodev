@@ -1,6 +1,6 @@
-// Memento · Seta. The geometry, lens shader and moving lettering originate
-// from the supplied V5. No 3D framework or third-party assets are loaded.
-import {forms,depths,bevels,labels,slugs} from './seta-forms.mjs';
+// SETA VIII · Memento Design Studio. Inter Display.
+// No external textures. Both optical passes sample the actual scene behind them.
+import {apertures,labels,slugs,corner} from './seta-forms.mjs';
 const surface=(w,h)=>{const c=document.createElement('canvas');c.width=max(1,round(w));c.height=max(1,round(h));return c};
 function pageNumber(value){
  const n=typeof value==='number'?value:slugs.indexOf(value);
@@ -20,89 +20,17 @@ function ease(x){
 }
 const fract=x=>x-floor(x), cycle=i=>(i%5+5)%5;
 const seeded=s=>()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
-const black='#090909';
-function vignette(g,x,y,r,colors,ratio=1){
- g.save();g.translate(x,y);g.scale(1,ratio);
- const fill=g.createRadialGradient(0,0,0,0,0,r);
- for(let [f,c]of colors)fill.addColorStop(f,c);
- g.fillStyle=fill;g.fillRect(-r,-r,2*r,2*r);g.restore()
-}
-// Atmosphere, specular reflection and luminous edge in linear animation time.
-const tones=[
- [[99,38,12],[1,.99,.97],[1,.32,.094]],
- [[39,53,67],[.91,.975,1.04],[1,.42,.159]],
- [[60,41,77],[1.01,.967,1.07],[1,.56,.395]],
- [[12,55,87],[.88,.979,1.085],[.30,.73,1.0]],
- [[110,26,12],[1.03,.96,.93],[1,.245,.088]]
-];
-function tint(frame,channel) {
- const {a,b,u}=frame;
- return tones[a][channel].map((v,i)=>mix(v,tones[b][channel][i],u))
-}
-function base(g,w,h,coat=black){g.fillStyle=coat;g.fillRect(0,0,w,h)}
-// Inverse contour length per pair, measured offline on two soft coverage
-// masks. A cubic interpolant keeps openings and closing details continuous.
-// Index = 5 * source + destination. Reverse travel reads the same curve.
-const contourTimes={
- 1:[0, 0.02858, 0.05636, 0.08287, 0.10787, 0.1315, 0.15404, 0.17594, 0.19767, 0.21987, 0.24342, 0.26978, 0.30104, 0.33873, 0.38117, 0.42533, 0.46995, 0.51462, 0.55919, 0.60345, 0.64691, 0.68771, 0.72338, 0.75393, 0.78117, 0.80661, 0.83132, 0.85605, 0.88144, 0.90815, 0.93678, 0.96752, 1],
- 2:[0, 0.03172, 0.062, 0.09033, 0.11664, 0.14131, 0.16492, 0.18813, 0.21172, 0.23673, 0.26471, 0.29758, 0.33644, 0.37944, 0.42411, 0.46935, 0.51437, 0.55851, 0.60132, 0.6425, 0.68089, 0.71463, 0.74361, 0.76917, 0.79275, 0.81545, 0.83806, 0.86119, 0.88543, 0.91126, 0.93904, 0.96877, 1],
- 7:[0, 0.03554, 0.06884, 0.09956, 0.12813, 0.15544, 0.18234, 0.20976, 0.23874, 0.27053, 0.30611, 0.34469, 0.38403, 0.42283, 0.46099, 0.49875, 0.53637, 0.57385, 0.61089, 0.64685, 0.68073, 0.71157, 0.7393, 0.76473, 0.78869, 0.81187, 0.83486, 0.85823, 0.88258, 0.90859, 0.93685, 0.96749, 1],
- 8:[0, 0.03377, 0.06544, 0.09468, 0.12193, 0.14784, 0.17308, 0.19823, 0.22395, 0.25107, 0.28061, 0.31336, 0.34887, 0.38563, 0.42274, 0.46019, 0.49829, 0.53739, 0.57778, 0.61969, 0.66283, 0.70523, 0.74295, 0.77429, 0.80076, 0.8243, 0.84643, 0.86828, 0.89081, 0.91481, 0.94096, 0.96949, 1],
- 13:[0, 0.03193, 0.06236, 0.09077, 0.11715, 0.14193, 0.16565, 0.18883, 0.21201, 0.23591, 0.26144, 0.28974, 0.32181, 0.3574, 0.39524, 0.43452, 0.47508, 0.51683, 0.55966, 0.6034, 0.64771, 0.69109, 0.72978, 0.76189, 0.78917, 0.81367, 0.83695, 0.86009, 0.88402, 0.90956, 0.9374, 0.9677, 1],
- 14:[0, 0.03012, 0.05835, 0.08406, 0.10724, 0.12833, 0.14793, 0.16665, 0.18507, 0.20381, 0.22362, 0.24545, 0.27047, 0.30018, 0.3351, 0.37354, 0.41311, 0.45288, 0.49261, 0.5323, 0.572, 0.61172, 0.65125, 0.68948, 0.72485, 0.75726, 0.78809, 0.81887, 0.85069, 0.88431, 0.92037, 0.95917, 1],
- 15:[0, 0.03292, 0.06366, 0.09168, 0.11713, 0.14076, 0.16351, 0.18644, 0.21086, 0.23858, 0.27185, 0.31163, 0.35478, 0.39753, 0.43879, 0.4786, 0.5173, 0.55534, 0.59314, 0.63098, 0.66837, 0.70339, 0.73418, 0.76116, 0.78569, 0.809, 0.83203, 0.85551, 0.88016, 0.90662, 0.93548, 0.96681, 1],
- 19:[0, 0.02434, 0.04752, 0.06941, 0.09018, 0.11017, 0.12988, 0.14984, 0.17059, 0.1928, 0.21726, 0.24533, 0.279, 0.31996, 0.36526, 0.40988, 0.45255, 0.49357, 0.53331, 0.57202, 0.60984, 0.64671, 0.68208, 0.71496, 0.74508, 0.77329, 0.80089, 0.82906, 0.85871, 0.89045, 0.92475, 0.96155, 1],
- 20:[0, 0.04093, 0.07967, 0.11569, 0.14955, 0.18214, 0.21427, 0.24695, 0.2815, 0.31892, 0.35837, 0.39797, 0.4368, 0.47474, 0.51196, 0.5488, 0.58569, 0.62296, 0.66027, 0.69563, 0.72677, 0.75368, 0.77757, 0.79951, 0.82034, 0.84068, 0.86102, 0.88181, 0.9034, 0.92604, 0.94979, 0.97453, 1],
- 21:[0, 0.0366, 0.07159, 0.10454, 0.13565, 0.16551, 0.19473, 0.22417, 0.25503, 0.28866, 0.32555, 0.36429, 0.40314, 0.44143, 0.47908, 0.51629, 0.55336, 0.59062, 0.62827, 0.66589, 0.70169, 0.73375, 0.76206, 0.78762, 0.81146, 0.83436, 0.85687, 0.8794, 0.90224, 0.92563, 0.94971, 0.97452, 1]
-};
-function shapeTime(a,b,f){
- if(a===b||f<=0||f>=1)return f;
- const row=contourTimes[5*a+b];
- if(!row)return 1-shapeTime(b,a,1-f);
- const x=f*32,j=floor(x),t=x-j;
- const l=row[j],r=row[j+1],A=j?row[j-1]:2*l-r,B=j<31?row[j+2]:2*r-l;
- const m0=(r-A)*.5,m1=(B-l)*.5;
- return l+t*(m0+t*(3*(r-l)-2*m0-m1+t*(2*(l-r)+m0+m1)))
-}
-// The camera movement is locked to the central axis.
+
 function between(a,b,f){
  a=cycle(a);b=cycle(b);
- return {a,b,f,u:mix(f,smooth(f),.12),shape:shapeTime(a,b,f),travel:sin(f*PI)**2}
+ return {a,b,f,u:mix(f,smooth(f),.12),shape:step(.025,.975,f),travel:sin(f*PI)**2}
 }
 export function phase(p){return between(floor(p),floor(p)+1,fract(p))}
-
-// A direct two-field blend. Local compensation only where the two rims
-// separate keeps thin struts connected without introducing a third shape.
-function morphWeights(a,b,t){
- const arc=4*t*(1-t);
- return [1-t,t,.309*arc*sqrt(arc),-.028*arc]
-}
-function makeDistances(n,span){
- const scale=span*2/(n-1),buf=()=>new Float32Array(n*n),bank=[],filtered=[];
- // Pre-filter ridges in the field, progressively rounding the metal as it flows.
- function soften(g){
-  const A=g.slice(),B=buf(),r=16;
-  for(let pass=0;pass<6;pass++){
-   const src=pass%2?B:A,dst=pass%2?A:B;
-   const inc=pass%2?n:1;
-   for(let j=0;j<n;j++){
-    const start=pass%2?j:j*n;
-    let sum=src[start]*(r+1);
-    for(let i=1;i<=r;i++)sum+=src[start+i*inc];
-    for(let i=0;i<n;i++){
-     dst[start+i*inc]=sum/(2*r+1);
-     sum+=src[start+min(n-1,i+r+1)*inc]-src[start+max(0,i-r)*inc]
-    }
-   }
-  }
-  for(let i=0;i<A.length;i++)A[i]-=.013;
-  return A
- }
- function field(i){
-  if(bank[i])return bank[i];
-  const grid=buf();
+function distanceGrid(rings,n,span){
+ const scale=span*2/(n-1);
+ const grid=new Float32Array(n*n);
   const edges=[];
-  for(const ring of forms[i].flat()){
+  for(const ring of rings){
    for(let j=0;j<ring.length;j++){
     const [x,y]=ring[j],[x1,y1]=ring[(j+1)%ring.length],dx=x1-x,dy=y1-y;
     edges.push(x,y,dx,dy,1/(dx*dx+dy*dy),y1,dy?dx/dy:0)
@@ -155,1063 +83,1181 @@ function makeDistances(n,span){
     }
    }
   }
-  filtered[i]=soften(grid);return bank[i]=grid
- }
- const out=buf();
- function blend(a,b,f){
-  if(f<=0)return field(a);
-  if(f>=1)return field(b);
-  const x=field(a),y=field(b),[A,B,soft,bias]=morphWeights(a,b,f);
-  const m=step(.02,.31,min(f,1-f)),l=filtered[a],r=filtered[b];
-  for(let i=0;i<out.length;i++){
-   const p=mix(x[i],l[i],m),q=mix(y[i],r[i],m),diff=p-q;
-   out[i]=A*p+B*q-soft*(sqrt(diff*diff+.018)-.134164)+bias
-  }
-  return out
- }
- // Sample the evolving contour on a coarser lattice to keep the visual
- // centre fixed while negative spaces open and close, without a GPU readback.
- const prev=new Float32Array(n);
- function centre(a,b,f,xx,xy,yx,yy){
-  const A=field(a),B=field(b),L=filtered[a],R=filtered[b];
-  const [wa,wb,soft,bias]=morphWeights(a,b,f),smoothness=step(.02,.31,min(f,1-f));
-  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
-  function crossing(x,y){
-   const X=xx*x+xy*y,Y=yx*x+yy*y;
-   minX=min(minX,X);maxX=max(maxX,X);minY=min(minY,Y);maxY=max(maxY,Y)
-  }
-  const pitch=3;
-  for(let j=0;j<n;j+=pitch){
-   let last=0;
-   for(let i=0;i<n;i+=pitch){
-    const idx=j*n+i;
-    const left=mix(A[idx],L[idx],smoothness),right=mix(B[idx],R[idx],smoothness),diff=left-right;
-    const d=wa*left+wb*right-soft*(sqrt(diff*diff+.018)-.134164)+bias;
-    if(i>0&&((last<=0)!==(d<=0)))crossing((i-pitch*d/(d-last))*scale-span,j*scale-span);
-    if(j>0&&((prev[i]<=0)!==(d<=0)))crossing(i*scale-span,(j-pitch*d/(d-prev[i]))*scale-span);
-    last=d;prev[i]=d
-   }
-  }
-  return [(minX+maxX)*.5,(minY+maxY)*.5]
- }
- return {field,blend,filtered,centre}
-}
-
-/* Same camera, SDF, bevels and light rig on WebGL2. No dependencies or network. */
-const vertexSource=`#version 300 es
-out vec2 q;
-void main(){
- vec2 a=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2))*2.-1.;
- gl_Position=vec4(a,0.,1.);q=a*1.46;
-}`;
-const fragmentSource=`#version 300 es
-precision highp float;
-precision highp sampler2D;
-in vec2 q;
-uniform vec3 sampleStep;
-out vec4 fragColor;
-uniform mat3 spin;
-uniform vec3 metalTint, edgeTint;
-uniform sampler2D formA,formB,studio;
-uniform float rounding;
-uniform vec4 weights;  // source, destination, local compensation, bias
-uniform vec4 optics;   // depth, radius, footprint, travel
-uniform vec4 key;      // key x, key y, strip, intensity
-float field(vec2 p){
- vec2 uv=.5+p*(400./(401.*2.88));
- if(any(greaterThan(abs(uv-.5),vec2(.5))))return .30;
- vec4 dA=textureLod(formA,uv,0.),dB=textureLod(formB,uv,0.);
- vec2 v=mix(dA.rg,dA.ba,rounding),w=mix(dB.rg,dB.ba,rounding);
- vec2 d=(vec2(dot(v,vec2(256.,1.)),dot(w,vec2(256.,1.)))/257.-.5)*3.5;
- float diff=d.x-d.y;
- return dot(d,weights.xy)-weights.z*(sqrt(diff*diff+.018)-.134164)+weights.w;
-}
-float grain(vec2 p){
- vec3 v=fract(vec3(floor(p*766.),.34)*vec3(.1031,.1069,.0973));
- v+=dot(v,v.yzx+33.33);
- return fract((v.x+v.y)*v.z)-.5;
-}
-vec4 sampleGlass(vec2 q){
- float D=optics.x,B=optics.y,edge=optics.z,T=optics.w;
- vec2 dir=-vec2(spin[0].z,spin[1].z)/spin[2].z;
- vec2 xy=inverse(mat2(spin))*q-dir*D;
- float sd=field(xy),slope=length(dir),z=D,alpha=1.;
- if(sd>2.*D*slope+edge)return vec4(0.);
- vec3 N=vec3(0.,0.,1.);
- float fac=0.;
- if(sd>-B){
-  float gap=1.;
-  for(int i=0;i<26;i++){
-   gap=length(max(vec2(sd+B,abs(z)-D+B),0.))-B;
-   if(gap<edge*.205||z<=-D)break;
-   float adv=max(edge*.28,max(sd/(slope+.0001),gap*spin[2].z)*.982);
-   if(z-adv<-D-edge)return vec4(0.);
-   z-=adv;xy+=dir*adv;sd=field(xy);
-  }
-  if(gap>edge)return vec4(0.);
-  vec2 e=vec2(.0052+.032*T,0.);
-  vec2 G=vec2(field(xy+e.xy)-field(xy-e.xy),field(xy+e.yx)-field(xy-e.yx));
-  vec2 bevel=normalize(vec2(max(0.,sd+B),max(0.,abs(z)-D+B)*sign(z))+vec2(0.,1.e-7));
-  fac=bevel.x;N=vec3(fac*G/max(length(G),1.e-6),bevel.y);
-  alpha=clamp(1.58-gap/edge*1.6,0.,1.);
- }
- N.xy+=N.z*vec2(.038*xy.x+.015*xy.y,.04*xy.y+.012*xy.x);
- vec3 n=spin*N;
- float nv=clamp(n.z,0.,1.),fp=pow(1.-nv,3.);
- vec2 r=n.xy*2.*nv+vec2(.13,.16)*q+key.xy;
- vec2 sky=textureLod(studio,clamp(.5+.5*r,0.,1.),0.).rg*512.;
- float h=q.y-.61*q.x+.15*xy.y+key.z;
- vec4 b=vec4(h)+vec4(-.715,.589,.77,-.321);
- float core=3.+dot(vec4(91.,32.,24.,47.),1./(1.+vec4(10.,32.,285.,145.)*b*b));
- float cut=clamp((B+sd+.008)*129.,0.,1.);
- float metal=core*(1.-.81*fac)+sky.x*(.084+cut*.86)+grain(xy)*(10.+cut*3.);
- float sides=1.-min(1.,abs(z)/(D-B+.003));
- float lane=abs(z)-.025,pipeLight=1./(1.+1600.*lane*lane);
- float blurZ=min(.067,edge*1.14/max(.06,nv));
- float seam=(1.-smoothstep(max(0.,.015-blurZ),.015+blurZ,abs(z)))*min(1.,.026/blurZ);
- float line=1./(1.+80000.*(sd+B+.009)*(sd+B+.009));
- float stripe=1.-smoothstep(D-B-.009,D-B+.003,abs(z));
- float neutral=metal*(1.-.54*stripe)+fp*90.*(1.-.64*stripe)+line*57.+seam*61.+pipeLight*stripe*4.5;
- float gold=(sky.y*(.11+.74*fac*(1.-.7*stripe))+stripe*(seam*248.+pipeLight*66.+sides*15.+8.)+pow(max(0.,-q.y+.46*q.x-.13),2.)*46.+cut*19.)*(1.+T*.76);
- vec3 color=neutral*metalTint+gold*edgeTint;
- color+=vec3(1.,.34,.11)*stripe*seam*98.;
- float film=(1.-fac)*(1.-stripe)*(1.-.83*T)*smoothstep(0.,.034,-sd);
- float coverage=alpha*(1.-.515*film);
- return vec4(clamp(color*(key.w/255.),0.,1.)*coverage,coverage);
-}
-void main(){
- // A rotated grid preserves the fine bevel and the light travelling in the seam.
- vec2 p=q+sampleStep.xy;
- float pm=sampleStep.z;
- vec2 a=vec2(.375,.125)*pm,b=vec2(.125,-.375)*pm;
- fragColor=.25*(sampleGlass(p+a)+sampleGlass(p-a)+sampleGlass(p+b)+sampleGlass(p-b));
-}`;
-function packField(grid,soft){
- const data=new Uint8Array(grid.length*4);
- for(let i=0;i<grid.length;i++){
-  const w=round(clamp(.5+grid[i]/3.5)*65535);
-  const m=round(clamp(.5+soft[i]/3.5)*65535);
-  data[i*4]=w>>>8;data[i*4+1]=w&255;data[i*4+2]=m>>>8;data[i*4+3]=m&255
- }
- return data
-}
-// The light-field, title and optical solid share one hardware surface. Upload
-// only two curves per frame. Copies at different offsets are instanced on GPU.
-const silkVertex=`#version 300 es
-precision highp float;
-precision highp sampler2D;
-uniform sampler2D curve;
-uniform vec2 scale,centre,screen;
-uniform vec4 line; // clock, amplitude, weight and size
-uniform int threads,count;
-uniform float density;
-out float across;
-out float luminance;
-out vec2 pos;
-vec2 locationAt(int i,vec3 coeff){
- vec3 p=texelFetch(curve,ivec2(0,i),0).xyz*coeff.x+
-        texelFetch(curve,ivec2(1,i),0).xyz*coeff.y+
-        texelFetch(curve,ivec2(2,i),0).xyz*coeff.z;
- return scale*p.xy/(1.-.14*p.z);
-}
-void main(){
- float s=(2.*float(gl_InstanceID)/float(threads-1)-1.)*line.y;
- float lobe=pow(.5+.5*cos(s*5.7+line.x),4.);
- float flash=pow(.5+.5*sin(s*10.67+line.x*.9),8.);
- float energy=(.112+.167*lobe+.164*flash+.078*pow(abs(s),8.))*line.z;
- vec3 coeff=vec3(1.,s,s*s);
- int index=(gl_VertexID/2)%count;
- vec2 before=locationAt((index+count-1)%count,coeff);
- vec2 after=locationAt((index+1)%count,coeff);
- vec2 v=after-before;
- vec2 normal=vec2(-v.y,v.x)/max(.001,length(v));
- pos=locationAt(index,coeff);
- across=float(gl_VertexID%2)*2.-1.;
- float widthPx=(.97+.19*flash)*line.w*density;
- float radius=max(1.11,widthPx*.84);
- luminance=energy*widthPx/radius;
- vec2 xy=pos+centre+normal*(across*radius/density);
- gl_Position=vec4((xy/screen*2.-1.)*vec2(1.,-1.),0.,1.);
-}`;
-const silkFragment=`#version 300 es
-precision highp float;
-in float across;
-in float luminance;
-in vec2 pos;
-uniform vec4 beam;
-uniform vec3 ink[7];
-out vec4 outColor;
-void main(){
- float x=clamp(3.+3.*dot(pos-beam.xy,beam.zw)/max(.0001,dot(beam.zw,beam.zw)),0.,6.);
- int j=min(5,int(x));
- vec3 rgb=mix(ink[j],ink[j+1],x-float(j))*luminance*(1.-smoothstep(.0,1.,abs(across)));
- outColor=vec4(rgb,max(rgb.r,max(rgb.g,rgb.b)));
-}`;
-const wordVertex=`#version 300 es
-out vec2 uv;
-void main(){
- vec2 a=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
- uv=vec2(a.x,1.-a.y);
- gl_Position=vec4(a*2.-1.,0.,1.);
-}`;
-const wordFragment=`#version 300 es
-precision highp float;
-uniform sampler2D glyph;
-in vec2 uv;
-out vec4 outColor;
-void main(){outColor=texture(glyph,uv);}`;
-function compose(gl,compile,c) {
- const fibre=compile(silkVertex,silkFragment);
- const label=compile(wordVertex,wordFragment);
- const slots={};
- for(const k of ['curve','scale','centre','screen','line','threads','count','density','beam','ink[0]'])
-  slots[k]=gl.getUniformLocation(fibre,k);
- function tex(unit,mode){
-  const t=gl.createTexture();
-  gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
-  for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,mode);
-  for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
- }
- tex(3,gl.NEAREST);tex(4,gl.LINEAR);
- gl.useProgram(label);gl.uniform1i(gl.getUniformLocation(label,'glyph'),4);
- gl.useProgram(fibre);gl.uniform1i(slots.curve,3);
- let pixel=1, trackHeight=0, last='',word,ctx;
- const begin=({w,h,dpr})=>{
-  const W=round(w*dpr),H=round(h*dpr);
-  if(c.width!==W||c.height!==H){c.width=W;c.height=H;last=''}
-  pixel=dpr;
-  gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
-  gl.useProgram(fibre);
-  gl.uniform2f(slots.screen,w,h);gl.uniform1f(slots.density,dpr)
- };
- function strands(tray,n,x,y,rx,ry,time,spread,power,thickness,dx,dy,xx,yy,pal){
-  const count=tray.length/9;
-  gl.activeTexture(gl.TEXTURE3);
-  if(trackHeight!==count){
-   trackHeight=count;
-   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB32F,3,count,0,gl.RGB,gl.FLOAT,null)
-  }
-  gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,3,count,gl.RGB,gl.FLOAT,tray);
-  gl.uniform1i(slots.count,count);gl.uniform1i(slots.threads,n);
-  gl.uniform2f(slots.scale,rx,ry);gl.uniform2f(slots.centre,x,y);
-  gl.uniform4f(slots.line,time,spread,power,thickness);gl.uniform4f(slots.beam,dx,dy,xx,yy);
-  gl.uniform3fv(slots['ink[0]'],pal.flat().map(v=>v/255));
-  gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,2*(count+1),n)
- }
- function title(frame,draw) {
-  const {w,h,ink,a,b,f,en,entry}=frame;
-  const W=Math.min(c.width,ceil(ink*pixel)+8),H=Math.min(c.height,ceil((min(h*.424,ink*.263)+ink*.23)*pixel)+8);
-  const x=round((c.width-W)*.5),y=round((c.height-H)*.5);
-  const key=[W,H,w,h,ink,a,b,f,en,entry].join('/');
-  gl.useProgram(label);
-  if(key!==last){
-   last=key;
-   if(!word||word.width!==W||word.height!==H){
-    word=surface(W,H);ctx=word.getContext('2d')
-   }
-   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
-   ctx.setTransform(c.width/w,0,0,c.height/h,-x,y+H-c.height);
-   draw({...frame,g:ctx});
-   gl.activeTexture(gl.TEXTURE4);
-   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,word);
-   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
-  }
-  gl.viewport(x,y,W,H);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  gl.drawArrays(gl.TRIANGLES,0,3)
- }
- return {begin,strands,title}
-}
-
-function makeWebGL(fields,n,env,stride,host){
- if(!host||typeof window==='undefined'||!window.WebGL2RenderingContext)return null;
- try{
-  const c=surface(2,2);
-  const gl=c.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,depth:false,stencil:false,failIfMajorPerformanceCaveat:true});
-  if(!gl)return null;
-  let lost=false;
-  c.addEventListener('webglcontextlost',()=>{lost=true;c.remove();host.dispatchEvent(new Event('seta:contextlost'))});
-  function compile(vs,fs){
-  const program=gl.createProgram();
-  for(let [k,s] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
-   const shader=gl.createShader(k);gl.shaderSource(shader,s);gl.compileShader(shader);
-   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
-   gl.attachShader(program,shader);gl.deleteShader(shader)
-  }
-  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
-  return program
-  }
-  const program=compile(vertexSource,fragmentSource);
-  const pipeline=compose(gl,compile,c);
-  gl.useProgram(program);
-  const u={};
-  for(let k of ['spin','rounding','weights','key','optics','formA','formB','studio','metalTint','edgeTint','sampleStep'])u[k]=gl.getUniformLocation(program,k);
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
-  function tex(size,data){
-   const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
-   gl.texImage2D(gl.TEXTURE_2D,0,size===n?gl.RGBA8:gl.RG8,size,size,0,size===n?gl.RGBA:gl.RG,gl.UNSIGNED_BYTE,data);
-   for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
-   for(let p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
-   return t
-  }
-  gl.activeTexture(gl.TEXTURE2);tex(stride,Uint8Array.from(env,v=>min(255,round(v*255/512))));
-  gl.uniform1i(u.studio,2);gl.uniform1i(u.formA,0);gl.uniform1i(u.formB,1);
-  const cache=[];
-  const mount=(i,k)=>{gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,cache[i]??=tex(n,packField(fields.field(i),fields.filtered[i])))};
-  const render=(S,spin,frame,D,B,key)=>{
-   if(lost||gl.isContextLost())return null;
-   const {a,b,u:f,travel}=frame;
-   const size=frame.halfSize;
-   const sz=max(1,round(size*2.92*frame.dpr));
-   const px=c.width*.5-frame.ox*size*frame.dpr-sz*.5;
-   const py=c.height*.5-frame.oy*size*frame.dpr-sz*.5;
-   gl.useProgram(program);
-   gl.viewport(round(px),round(py),sz,sz);
-   gl.uniform3f(u.sampleStep,(round(px)-px)*2.92/sz,(round(py)-py)*2.92/sz,2.92/sz);
-   gl.uniform1f(u.rounding,step(.02,.31,min(f,1-f)));
-   gl.uniformMatrix3fv(u.spin,false,spin);
-   gl.uniform4fv(u.weights,morphWeights(a,b,f));
-   gl.uniform4f(u.optics,D,B,2.92*.38/sz,travel);
-   gl.uniform4fv(u.key,key);
-   gl.uniform3fv(u.metalTint,tint(frame,1));gl.uniform3fv(u.edgeTint,tint(frame,2));
-   mount(a,0);mount(f?b:a,1);
-   gl.drawArrays(gl.TRIANGLES,0,3);
-   return c
-  }
-  render.pipeline=pipeline;
-  c.setAttribute('aria-hidden','true');
-  c.style.cssText='position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none';
-  host.append(c);
-  render.dispose=()=>{c.remove();gl.getExtension('WEBGL_lose_context')?.loseContext()};
-  return render
- }catch(e){console.warn('Seta · Canvas fallback',e);return null}
-}
-
-/* A compact software distance-field renderer. It marches only the silhouette's
-   bevel & side rays, so the exact same scene also runs without a WebGL context. */
-export function makeSculpture(host){
- const n=401,bounds=1.44,half=(n-1)*.5,unit=half/bounds;
- const fields=makeDistances(n,bounds);
- let grid,cnv,ctx,buf,rgba,soften,side=0;
- function dist(x,y){
-  let a=x*unit+half,b=y*unit+half;
-  if(a<0||b<0||a>=n-1||b>=n-1)return .30;
-  let i=a|0,j=b|0,k=j*n+i;
-  a-=i;b-=j;
-  return (1-b)*(grid[k]+a*(grid[k+1]-grid[k]))+b*(grid[k+n]+a*(grid[k+n+1]-grid[k+n]))
- }
- // A filtered studio environment, sampled by the reflected eye vector.
- const dim=384,stride=dim+1,shine=new Float32Array(stride*stride*2);
- for(let iy=0;iy<=dim;iy++)for(let ix=0;ix<=dim;ix++){
-  const x=ix*2/dim-1,y=iy*2/dim-1;
-  const g=(v,w)=>exp(-v*v/(w*w));
-  const l=y+.42*x,h=x-.31*y,cr=.36*x-y;
-  const sky=13+42*(y*.5+.5)+92*g(l-.64,.3)+115*g(l-.781,.041)+74*g(l-.64,.082);
-  const ceiling=139*g(h+.788,.13)+62*g(h+.63,.068)+108*g(h-.83,.036)+65*g(h-.76,.13);
-  const flag=1-.78*g(l-.03,.27);
-  const softbox=163*g(cr+.15,.125)*g(h+.37,.36)+87*g(h-.51,.20)*g(l-.45,.22);
-  const rim=238*g(l+.76,.051)+62*g(l+.56,.147);
-  const idx=2*(iy*stride+ix);
-  shine[idx]=(sky+ceiling+softbox)*flag+rim;
-  shine[idx+1]=160*g(l+.60,.16)*(.5+x*.43)+190*g(x-.85,.13)*g(y+.33,.52)+85*g(h+.803,.09)*g(l+.53,.42)
- }
- let gpu=makeWebGL(fields,n,shine,stride,host);
- const yaw=[-.38,.219,-.38,.36,-.28],pitch=[-.19,.12,-.16,-.18,.27],roll=[-.126,.06,.135,-.175,.114];
- const raster=(frame,requested)=>{
-  const {a,b,t,u:basePhase,hover,mx,my,travel,velocity,entry=1}=frame;
-  const u=frame.shape??basePhase;
-  const interp=v=>mix(v[a],v[b],basePhase);
-  const Y=interp(yaw)+mx*.235+.105*sin(t*.71+.31)+velocity*.034+hover*.107+travel*.114;
-  const X=interp(pitch)+my*.18+.096*sin(t*.52-.52)+travel*.085;
-  const Z=interp(roll)+.08*sin(t*.63)+travel*.103+hover*.035-.225*(1-entry);
-  const ca=cos(X),sa=sin(X),cb=cos(Y),sb=sin(Y),cc=cos(Z),sc=sin(Z);
-  const xx=cc*cb-sc*sa*sb,xy=-sc*ca,xz=cc*sb+sc*sa*cb;
-  const yx=sc*cb+cc*sa*sb,yy=cc*ca,yz=sc*sb-cc*sa*cb;
-  const zx=-ca*sb,zy=sa,zz=ca*cb;
-  const D=interp(depths)+.024*travel,B=interp(bevels)+.028*travel;
-  // Centre on projected bounds, including asymmetric marks and all rotations.
-  function axisCenter(i,a,b){
-   let lo=Infinity,hi=-Infinity;
-   for(const part of forms[i])for(const point of part[0]){
-    const v=a*point[0]+b*point[1];
-    if(v<lo)lo=v;
-    if(v>hi)hi=v
-   }
-   return .5*(lo+hi)
-  }
-  frame.ox=mix(axisCenter(a,xx,xy),axisCenter(b,xx,xy),u);
-  frame.oy=mix(axisCenter(a,yx,yy),axisCenter(b,yx,yy),u);
-  if(u>.0001&&u<.9999){
-   const [x,y]=fields.centre(a,b,u,xx,xy,yx,yy);
-   const v=step(.003,.084,min(u,1-u));
-   if(Number.isFinite(x+y)){frame.ox=mix(frame.ox,x,v);frame.oy=mix(frame.oy,y,v)}
-  }
-  const S=round(!gpu&&typeof window!=='undefined'?min(504,max(requested,min(376,(frame.ink||0)*.71))):requested);
-  const light=sin(t*.72)*.084-.061*velocity+.075*my+.081*hover;
-  const envx=.13*cos(t*.64)-.045*velocity,shift=.37*sin(t*.72)-.183*velocity+.073*hover;
-  if(gpu){
-   const im=gpu(S,[xx,yx,zx,xy,yy,zy,xz,yz,zz],{...frame,u},D,B,[envx,light,shift,.91+.105*hover-.045*travel]);
-   if(im)return im;
-   gpu=null
-  }
-  const [mr,mg,mb]=tint(frame,1),[er,eg,eb]=tint(frame,2);
-  const blur=.0052+.032*travel;
-  if(S!==side){
-   side=S;soften=null;cnv=surface(S,S);ctx=cnv.getContext('2d');buf=ctx.createImageData(S,S);rgba=buf.data
-  }else rgba.fill(0);
-  grid=fields.blend(a,b,u);
-  const pixel=2.92/S,offset=1.46-pixel*.5,edge=pixel*.72;
-  const xdir=-zx/zz,ydir=-zy/zz;
-  const slope=sqrt(xdir*xdir+ydir*ydir),maxD=2*D*slope+edge;
-  const idx=yy/zz,idy=-yx/zz,jdx=-xy/zz,jdy=xx/zz;
-  for(let row=0;row<S;row++){
-   const sy=offset-row*pixel,orgx=-offset*idx+jdx*sy-xdir*D,orgy=-offset*idy+jdy*sy-ydir*D;
-   for(let col=0;col<S;col++){
-    let x=orgx+col*pixel*idx,y=orgy+col*pixel*idy,sd=dist(x,y);
-    if(sd>maxD)continue;
-    let z=D,alpha=1,nx=0,ny=0,nz=1,fac=0;
-    if(sd>-B){
-     let gap=1;
-     for(let it=0;it<25;it++){
-      const ux=max(sd+B,0),uz=max(0,abs(z)-D+B);
-      gap=sqrt(ux*ux+uz*uz)-B;
-      if(gap<edge*.205||z<=-D)break;
-      const adv=max(edge*.28,(sd>0?max(sd/(slope+.0001),gap*zz):gap*zz)*.982);
-      if(z-adv<-D-edge){gap=1;break}
-      z-=adv;x+=xdir*adv;y+=ydir*adv;sd=dist(x,y);
-     }
-     if(gap>edge)continue;
-     const qx=dist(x+blur,y)-dist(x-blur,y),qy=dist(x,y+blur)-dist(x,y-blur);
-     const rn=1/sqrt(qx*qx+qy*qy+.00000000001);
-     const zs=max(abs(z)-D+B,0)*(z<0?-1:1),xs=max(0,sd+B);
-     const sn=1/sqrt(xs*xs+zs*zs+.0000000001);
-     fac=xs*sn;nx=fac*qx*rn;ny=fac*qy*rn;nz=zs*sn;
-     // Analytic silhouette coverage. Project the closest point of the
-     // rounded extrusion onto the local distance gradient. This avoids
-     // a dotted edge on sloping faces when the software buffer is small.
-     const along=rn*(qx*xdir+qy*ydir),sNorm=sqrt(1+along*along);
-     const outside=sd+min(-along*(D-z),along*(D+z))+B*(1+abs(along)-sNorm);
-     alpha=clamp(.5-outside/(pixel*1.36*sNorm));
-    }
-    const sx=col*pixel-offset;
-    // Very slight crowning and anisotropic brushing on the broad faces.
-    nx+=nz*(.038*x+.015*y);ny+=nz*(.04*y+.012*x);
-    const nw=xx*nx+xy*ny+xz*nz,nh=yx*nx+yy*ny+yz*nz;
-    const nv=clamp(zx*nx+zy*ny+zz*nz);
-    const fres=1-nv,fp=fres*fres*fres;
-    const rx=clamp(nw*2*nv+.13*sx+envx,-1,1);
-    const ry=clamp(nh*2*nv+.16*sy+light,-1,1);
-    let at=(((ry+1)*(.5*dim))|0)*stride*2+2*(((rx+1)*(.5*dim))|0);
-    const soft=min(.56,pixel*1.31/B)*fac;
-    const reflect=shine[at]*(1-soft)+soft*138,warm=shine[at+1]*(1-soft)+soft*34;
-    let rnd=(Math.imul(((x*773)|0),1640531527)^Math.imul(((y*767)|0),2654435761));
-    rnd=Math.imul(rnd^(rnd>>>16),2246822519);
-    const grain=(rnd>>>23)/512-.5;
-    const h=sy-.61*sx+.15*y+shift;
-    const d1=h-.715,d2=h+.589,d3=h+.77,d4=h-.321;
-    let core=3+91/(1+10*d1*d1)+32/(1+32*d2*d2)+24/(1+285*d3*d3)+47/(1+145*d4*d4);
-    const satin=1-.81*fac;
-    const cut=max(0,min(1,(B+sd+.008)*129));
-    const metal=core*satin+reflect*(.084+cut*.86)+grain*(10+cut*3);
-    const sides=1-min(1,abs(z)/(D-B+.003));
-    const lane=abs(z)-.025;
-    const pipe=1/(1+1600*abs(lane)*abs(lane));
-    const blurZ=min(.067,edge*1.14/max(.06,nv));
-    const seam=(1-step(max(0,.015-blurZ),.015+blurZ,abs(z)))*min(1,.026/blurZ);
-    const line=1/(1+80000*(sd+B+.009)*(sd+B+.009));
-    const stripe=step(D-B+.003,D-B-.009,abs(z));
-    const hot=1+travel*.76;
-    let neutral=metal*(1-.54*stripe)+fp*90*(1-.64*stripe)+line*57+seam*61+pipe*stripe*4.5;
-    const gold=(warm*(.11+.74*fac*(1-.7*stripe))+stripe*(seam*248+pipe*66+sides*15+8)+max(0,-sy+.46*sx-.13)**2*46+cut*19)*hot;
-    const power=.91+.105*hover-.045*travel;
-    let k=(row*S+col)*4;
-    const amber=stripe*seam*98;
-    rgba[k]=(neutral*mr+gold*er+amber)*power;
-    rgba[k+1]=(neutral*mg+gold*eg+amber*.34)*power;
-    rgba[k+2]=(neutral*mb+gold*eb+amber*.11)*power;
-    // Smoked glass over the word. The bevel and the amber core stay opaque.
-    const film=(1-fac)*(1-stripe)*(1-.83*travel)*step(0,.034,-sd);
-    rgba[k+3]=255*alpha*(1-.515*film)
-   }
-  }
-  // Filter subpixel specular highlights across the four direct neighbours.
-  // Leave the transparent field and the type behind it untouched.
-  if(S<=540){
-   soften??=new Uint8ClampedArray(rgba.length);
-   soften.set(rgba);
-   const v=S*4;
-   for(let j=v+4;j<rgba.length-v-4;j+=4){
-    if(soften[j+3]<132)continue;
-    const l=soften[j-1],r=soften[j+7],t=soften[j-v+3],b=soften[j+v+3];
-    const total=1/(1250+l+r+t+b);
-    for(let i=j;i<j+3;i++){
-     rgba[i]=(1250*soften[i]+l*soften[i-4]+r*soften[i+4]+t*soften[i-v]+b*soften[i+v])*total
-    }
-   }
-  }
-  ctx.putImageData(buf,0,0);
-  return cnv
- };
- return {raster,get pipeline(){return gpu?.pipeline},preload:fields.field,dispose:()=>{gpu?.dispose();gpu=null;rgba=ctx=cnv=buf=null}}
-}
-
-/* Each filament deposits its light in a two-channel buffer. The two
-   moving gradients are sampled once per lit pixel, after accumulation.
-   A half-open interval at every join prevents a doubled closing stitch. */
-function makeLightBuffer(){
- let tile,ctx,img,maps,W=0,H=0,K=1,ink,U,V,x,y,startX,startY;
- const luts=[new Float32Array(768),new Float32Array(768)];
- const planes=[new Float64Array(3),new Float64Array(3)];
- function prepare(w,h,ratio,density){
-  const k=min(1.52,ratio,sqrt((density<.76?305000:density<.95?551000:1020000)/(w*h)));
-  const cols=ceil(w*k)+6,rows=ceil(h*k)+6;
-  if(cols!==W||rows!==H){
-   W=cols;H=rows;
-   tile=surface(W,H);ctx=tile.getContext('2d');img=ctx.createImageData(W,H);
-   maps=[new Float32Array(W*H),new Float32Array(W*H)]
-  }else{maps[0].fill(0);maps[1].fill(0)}
-  K=k;U=.5*W-.5;V=.5*H-.5
- }
- function band(j,dx,dy,xx,yy,pal){
-  ink=maps[j];
-  const d=127.5/(xx*xx+yy*yy+.00001),p=planes[j],lut=luts[j];
-  p[0]=xx*d/K;p[1]=yy*d/K;p[2]=127.5-(U+dx*K)*p[0]-(V+dy*K)*p[1];
-  for(let i=0;i<256;i++){
-   const u=6*i/255,l=min(5,floor(u)),f=u-l;
-   for(let c=0;c<3;c++)lut[i*3+c]=mix(pal[l][c],pal[l+1][c],f)
-  }
- }
- function segment(x0,y0,x1,y1,v){
-  const dx=x1-x0,dy=y1-y0;
-  if(abs(dx)>abs(dy)){
-   if(dx<0){const tx=x0,ty=y0;x0=x1;y0=y1;x1=tx;y1=ty}
-   const slope=dy/dx,f=ceil(x0),gain=v*sqrt(1+slope*slope);
-   let q=y0+(f-x0)*slope;
-   for(let i=f;i<x1;i++,q+=slope){
-    const row=q|0,id=row*W+i,w=q-row;
-    ink[id]+=gain*(1-w);ink[id+W]+=gain*w
-   }
-  }else if(dy){
-   if(dy<0){const tx=x0,ty=y0;x0=x1;y0=y1;x1=tx;y1=ty}
-   const slope=dx/dy,f=ceil(y0),gain=v*sqrt(1+slope*slope);
-   let q=x0+(f-y0)*slope;
-   for(let i=f;i<y1;i++,q+=slope){
-    const col=q|0,id=i*W+col,w=q-col;
-    ink[id]+=gain*(1-w);ink[id+1]+=gain*w
-   }
-  }
- }
- let intensity=0;
- function move(px,py,energy){
-  x=startX=px*K+U;y=startY=py*K+V;
-  intensity=energy*K
- }
- function line(px,py){
-  const a=px*K+U,b=py*K+V;
-  segment(x,y,a,b,intensity);x=a;y=b
- }
- function close(){segment(x,y,startX,startY,intensity)}
- function paint(g,transparent){
-  const data=img.data,left=maps[0],right=maps[1],A=luts[0],B=luts[1];
-  const [du,dv,u0]=planes[0],[eu,ev,v0]=planes[1];
-  data.fill(0);
-  for(let i=0,y=0;y<H;y++){
-   let ox=u0+dv*y,oy=v0+ev*y;
-   for(let x=0;x<W;x++,i++){
-    const a=left[i],b=right[i];
-    if(a+b<.0019)continue;
-    const k=3*min(255,max(0,(ox+x*du+.5)|0)),l=3*min(255,max(0,(oy+x*eu+.5)|0));
-    const r=a*A[k]+b*B[l],s=a*A[k+1]+b*B[l+1],t=a*A[k+2]+b*B[l+2];
-    const alpha=transparent?min(255,max(1,ceil(max(r,s,t)))):255,m=255/alpha;
-    data[4*i]=r*m;data[4*i+1]=s*m;data[4*i+2]=t*m;data[4*i+3]=alpha
-   }
-  }
-  ctx.putImageData(img,0,0);
-  g.globalCompositeOperation='lighter';g.globalAlpha=1;
-  g.drawImage(tile,-.5*W/K,-.5*H/K,W/K,H/K)
- }
- return {prepare,band,move,line,close,paint}
-}
-
-/* Twilled silk. Two closed guide curves per chapter. The array index
-   identifies the same material point before, during and after a morph. */
-function makeSeta(){
- const steps=330;
- const light=makeLightBuffer();
- // Only the broad diffuse lighting uses the small surface. The silhouettes,
- // metal, glyphs and filament drawing all keep their own native resolution.
- let backdrop,ambient;
- function atmosphere(frame,X,Y){
-  const {w,h,transparent,r}=frame,ratio=min(1,370/max(w,h));
-  const width=max(1,round(w*ratio)),height=max(1,round(h*ratio));
-  if(!backdrop||backdrop.width!==width||backdrop.height!==height){
-   backdrop=surface(width,height);ambient=backdrop.getContext('2d')
-  }
-  ambient.setTransform(width/w,0,0,height/h,0,0);
-  ambient.globalAlpha=1;ambient.globalCompositeOperation='source-over';
-  if(transparent)ambient.clearRect(0,0,w,h);else base(ambient,w,h);
-  const wash=tint(frame,0).map(round).join(',');
-  const tintAt=a=>'rgba('+wash+','+a+')';
-  vignette(ambient,w*.5,h*.5,1.44*r,[[0,tintAt(.21)],[.49,tintAt(.182)],[1,tintAt(0)]],mix(.83,1.45,step(1.1,.62,w/h)));
-  ambient.translate(X,Y);
-  return ambient
- }
- const colors=[
-  ['#be4d29','#ff7948','#ffdfb8','#d4491e','#ff9d67','#fff4e5','#ff6d36'],
-  ['#b2c7d7','#ecf5ff','#969fa6','#5b6b7c','#ffa569','#fff3df','#db6230'],
-  ['#dbc4ff','#f4e3e3','#9992ef','#9581bc','#ffc299','#fed0bf','#e39a85'],
-  ['#3da3dc','#c0f1ff','#5bb8e2','#def7ff','#75a5ff','#4596cb','#aee7ff'],
-  ['#ff4a25','#ff9724','#ffcb7a','#ff4822','#fa2240','#ffa273','#ff6028']
- ].map(a=>a.map(c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]));
- // Each vertex is x, y, corner radius as a fraction of the incoming edge.
- const star=(x,y,r,k)=>Array.from({length:8},(_,i)=>{
-  const t=k+TAU*i/8,r1=r*(i%2?.34:1);
-  return [x+sin(t)*r1,y-cos(t)*r1,i%2?.49:.082]
- });
- const guides=[
-  [ // Monogram. A pair of diagonal folds crosses at the joint of the M.
-   [[-1.04,-1.032,.082],[-.035,.051,.157],[1.04,-1.031,.066],[1.165,.98,.088],[-.01,.035,.15],[-1.137,.986,.087]],
-   [[-1.08,.966,.05],[1.086,-1.064,.045],[.55,-.15,.46],[-1.055,.946,.05],[-.64,-.03,.45]]
-  ],
-  [ // Two tools, one profile with a fork and one tapered into a point.
-   [[-1.02,.58,.44],[.64,-.97,.24],[1.14,-1.05,.14],[.75,-.716,.22],[.90,-.55,.09],[1.265,-.899,.12],[1.18,-.427,.16],[-.77,.973,.35],[-1.11,.997,.49]],
-   [[-1.22,-.685,.23],[-.833,-1.006,.17],[.899,.451,.19],[1.18,.99,.12],[.50,.81,.19]]
-  ],
-  [ // Portfolio. The raised tab and the page that lifts away from it.
-   [[-1.079,-.95,.072],[-.341,-1.067,.095],[.052,-.662,.123],[1.028,-.742,.074],[1.105,.697,.082],[-1.038,.943,.061]],
-   [[-.921,-.287,.092],[1.368,-.43,.06],[1.002,.735,.095],[-1.119,1.03,.102]]
-  ],
-  [ // Levelup. Crown, girdle and lower facets.
-   [[-1.21,-.254,.064],[-.804,-.925,.048],[.703,-.931,.048],[1.227,-.254,.064],[.035,1.19,.042]],
-   [[-.394,-.336,.06],[.01,-.925,.084],[.458,-.335,.05],[.033,1.132,.044]]
-  ],
-  [ // Start. Two four-point stars.
-   star(-.21,.072,1.165,-.095),star(.667,-.666,.485,.11)
-  ]
- ];
- function rail(nodes){
-  const n=nodes.length,src=[],lengths=[];
-  let len=0;
-  function dot(x,y){
-   if(src.length){
-    const pt=src[src.length-1];
-    len+=Math.hypot(pt[0]-x,pt[1]-y)
-   }
-   src.push([x,y]);lengths.push(len)
-  }
-  for(let i=0;i<n;i++){
-   const [x,y,r]=nodes[i],before=nodes[(i+n-1)%n],after=nodes[(i+1)%n];
-   for(let j=0;j<=32;j++){
-    const t=j/32,A=r*(1-t)*(1-t),B=r*t*t;
-    dot(x+A*(before[0]-x)+B*(after[0]-x),y+A*(before[1]-y)+B*(after[1]-y))
-   }
-  }
-  dot(...src[0]);
-  let keep=0,score=1e5;
-  for(let i=0;i<src.length-1;i++){
-   const d=src[i][0]+src[i][1]*1.3;
-   if(d<score){keep=i;score=d}
-  }
-  const phase=lengths[keep];
-  return Array.from({length:steps},(_,i)=>{
-   const d=(len*i/steps+phase)%len;
-   let lo=0,hi=src.length-1;
-   while(hi-lo>1){let k=(lo+hi)>>1;if(lengths[k]>d)hi=k;else lo=k}
-   const q=(d-lengths[lo])/(lengths[hi]-lengths[lo]);
-   return [mix(src[lo][0],src[hi][0],q),mix(src[lo][1],src[hi][1],q)]
-  })
- }
- const tracks=guides.map(set=>set.map(rail));
- const widths=[[.201,.113],[.178,.167],[.153,.184],[.133,.118],[.165,.088]];
- const weights=[[1,.67],[1,.86],[.89,.94],[1,.83],[1,.95]];
- const drape=[[.53,.61],[.51,.45],[.31,.45],[.245,.32],[.26,.33]];
- const tables=[new Float32Array(steps*9),new Float32Array(steps*9)];
- const angles=[-.085,.073,-.114,.061,.041];
- const rng=seeded(71);
- const flecks=Array.from({length:146},()=>[rng(),rng(),rng(),rng()]);
- function animation(id,band,t){
-  switch(id){
-   case 0:return [.022*sin(t*.71),.084*cos(t*.54+band),.08*sin(t*.51+band)];
-   case 1:return [band?.135*sin(.64*t):-.089*sin(.64*t),.081*cos(.52*t),-.023*sin(.41*t)];
-   case 2:return [(band?-.124:.063)*sin(.61*t),.095*sin(.63*t),band?.19*cos(t*.62):.035*sin(.53*t)];
-   case 3:return [.124*sin(.54*t),.088*cos(.52*t),.03*sin(.41*t)];
-   default:return [band?.318*sin(.495*t):.098*sin(.65*t),.084*sin(.53*t),.074*sin(t*.64)]
-  }
- }
- function lay(frame,band){
-  const {a,b,t,u,hover,mx,my,travel}=frame;
-  const L=tracks[a][band],R=tracks[b][band],arr=tables[band];
-  const val=V=>mix(V[a][band],V[b][band],u);
-  const thread=val(widths),swing=val(drape),k=band?2.16:0;
-  const phase=.49*t+k;
-  const A=animation(a,band,t),B=animation(b,band,t);
-  const lift=mix(A[0],B[0],u);
-  // Follow the same roll and touch response as the solid, allowing the two
-  // layers some independent phase so the contour breathes at rest.
-  const roll=mix([-.126,.06,.135,-.175,.114][a],[-.126,.06,.135,-.175,.114][b],u)+.08*sin(t*.63)+.035*hover;
-  const theta=mix(angles[a],angles[b],u)*.67+lift*.78+.064*mx-.56*roll+.132*travel;
-  const c=cos(theta),s=sin(theta);
-  const parity=band?-1:1;
-  const tip=.18*my+parity*.089*sin(.45*t)-.10;
-  const turn=-.17*mx+.162*cos(t*.31+1.9*k)+parity*travel*.42;
-  for(let i=0;i<steps;i++){
-   const q=TAU*i/steps,j=i*9;
-   const x=mix(L[i][0],R[i][0],u),y=mix(L[i][1],R[i][1],u);
-   const twist=2*q+.73*t+k+.57*sin(q*3-.31*t);
-   const wo=sin(q*3+phase),wo2=cos(q*4-.32*t+k),roll=sin(q*2+phase);
-   const z=.245*roll+.137*wo2-.138*band;
-   const pinch=thread*(1.03+.29*sin(3*q+phase*.93)+.52*travel+hover*.089);
-   const move=swing*(.117+.085*travel);
-   const X=x*(1+mix(A[1],B[1],u))+move*wo+z*turn,Y=y*(1+mix(A[2],B[2],u))+move*wo2+z*tip;
-   const dx=pinch*(cos(twist)+.419*x),dy=pinch*(sin(twist)+.447*y);
-   const curve=pinch*.50;
-   const nx=curve*sin(twist*2-.5),ny=curve*cos(twist*2+.2);
-   arr[j]=X*c-Y*s;arr[j+1]=X*s+Y*c;arr[j+2]=z;
-   arr[j+3]=dx*c-dy*s;arr[j+4]=dx*s+dy*c;arr[j+5]=.22*cos(q*3+t+k);
-   arr[j+6]=nx;arr[j+7]=ny;arr[j+8]=.06*wo
-  }
- }
- return frame=>{
-  const {g,w,h,t,u,a,b,mx,my,hover,travel,entry}=frame;
-  lay(frame,0);lay(frame,1);
-  const mobile=step(1.05,.62,w/h),sf=min(w,h,frame.ink*1.08);
-  const halfW=min(w*.468,frame.ink*.752,h*.876);
-  const halfH=min(w*mix(.68,.598,mobile),h*.398,max(h*.272,h*.5-81));
-  const X=w*.5+mx*.017*sf,Y=h*.5+my*.014*sf;
-  let maxX=0,maxY=0;
-  for(const arr of tables){
-   for(let j=0;j<arr.length;j+=9)for(let s=-1;s<=1;s+=.5){
-    const z=1-.14*(arr[j+2]+s*arr[j+5]+s*s*arr[j+8]);
-    maxX=max(maxX,abs(arr[j]+s*arr[j+3]+s*s*arr[j+6])/z);
-    maxY=max(maxY,abs(arr[j+1]+s*arr[j+4]+s*s*arr[j+7])/z)
-   }
-  }
-  const entrance=.76+.24*entry;
-  const fit=(x,y)=>.5*(x+y+sqrt((x-y)**2+.012));
-  const rx=halfW/fit(maxX,mix(1.64,1.38,mobile)-.122*travel)*entrance;
-  const ry=halfH/fit(maxY,1.293-.113*travel)*entrance;
-  const pal=colors[a].map((c,i)=>c.map((v,j)=>round(mix(v,colors[b][i][j],u))));
-  const detail=frame.detail??1;
-  const full=frame.compact?44:62,n=round(full*(.55+.45*detail));
-  if(!frame.pipe)light.prepare(2.04*halfW+6,2.04*halfH+6,min(g.canvas.width/w,1.42),detail);
-  const sampling=detail<.77?18:9;
-  if(frame.transparent)g.clearRect(0,0,w,h);
-  const halo=atmosphere(frame,X,Y);
-  g.save();g.translate(X,Y);
-  for(let j=1;j>=0;j--){
-   const tray=tables[j],time=t*.533+j*2.61;
-   const power=mix(weights[a][j],weights[b][j],u)*(.42+.58*entry);
-   const rot=.76*sin(time*.692)+.22+1.6*j;
-   const xx=rx*cos(rot)*1.46,yy=ry*sin(rot)*1.25,dx=.14*rx*cos(time),dy=.223*ry*sin(time);
-   if(!frame.pipe)light.band(j,dx,dy,xx,yy,pal);
-   // Wide, diffuse spill is projected onto the dark ground first.
-   halo.globalCompositeOperation='screen';
-   for(let k=0;k<8;k++){
-    const q=fract(k/8+time*.024)*steps,l=9*floor(q),next=(l+9)%tray.length;
-    const x=rx*mix(tray[l],tray[next],fract(q)),y=ry*mix(tray[l+1],tray[next+1],fract(q));
-    const c=pal[round(k/8*6)],color='rgba('+c.join(',')+',';
-    halo.globalAlpha=power*(.64+.26*sin(k+time));
-    vignette(halo,x,y,sf*(.218+.035*cos(time+k)),[[0,color+'.124)'],[.46,color+'.052)'],[1,color+'0)']])
-   }
-
-   if(frame.pipe){
-    frame.pipe.strands(tray,full,X,Y,rx,ry,time,.27+.73*entry,power*(1.08-.03*travel)*(frame.compact?1.10:1),clamp(sf/840,.76,1.72),dx,dy,xx,yy,pal);
-    continue
-   }
-   for(let line=0;line<n;line++){
-    const f=line/(n-1),s=(2*f-1)*(.27+.73*entry),r=s*s;
-    const h1=pow(.5+.5*cos(s*5.7+time),4),h2=pow(.5+.5*sin(s*10.67+time*.9),8);
-    const strength=(.112+.167*h1+.164*h2+.078*pow(abs(s),8))*power;
-    const thickness=(.97+.19*h2)*clamp(sf/840,.76,1.72);
-    const energy=thickness*strength*(full/n)*(1.08-.03*travel)*(frame.compact?1.10:1);
-    for(let k=0;k<tray.length;k+=sampling){
-     const lens=1/(1-.14*(tray[k+2]+s*tray[k+5]+r*tray[k+8]));
-     const x=(tray[k]+s*tray[k+3]+r*tray[k+6])*rx*lens;
-     const y=(tray[k+1]+s*tray[k+4]+r*tray[k+7])*ry*lens;
-     if(!k)light.move(x,y,energy);
-     else light.line(x,y)
-    }
-    light.close()
-   }
-  }
-  g.drawImage(backdrop,-X,-Y,w,h);
-  if(!frame.pipe)light.paint(g,frame.transparent);
-  // Dust drifts along the fibres. Each point has a continuous lifetime
-  // so its edges stay dim on both sides of the wrap.
-  g.globalCompositeOperation='lighter';
-  for(let i=0;i<flecks.length;i++){
-   const [q,z,v,d]=flecks[i],arr=tables[i%2];
-   const p=fract(q+t*(.005+.014*v)+.035*sin(TAU*frame.p/5)),index=p*steps,idx=floor(index),f=fract(index),j=idx*9,k=((idx+1)%steps)*9;
-   const side=sin(TAU*z)*1.44,ext=1+.22*d;
-   const x=(mix(arr[j],arr[k],f)+side*mix(arr[j+3],arr[k+3],f))*rx*ext;
-   const y=(mix(arr[j+1],arr[k+1],f)+side*mix(arr[j+4],arr[k+4],f))*ry*ext;
-   const mask=step(.49,.39,abs(x/w))*step(.49,.386,abs(y/h));
-   if(!mask)continue;
-   const blink=.5+.5*cos(t*(.7+v)+z*91),r=(.71+v)*clamp(sf/610,.69,1.72);
-   g.globalAlpha=clamp(mask*(.13+.48*blink**4)*entry*(.58+travel*.87));
-   g.fillStyle='rgb('+pal[v>.42?1:5].join(',')+')';g.fillRect(x,y,r*.76,r*(.83+2.35*travel))
-  }
-  g.restore()
- }
+ return grid
 }
 
 // Inter Display 620. Closed faces, cap height 1490, centred on the horizontal axis.
 const glyphs={"A":[1404,[294,745,413,396,987,396,1103,745,1404,745,875,-745,530,-745,0,745],[847,-26,913,172,489,172,557,-26,578,-91,657,-345,703,-499,733,-396,764,-296]],"C":[1348,[658,768,703,769,745,768,786,765,826,760,865,752,903,743,940,732,975,718,1010,703,1043,686,1075,667,1105,646,1134,624,1162,599,1187,573,1212,546,1234,517,1255,487,1274,454,1292,421,1307,386,1321,350,1332,312,1341,273,1348,233,1071,233,1062,267,1052,299,1039,329,1024,357,1006,383,987,407,966,429,944,449,919,467,893,482,866,495,836,506,806,514,774,520,741,524,706,525,668,524,632,520,597,513,564,504,533,492,503,477,474,460,448,440,423,419,400,395,379,368,360,340,342,310,326,277,313,242,301,206,292,169,284,129,279,88,276,45,275,1,276,-44,279,-87,285,-128,292,-167,302,-205,313,-242,327,-276,343,-309,360,-340,380,-368,401,-394,424,-418,448,-440,475,-460,503,-477,533,-492,564,-504,597,-513,632,-520,668,-524,706,-525,741,-524,774,-520,806,-514,837,-506,866,-495,894,-482,920,-466,944,-448,967,-429,988,-407,1007,-382,1024,-356,1039,-328,1052,-297,1062,-265,1071,-231,1348,-231,1341,-271,1331,-310,1320,-348,1307,-384,1291,-419,1274,-453,1255,-485,1234,-516,1212,-545,1187,-572,1162,-598,1134,-622,1105,-645,1075,-666,1043,-685,1010,-702,975,-717,940,-731,903,-743,865,-752,826,-760,786,-765,745,-768,703,-769,658,-768,614,-764,571,-758,530,-750,489,-740,450,-727,412,-712,375,-694,339,-674,305,-653,272,-629,241,-603,211,-575,184,-545,158,-514,133,-480,111,-444,90,-407,71,-368,54,-327,40,-285,28,-241,18,-196,10,-149,4,-100,1,-50,0,1,1,52,4,102,10,150,18,196,28,241,40,285,55,327,72,368,90,407,111,444,134,480,158,514,184,545,212,575,241,603,272,629,305,653,340,674,375,694,412,712,450,727,490,740,530,750,572,758,614,764]],"D":[1238,[0,745,508,745,558,744,607,741,653,735,699,727,742,717,784,705,824,690,863,673,900,654,935,633,969,610,1000,585,1030,558,1058,529,1084,499,1108,466,1130,432,1150,396,1169,358,1185,319,1199,278,1211,235,1221,191,1228,145,1234,98,1237,49,1238,-1,1237,-51,1234,-100,1228,-147,1221,-193,1211,-237,1199,-280,1185,-321,1169,-360,1150,-398,1130,-434,1108,-468,1084,-501,1058,-531,1030,-560,1001,-586,970,-611,936,-634,902,-655,865,-674,827,-691,787,-705,746,-717,703,-727,659,-735,614,-741,567,-744,518,-745,0,-745],[493,512,274,512,274,-512,501,-512,539,-511,575,-508,610,-504,643,-497,674,-489,704,-479,732,-466,759,-452,787,-434,814,-414,838,-391,860,-367,879,-339,897,-310,912,-278,926,-245,937,-209,947,-171,954,-132,959,-90,962,-47,963,-1,962,45,959,88,954,130,946,170,937,207,926,243,912,277,896,309,879,338,859,365,836,390,812,413,786,434,757,452,730,466,702,478,671,489,639,497,605,504,570,508,532,511]],"E":[1042,[0,-745,0,745,1042,745,1042,509,274,509,274,105,985,105,985,-126,274,-126,274,-509,1042,-509,1042,-745]],"F":[1009,[0,-745,0,745,274,745,274,120,957,120,957,-110,274,-110,274,-509,1009,-509,1009,-745]],"I":[274,[274,745,274,-745,0,-745,0,745]],"L":[961,[0,-745,0,745,961,745,961,509,274,509,274,-745]],"O":[1391,[652,768,696,769,740,768,783,764,825,758,865,750,905,740,944,727,981,712,1018,694,1053,674,1087,652,1119,628,1150,602,1179,574,1207,545,1233,513,1257,479,1280,444,1300,406,1319,367,1336,327,1351,285,1363,241,1373,196,1381,150,1387,102,1390,52,1391,1,1390,-50,1387,-100,1381,-149,1373,-196,1363,-241,1351,-285,1336,-327,1319,-367,1300,-406,1280,-444,1257,-479,1233,-513,1207,-545,1179,-574,1150,-602,1119,-628,1087,-652,1053,-674,1018,-694,981,-712,944,-727,905,-740,865,-750,825,-758,783,-764,740,-768,696,-769,652,-768,609,-764,567,-758,527,-750,487,-740,448,-727,411,-712,374,-694,338,-674,304,-652,272,-628,241,-602,212,-574,184,-545,158,-513,134,-479,111,-444,90,-406,72,-367,55,-327,40,-285,28,-241,18,-196,10,-149,4,-100,1,-50,0,1,1,52,4,102,10,150,18,196,28,241,40,285,55,327,72,367,90,406,111,444,134,479,158,513,184,545,212,574,241,602,272,628,304,652,338,674,374,694,411,712,448,727,487,740,527,750,567,758,609,764],[730,524,696,525,662,524,629,520,598,514,567,505,537,494,508,480,480,464,454,445,429,425,406,401,385,376,365,348,347,318,330,286,315,251,303,214,293,176,285,135,279,92,276,48,275,1,276,-46,279,-91,285,-134,293,-175,303,-213,315,-250,330,-285,347,-318,365,-348,385,-376,406,-401,429,-424,454,-445,480,-464,508,-480,537,-494,567,-505,598,-514,629,-520,662,-524,696,-525,730,-524,763,-520,794,-514,825,-505,855,-494,884,-480,912,-464,938,-445,963,-424,986,-401,1007,-376,1027,-348,1045,-318,1062,-285,1076,-250,1088,-213,1098,-175,1106,-134,1112,-91,1115,-46,1116,1,1115,48,1112,92,1106,135,1098,176,1088,214,1076,251,1062,286,1045,318,1027,348,1007,376,986,401,963,425,938,445,912,464,884,480,855,494,825,505,794,514,763,520]],"P":[1108,[0,-745,0,745,274,745,274,213,568,213,614,212,659,208,701,202,742,194,782,183,819,170,854,154,888,137,919,117,948,95,975,72,1000,46,1022,18,1042,-12,1060,-43,1074,-76,1086,-111,1096,-147,1103,-185,1107,-225,1108,-266,1107,-307,1103,-347,1096,-385,1087,-421,1075,-456,1060,-489,1043,-520,1023,-550,1001,-578,977,-604,951,-627,922,-649,891,-669,858,-686,823,-702,786,-715,747,-726,706,-734,664,-740,619,-744,573,-745],[557,-19,274,-19,274,-513,557,-513,591,-512,623,-508,654,-502,682,-494,708,-483,732,-470,754,-455,773,-438,791,-419,806,-398,816,-379,825,-359,831,-338,836,-315,839,-291,840,-266,839,-241,836,-218,831,-195,825,-174,816,-154,806,-134,791,-113,773,-94,754,-77,732,-62,708,-49,682,-38,654,-30,623,-24,591,-20]],"R":[1149,[574,207,850,745,1149,745,840,157,858,150,892,132,924,113,954,91,982,68,1007,42,1030,15,1051,-14,1067,-42,1081,-70,1093,-100,1103,-131,1110,-163,1116,-196,1119,-230,1120,-266,1119,-307,1115,-347,1108,-385,1099,-421,1087,-456,1072,-489,1055,-520,1035,-550,1013,-578,989,-604,963,-627,934,-649,903,-669,870,-686,834,-702,797,-715,758,-726,718,-734,675,-740,631,-744,585,-745,0,-745,0,745,274,745,274,207],[604,-18,570,-17,274,-17,274,-515,569,-515,598,-514,625,-512,651,-507,675,-501,698,-493,720,-484,744,-471,766,-455,785,-438,802,-419,817,-398,827,-379,836,-359,842,-338,847,-315,850,-291,851,-266,850,-236,846,-208,839,-182,829,-157,817,-134,802,-113,785,-93,766,-76,744,-61,720,-48,694,-37,666,-28,636,-22]],"S":[1171,[548,768,593,769,643,768,691,764,737,759,781,751,823,741,863,728,900,714,936,697,970,678,1001,657,1029,635,1055,610,1079,584,1100,556,1117,529,1131,502,1143,473,1153,444,1161,413,1167,381,1170,347,1171,313,1170,280,1167,249,1161,220,1154,191,1144,164,1132,138,1118,114,1102,90,1083,68,1062,47,1039,27,1013,8,985,-9,955,-26,922,-42,887,-56,849,-70,809,-82,766,-94,721,-105,571,-139,534,-148,500,-157,469,-167,441,-178,416,-188,394,-200,374,-212,357,-224,342,-238,330,-252,320,-266,313,-282,307,-299,304,-318,303,-337,304,-360,309,-382,316,-403,326,-423,338,-442,354,-460,371,-476,391,-490,413,-502,437,-514,463,-523,490,-530,519,-535,549,-538,581,-539,612,-538,642,-535,670,-530,697,-523,722,-513,745,-502,767,-489,788,-474,807,-456,823,-438,837,-417,849,-395,859,-372,867,-347,872,-320,875,-292,1133,-292,1131,-333,1125,-373,1118,-411,1108,-448,1095,-483,1079,-516,1061,-547,1040,-577,1018,-604,993,-630,966,-653,936,-675,905,-694,871,-712,835,-727,798,-740,758,-750,717,-758,673,-764,628,-768,581,-769,535,-768,490,-764,447,-759,406,-751,366,-740,328,-728,292,-713,257,-696,225,-677,195,-657,167,-635,142,-611,119,-585,98,-557,80,-528,65,-497,52,-465,43,-432,36,-397,31,-361,30,-323,31,-289,35,-256,42,-225,51,-195,63,-166,77,-139,94,-113,114,-88,136,-65,161,-43,189,-23,220,-3,253,15,290,31,329,47,372,61,417,74,465,86,625,122,663,131,697,141,729,151,758,161,784,172,806,184,827,197,844,210,859,224,872,240,881,255,889,272,895,291,898,310,899,330,898,351,895,371,890,390,882,408,873,425,861,441,845,459,826,475,805,490,781,503,755,514,727,523,697,531,665,536,631,539,595,540,562,539,531,536,501,532,473,525,446,517,420,506,397,494,375,481,356,466,338,448,322,430,308,410,295,388,285,365,278,340,272,314,268,287,267,259,0,259,1,298,4,336,10,372,18,407,28,440,40,472,54,503,71,532,90,560,110,586,133,611,158,634,184,655,212,674,243,692,275,708,309,722,345,735,382,745,421,754,462,760,504,765]],"T":[1195,[0,-745,0,-509,461,-509,461,745,735,745,735,-509,1195,-509,1195,-745]],"U":[1209,[560,768,605,769,650,768,694,765,736,759,776,752,815,742,853,730,889,717,924,700,957,683,988,663,1017,642,1045,619,1070,594,1093,568,1115,540,1134,510,1152,479,1167,447,1180,413,1190,379,1199,343,1204,306,1208,268,1209,229,1209,-745,941,-745,941,208,940,238,936,268,931,296,923,323,912,349,900,374,885,397,868,418,850,438,829,456,807,473,783,488,757,500,730,511,701,519,671,524,639,528,605,529,571,528,539,524,509,519,480,511,452,500,426,488,402,473,380,456,360,438,341,418,325,397,310,374,297,349,287,323,279,296,274,268,270,238,269,208,269,-745,0,-745,0,229,1,268,5,306,11,343,19,379,29,413,42,446,57,479,75,510,95,539,116,567,140,593,165,618,193,641,222,662,253,682,286,700,321,716,357,730,395,742,434,752,474,759,516,765]],"V":[1392,[0,-745,530,745,872,745,1392,-745,1100,-745,845,26,781,235,704,497,607,179,559,26,296,-745]],"Z":[1178,[0,530,0,745,1178,745,1178,509,334,509,375,461,434,390,493,319,1171,-530,1171,-745,25,-745,25,-509,842,-509,804,-466,747,-399,691,-331]]};
 
-/* Each word is a composition of filled contours. Morph pairs share the arc
-   coordinates of both original glyphs, including corners, counters and stems. */
-function makeTitles(){
- // One Inter Display run. Spacing is determined only by the two neighbouring
- // letters. No slot is reserved for the object in front of this plane.
- const space={ST:61,TU:94,UD:105,DI:98,IO:84,SE:74,ER:104,RV:24,VI:79,IZ:91,ZI:94,PO:61,OR:75,RT:24,TF:81,FO:29,OL:86,LI:87,LE:86,EV:55,VE:56,EL:104,LU:17,UP:111,TA:-181,AR:33,IC:76,CE:67,ES:63};
- const normal=new Map(),route=new Map(),runs=new Map();
- function build(word){
-  if(runs.has(word))return runs.get(word);
-  let length=0,top=Infinity,bottom=-Infinity;
-  const letters=Array.from(word,(c,i)=>{
-   if(i)length+=space[word[i-1]+c]??74;
-   const [w,border]=glyphs[c],x=length;
-   length+=w;
-   for(let j=1;j<border.length;j+=2){
-    top=min(top,border[j]);bottom=max(bottom,border[j])
+
+const space={ST:61,TU:94,UD:105,DI:98,IO:84,SE:74,ER:104,RV:24,VI:79,IZ:91,ZI:94,PO:61,OR:75,RT:24,TF:81,FO:29,OL:86,LI:87,LE:86,EV:55,VE:56,EL:104,LU:17,UP:111,TA:-181,AR:33,IC:76,CE:67,ES:63};
+const alphabet=Object.keys(glyphs);
+const runs=new Map();
+function typeset(word){
+ if(runs.has(word))return runs.get(word);
+ let width=0;
+ const letters=[...word].map((c,i)=>{
+   const w=glyphs[c][0]/745;
+   if(i)width+=((space[word[i-1]+c]??74)+45)/745;
+   const x=width+w*.5;width+=w;
+   return {id:5+alphabet.indexOf(c),x,w,c}
+ });
+ const row={letters,width};
+ runs.set(word,row);return row
+}
+const layerRings=index=>index<5?apertures[index]:glyphs[alphabet[index-5]].slice(1).map(pts=>{
+ const half=glyphs[alphabet[index-5]][0]/2;
+ return Array.from({length:pts.length/2},(_,i)=>[(pts[2*i]-half)/745,-pts[2*i+1]/745])
+});
+
+// Cap indices are computed on the inset Inter curves.
+const capIndex={"A":[7,10,11,11,12,13,14,15,16,16,8,9,10,7,0,2,3,4,6,7,11,11,13,14,14,16,9,10,0,1,2,4,5,6,11,14,9,10,1,5,6,14,9,1,2,2,5,14,14,9,2],"C":[176,177,0,0,1,2,2,3,4,4,5,6,6,7,8,8,9,10,10,11,12,12,13,14,14,15,16,16,17,18,18,19,20,20,21,22,22,23,24,24,25,26,99,100,101,101,102,103,103,104,105,105,106,107,107,108,109,109,110,111,111,112,113,113,114,115,115,116,117,117,118,119,119,120,121,121,122,123,123,124,125,125,126,127,127,128,129,129,130,131,131,132,133,133,134,135,135,136,137,137,138,139,139,140,141,141,142,143,143,144,145,145,146,147,147,148,149,149,150,151,151,152,153,153,154,155,155,156,157,157,158,159,159,160,161,161,162,163,163,164,165,165,166,167,167,168,169,169,170,171,171,172,173,173,174,175,175,176,0,0,2,4,4,6,8,8,10,12,12,14,16,16,18,20,20,22,24,24,26,27,98,99,101,101,103,105,105,107,109,109,111,113,113,115,117,117,119,121,121,123,125,125,127,129,129,131,133,133,135,137,137,139,141,141,143,145,145,147,149,149,151,153,153,155,157,157,159,161,161,163,165,165,167,169,169,171,173,173,175,0,0,4,8,8,12,16,16,20,24,24,27,28,97,98,101,101,105,109,109,113,117,117,121,125,125,129,133,133,137,141,141,145,149,149,153,157,157,161,165,165,169,173,173,0,8,8,16,24,24,28,29,96,97,101,101,109,117,117,125,133,133,141,149,149,157,165,165,173,8,8,24,29,95,96,101,8,29,30,94,95,101,8,30,31,93,94,101,8,31,32,92,93,101,8,32,33,91,92,101,8,33,34,90,91,101,8,34,35,90,101,117,8,35,36,89,90,117,8,36,37,88,89,117,8,37,38,87,88,117,8,38,39,86,87,117,8,39,40,85,86,117,8,40,41,84,85,117,8,41,42,83,84,117,165,8,42,82,83,117,165,42,43,81,82,117,165,43,44,80,81,117,165,44,45,80,117,133,165,45,46,79,80,133,165,46,47,78,79,133,165,47,48,77,78,133,165,48,49,76,77,133,165,49,50,75,76,133,165,50,51,74,75,133,165,51,52,73,74,133,165,52,53,72,73,133,165,53,54,71,72,133,149,165,54,70,71,133,149,54,55,69,70,133,149,55,56,68,69,133,149,56,57,67,68,133,149,57,58,67,133,149,149,58,59,66,67,149,149,59,60,65,66,149,149,60,61,64,65,149,149,61,62,63,64,149,149,62,63],"D":[0,58,59,57,58,0,0,1,2,2,3,4,4,5,6,6,7,8,8,9,10,10,11,12,12,13,14,14,15,16,16,17,18,18,19,20,20,21,22,22,23,24,24,25,26,26,27,28,28,29,30,30,31,32,32,33,34,34,35,36,36,37,38,38,39,40,40,41,42,42,43,44,44,45,46,46,47,48,48,49,50,50,51,52,52,53,54,54,55,56,56,0,59,103,57,0,0,2,4,4,6,8,8,10,12,12,14,16,16,18,20,20,22,24,24,26,28,28,30,32,32,34,36,36,38,40,40,42,44,44,46,48,48,50,52,52,54,56,56,59,60,102,103,0,0,4,8,8,12,16,16,20,24,24,28,32,32,36,40,40,44,48,48,52,56,56,60,61,101,102,0,0,8,16,16,24,32,32,40,48,48,56,61,100,101,0,48,61,62,99,100,0,48,62,63,99,0,16,48,63,64,98,99,16,48,64,65,97,98,16,48,65,66,96,97,16,48,66,67,95,96,16,48,67,68,94,95,16,32,48,68,93,94,16,32,68,69,92,93,16,32,69,70,91,92,16,32,70,71,90,91,16,32,71,72,89,90,16,32,72,73,88,89,16,32,73,74,87,88,16,32,74,75,86,87,16,32,75,76,85,86,16,32,76,77,84,85,16,32,77,78,83,84,16,32,78,79,82,83,16,16,32,79,81,82,16,16,79,80,80,81,16],"E":[10,11,0,1,2,3,5,6,7,9,10,0,1,3,4,5,7,8,8,9,0,0,1,4,5,8,0,0,4,5],"F":[8,9,0,0,1,2,3,4,5,7,8,0,0,2,3,3,5,6,6,7,0,0,3,6],"I":[2,3,0,0,1,2],"L":[4,5,0,1,2,3,4,0,1,1,3,4],"O":[82,130,131,129,130,82,82,83,84,84,85,86,86,87,88,88,89,90,90,91,92,92,93,94,94,95,96,96,97,98,98,99,100,100,101,102,102,103,104,104,105,106,106,107,0,0,1,2,2,3,4,4,5,6,6,7,8,8,9,10,10,11,12,12,13,14,14,15,16,16,17,18,18,19,20,20,21,22,22,23,24,24,25,26,26,27,28,28,29,30,30,31,32,32,33,34,34,35,36,36,37,38,38,39,40,40,41,42,42,43,44,44,45,46,46,47,48,48,49,50,50,51,52,52,53,54,54,55,56,56,57,58,58,59,60,60,61,62,62,63,64,64,65,66,66,67,68,68,69,70,70,71,72,72,73,74,74,75,76,76,77,78,78,79,80,80,81,82,82,131,132,128,129,82,82,84,86,86,88,90,90,92,94,94,96,98,98,100,102,102,104,106,106,0,2,2,4,6,6,8,10,10,12,14,14,16,18,18,20,22,22,24,26,26,28,30,30,32,34,34,36,38,38,40,42,42,44,46,46,48,50,50,52,54,54,56,58,58,60,62,62,64,66,66,68,70,70,72,74,74,76,78,78,80,82,82,132,133,127,128,82,82,86,90,90,94,98,98,102,106,106,2,6,6,10,14,14,18,22,22,26,30,30,34,38,38,42,46,46,50,54,54,58,62,62,66,70,70,74,78,78,82,133,126,127,82,82,90,98,98,106,6,6,14,22,22,30,38,38,46,54,54,62,70,70,78,133,125,126,82,70,133,134,124,125,82,70,134,135,123,124,82,70,135,136,122,123,82,70,136,137,121,122,82,70,137,138,120,121,82,70,138,139,119,120,82,70,139,140,119,82,98,70,140,141,118,119,98,70,141,142,117,118,98,54,70,142,116,117,98,54,142,143,115,116,98,54,143,144,114,115,98,54,144,145,113,114,98,54,145,146,112,113,98,54,146,147,111,112,98,54,147,148,110,111,98,54,148,149,109,110,98,54,149,150,108,109,98,54,150,151,191,108,98,54,151,152,191,98,6,54,152,153,190,191,6,54,153,154,189,190,6,38,54,154,188,189,6,38,154,155,187,188,6,38,155,156,186,187,6,38,156,157,185,186,6,38,157,158,184,185,6,38,158,159,183,184,6,38,159,160,182,183,6,38,160,161,181,182,6,38,161,162,180,181,6,38,162,163,179,180,6,38,163,164,179,6,22,38,164,165,178,179,22,22,38,165,177,178,22,22,165,166,176,177,22,22,166,167,175,176,22,22,167,168,174,175,22,22,168,169,173,174,22,22,169,170,172,173,22,22,170,171,171,172,22],"P":[1,48,49,1,2,3,3,4,5,5,6,7,7,8,9,9,10,11,11,12,13,13,14,15,15,16,17,17,18,19,19,20,21,21,22,23,23,24,25,25,26,27,27,28,29,29,30,31,31,32,33,33,34,35,35,36,37,37,38,39,39,40,41,41,42,43,43,44,45,45,46,0,0,1,49,48,1,3,3,5,7,7,9,11,11,13,15,15,17,19,19,21,23,23,25,27,27,29,31,31,33,35,35,37,39,39,41,43,43,45,0,0,49,50,47,48,3,3,7,11,11,15,19,19,23,27,27,31,35,35,39,43,43,0,50,81,47,3,3,11,19,19,27,35,35,43,50,80,81,3,35,50,51,79,80,3,35,51,52,78,79,3,35,52,53,77,78,3,35,53,54,77,3,19,35,54,55,76,77,19,35,55,56,75,76,19,35,56,57,74,75,19,35,57,58,73,74,19,35,58,59,72,73,19,35,59,60,71,72,19,19,35,60,70,71,19,19,60,61,69,70,19,19,61,62,68,69,19,19,62,63,67,68,19,19,63,64,66,67,19,19,64,65,65,66,19],"R":[42,47,48,42,43,44,0,1,2,3,4,5,5,6,7,7,8,9,9,10,11,11,12,13,13,14,15,15,16,17,17,18,19,19,20,21,21,22,23,23,24,25,25,26,27,27,28,29,29,30,31,31,32,33,33,34,35,35,36,37,37,38,39,39,40,41,41,42,48,47,42,44,0,2,3,3,5,7,7,9,11,11,13,15,15,17,19,19,21,23,23,25,27,27,29,31,31,33,35,35,37,39,39,41,48,46,47,44,44,0,3,3,7,11,11,15,19,19,23,27,27,31,35,35,39,48,45,46,44,44,3,11,11,19,27,27,35,48,79,45,44,27,48,49,78,79,44,27,49,50,77,78,44,27,50,51,76,77,44,27,51,52,76,44,11,27,52,53,75,76,11,27,53,54,74,75,11,27,54,55,73,74,11,27,55,56,72,73,11,27,56,57,71,72,11,27,57,58,70,71,11,27,58,59,69,70,11,27,59,60,68,69,11,11,27,60,67,68,11,11,60,61,66,67,11,11,61,62,65,66,11,11,62,63,64,65,11,11,63,64],"S":[223,224,0,0,1,2,2,3,4,4,5,6,6,7,8,8,9,10,10,11,12,12,13,14,14,15,16,16,17,18,18,19,20,20,21,22,22,23,24,24,25,26,26,27,28,28,29,30,30,31,32,32,33,34,34,35,36,36,37,38,38,39,40,40,41,42,42,43,44,89,90,91,91,92,93,93,94,95,95,96,97,97,98,99,99,100,101,101,102,103,103,104,105,105,106,107,107,108,109,109,110,111,111,112,113,113,114,115,115,116,117,117,118,119,119,120,121,121,122,123,123,124,125,125,126,127,127,128,129,129,130,131,131,132,133,133,134,135,135,136,137,137,138,139,139,140,141,141,142,143,143,144,145,145,146,147,147,148,149,149,150,151,200,201,202,202,203,204,204,205,206,206,207,208,208,209,210,210,211,212,212,213,214,214,215,216,216,217,218,218,219,220,220,221,222,222,223,0,0,2,4,4,6,8,8,10,12,12,14,16,16,18,20,20,22,24,24,26,28,28,30,32,32,34,36,36,38,40,40,42,44,88,89,91,91,93,95,95,97,99,99,101,103,103,105,107,107,109,111,111,113,115,115,117,119,119,121,123,123,125,127,127,129,131,131,133,135,135,137,139,139,141,143,143,145,147,147,149,151,199,200,202,202,204,206,206,208,210,210,212,214,214,216,218,218,220,222,222,0,4,4,8,12,12,16,20,20,24,28,28,32,36,36,40,44,87,88,91,91,95,99,99,103,107,107,111,115,115,119,123,123,127,131,131,135,139,139,143,147,147,151,152,198,199,202,202,206,210,210,214,218,218,222,4,4,12,20,20,28,36,36,44,45,86,87,91,91,99,107,107,115,123,123,131,139,139,147,152,197,198,202,202,210,218,218,4,20,20,36,45,85,86,91,139,152,153,196,197,202,20,45,46,84,85,91,139,153,154,195,196,202,20,46,47,83,84,91,139,154,155,194,195,202,20,47,48,82,83,91,139,155,156,193,194,202,20,48,49,81,82,91,139,156,157,192,193,202,20,49,50,80,81,91,191,192,202,20,50,51,80,91,107,191,202,218,20,51,52,79,80,107,190,191,218,78,79,107,189,190,218,77,78,107,188,189,218,76,77,107,187,188,218,75,76,107,186,187,218,74,75,107,185,186,218,73,74,107,184,185,218,72,73,107,183,184,218,71,72,107,182,183,218,70,71,107,181,182,218,69,70,107,180,181,218,68,69,107,179,180,218,68,107,123,178,179,218,67,68,123,178,218,20,66,67,123,177,178,20,65,66,123,176,177,20,64,65,123,175,176,20,63,64,123,174,175,20,62,63,123,173,174,20,61,62,123,172,173,20,60,61,123,171,172,20,59,60,123,170,171,20,58,59,123,169,170,20,57,58,123,168,169,20,57,123,139,167,168,20,56,57,139,166,167,20,55,56,139,165,166,20,54,55,139,164,165,20,53,54,139,163,164,20,52,53,139,162,163,20,52,139,157,161,162,20,52,157,158,160,161,20,52,158,159,159,160,20,20,52,159],"T":[6,7,0,0,1,2,2,3,4,5,6,0,2,4,5,5,0,2],"U":[88,89,0,0,1,2,2,3,4,4,5,6,6,7,8,8,9,10,10,11,12,12,13,14,14,15,16,16,17,18,18,19,20,20,21,22,22,23,24,24,25,26,26,27,28,64,65,66,66,67,68,68,69,70,70,71,72,72,73,74,74,75,76,76,77,78,78,79,80,80,81,82,82,83,84,84,85,86,86,87,88,88,0,2,2,4,6,6,8,10,10,12,14,14,16,18,18,20,22,22,24,26,26,28,29,63,64,66,66,68,70,70,72,74,74,76,78,78,80,82,82,84,86,86,88,2,2,6,10,10,14,18,18,22,26,26,29,30,62,63,66,66,70,74,74,78,82,82,86,2,2,10,18,18,26,30,61,62,66,66,74,82,82,2,18,18,30,31,61,66,82,18,31,32,60,61,82,18,32,33,59,60,82,18,33,34,58,59,82,18,34,35,57,58,82,18,35,36,56,57,82,18,36,37,55,56,82,18,37,38,54,55,82,18,38,39,53,54,82,18,39,40,52,53,82,18,40,41,51,52,82,18,41,42,50,51,82,82,18,42,49,50,82,82,42,43,48,49,82,82,43,44,47,48,82,82,44,45,46,47,82,82,45,46],"V":[9,10,0,2,3,4,4,5,6,7,8,9,9,0,1,2,4,6,7,9,1,2,6,7,7,1,2],"Z":[14,15,0,0,1,2,2,3,4,4,5,6,6,7,8,8,9,10,10,11,12,12,13,14,0,2,4,4,6,8,8,10,12,12,14,0,0,4,8,8,12,0]};
+
+// Inter Display 620, cap height 1490. Every solid has two tessellated
+// ends and a single closed skin wrapping its exterior and counters.
+const typeDepth=.48, typeBevel=.023;
+const surfaces=new Map();
+function makeLetter(c,triangulate){
+ const loops=layerRings(alphabet.indexOf(c)+5);
+ const halfD=typeDepth*.5, radius=typeBevel;
+ const vertices=[],indices=[],edges=[],inset=[],holes=[];
+ let count=0;
+ const stroke=(a,b)=>{
+   const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);
+   return [dy/l,-dx/l]
+ };
+ for(const loop of loops){
+   const n=loop.length;
+   if(count)holes.push(count);
+   const turns=loop.map(([x,y],j)=>{
+     const n0=stroke(loop[(j+n-1)%n],loop[j]),n1=stroke(loop[j],loop[(j+1)%n]);
+     const k=1+n0[0]*n1[0]+n0[1]*n1[1];
+     const dx=(n0[0]+n1[0])/k,dy=(n0[1]+n1[1])/k;
+     const m=Math.hypot(dx,dy),smooth=[dx/m,dy/m];
+     inset.push(x-dx*radius,y-dy*radius);
+     count++;
+     return {x,y,dx,dy,prev:k>1.82?smooth:n0,next:k>1.82?smooth:n1}
+   });
+   for(let j=0;j<n;j++)edges.push([turns[j],turns[(j+1)%n]])
+ }
+ if(triangulate)return triangulate(inset,holes);
+ for(const side of [1,-1]){
+   for(let i=0;i<inset.length;i+=2)vertices.push(inset[i],inset[i+1],halfD*side,0,0,side)
+ }
+ const caps=capIndex[c];
+ for(let i=0;i<caps.length;i+=3){
+   const a=caps[i],b=caps[i+1],d=caps[i+2];
+   indices.push(a,b,d,count+a,count+d,count+b)
+ }
+ // The hard joins have independent normals on either side. Each smooth
+ // junction has a common tangent. Both use the same watertight positions.
+ const span=[];
+ for(let k=4;k>=-4;k--){
+   const angle=Math.abs(k)*PI/8;
+   const cs=Math.abs(k)===4?0:cos(angle),sn=sin(angle);
+   if(k===0)span.push([0,-halfD+radius,1,0]);
+   const sign=k>0?-1:1;
+   span.push([radius*(cs-1),sign*(halfD-radius+radius*sn),cs,sign*sn])
+ }
+ for(const [a,b] of edges){
+   const start=vertices.length/6;
+   for(const [dr,z,radial,axis] of span){
+     vertices.push(a.x+a.dx*dr,a.y+a.dy*dr,z,a.next[0]*radial,a.next[1]*radial,axis,
+                   b.x+b.dx*dr,b.y+b.dy*dr,z,b.prev[0]*radial,b.prev[1]*radial,axis)
    }
-   return {c,x,w}
-  });
-  const result={letters,length,centre:.5*(top+bottom)};
-  runs.set(word,result);return result
- }
- function path(c,key){
-  const id=c+key;
-  if(normal.has(id))return normal.get(id);
-  const pts=glyphs[c][key];
-  if(!pts)return null;
-  let n=pts.length/2,d=0;
-  const s=[0],x=[],y=[];
-  for(let i=0;i<n;i++){
-   const j=i*2,next=(j+2)%pts.length;
-   x.push(pts[j]);y.push(pts[j+1]);
-   d+=Math.hypot(pts[j]-pts[next],pts[j+1]-pts[next+1]);s.push(d);
-  }
-  x.push(x[0]);y.push(y[0]);
-  for(let i=0;i<=n;i++)s[i]/=d;
-  function point(u){
-   u=fract(u+2);
-   let a=0,b=n;
-   while(b-a>1){let k=(a+b)>>1;if(s[k]>u)b=k;else a=k}
-   let q=(u-s[a])/(s[b]-s[a]||1);
-   return [mix(x[a],x[b],q),mix(y[a],y[b],q)]
-  }
-  const p={s,point,d};normal.set(id,p);return p
- }
- function match(c,d,key){
-  let A=c&&path(c,key),B=d&&path(d,key);
-  if(!A&&!B)return null;
-  const anchor=k=>{
-   const [x,y]=key===2?({T:[.5,-620],U:[.5,602],S:[.5,0],E:[.14,0],F:[.14,0],L:[.14,0],V:[.5,545]})[k[0]]||[.5,0]:[.5,0];
-   return [glyphs[k][0]*x,y]
-  };
-  let shift=0;
-  if(A&&B&&c!==d){
-   // Find the cyclic phase with least vertex travel in glyph-local space.
-   let N=56,best=Infinity;
-   const sample=p=>Array.from({length:N},(_,i)=>p.point(i/N));
-   const a=sample(A),b=sample(B);
-   for(let j=0;j<N;j++){
-    let cost=0;
-    for(let k=0;k<N;k++){
-     const [ax,ay]=a[k],[bx,by]=b[(j+k)%N];
-     cost+=(ax-bx)**2+(ay-by)**2
-    }
-    if(cost<best){best=cost;shift=j/N}
+   for(let k=0;k<span.length-1;k++){
+     const i=start+2*k;
+     indices.push(i,i+1,i+2,i+1,i+3,i+2)
    }
-  }
-  const cuts=[...(A?A.s:[]),...(B?B.s.map(s=>fract(s-shift+1)):[])];
-  const cnt=ceil(max(A?.d||0,B?.d||0)/73);
-  for(let i=0;i<cnt;i++)cuts.push(i/cnt);
-  cuts.sort((a,b)=>a-b);
-  const array=[];let last=-1;
-  for(let t of cuts)if(t-last>.000001&&t<.9999999){
-   const f=A?A.point(t):anchor(c||d),g=B?B.point(t+shift):anchor(d||c);
-   array.push(f[0],f[1],g[0],g[1]);last=t
-  }
-  return new Float32Array(array)
  }
- function getPair(a,b){
-  const k=a+'/'+b;
-  if(route.has(k))return route.get(k);
-  const A=build(a),B=build(b),n=max(A.letters.length,B.letters.length);
-  const fit=(row,i)=>{
-   const l=row.letters.length;
-   const index=round(i*(l-1)/(n-1));
-   if(i===round(index*(n-1)/(l-1)))return row.letters[index];
-   const j=ceil(i*(l-1)/(n-1)),before=row.letters[j-1],after=row.letters[j];
-   return {c:null,x:(before.x+before.w+after.x)*.5,w:0}
-  };
-  const pairs=[];
-  for(let i=0;i<n;i++){
-   const ca=fit(A,i),cb=fit(B,i);
-   pairs.push({ca,cb,rings:[match(ca.c,cb.c,1),match(ca.c,cb.c,2)].filter(Boolean)})
-  }
-  const pair={pairs,rows:[A,B]};route.set(k,pair);return pair
+ return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices),caps:caps.length,loops}
+}
+function solid(c){
+ if(!surfaces.has(c))surfaces.set(c,makeLetter(c));
+ return surfaces.get(c)
+}
+// Moving type is a single object per slot. The next silhouette is
+// introduced edge-on, at the common projected profile of the two solids.
+function letterPose(f,g){
+ const {first,second,half,ht,phase,x,y}=g;
+ const right=phase>=.5,letter=right?second:first;
+ const u=x/f.ink;
+ const theta=PI*phase,fold=sin(theta)**2;
+ const scale=min(ht*1.16,half*2/letter.w);
+ const rx=(-.236+.038*cos(.54*f.t+u*3)+.104*f.my)*(1.-fold);
+ const ry=(-.086+.079*sin(.56*f.t+3.1*u)+.155*f.mx)*(1.-fold)+(right?-1:1)*fold*PI*.5;
+ const rz=.009*sin(f.t*.47+4*u)-.114*fold;
+ return {letter,x,y,axes:rotation([rx,ry,rz]),scaleX:scale*(1-.956*fold**2),scaleY:ht,scaleZ:ht*(1-.36*fold),fold}
+}
+
+// Place both words on a shared series of slots. Extra glyphs grow out
+// of the gap between adjacent characters, preserving their reading order.
+function arrange(frame,paint){
+ const {w,h,t,a,b,f,en,entry,travel,mx,my,ink}=frame;
+ const A=typeset(labels[en][a]),B=typeset(labels[en][b]);
+ const n=max(A.letters.length,B.letters.length);
+ function place(row,i) {
+   const m=row.letters.length;
+   const j=round(i*(m-1)/(n-1));
+   const scale=ink/row.width;
+   const height=min(scale*1.065,h*(h<=520?.148:.18));
+   if(i===round(j*(n-1)/(m-1))){
+     const k=row.letters[j];
+     return {...k,x:k.x*scale-ink/2,y:height,half:k.w*scale/2}
+   }
+   const key=ceil(i*(m-1)/(n-1)),l=row.letters[key-1],r=row.letters[key];
+   return {id:-1,x:scale*((l.x+l.w/2+r.x-r.w/2)*.5)-ink/2,y:height,half:0}
  }
- function geometry(row,word,frame){
-  const {w,h}=frame;
-  const width=frame.ink;
-  const xs=width/row.length;
-  const ys=min(xs,h*.421/1490);
-  return {x:-width*.5,ratio:xs,ys,center:row.centre*ys}
+ const slide=step(.02,.98,f);
+ for(let i=0;i<n;i++){
+   const L=place(A,i),R=place(B,i);
+   const v=i/(n-1);
+   const first=L.id<0?R:L,second=R.id<0?L:R;
+   const same=first.id===second.id;
+   const phase=same?0:step(.01+.385*v,.605+.385*v,f);
+   const surge=sin(phase*PI)**2;
+   const half=mix(L.half,R.half,slide);
+   if(half<.35)continue;
+   const x=mix(L.x,R.x,slide)*(1-.014*travel+.003*sin(t*.58)) - mx*ink*.006;
+   const cap=mix(L.y,R.y,slide);
+   const born=L.id<0?step(.005,.91,slide):R.id<0?step(.005,.91,1-slide):1;
+   const u=x/ink;
+   const ht=cap*born*(1-.029*surge)*(1+.007*cos(t*.62+u*3.2))*mix(.89,1,entry);
+   const y=cap*(.017*sin(t*.67+u*4.2)-my*.036+.04*surge-.15*(1-entry));
+   if(ht>.36)paint({x,y,half,ht,first,second,phase,surge})
  }
- function title(frame){
-  const {g,w,h,en,a,b,f,travel,entry}=frame;
-  const A=labels[en][a],B=labels[en][b];
-  const {rows,pairs}=getPair(A,B);
-  const L=geometry(rows[0],A,frame),R=geometry(rows[1],B,frame);
-  g.save();g.translate(w*.5,h*.5);
-  const main=frame.ink,wave=sin(PI*f)**2;
-  const appear=entry===1?1:step(.025,.99,entry);
-  const span=step(.17,.83,f);
-  const origin=mix(L.center,R.center,span);
-  const mid=x=>main*.018*wave*sin(PI*(2.84*sqrt((x/main)**2+.004)-1.81*f))-origin;
-  // The text rolls onto a single axis of light, from the inside out.
-  // This strip is painted before the filled faces, never as a glyph stroke.
-  if(f>.18&&f<.82){
-   const shine=pow(sin(PI*clamp((f-.18)/.64)),5);
-   const length=main*.465;
-   const copper=g.createLinearGradient(-length,0,length,0);
-   for(const [at,c] of [[0,'#ff592500'],[.076,'#ff602e'],[.27,'#ffe0b9'],[.4,'#ff7839'],[.5,'#ff502411'],[.6,'#ff992f'],[.73,'#ffd9ae'],[.924,'#ff713e'],[1,'#ff6d3100']])copper.addColorStop(at,c);
-   g.save();g.fillStyle=copper;g.globalCompositeOperation='lighter';
-   for(let j=0;j<13;j++){
-    const v=j/6-1;
-    g.globalAlpha=clamp(shine*(.82-.68*abs(v))*(.5+.5*cos(v*5+.82)));
-    g.beginPath();
-    for(let i=0;i<2;i++){
-     for(let l=0;l<=96;l++){
-      const n=(l/48-1)*(i?-1:1),x=length*n;
-      const t=cos(abs(n)*PI*2+f*6.2),bend=(.064+.936*t*t);
-      const y=mid(x)+main*v*.015*bend+(.5-i)*(.54+main*.00095)*(.69+.3*t);
-      if(!l&&!i)g.moveTo(x,y);else g.lineTo(x,y)
+}
+// Different dyes and drapes, all lit by the same studio.
+const moods=[
+ [[.64,.044,.32],[1,.223,.118],[1,.657,.21],[0.,.07,.08,.19]],
+ [[.40,.126,.87],[.981,.175,.427],[1.,.55,.21],[.72,-.74,.81,-.96]],
+ [[.85,.106,.066],[1,.437,.116],[1,.741,.467],[-.65,.96,-.66,.73]],
+ [[.15,.231,.84],[.16,.65,.95],[.94,.668,1.],[.83,.23,-.52,.88]],
+ [[.84,.041,.14],[1.,.26,.055],[1.,.76,.25],[-.5,-1.,.78,-.31]]
+];
+function layout(frame){
+ const {w,h,ink,t,mx,my,hover,entry,a,b,u,travel}=frame;
+ frame.palette=moods[a].map((v,i)=>v.map((q,j)=>mix(q,moods[b][i][j],u)));
+ const portrait=step(1.14,.63,w/h);
+ const short=step(650,345,h);
+ frame.unit=min(w,1.93*h);
+ frame.portrait=portrait;
+ frame.amplitude=mix(.28,.69,portrait)*min(1.08,h/(.6*frame.unit));
+ frame.drift=mix(sin(TAU*a/5),sin(TAU*b/5),u);
+ frame.size=min(ink*(.144+.016*portrait),h*mix(.214,.142,short))*(.86+.14*entry)*(1+.010*hover+.045*travel+.006*sin(t*.76));
+ frame.cx=w*.5+frame.size*(.019*mx);
+ frame.cy=h*.5+frame.size*(.035*sin(.83*t)+.115*portrait-.018*my+.022*travel);
+ frame.angles=[-.145+.058*sin(t*.62)+my*.13-.113*travel,
+   -.242+.072*sin(t*.53+1.)+mx*.205+.15*travel,
+    .086+.027*sin(t*.63+.51)-.027*mx-.135*travel];
+ // Horizontal projection of the two opposite cuts on the front face.
+ const R=rotation(frame.angles);
+ frame.cuts=[-1,1].map(side=>{
+   const dx=side*(1-corner*.5),dy=-dx;
+   const x=R[0]*dx+R[3]*dy+R[6]*.166;
+   const z=R[2]*dx+R[5]*dy+R[8]*.166;
+   return frame.cx-w*.5+frame.size*x*6.9/(6.9-z);
+ });
+ return frame
+}
+function rotation([rx,ry,rz]){
+ const [a,b,c,d,e,f]=[cos(rx),sin(rx),cos(ry),sin(ry),cos(rz),sin(rz)];
+ return [c*e,c*f,-d,b*d*e-a*f,b*d*f+a*e,b*c,a*d*e+b*f,a*d*f-b*e,a*c];
+}
+function markAtlas(host){
+ const c=surface(7*64,64),g=c.getContext('2d');
+ const letters=host.ownerDocument.querySelectorAll('.mm-brand .mm-glyph');
+ g.fillStyle='white';
+ for(let i=0;i<7;i++){
+   const item=letters[i];g.save();g.translate(i*64+32,32);
+   if(!item){g.font='300 52px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('MEMENTO'[i],0,0)}
+   else{
+     const box=item.viewBox.baseVal;
+     g.translate(-box.x-box.width/2,-box.y-box.height/2);
+     for(const el of item.querySelectorAll('path,polygon,rect')){
+       if(el.tagName==='rect')g.fillRect(...['x','y','width','height'].map(k=>Number(el.getAttribute(k))));
+       else g.fill(new Path2D(el.getAttribute('d')||'M'+el.getAttribute('points')+'Z'),'evenodd')
      }
-    }
-    g.closePath();g.fill()
    }
-   g.restore()
-  }
-  const opacity=clamp(appear*2);
-  function pigment(warmth){
-   const chalk=g.createLinearGradient(-main*.24,0,main*.24,0);
-   const grey=(r,g,b)=>'rgb('+round(mix(r,255,warmth))+','+round(mix(g,128,warmth))+','+round(mix(b,66,warmth))+')';
-   const white=grey(246,245,242),shade=grey(244,243,240);
-   chalk.addColorStop(0,white);chalk.addColorStop(.22,shade);
-   chalk.addColorStop(.5,grey(220,218,216));
-   chalk.addColorStop(.78,shade);chalk.addColorStop(1,white);
-   return chalk
-  }
-  const ivory=pigment(0);
-  for(const {ca,cb,rings} of pairs){
-   const x0=L.x+ca.x*L.ratio,x1=R.x+cb.x*R.ratio;
-   const q=abs((x0+ca.w*L.ratio*.5)+(x1+cb.w*R.ratio*.5))/main;
-   const pulse=clamp((f-.046-.209*q)/.699);
-   const u=step(.315,.685,pulse);
-   if(u===0&&!ca.c||u===1&&!cb.c)continue;
-   const flow=sin(PI*pulse)**2;
-   const adv=1-step(.002+q*.17,.802+q*.17,appear);
-   const stroke=mix(ca.c?1:0,cb.c?1:0,u);
-   const height=mix(L.ys,R.ys,span)*stroke;
-   const wide=mix(ca.w*L.ratio,cb.w*R.ratio,span);
-   const left=mix(x0,x1,span);
-
-   const warmth=flow**2;
-   g.globalAlpha=opacity;
-   g.fillStyle=flow<.001?ivory:pigment(warmth);
-   g.beginPath();
-   for(const ring of rings){
-    for(let j=0;j<ring.length;j+=4){
-     const x=left+wide*mix(ca.c?ring[j]/ca.w:.5,cb.c?ring[j+2]/cb.w:.5,u);
-     const y=height*mix(ring[j+1],ring[j+3],u);
-     const qx=abs(2*x/main);
-     const roll=sin(PI*clamp((f-.046-.209*qx)/.699));
-     const sy=(1-.975*roll*roll*roll)*(1-.24*adv);
-     const xx=x;
-     const yy=y*sy+mid(x)+main*adv*.082;
-     if(j===0)g.moveTo(xx,yy);else g.lineTo(xx,yy)
-    }
-    g.closePath()
-   }
-   g.fill('evenodd')
-  }
-  g.restore()
+   g.restore();
  }
- title.preload=(id,en)=>getPair(labels[en][id],labels[en][cycle(id+1)]);
- return title
+ return c
 }
 
-export function makeArt(host){
- const sculpt=makeSculpture(host),silk=makeSeta(),title=makeTitles();
+const sources={
+air:`in vec2 uv;
+out vec4 color;
+void main(){
+ vec2 q=(uv-.5)*res/unit;
+ vec2 p=q-pointer*vec2(.01,-.01);
+ vec2 a=rotate(p,-.37);
+ float center=exp(-dot(p,p)*9.);
+ float warm=exp(-dot(a*vec2(1.7,4.2),a*vec2(1.7,4.2)));
+ float core=exp(-dot(a*vec2(3.2,9.),a*vec2(3.2,9.)));
+ vec3 glow=(.06*center*mix(tint1,tint3,.5)+.082*warm*tint2+.06*core*tint3)*(1.+.26*travel);
+ float alpha=.7*center+.15*warm;
+ vec3 bg=vec3(.028)*alpha+glow*.34*enter;
+ color=vec4(bg,alpha);
+}
+`,
+assemble:`in vec2 uv;
+out vec4 color;
+uniform sampler2D letters;
+uniform float height;
+void main(){
+ vec4 under=texture(background,uv);
+ float v=(gl_FragCoord.y-.5*res.y)/height+.5;
+ if(v<0.||v>1.){color=under;return;}
+ vec4 ink=texture(letters,vec2(uv.x,v));
+ color=ink+under*(1.-ink.a);
+}
+`,
+common:`precision highp float;
+precision highp int;
+precision highp sampler2DArray;
+uniform vec2 res, pointer;
+uniform vec3 tint1, tint2, tint3;
+uniform vec4 flow;
+uniform float time, travel, enter, unit, span, portrait, drift, amplitude;
+uniform sampler2DArray shapes;
+uniform sampler2D background;
+const float PI=3.14159265359;
+float sat(float v){return clamp(v,0.,1.);}
+float sq(float a){return a*a;}
+float bell(float x){return 1./(1.+x*x);}
+float spark(float x){return bell(x)*bell(x);}
+float random(vec2 p){
+ vec3 v=fract(p.xyx*vec3(.1031,.1030,.0973));
+ v+=dot(v,v.yzx+33.33);
+ return fract((v.x+v.y)*v.z);
+}
+vec2 rotate(vec2 p,float a){return vec2(cos(a)*p.x-sin(a)*p.y,sin(a)*p.x+cos(a)*p.y);}
+float field(vec2 p,float layer,float soft){
+ vec2 uv=clamp(p*(.5/1.26)*(319./320.)+.5,vec2(.5/320.),vec2(319.5/320.));
+ vec4 z=textureLod(shapes,vec3(uv,layer),0.);
+ return (dot(mix(z.rg,z.ba,soft),vec2(256.,1.))/257.-.5)*5.;
+}
+float liquid(float x,float y,float f,float roundness){
+ float w=f*(1.-f);
+ return mix(x,y,f)-w*((sqrt(sq(x-y)+.023)-.1517)*.91+roundness);
+}
+`,
+curves:`// Silk filaments use independent curves. The glyph field has its own phase.
+vec2 thread(float t,float v,float group,float t0){
+ t0*=.42;
+ float signY=1.-2.*group;
+ float k=t*PI;
+ float a=group*2.7+t0*.34;
+ float c=.59*sin(k*(1.16+.15*flow.z)-.12+group*.3+flow.x+.108*sin(a));
+ float d=.18*sin(k*2.06+group*1.52-t0*.38+flow.y);
+ float z=.48*sin(k*1.46+a+flow.z)+.31*cos(k*2.4-t0*.4);
+ float twist=k*(1.43+.4*flow.w)-a-.63+flow.w+.76*sin(2.5*k+t0*.14);
+ float pinch=.55+.45*cos(k*2.3-.34*t0+flow.y);
+ float radius=(.15+.16*pinch)*(.88+travel*.09)*(.85+.15*enter);
+ vec2 bend=vec2(.095*sin(k*1.39+flow.z+.34*t0+1.9*group),.084*cos(k*1.4+t0*.48+flow.x));
+ vec2 axis=vec2(t+flow.z*.026+signY*travel*.035*sin(k*1.5+a),signY*(c+d+flow.w*.12));
+ vec2 sheet=radius*v*vec2(.87*cos(twist),1.27*sin(twist+.45))+.095*v*v*vec2(sin(twist*2.),cos(twist*2.1));
+ vec2 parallax=(.025+.032*z)*vec2(pointer.x,-pointer.y);
+ return (axis+bend+sheet+parallax)*vec2(.595,amplitude)*(.93+.07*enter)*(1.+.071*z);
+}
+vec3 silkColor(float t,float v,float g){
+ float x=t+.065*v;
+ vec3 hue=mix(tint1,tint2,smoothstep(-.76,.18,x));
+ hue=mix(hue,tint3,smoothstep(.04,.77,x));
+ float lit=sin(x*5.72+flow.z+time*.21+g*1.95+v*.78);
+ return mix(hue,vec3(1.,.876,.714),.46*pow(max(lit,0.),6.)+.16*step(.94,abs(v)));
+}
+`,
+dust:`in vec2 coord;
+in vec3 ink;
+flat in float glyph;
+uniform sampler2D marks;
+out vec4 color;
+void main(){
+ float f;
+ if(glyph<0.)f=1.-smoothstep(.08,1.,length(coord));
+ else f=texture(marks,(vec2(glyph,0.)+.5+coord*vec2(.5,-.5))/vec2(7.,1.)).a;
+ color=vec4(ink*f,0.);
+}
+`,
+exit:`in vec3 worldPos,worldN;
+uniform vec4 sizeXY;
+out vec4 color;
+void main(){
+ // Camera-space exit point and back normal, captured with front culling.
+ color=vec4(.5+.5*normalize(worldN).xy,.5+worldPos.z/(sizeXY.w*3.4),1.);
+}
+`,
+filament:`uniform float group, count, steps;
+out vec3 ink;
+out float across;
+void main(){
+ float fi=float(gl_InstanceID);
+ float s=fi/(count-1.);
+ float v=(s*2.-1.);
+ float t=2.7*float(gl_VertexID/2)/steps-1.35;
+ float jitter=random(vec2(fi,group))-.5;
+ float sheet=v+.0035*jitter;
+ vec2 pos=thread(t,sheet,group,time);
+ vec2 dp=thread(t+.002,sheet,group,time)-pos;
+ vec2 perp=normalize(vec2(-dp.y,dp.x)+.00000001);
+ float lit=pow(.5+.5*sin(v*4.4-t*3.2+time*.134+group),4.);
+ float glow=pow(.5+.5*cos(v*12.7+t*4.+time*.22),8.);
+ float light=(.042+.121*lit+.108*glow+.078*pow(abs(v),11.))*(1.+jitter*.72);
+ if(gl_InstanceID==0 || fi==count-1.)light+=.31;
+ float bend=1.-smoothstep(.26,1.,abs(t));
+ float fade=(1.-smoothstep(.34,.534,abs(pos.x*unit/res.x)))*(1.-smoothstep(.322,.431,abs(pos.y*unit/res.y)));
+ float fiber=mix(.78,1.3,smoothstep(660.,2048.,unit));
+ float gain=mix(.99,.52,group)*smoothstep(0.,.40,abs(t)+.09);
+ float strength=gain*light*(.63+.37*bend)*fade*(1.+.14*travel)*enter*sqrt(unit/1250.)*94./count;
+ across=float(gl_VertexID&1)*2.-1.;
+ ink=silkColor(t,v,group)*strength*mix(1.,1.62,portrait);
+ gl_Position=vec4((pos*unit+perp*across*fiber)*2./res,0.,1.);
+}
+`,
+glow:`in vec2 uv;
+uniform vec2 offset;
+uniform float first;
+out vec4 color;
+void main(){
+ vec2 d=offset;
+ vec3 sum=texture(background,uv).rgb*.25;
+ sum+=texture(background,uv+d).rgb*.125;
+ sum+=texture(background,uv-d).rgb*.125;
+ sum+=texture(background,uv+vec2(-d.x,d.y)).rgb*.125;
+ sum+=texture(background,uv+vec2(d.x,-d.y)).rgb*.125;
+ sum+=texture(background,uv+vec2(d.x*1.67,0.)).rgb*.0625;
+ sum+=texture(background,uv-vec2(d.x*1.67,0.)).rgb*.0625;
+ sum+=texture(background,uv+vec2(0.,d.y*1.67)).rgb*.0625;
+ sum+=texture(background,uv-vec2(0.,d.y*1.67)).rgb*.0625;
+ color=vec4(max(sum-vec3(.011*first),vec3(0.)),0.);
+}
+`,
+haze:`in vec2 uv;
+uniform sampler2D bloom, halo;
+out vec4 color;
+void main(){
+ vec3 light=texture(bloom,uv).rgb*.42+texture(halo,uv).rgb*.64;
+ // Treat the envelope of the filaments as a shallow transparent wave.
+ float height=dot(light,vec3(.295,.59,.115));
+ vec3 n=normalize(vec3(-3.2*dFdx(height),-3.2*dFdy(height),1.));
+ vec3 ray=refract(vec3(0.,0.,-1.),n,1./1.33);
+ vec4 fog=texture(background,uv+ray.xy*.006*unit/res);
+ color=vec4(fog.rgb+light,max(fog.a,light.r));
+}
+`,
+lens:`in vec2 uv;
+out vec4 color;
+uniform mat3 spin;
+uniform vec2 center;
+uniform float zoom, shape, halfDepth, cutCorner;
+uniform vec2 layers;
+const float focal=6.9;
+
+float opening(vec2 p){
+ float soft=smoothstep(.01,.246,shape*(1.-shape));
+ float a=field(p,layers.x,soft);
+ if(shape<.0001)return a;
+ float b=field(p,layers.y,soft);
+ if(shape>.9999)return b;
+ return liquid(a,b,shape,.126);
+}
+float outside(vec2 p){
+ vec2 d=abs(p)-1.;
+ float box=length(max(d,0.))+min(max(d.x,d.y),0.);
+ return max(box,(abs(p.x-p.y)-(2.-cutCorner))*.70710678);
+}
+float contour(vec2 p){
+ return max(outside(p),-opening(p));
+}
+// Micro bevel along the optical edges. The diagonal cuts remain planar.
+float profile(vec3 p){
+ float sd=contour(p.xy);
+ float r=mix(.007,.012,smoothstep(.70,.86,max(abs(p.x),abs(p.y))));
+ vec2 d=vec2(sd,abs(p.z)-halfDepth)+r;
+ return length(max(d,0.))+min(max(d.x,d.y),0.)-r;
+}
+vec3 normalAt(vec3 p,float eps){
+ vec2 e=vec2(eps,0.);
+ return normalize(vec3(profile(p+e.xyy)-profile(p-e.xyy),
+                       profile(p+e.yxy)-profile(p-e.yxy),
+                       profile(p+e.yyx)-profile(p-e.yyx))+vec3(.0000001));
+}
+vec3 dispersed(vec2 q,vec2 off){
+ vec2 s=off*zoom/res;
+ vec2 p=q+s;
+ vec2 spread=s*.051;
+ return vec3(texture(background,p+spread).r,texture(background,p).g,texture(background,p-spread).b);
+}
+// Long rectangular reflectors, a thin white card and a warm bounce.
+vec3 studio(vec3 r,vec3 p,float width){
+ vec3 v=normalize(r+.28*p+.051*vec3(sin(time*.64),cos(time*.45),0.));
+ float a=v.x+.32*v.y;
+ float b=v.y-.19*v.x;
+ float glint=bell((a+.69)*14.)*.76+spark((b-.68)*28.)*1.25+
+   spark((a-.81)*34.)*1.51+spark((b+.41)*50.)*.69;
+ float kicker=bell((v.x-.3*v.y-.76)*9.)+.52*bell((b+.74)*16.);
+ float soft=bell((a+.54)*3.)*.52+bell((b-.54)*2.8)*.49;
+ float bar=spark((b-.273)*width)*.63+spark((a+.34)*width*.9)*.38;
+ return vec3(1.,.941,.898)*(glint+soft+bar)+tint3*kicker;
+}
+void main(){
+ vec2 screen=(uv*res-center)/zoom;
+ vec4 behind=texture(background,uv);
+ mat3 inv=transpose(spin);
+ vec3 rd=normalize(vec3(screen,-focal));
+ vec3 dir=inv*rd;
+ vec3 origin=inv*vec3(0.,0.,focal);
+ vec3 front=origin+dir*((halfDepth-origin.z)/dir.z);
+ vec2 stepDir=dir.xy/(-dir.z);
+ vec3 pos=front;
+ float px=1./zoom;
+ float sd=profile(pos);
+ float cov=1.;
+ float slope=max(.0001,length(stepDir));
+ float aperture=opening(front.xy),outer=outside(front.xy);
+ float edge=max(outer,-aperture);
+ float side=max(abs(front.x),abs(front.y));
+ float rounding=mix(.007,.012,smoothstep(.70,.86,side));
+ if(edge>2.*halfDepth*slope+1.3*px)discard;
+ vec3 raw=vec3(0.,0.,1.);
+ if(edge> -rounding-.0001){
+   float climb=0.,least=100.;
+   vec3 best=pos;
+   for(int i=0;i<22;i++){
+     if(sd<least){least=sd;best=pos;}
+     if(sd<.16*px || climb>halfDepth*2.+px*1.5)break;
+     float wall=contour(pos.xy);
+     float inc=max(sd*(-dir.z),max(0.,wall)/slope);
+     climb+=max(inc,px*.06)*.93;
+     pos=front+vec3(stepDir,-1.)*climb;
+     if(pos.z< -halfDepth-px*1.5)break;
+     sd=profile(pos);
+   }
+   if(least>px*1.05)discard;
+   pos=best;
+   raw=normalAt(pos,max(.0015,.47*px));
+   cov=1.-smoothstep(.19*px,.99*px,least);
+ }
+ vec2 p=pos.xy;
+ float dst=-contour(p);
+ float outD=-outside(p);
+ float hole=opening(p);
+ float depth=halfDepth-pos.z;
+ float sideWall=smoothstep(.002,.021,depth);
+ float inner=step(hole,outD);
+ float face=smoothstep(.003,.028,dst);
+ vec2 e=vec2(max(.005,px),0.);
+ vec2 grad=normalize(vec2(contour(p+e)-contour(p-e),contour(p+e.yx)-contour(p-e.yx))+.0000001);
+ float w=sin(time*.49);
+ float thin=mix(.028,.014,inner);
+ float layer=bell(dst*1.07/thin);
+ float facing=1.-sideWall;
+ float tilt=dot(p,vec2(.71,-.53));
+ vec3 n=raw;
+ n.xy+=.066*p+.014*vec2(sin(7.*p.y+time*.52),cos(5.*p.x-.48*time));
+ n.xy+=grad*(.123*layer+.032*spark((dst-thin*1.51)*48.))*facing;
+ n=normalize(spin*normalize(n));
+ float nd=sat(dot(n,-rd));
+ vec3 reflected=reflect(rd,n);
+ vec3 tr=refract(rd,n,1./1.496);
+ float fres=.042+.958*pow(1.-nd,4.6);
+ vec3 trLocal=inv*tr;
+ float path=clamp((pos.z+halfDepth)/max(.21,-trLocal.z),0.,.70);
+ vec3 back=pos+trLocal*path;
+ float rear=contour(back.xy);
+ vec2 rearN=normalize(vec2(contour(back.xy+e)-contour(back.xy-e),contour(back.xy+e.yx)-contour(back.xy-e.yx))+.0000001);
+ float rearHit=smoothstep(-.032,.024,rear);
+ float rearRoll=bell((rear+.012)*54.);
+ float bounce=rearHit*abs(dot(rearN,normalize(trLocal.xy+.00001)));
+ vec2 shift=(tr.xy-rd.xy)*path*1.19-(spin*vec3(rearN,0.)).xy*(.069*rearRoll+.152*bounce);
+ shift+=p*.036+.007*vec2(sin(p.y*4.+time*.35),sin(p.x*4.+time*.35));
+ vec3 scene=dispersed(uv,shift);
+ float spectrum=sat(.49+tilt*.46+.079*w+.05*sin(3.*p.x+time*.44)+.09*(1.-nd));
+ vec3 dye=mix(tint1,tint2,smoothstep(.03,.58,spectrum));
+ dye=mix(dye,tint3,smoothstep(.53,1.04,spectrum));
+ float film=p.y-.54*p.x-.21*w;
+ float fold=bell((film-.74)*6.)+.61*bell((film+.88)*5.5)+.46*bell((film+.36)*4.);
+ float ambient=.125+.106*fold+.11*sat(-p.y)+.04*sat(p.x)+.036*bell((p.x+.65)*5.);
+ vec3 trans=mix(vec3(.91,.91,.89),dye*vec3(1.,.95,.94),.50);
+ vec3 c=scene*trans*(.975-.38*rearHit)+dye*ambient*1.06;
+ c+=vec3(.055,.041,.046)*fold+.021*vec3(1.,.76,.68);
+ c+=studio(reflected,p.xyy,34.)*(.069+.36*layer+.31*fres)*(.71+.29*nd);
+ float spec=pow(max(0.,dot(reflected,normalize(vec3(-.57,.61,.59)))),44.);
+ c+=vec3(1.,.91,.83)*spec*(.08+.39*layer);
+ c+=dye*(.26*rearRoll+.265*layer+.134*rearHit+.084*bell((outD-.038)*60.));
+ c+=vec3(1.,.84,.706)*spark((rear+.013)*162.)*(.24+.32*spectrum);
+ float glint=spark((dst-.013)*272.)*.92;
+ float edgeBand=spark((hole-.010)*275.)*.82;
+ float light=dot(grad,normalize(vec2(-.64,.77)));
+ float ledge=abs(pos.z);
+ vec3 rim=vec3(1.,.96,.91)*(glint*(1.-inner)+edgeBand*inner)*(.27+.66*abs(light));
+ c+=rim*facing;
+ // Thin dark and lit returns around the polished inside wall, with a
+ // sliding studio reflection that is separate from the transmitted image.
+ float contrast=.25*bell((dst-thin*.58)*73.)+.28*bell((rear+.067)*58.);
+ c*=1.-contrast;
+ vec2 panel=rotate(p,.56);
+ float slide=panel.y-.32*sin(time*.47)-pointer.x*.18;
+ float card=.102*bell((slide-.51)*8.)+.16*spark((slide-.576)*69.)+.073*bell((slide+.527)*13.);
+ c+=vec3(1.,.857,.827)*card;
+ c+=dye*.152*bell((outD-.026)*109.)*sin(8.*panel.x+time*.64);
+ c+=vec3(1.,.84,.77)*(.46*bell((rear+.011)*251.)+.54*bell((dst-.091)*170.))*(.5+.5*light);
+ c+=vec3(.115,.061,.03)*layer;
+ float cut=sat(.54+dot(raw.xy,vec2(.36,.43)));
+ float rimline=bell((depth-.014)*170.)+.39*bell((depth-.301)*131.);
+ float facingBack=bell((ledge-halfDepth+.019)*65.);
+ float streaks=.35*bell((depth-.16)*100.)+.25*bell((depth-.12)*55.);
+ vec3 reflectedLight=studio(reflected,vec3(p,pos.z*2.7),25.);
+ vec3 wall=dye*(.105+.34*cut+.31*rimline+.15*streaks)+scene*dye*.21;
+ wall+=reflectedLight*(.072+.235*cut+.17*rimline)+vec3(1.,.76,.64)*streaks;
+ wall+=facingBack*dye*.285;
+ wall*=mix(.98,.67,inner);
+ c=mix(c,wall,sideWall);
+ c+=vec3(.55,.55,.50)*spark((dst-.004)*292.)*(.72+.24*light)*facing;
+ c=mix(c,vec3(1.,.915,.864),.39*fres);
+ // Compress highlights gently. Bring colour back before specular clipping.
+ c=1.-exp(-pow(max(vec3(0.),c),vec3(1.19))*1.42);
+ c+=.22*vec3(1.,.944,.918)*pow(max(0.,dot(reflected,normalize(vec3(-.72,.47,.29)))),14.);
+ c+=vec3(.31)*spark((dst-.014)*170.)*facing;
+ c+=.39*rim;
+ c+=dye*(.13*layer+.084*sideWall+.04*facing+.17*rearRoll);
+ float lum=dot(c,vec3(.2126,.7152,.0722));
+ c=mix(vec3(lum),c,1.31);
+ c+=vec3(.47,.45,.39)*spark((rear+.024)*195.)*spark((panel.x-.32*sin(time*.87))*.93);
+ c+=vec3(.18,.12,.08)*spark((dst-.011)*240.);
+ // The text stays optically continuous under the broad face. The inside
+ // edge and sidewall retain the larger offset of the refracted ray.
+ float letter=smoothstep(.285,.68,max(behind.b,behind.g));
+ vec3 clean=behind.rgb*mix(vec3(1.),dye,.24)+dye*.093;
+ c=mix(c,clean,.49*letter*face*(1.-.44*rearRoll));
+ // Two short, moving reflections along the outer polished bevel.
+ float lobe=bell((outD-.012)*190.);
+ float fleck=spark((p.x+.54-.34*sin(time*.54)) * 16.)*step(0.,p.y)+
+             spark((p.y+.39-.37*cos(time*.46)) * 19.)*step(0.,p.x);
+ c+=vec3(.69,.60,.51)*fleck*(.21*layer+.9*lobe)*step(.15,hole);
+ c+=(random(floor(gl_FragCoord.xy))-.5)*.024;
+ color=mix(behind,vec4(min(c,vec3(1.)),1.),cov);
+}
+`,
+quad:`uniform vec4 rect;
+out vec2 uv;
+void main(){
+ vec2 s=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1));
+ uv=(rect.xy+s*rect.zw)/res;
+ gl_Position=vec4(uv*2.-1.,0.,1.);
+}
+`,
+specks:`out vec2 coord;
+out vec3 ink;
+flat out float glyph;
+void main(){
+ // The characters inhabit the whole background. A travelling wave lifts
+ // consecutive columns; the glyphs keep their own horizontal positions.
+ float id=float(gl_InstanceID);
+ float lane=mod(id,8.);
+ float i=floor(id/8.);
+ float dust=step(17.,i);
+ float a=random(vec2(id,.3)),b=random(vec2(id,3.8));
+ float x=mix((i+.5+(.7*a-.35)+.34*(mod(lane,2.)-.5))/17.-.5,a-.5,dust);
+ float row=mix((lane+.5+.76*(b-.5))/8.-.5,b-.5,dust);
+ float phase=11.*x-time*.43+1.94*row;
+ float pulse=sin(phase)*.72+.28*sin(phase*1.53-.42+row*3.1);
+ float lift=.053*pulse+.021*cos(x*5.2+row*5.8+.24*time);
+ float z=.5+.5*sin(phase-.61);
+ vec2 p=vec2(x+.0038*cos(phase),row*.87+lift);
+ p+=vec2(pointer.x,-pointer.y)*(.003+.007*b);
+ float size=(9.1+5.*b+1.2*z)*clamp(unit/1200.,.75,1.56)*(1.+.32*portrait);
+ size=mix(size,(1.15+1.94*b*b)*clamp(unit/1200.,.62,1.52),dust);
+ coord=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*2.-1.;
+ vec2 sprite=rotate(coord,.10*cos(phase));
+ float edge=(1.-smoothstep(.37,.5,abs(p.x)))*(1.-smoothstep(.30,.46,abs(p.y)));
+ float mask=smoothstep(.082,.20,length(p*res/unit))*edge;
+ float energy=mix(.16+.153*a+.13*z,.13+.21*a,dust)*mask*enter;
+ vec3 tint=mix(tint1,tint2,smoothstep(-.39,.10,x));
+ tint=mix(tint,tint3,smoothstep(.04,.40,x));
+ ink=mix(tint,vec3(1.,.88,.8),.44)*energy;
+ glyph=dust>.5?-1.:mod(i+lane*3.,7.);
+ gl_Position=vec4((p*res+sprite*size*.5)*2./res,0.,1.);
+}
+`,
+thread:`in vec3 ink;
+in float across;
+out vec4 color;
+void main(){
+ color=vec4(ink*(1.-abs(across)),0.);
+}
+`,
+type:`in vec3 localPos,worldPos,worldN;
+in float faceSlope;
+out vec4 color;
+uniform vec4 sizeXY,optical;
+uniform sampler2D exits;
+
+vec3 prism(vec2 p,vec2 shift){
+ vec2 d=shift/res;
+ return vec3(texture(background,p+d*1.039).r,texture(background,p+d).g,texture(background,p+d*.961).b);
+}
+vec3 environment(vec3 r,float y,float x){
+ float w=time*.284;
+ float a=r.x-.30*r.y+.11*sin(w);
+ float b=r.y+.16*r.x+.11*cos(w*.83)+.39*y;
+ float white=bell((a+.52)*7.)*.55+bell((a-.78)*5.)*.46;
+ white+=spark((b-.46)*11.)*.60+spark((b+.48)*12.)*.51;
+ white+=.121+.28*bell((b-.065)*2.65);
+ vec3 dye=mix(tint1,tint3,smoothstep(-.50,.50,x));
+ return white*vec3(.97,.98,1.)+dye*(.13+.45*bell((r.x+.63*r.z+.15*y)*4.7));
+}
+void main(){
+ float H=sizeXY.w;
+ vec2 screen=gl_FragCoord.xy+vec2(0.,(res.y-optical.w)*.5);
+ vec3 point=worldPos;
+ float u=point.x/span;
+ float t=.39*time;
+ float height=localPos.y;
+ float cap=smoothstep(.04,.94,abs(faceSlope));
+ vec3 eye=normalize(point-vec3(0.,0.,optical.z));
+ vec3 N=normalize(worldN);
+ vec3 ray=refract(eye,N,1./1.51);
+ // Refine the second surface along the bent ray. The thickness tends to
+ // zero at the silhouette, including the inside of a curved counter.
+ vec2 q=gl_FragCoord.xy/vec2(res.x,optical.w);
+ vec4 back=texture(exits,q);
+ float path=clamp(point.z-(back.b-.5)*(3.4*H),0.,H*1.6);
+ vec2 slope=ray.xy/max(.33,-ray.z);
+ vec4 rear=texture(exits,q+path*slope/vec2(res.x,optical.w));
+ if(rear.a>.98){
+    float z2=(rear.b-.5)*3.4*H;
+    path=clamp(point.z-z2,0.,1.6*H);
+    back=rear;
+ }
+ vec2 exitXY=(back.rg*2.-1.);
+ vec3 exitN=normalize(vec3(exitXY,-sqrt(max(.0001,1.-dot(exitXY,exitXY)))));
+ vec3 airRay=refract(ray,-exitN,1.51);
+ vec2 bend=path*(slope-eye.xy/max(.5,-eye.z));
+ if(dot(airRay,airRay)>.05)bend+=.28*H*(airRay.xy-eye.xy);
+ vec3 transmitted=prism(screen/res,bend);
+ vec3 reflected=reflect(eye,N);
+ vec3 lights=environment(reflected,height,u);
+ float cosine=clamp(dot(N,-eye),0.,1.);
+ float fresnel=.043+.957*pow(1.-cosine,5.);
+ float a=height+.12*sin(5.2*u-t)+.37*reflected.y-.32*u-.08+.09*pointer.y;
+ float grad=smoothstep(-.56,.74,a);
+ vec3 pearl=mix(vec3(.608,.618,.675),vec3(.862,.856,.84),grad);
+ pearl+=vec3(.179,.182,.197)*bell((a+.93)*6.);
+ pearl-=vec3(.115,.101,.091)*bell((a+.457)*6.2);
+ pearl+=vec3(.118,.115,.109)*bell((a-.57)*4.2);
+ pearl+=.094*lights;
+ vec3 dye=mix(tint1,tint3,smoothstep(-.48,.48,u));
+ pearl+=dye*.045*bell((a+.8)*2.85);
+ pearl+=transmitted*.38*exp(-path/H*.45);
+ // Continuous polished return. Only real walls and the tiny bevel use
+ // this material; no screen-space contour or shadow copies of the face.
+ float depth=localPos.z/.24;
+ float stripe=bell((depth-.30-.19*sin(4.*u+.74*t+height))*4.7);
+ float lit=clamp(dot(N,normalize(vec3(-.84,.77,.24)))*.5+.5,0.,1.);
+ vec3 wall=vec3(.104,.108,.122)+vec3(.186,.177,.169)*lit;
+ wall+=lights*(.24+.30*stripe+.12*fresnel)+transmitted*.39;
+ wall+=dye*(.06+.10*(1.-lit)+.058*stripe);
+ wall*=.87+.13*depth;
+ wall+=.082*bell((depth+.86)*8.);
+ vec3 c=mix(wall,pearl,cap);
+ c=mix(c,vec3(.78,.78,.81)+.12*lights,.475*smoothstep(.97,1.,optical.y));
+ c+=(random(floor(screen))-.5)*.014;
+ color=vec4(clamp(c,0.,1.),1.);
+}
+`,
+vertex:`layout(location=0) in vec3 point;
+layout(location=1) in vec3 vertexNormal;
+uniform mat3 orientation;
+uniform vec4 sizeXY,optical;
+out vec3 localPos,worldPos,worldN;
+out float faceSlope;
+void main(){
+ vec3 scale=vec3(sizeXY.zw,optical.x);
+ vec3 world=orientation*(point*scale)+vec3(sizeXY.xy,0.);
+ // The same perspective and depth range are shared by all characters.
+ float w=1.-world.z/optical.z;
+ gl_Position=vec4(2.*world.xy/vec2(res.x,optical.w),-world.z/(.45*res.y),w);
+ localPos=point;
+ worldPos=world;
+ worldN=normalize(orientation*(vertexNormal/scale));
+ faceSlope=vertexNormal.z;
+}
+`
+};
+
+// Pre-filter each distance map in its own local frame. A separable
+// three-box approximation avoids cusps at topology changes during a morph.
+function polished(src,n,r){
+ let a=src.slice(),b=new Float32Array(src.length);
+ const size=1/(2*r+1);
+ for(let turn=0;turn<6;turn++){
+   const stride=turn%2?n:1;
+   for(let j=0;j<n;j++){
+     let start=turn%2?j:j*n;
+     let sum=(r+1)*a[start];
+     for(let i=1;i<=r;i++)sum+=a[start+i*stride];
+     for(let i=0;i<n;i++){
+       b[start+i*stride]=sum*size;
+       sum+=a[start+min(n-1,i+r+1)*stride]-a[start+max(0,i-r)*stride]
+     }
+   }
+   const hold=a;a=b;b=hold
+ }
+ return a
+}
+function optics(gl,host){
+ const buffers=[],textures=[],programs=[],W=320;
+ function shader(v,f){
+   const p=gl.createProgram();programs.push(p);
+   for(const [kind,name] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){
+     const s=gl.createShader(kind);
+     gl.shaderSource(s,'#version 300 es\n'+sources.common+(name==='filament'?sources.curves:'')+sources[name]);
+     gl.compileShader(s);
+     if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(name+' '+gl.getShaderInfoLog(s));
+     gl.attachShader(p,s);gl.deleteShader(s)
+   }
+   gl.linkProgram(p);
+   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(f+' '+gl.getProgramInfoLog(p));
+   const loc={};
+   for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){
+     const {name}=gl.getActiveUniform(p,i);loc[name]=gl.getUniformLocation(p,name)
+   }
+   return {p,loc}
+ }
+ const air=shader('quad','air'),silk=shader('filament','thread'),specks=shader('specks','dust');
+ const blur=shader('quad','glow'),haze=shader('quad','haze'),type=shader('vertex','type'),exitSurface=shader('vertex','exit'),assembly=shader('quad','assemble'),glass=shader('quad','lens');
+ const TEX=gl.TEXTURE_2D,LAYERS=gl.TEXTURE_2D_ARRAY,FB=gl.FRAMEBUFFER;
+ function bind(num,target,tex){
+   gl.activeTexture(gl.TEXTURE0+num);gl.bindTexture(target,tex)
+ }
+ function texture(num,target=TEX){
+   const handle=gl.createTexture();textures.push(handle);
+   bind(num,target,handle);
+   for(const which of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(target,which,gl.LINEAR);
+   for(const which of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(target,which,gl.CLAMP_TO_EDGE);
+   return handle
+ }
+ const atlas=texture(3,LAYERS);
+ gl.texStorage3D(LAYERS,1,gl.RGBA8,W,W,5);
+ const ready=new Set();
+ const tmp=new Uint8Array(W*W*4);
+ function preload(id){
+   if(ready.has(id))return;
+   const data=distanceGrid(layerRings(id),W,1.26);
+   const soft=polished(data,W,12);
+   for(let i=0;i<data.length;i++){
+     const n=round(clamp(.5+data[i]/5)*65535);
+     const blurred=round(clamp(.5+(soft[i]-.023)/5)*65535);
+     tmp[4*i]=n>>8;tmp[4*i+1]=n&255;
+     tmp[4*i+2]=blurred>>8;tmp[4*i+3]=blurred&255
+   }
+   bind(3,LAYERS,atlas);gl.texSubImage3D(LAYERS,0,0,0,id,W,W,1,gl.RGBA,gl.UNSIGNED_BYTE,tmp);
+   ready.add(id)
+ }
+ const marks=texture(4);
+ gl.texImage2D(TEX,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,markAtlas(host));
+ gl.texParameteri(TEX,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(TEX);
+ function target(){
+   const fb=gl.createFramebuffer();buffers.push(fb);
+   return {fb,tex:texture(0),w:0,h:0}
+ }
+ const base=target(),mid=target(),shimmer=target(),halo=target(),wide=target();
+ let rw,rh,px;
+ function to(out,width=rw,height=rh){
+   gl.bindFramebuffer(FB,out?.fb||null);
+   if(out&&(width!==out.w||height!==out.h)){
+     out.w=width;out.h=height;
+     bind(0,TEX,out.tex);
+     gl.texImage2D(TEX,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+     gl.framebufferTexture2D(FB,gl.COLOR_ATTACHMENT0,TEX,out.tex,0);
+     if(gl.checkFramebufferStatus(FB)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Frame incompleto')
+   }
+   gl.viewport(0,0,width,height)
+ }
+ let f,u;
+ function use(program,input){
+   u=program.loc;gl.useProgram(program.p);
+   gl.uniform2f(u.res,rw,rh);
+   gl.uniform2f(u.pointer,f.mx,f.my);
+   gl.uniform1f(u.time,f.t);gl.uniform1f(u.travel,f.travel);
+   gl.uniform1f(u.drift,f.drift);gl.uniform1f(u.enter,.74+.26*f.entry);
+   gl.uniform1f(u.unit,f.unit*px);gl.uniform1f(u.span,f.ink*px);
+   gl.uniform1f(u.portrait,f.portrait);gl.uniform1f(u.amplitude,f.amplitude);
+   gl.uniform3fv(u.tint1,f.palette[0]);gl.uniform3fv(u.tint2,f.palette[1]);
+   gl.uniform3fv(u.tint3,f.palette[2]);gl.uniform4fv(u.flow,f.palette[3]);
+   if(input){bind(0,TEX,input.tex);gl.uniform1i(u.background,0)}
+   if(u.shapes)gl.uniform1i(u.shapes,3);
+   if(u.marks)gl.uniform1i(u.marks,4);
+ }
+ function quad(x=0,y=0,w=rw,h=rh){
+   gl.uniform4f(u.rect,x,y,w,h);
+   gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
+ }
+ function spill(dst,src,div,spread,first=0){
+   to(dst,max(1,round(rw/div)),max(1,round(rh/div)));
+   use(blur,src);gl.uniform2f(u.offset,spread/src.w,spread/src.h);gl.uniform1f(u.first,first);quad()
+ }
+ // A depth-tested mesh pass restricted to the central band of the scene.
+ // RGB exits are resolved into the same allocation once the light has
+ // passed through the text. No multisampling is needed on the rest of the site.
+ const objects=new Map();
+ function upload(c){
+   if(objects.has(c))return objects.get(c);
+   const shape=solid(c),vao=gl.createVertexArray();
+   const vbo=gl.createBuffer(),ibo=gl.createBuffer();
+   gl.bindVertexArray(vao);
+   gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
+   gl.bufferData(gl.ARRAY_BUFFER,shape.vertices,gl.STATIC_DRAW);
+   for(let j=0;j<2;j++){
+     gl.enableVertexAttribArray(j);
+     gl.vertexAttribPointer(j,3,gl.FLOAT,false,24,j*12)
+   }
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);
+   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,shape.indices,gl.STATIC_DRAW);
+   gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,null);
+   const obj={vao,vbo,ibo,n:shape.indices.length};
+   objects.set(c,obj);
+   return obj
+ }
+ const RB=gl.RENDERBUFFER,back=target(),front=gl.createFramebuffer();
+ buffers.push(front);
+ const backDepth=gl.createRenderbuffer(),frontDepth=gl.createRenderbuffer(),frontInk=gl.createRenderbuffer();
+ const modes=Array.from(gl.getInternalformatParameter(RB,gl.RGBA8,gl.SAMPLES));
+ const depthModes=Array.from(gl.getInternalformatParameter(RB,gl.DEPTH_COMPONENT24,gl.SAMPLES));
+ const samples=modes.filter(n=>n<=4&&depthModes.includes(n)).sort((a,b)=>a-b);
+ function attach(target,attachment,format,spp,height){
+   gl.bindRenderbuffer(RB,target);
+   if(spp)gl.renderbufferStorageMultisample(RB,spp,format,rw,height);
+   else gl.renderbufferStorage(RB,format,rw,height);
+   gl.framebufferRenderbuffer(FB,attachment,RB,target);
+ }
+ function drawLetters(){
+   const cut=max(0,floor(rh/2-min(rh*.279,f.ink*px*.19)));
+   const h=rh-2*cut;
+   const update=rw!==back.w||h!==back.h;
+   if(update){
+     // Detach the old depth storage before resizing the color attachment.
+     gl.bindFramebuffer(FB,back.fb);
+     gl.framebufferRenderbuffer(FB,gl.DEPTH_ATTACHMENT,RB,null)
+   }
+   to(back,rw,h);
+   if(update){
+     attach(backDepth,gl.DEPTH_ATTACHMENT,gl.DEPTH_COMPONENT24,0,h);
+     if(gl.checkFramebufferStatus(FB)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Superficie di uscita');
+     gl.bindFramebuffer(FB,front);
+     const spp=rw*h>1350000?(samples.find(n=>n===2)||0):samples.at(-1)||0;
+     attach(frontDepth,gl.DEPTH_ATTACHMENT,gl.DEPTH_COMPONENT24,spp,h);
+     attach(frontInk,gl.COLOR_ATTACHMENT0,gl.RGBA8,spp,h);
+     if(gl.checkFramebufferStatus(FB)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Superficie di ingresso');
+     gl.bindRenderbuffer(RB,null);gl.bindFramebuffer(FB,back.fb)
+   }
+   const draws=[];
+   arrange(f,slot=>{
+     const pose=letterPose(f,slot);
+     draws.push({...pose,...upload(pose.letter.c)})
+   });
+   const focal=f.ink*px*1.72;
+   function draw(){
+     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+     for(const g of draws){
+       gl.bindVertexArray(g.vao);
+       gl.uniformMatrix3fv(u.orientation,false,g.axes);
+       gl.uniform4f(u.sizeXY,g.x*px,g.y*px,g.scaleX*px,g.scaleY*px);
+       gl.uniform4f(u.optical,g.scaleZ*px,g.fold,focal,h);
+       gl.drawElements(gl.TRIANGLES,g.n,gl.UNSIGNED_SHORT,0)
+     }
+   }
+   gl.clearColor(0,0,0,0);
+   gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
+   gl.cullFace(gl.FRONT);use(exitSurface);draw();
+   gl.bindFramebuffer(FB,front);
+   gl.cullFace(gl.BACK);use(type,mid);
+   bind(1,TEX,back.tex);gl.uniform1i(u.exits,1);draw();
+   gl.bindVertexArray(null);
+   gl.disable(gl.CULL_FACE);gl.disable(gl.DEPTH_TEST);
+   gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,back.fb);
+   gl.blitFramebuffer(0,0,rw,h,0,0,rw,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+   to(base);use(assembly,mid);
+   gl.uniform1i(u.letters,1);gl.uniform1f(u.height,h);quad()
+ }
+ function releaseType(){
+   for(const {vao,vbo,ibo} of objects.values()){
+     gl.deleteVertexArray(vao);gl.deleteBuffer(vbo);gl.deleteBuffer(ibo)
+   }
+   for(const r of [frontDepth,backDepth,frontInk])gl.deleteRenderbuffer(r);
+   objects.clear()
+ }
  function paint(frame){
-  const {g,w,h,u,a,b,travel,hover,entry}=frame;
-  const X=w*.5,Y=h*.5;
-  const ratio=[.177,.172,.176,.179,.172];
-  const portrait=step(1.09,.6,w/h);
-  const lens=min(frame.ink*(1+portrait*.18),max(h*.78, (h-152)*1.62),h*1.62);
-  const size=lens*mix(ratio[a],ratio[b],u)*(1+.078*travel+.018*hover)*(.85+.15*entry);
-  frame.r=min(frame.ink*.52,h*.366);
-  frame.halfSize=size;
-  frame.pipe=sculpt.pipeline;
-  frame.pipe?.begin(frame);
-  silk(frame);
-  vignette(g,X,Y,size*1.41,[[0,'#000000ce'],[.6,'#0603027c'],[.84,'#09060530'],[1,'#09090900']]);
-  if(frame.pipe)frame.pipe.title(frame,title);
-  else title(frame);
-  const art=sculpt.raster(frame,frame.quality||544);
-  if(sculpt.pipeline||frame.pipe)return;
-  const wh=size*2.92;
-  g.imageSmoothingQuality='high';
-  g.drawImage(art,X-wh/2-frame.ox*size,Y-wh/2+frame.oy*size,wh,wh)
+   f=frame;rw=gl.drawingBufferWidth;rh=gl.drawingBufferHeight;px=rw/f.w;
+   preload(f.a);if(f.f>0)preload(f.b);
+   to(base);gl.disable(gl.BLEND);
+   use(air);quad();
+   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+   use(silk);
+   const count=f.compact?66:96,steps=f.compact?149:210;
+   gl.uniform1f(u.count,count);gl.uniform1f(u.steps,steps);
+   for(let g=0;g<2;g++){
+     gl.uniform1f(u.group,g);
+     gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,(steps+1)*2,count)
+   }
+   use(specks);
+   gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,f.compact?212:396);
+   gl.disable(gl.BLEND);
+   spill(shimmer,base,3,1.1,1);
+   spill(halo,shimmer,8,1.55);
+   spill(wide,halo,16,2.1);
+   to(mid);use(haze,base);
+   bind(1,TEX,halo.tex);gl.uniform1i(u.bloom,1);
+   bind(2,TEX,wide.tex);gl.uniform1i(u.halo,2);quad();
+   drawLetters();
+   to(null);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,base.fb);
+   gl.blitFramebuffer(0,0,rw,rh,0,0,rw,rh,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+   gl.bindFramebuffer(FB,null);
+   use(glass,base);
+   const z=f.size*px,X=f.cx*px,Y=f.cy*px;
+   gl.uniform2f(u.center,X,Y);gl.uniform1f(u.zoom,z);
+   gl.uniformMatrix3fv(u.spin,false,rotation(f.angles));
+   gl.uniform1f(u.cutCorner,corner);gl.uniform1f(u.halfDepth,.166);gl.uniform1f(u.shape,f.shape);
+   gl.uniform2f(u.layers,f.a,f.b);
+   quad(X-1.6*z,Y-1.6*z,3.2*z,3.2*z);
  }
- paint.preload=(id,en)=>{sculpt.preload(id);title.preload(id,en)};
- paint.dispose=sculpt.dispose;
- paint.hardware=()=>!!sculpt.pipeline;
- return paint
+ function warm(index,en){
+   preload(index);for(const l of typeset(labels[en][index]).letters)upload(l.c)
+ }
+ function dispose(){
+   releaseType();
+   for(const h of programs)gl.deleteProgram(h);
+   for(const h of buffers)gl.deleteFramebuffer(h);
+   for(const h of textures)gl.deleteTexture(h)
+ }
+ return {paint,warm,dispose}
 }
 
-/**
- * Mount the decorative scene. The host retains its normal input,
- * navigation, language, accessible links, URL and styles.
- * setPosition takes a continuous slide index. Example: 4.5 blends START and STUDIO.
- */
+// Device fallback and context-loss recovery. At rest use the original vector
+// outlines. While travelling, trace the zero contour of the two small fields.
+function canvasEdition(canvas,host){
+ const g=canvas.getContext('2d'),atlas=markAtlas(host);
+ const sprites=new Map(),rand=seeded(9128);
+ const motes=Array.from({length:202},()=>[rand(),rand(),rand(),rand()]);
+ function field(id,n){
+   if(sprites.has(id))return sprites.get(id);
+   const p=new Path2D();
+   for(const ring of layerRings(id)){
+     ring.forEach(([x,y],j)=>j?p.lineTo(x,y):p.moveTo(x,y));p.closePath()
+   }
+   const data=distanceGrid(layerRings(id),n,1.26),blur=polished(data,n,5);
+   const cell={p,data,blur};sprites.set(id,cell);return cell
+ }
+ function shape(i,j,f) {
+   const n=124;
+   const a=field(i,n),b=field(j,n);
+   if(f<.001||i===j)return a.p;
+   if(f>.999)return b.p;
+   const D=new Float32Array(n*n);
+   const alpha=f*(1-f),soft=step(.01,.247,alpha),shift=.023;
+   for(let k=0;k<D.length;k++){
+     const x=mix(a.data[k],a.blur[k]-shift,soft),y=mix(b.data[k],b.blur[k]-shift,soft);
+     D[k]=mix(x,y,f)-alpha*((sqrt((x-y)**2+.023)-.1517)*.91+.126)
+   }
+   const next=new Map(),pt=new Map();
+   const dx=2.52/(n-1),path=new Path2D();
+   for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){
+     const k=y*n+x;
+     if((D[k]<0)===(D[k+1]<0)&&(D[k]<0)===(D[k+n]<0)&&(D[k]<0)===(D[k+n+1]<0))continue;
+     const cuts=[];
+     function edge(q,stride,u,v){
+       if((D[q]<0)===(D[q+stride]<0))return;
+       const s=D[q]/(D[q]-D[q+stride]),key=2*q+(stride===1?0:1);
+       pt.set(key,[(u+(stride===1?s:0))*dx-1.26,(v+(stride===1?0:s))*dx-1.26]);cuts.push(key)
+     }
+     edge(k,1,x,y);edge(k+1,n,x+1,y);edge(k+n,1,x,y+1);edge(k,n,x,y);
+     for(let q=0;q<cuts.length;q+=2){
+       const left=cuts[q],right=cuts[q+1];
+       for(const [a,b] of [[left,right],[right,left]]){
+         if(!next.has(a))next.set(a,[]);next.get(a).push(b)
+       }
+     }
+   }
+   for(const first of next.keys()){
+     let id=first;path.moveTo(...pt.get(id));
+     while(next.has(id)){
+       const list=next.get(id);next.delete(id);
+       id=next.has(list[0])?list[0]:list[1];
+       if(pt.has(id))path.lineTo(...pt.get(id))
+     }
+     path.closePath()
+   }
+   return path
+ }
+ function paint(f){
+   const {w,h,t,ink,travel,unit,size,palette,amplitude}=f;
+   const X=w/2,Y=h/2,R=rotation(f.angles),dpr=canvas.width/w;
+   const dye=(i,a=1)=>'rgba('+palette[i].map(c=>round(c*255)).join(',')+','+a+')';
+   const ramp=(x,y,u,v,stops)=>{
+     const q=g.createLinearGradient(x,y,u,v);
+     for(const [i,c] of stops)q.addColorStop(i,c);
+     return q
+   };
+   g.setTransform(dpr,0,0,-dpr,w*dpr/2,h*dpr/2);
+   g.clearRect(-X,-Y,w,h);
+   const aura=g.createRadialGradient(0,0,.03*unit,0,0,unit*.53);
+   aura.addColorStop(0,dye(1,.17));aura.addColorStop(1,dye(0,0));
+   g.fillStyle=aura;g.fillRect(-X,-Y,w,h);
+   g.globalCompositeOperation='lighter';
+   const flow=palette[3],sw=unit*.58,amp=unit*amplitude;
+   g.strokeStyle=ramp(-X,0,X,0,[[0,dye(0,0)],[.24,dye(0)],[.5,dye(1)],[.74,dye(2)],[1,dye(2,0)]]);
+   g.lineWidth=max(.49,min(.96,unit/1370));
+   const clock=.42*t;
+   function strand(q,v,b){
+     const k=PI*q,curl=k*1.52-clock*.36+flow[0]+b*1.66;
+     const x=sw*(q+.16*v*cos(curl)+.1*sin(k*1.19+clock*.4+b*2.7));
+     const y=amp*((1-2*b)*(.69*sin(1.13*k+flow[0]+.14*sin(clock*.4))+.134*sin(2.31*k+.45*clock+b))+v*.262*sin(curl+.57));
+     return [x,y]
+   }
+   for(let b=0;b<2;b++)for(let j=0;j<52;j++){
+     const v=j/25.5-1;
+     g.globalAlpha=(b?.062:.11)+.089*cos(6*v+.4*clock)**4+(j===0?.146:0);
+     g.beginPath();
+     for(let i=0;i<=124;i++){
+       const [x,y]=strand(i/52-1.2,v,b);
+       if(i)g.lineTo(x,y);else g.moveTo(x,y)
+     }
+     g.stroke()
+   }
+   motes.forEach(([a,b,c,d],j)=>{
+     const lane=j%8,i=floor(j/8);
+     const x0=i<17?(i+.5+(.7*a-.35)+.34*((lane%2)-.5))/17-.5:a-.5;
+     const row=i<17?(lane+.5+.76*(b-.5))/8-.5:b-.5;
+     const phase=11*x0-t*.43+1.94*row;
+     const pulse=sin(phase)*.72+.28*sin(phase*1.53-.42+row*3.1);
+     const x=w*(x0+.0038*cos(phase)),y=h*(row*.87+.053*pulse+.021*cos(x0*5.2+row*5.8+.24*t));
+     const k=clamp(unit/1200,.75,1.56)*(10+4*c)*(1+.31*f.portrait);
+     g.globalAlpha=(.15+.12*d+.06*sin(phase))*(1-step(.365,.49,abs(x/w)))*(1-step(.32,.43,abs(y/h)));
+     if(i<17){g.save();g.translate(x,y);g.rotate(.10*cos(phase));g.scale(1,-1);g.drawImage(atlas,((i+lane*3)%7)*64,0,64,64,-k/2,-k/2,k,k);g.restore()}
+     else{g.fillStyle=dye(2);g.fillRect(x,y,1.3,1.3)}
+   });
+   g.globalAlpha=1;
+   g.globalCompositeOperation='source-over';
+   const title=ramp(-ink*.027,-ink*.113,ink*.026,ink*.116,[[0,'#736d72'],[.076,'#f9eee8'],[.21,'#c7c7d1'],[.4,'#9998a3'],[.55,'#e6e5e8'],[.73,'#fffdfa'],[.98,'#bbbcca'],[1,'#eee']]);
+   // Canvas uses clipped copies of the live background when WebGL is
+   // unavailable. In this coordinate system the image Y axis is reversed.
+   function refractPath(mask,dx,dy,magnification,opacity){
+     g.save();g.clip(mask,'evenodd');
+     g.setTransform(1,0,0,1,0,0);
+     g.globalAlpha=opacity;
+     g.drawImage(canvas,(dx-X*magnification)*dpr,(dy-Y*magnification)*dpr,canvas.width*(1+magnification),canvas.height*(1+magnification));
+     g.restore()
+   }
+   // Software rendering: project the same solids and cull the hidden
+   // faces. The walls are built directly on the two ends of each edge.
+   const focal=ink*1.72;
+   const letters=[];
+   arrange(f,slot=>letters.push(letterPose(f,slot)));
+   for(const {letter,x,y,axes:B,scaleX,scaleY,scaleZ} of letters){
+     const project=(u,v,r)=>{
+       const z=B[2]*u+B[5]*v+B[8]*r,k=focal/(focal-z);
+       return [(x+B[0]*u+B[3]*v+B[6]*r)*k,(y+B[1]*u+B[4]*v+B[7]*r)*k,z]
+     };
+     const text=new Path2D(),walls=[];
+     const z=.5*typeDepth*scaleZ,side=B[8]*focal-B[6]*x-B[7]*y>0?1:-1;
+     for(const loop of solid(letter.c).loops){
+       const end=loop.map(([u,v])=>project(u*scaleX,v*scaleY,z));
+       const start=loop.map(([u,v])=>project(u*scaleX,v*scaleY,-z));
+       const cap=side>0?end:start;
+       cap.forEach(([u,v],j)=>j?text.lineTo(u,v):text.moveTo(u,v));
+       text.closePath();
+       for(let j=0;j<loop.length;j++){
+         const k=(j+1)%loop.length;
+         const a=start[j],b=start[k],c=end[k],d=end[j];
+         if((b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0])<=0)continue;
+         const path=new Path2D();
+         path.moveTo(a[0],a[1]);path.lineTo(b[0],b[1]);path.lineTo(c[0],c[1]);path.lineTo(d[0],d[1]);path.closePath();
+         walls.push([a[2]+b[2]+c[2]+d[2],path])
+       }
+     }
+     walls.sort((a,b)=>a[0]-b[0]);
+     const shade=ramp(x,y-scaleY,x+.22*scaleY,y+scaleY,[[0,'#444151'],[.21,'#9991a1'],[.44,'#544956'],[.59,'#beb6b7'],[.8,'#483f4b'],[1,'#968674']]);
+     g.fillStyle=g.strokeStyle=shade;g.lineWidth=.85/dpr;g.lineJoin='bevel';
+     for(const [,wall] of walls){g.fill(wall);g.stroke(wall)}
+     refractPath(text,scaleY*.03,-scaleY*.056,.009,.97);
+     g.fillStyle=title;g.globalAlpha=.94;g.fill(text,'evenodd');g.globalAlpha=1
+   }
+   const lens=new Path2D();lens.moveTo(corner-1,1);lens.lineTo(1,1);lens.lineTo(1,corner-1);lens.lineTo(1-corner,-1);lens.lineTo(-1,-1);lens.lineTo(-1,1-corner);lens.closePath();
+   lens.addPath(shape(f.a,f.b,f.shape));
+   const plate=z=>{
+     const mask=new Path2D();
+     mask.addPath(lens,new DOMMatrix([R[0]*size,R[1]*size,R[3]*size,R[4]*size,f.cx-X+z*R[6]*size,f.cy-Y+z*R[7]*size]));
+     return mask
+   };
+   const front=plate(.174),back=plate(-.174);
+   g.strokeStyle=dye(1,.57);g.lineWidth=.019*size;g.stroke(back);
+   g.lineWidth=max(1,size*.014);
+   for(let i=0;i<20;i++){
+     g.strokeStyle=dye(1,.23+.43*cos(i*.37)**8);g.stroke(plate(-.174+i*.0174));
+   }
+   refractPath(front,R[6]*size*.14,R[7]*size*.14,.028,.92);
+   const colors=[[0,dye(0,.84)],[.25,dye(0,.53)],[.56,dye(1,.51)],[.86,dye(2,.52)],[1,dye(2,.82)]];
+   g.fillStyle=ramp(-size,size,size,-size,colors);
+   g.fill(front,'evenodd');
+   g.save();g.clip(front,'evenodd');
+   g.lineWidth=.04*size;g.strokeStyle='#fff2';g.stroke(front);
+   g.lineWidth=.023*size;g.strokeStyle=dye(2,.77);g.stroke(front);
+   g.lineWidth=max(1,.011*size);g.strokeStyle='#fff9';g.stroke(front);
+   const dx=sin(t*.72)*.43*size;
+   g.fillStyle=ramp(-size+dx,-size*.5,size+dx,size*.5,[[0,'#fffa'],[.19,'#fff0'],[.49,'#fff2'],[.52,'#fff4'],[.525,'#fff0'],[1,'#fff2']]);
+   g.fillRect(-size*2,-size*2,4*size,4*size);g.restore()
+ }
+ return {paint,warm(id,en){
+   field(id,124);for(const l of typeset(labels[en][id]).letters)solid(l.c)
+ },dispose(){sprites.clear()}}
+}
+
 export function mountSeta(host,options={}){
  if(!host||host.nodeType!==1)throw new TypeError('An element is required.');
- const canvas=surface(2,2);
+ let canvas=surface(2,2);
  canvas.setAttribute('aria-hidden','true');
  canvas.style.cssText='position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none';
  host.append(canvas);
- const g=canvas.getContext('2d',{alpha:!!options.transparent}),reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const art=makeArt(host);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,depth:false,stencil:false,premultipliedAlpha:true,powerPreference:'high-performance'});
+ let art, accelerated=false;
+ function simplified(){
+   if(art){art.dispose();art=null}
+   const paper=canvas.cloneNode(false);
+   canvas.replaceWith(paper);canvas=paper;
+   accelerated=false;art=canvasEdition(canvas,host)
+ }
+ if(gl)try{art=optics(gl,host);accelerated=true}catch(err){console.warn('Seta',err)}
+ if(!art)simplified();
+ function onLoss(e){
+   e.preventDefault();if(!alive||!accelerated)return;
+   simplified();dpr=0;fit()
+ }
+ const original=canvas;
+ if(accelerated)original.addEventListener('webglcontextlost',onLoss);
  let w,h,dpr,ink,ready=false,alive=true,visible=true,dirty=true,raf=0,stamp=0,age=0,time=.38,paused=!!options.paused;
  let en=language(options.lang||host.closest('[lang]')?.lang||document.documentElement.lang);
  let p=pageNumber(options.initial??0),lastP=p,velocity=0,transition=null,pending=null;
  let mx=0,my=0,tx=0,ty=0,want=0,hover=0,preloadId=0;
- let quality=1,frames=0,elapsed=0;
- let follow=null,rate=0;
+ 
+ let follow=null,rate=0,slow=0,lowPower=navigator.connection?.saveData===true;
  function request(){
   if(!raf&&ready&&visible&&alive&&!document.hidden&&w>0&&h>0)raf=requestAnimationFrame(loop)
  }
  function repaint(){dirty=true;request()}
  function fit(){
   const width=host.clientWidth,height=host.clientHeight;
-  const scale=min((window.devicePixelRatio||1)*(art.hardware()?1.25:1),2.52,
-    sqrt((art.hardware()?5550000:2630000)/max(1,width*height)));
-  const guides=options.guide?.getBoundingClientRect().width || width*.80;
+  const budget=accelerated?(lowPower?1230000:3000000):1650000;
+  const scale=min((window.devicePixelRatio||1)*(accelerated&&!lowPower?1.32:1),lowPower?1.8:2.38,
+    sqrt(budget/max(1,width*height)),4096/max(1,width,height));
+  const guides=options.guide?.getBoundingClientRect().width || min(width*(width/height<.8?.9:.86),height*1.80);
   if(width===w&&height===h&&scale===dpr&&guides===ink)return;
   ink=guides;
   w=width;h=height;dpr=scale;
   if(!w||!h)return;
-  // Reserve native pixels for the letters, volume and filaments. Ambient
-  // glow is deposited behind the optical layers on a less costly surface.
-  const density=art.hardware()?min(1,dpr,910/max(w,h)):dpr;
-  canvas.width=max(1,round(w*density));canvas.height=max(1,round(h*density));
-  g.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+  canvas.width=max(1,round(w*dpr));canvas.height=max(1,round(h*dpr));
   repaint()
  }
  function settled(){
@@ -1229,7 +1275,7 @@ export function mountSeta(host,options={}){
   if(reduced.matches||paused){setPosition(value);return}
   transition=pending=null;follow=value;repaint()
  }
- function travelTo(end,duration=1090){
+ function travelTo(end,duration=1220){
   if(!alive||!Number.isFinite(end))return;
   pending=follow=null;
   if(reduced.matches||paused||!duration||abs(end-p)<.00001){
@@ -1240,7 +1286,7 @@ export function mountSeta(host,options={}){
   transition={from:p,to:end,clock:0,last:performance.now(),duration:max(1,duration),jump:false,initial:dir*initial};
   repaint()
  }
- function goTo(section,duration=1090){
+ function goTo(section,duration=1220){
   const i=pageNumber(section);
   if(transition){
    pending=cycle(transition.to)===i?null:[i,duration];
@@ -1274,11 +1320,11 @@ export function mountSeta(host,options={}){
    request();return
   }
   const dt=clamp(delta*.001,.001,.080);
-  // Calibrate on the entrance. Keep the fibre count and render size fixed
-  // throughout motion so that a slow frame cannot change the drawing.
-  if(!art.hardware()&&!running&&!still&&age>.13&&delta>0&&frames<10){
-   elapsed+=delta;
-   if(++frames===10)quality=elapsed/frames>58?.64:elapsed/frames>36?.75:elapsed/frames>24?.89:1
+  // Never resize partway through a user gesture. Lower the pixel budget
+  // once, at rest, if the renderer repeatedly misses two frame intervals.
+  if(!lowPower&&!still&&!running&&accelerated&&age>1.3&&delta<1200){
+    slow=delta>51?slow+1:max(0,slow-1);
+    if(slow>=10){lowPower=true;fit()}
   }
   stamp=ms;dirty=false;
   if(!still){time+=dt;age+=delta*.001}
@@ -1306,12 +1352,18 @@ export function mountSeta(host,options={}){
   lastP=p;
   mx=mix(mx,tx,1-exp(-dt*5));my=mix(my,ty,1-exp(-dt*5));hover=mix(hover,want,1-exp(-dt*4));
   const position=reduced.matches?round(p):p;
-  const frame={w,h,ink,g,dpr,t:time,p:position,...(pairs||phase(position)),velocity,mx,my,hover,en,
+  const frame={w,h,ink,dpr,t:time,p:position,...(pairs||phase(position)),velocity,mx,my,hover,en,
    entry:still||options.intro===false?1:step(0,.79,age),compact:w<650||h<520,transparent:!!options.transparent,
-   detail:quality,quality:round(clamp(min(h*.77,ink*.57)*dpr,205,784)*quality)};
-  const fast=art.hardware();
-  g.save();art(frame);g.restore();
-  if(fast&&!art.hardware()){dpr=0;fit()}
+   still};
+  // Some devices report a lost context one frame before the DOM event.
+  // Switch renderers while keeping the same gesture, section and clock.
+  if(accelerated&&gl.isContextLost()){simplified();dpr=0;fit()}
+  try{art.paint(layout(frame))}
+  catch(err){
+    if(!accelerated)throw err;
+    if(!gl.isContextLost())console.warn('Seta',err);
+    simplified();dpr=0;fit();art.paint(frame)
+  }
   if(!canvas.hasAttribute('data-ready')){canvas.setAttribute('data-ready','');host.setAttribute('data-drawn','')}
   if(done){
    const next=pending;pending=null;settled();
@@ -1337,7 +1389,7 @@ export function mountSeta(host,options={}){
  if(options.guide)resize.observe(options.guide);
  const visibility=new IntersectionObserver(events=>{visible=events[events.length-1].isIntersecting;if(visible)onShow()});
  visibility.observe(host);
- host.addEventListener('seta:contextlost',repaint);
+
  document.addEventListener('visibilitychange',onShow);
  reduced.addEventListener?.('change',reducedChanged);
  window.addEventListener('resize',fit,{passive:true});
@@ -1347,7 +1399,7 @@ export function mountSeta(host,options={}){
  function warmup(){
   if(!alive||warmed>=5)return;
   if(transition||follow!==null){preloadId=schedule(warmup);return}
-  art.preload(cycle(round(p)+[0,1,-1,2,-2][warmed++]),en);
+  art.warm(cycle(round(p)+[0,1,-1,2,-2][warmed++]),en);
   if(warmed<5)preloadId=schedule(warmup)
  }
  const loaded=Promise.resolve().then(()=>{
@@ -1358,14 +1410,106 @@ export function mountSeta(host,options={}){
   alive=false;transition=pending=follow=null;cancelAnimationFrame(raf);
   if(window.cancelIdleCallback)cancelIdleCallback(preloadId);else clearTimeout(preloadId);
   resize.disconnect();visibility.disconnect();
-  host.removeEventListener('seta:contextlost',repaint);
+  original.removeEventListener('webglcontextlost',onLoss);
   document.removeEventListener('visibilitychange',onShow);
   window.removeEventListener('resize',fit);
   reduced.removeEventListener?.('change',reducedChanged);
-  canvas.remove();art.dispose()
+  canvas.remove();host.removeAttribute('data-drawn');art.dispose();
+  if(accelerated)gl.getExtension('WEBGL_lose_context')?.loseContext()
  }
  return {get position(){return p},get active(){return cycle(round(p))},get moving(){return !!transition||follow!==null},get jumping(){return !!transition?.jump},
   ready:loaded,setPosition,scrub,goTo,next:()=>stepScene(1),previous:()=>stepScene(-1),setPointer,clearPointer,setPaused,setLanguage,destroy,
   settle:(value,duration)=>travelTo(round(value),duration)}
 }
+/* Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
 
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION AND CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE. */

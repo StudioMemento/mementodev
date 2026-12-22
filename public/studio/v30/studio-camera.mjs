@@ -60,12 +60,12 @@ const slope = angle => Math.tan(angle * Math.PI / 360);
 const reference = slope(32);
 export function studioView(camera) {
   if (camera.mode === 'inside') return camera;
-  const {eye, forward, opticalBase, radius, mobileFov} = camera;
-  if (!mobileFov) return {...camera, eye:eye.map((v,k) => v + forward[k] * 8)};
+  const {eye, forward, opticalBase, radius, outsideFov} = camera;
+  if (!outsideFov) return {...camera, eye:eye.map((v,k) => v + forward[k] * 8)};
   // Match the existing composition at the orbit centre at 32 degrees.
   // Pinch changes camera distance. Only the slider changes vertical FOV.
   const distance = opticalBase / reference;
-  const opticalSlope = slope(mobileFov);
+  const opticalSlope = slope(outsideFov);
   return {
     ...camera, eye:eye.map((v,k) => v + forward[k] * (distance - radius)),
     opticalBase:0, opticalSlope, halfHeight:distance * opticalSlope
@@ -101,33 +101,64 @@ export function studioOccluded(origin, back, limit, boxes) {
   return false;
 }
 
+// Vertical angle of the original interior composition, responsive until the
+// user sets their own lens. A pinch changes focal length, never wall clearance.
+export function defaultInsideFov(aspect) {
+  const mix=Math.max(0,Math.min(1,(aspect-.65)/(16/9-.65)));
+  const base=slope(98)+(slope(106)/(16/9)-slope(98))*mix;
+  return Math.max(24,Math.round(Math.atan(Math.min(base,slope(118)/aspect))*360/Math.PI));
+}
+export function magnifiedFov(fov,ratio) {
+  if(!Number.isFinite(ratio)||ratio<=0) return fov;
+  return Math.max(24,Math.min(110,Math.atan(slope(fov)/ratio)*360/Math.PI));
+}
+export function orbitByStick(camera, x, y, dt) {
+  if(camera.mode!=='outside'||!(x||y)) return false;
+  const rate=Math.min(.06,dt);
+  camera.rotate(-x*rate*1.1,y*rate*.55);
+  return camera.yaw!==camera.targetYaw || camera.pitch!==camera.targetPitch;
+}
 export function mountStudioControls(camera, redraw) {
-  const language = document.querySelector('.mm-lang');
-  language.setAttribute('aria-label', document.documentElement.lang.startsWith('en') ? 'Language and audio' : 'Lingua e audio');
-  language.append(document.getElementById('sound'));
-  const mobile = matchMedia('(max-width:767px), (pointer:coarse)');
-  const slider = document.getElementById('studio-fov');
-  const label = document.getElementById('studio-angle');
-  function changeLens() {
-    const value = slider.valueAsNumber;
-    camera.mobileFov = mobile.matches ? value : null;
-    label.value = value + '°';
-    slider.setAttribute('aria-valuetext', label.value);
-    slider.style.setProperty('--fill', (value - slider.min) / (slider.max - slider.min) * 100 + '%');
-    redraw();
+  const compact=matchMedia('(max-width:767px), (pointer:coarse)');
+  const slider=document.getElementById('studio-fov'), label=document.getElementById('studio-angle');
+  const stick=document.getElementById('walk-stick');
+  const en=document.documentElement.lang.startsWith('en');
+  const settings={outside:32,inside:null};
+  function show() {
+    const inside=camera.mode==='inside';
+    camera.outsideFov=compact.matches?32:settings.outside;
+    camera.insideFov=settings.inside??defaultInsideFov(camera.width/camera.height);
+    camera.syncLens();
+    slider.min=inside?24:20;
+    slider.max=inside?110:48;
+    slider.value=Math.round(inside?camera.insideFov:camera.outsideFov);
+    label.value=slider.value+'°';
+    slider.setAttribute('aria-valuetext',label.value);
+    slider.style.setProperty('--fill',(slider.valueAsNumber-Number(slider.min))/(Number(slider.max)-Number(slider.min))*100+'%');
   }
-  slider.addEventListener('input', changeLens);
-  // A second press on the active exterior view resets both orbit and lens.
-  // Switching to the interior and back keeps the chosen field of view.
-  const exterior = document.querySelector('button[data-view="outside"]');
-  exterior.addEventListener('click', () => {
-    if (camera.mode !== 'outside' || !mobile.matches) return;
-    slider.value = slider.defaultValue;
-    changeLens();
-  }, {capture:true});
-  if (mobile.addEventListener) mobile.addEventListener('change', changeLens);
-  else mobile.addListener(changeLens);
-  changeLens();
+  function sync() {
+    const inside=camera.mode==='inside';
+    slider.setAttribute('aria-label',inside?(en?'Interior field of view':'Campo visivo interno'):(en?'Exterior field of view':'Campo visivo esterno'));
+    stick.setAttribute('aria-label',inside?(en?'Walk. Drag or use arrow keys.':'Cammina. Trascina o usa le frecce.'):(en?'Orbit. Drag or use arrow keys.':'Ruota lo studio. Trascina o usa le frecce.'));
+    show();
+  }
+  camera.refreshControls=sync;
+  camera.resetLens=()=>{ settings[camera.mode]=camera.mode==='inside'?null:32; sync(); };
+  camera.pinchLens=ratio=>{
+    if(camera.mode!=='inside') return;
+    settings.inside=magnifiedFov(camera.insideFov,ratio);
+    show();
+    redraw();
+  };
+  slider.addEventListener('input',()=>{
+    if(camera.mode==='outside' && compact.matches) return;
+    settings[camera.mode]=slider.valueAsNumber;
+    show(); redraw();
+  });
+  const update=()=>{sync();redraw();};
+  if(compact.addEventListener) compact.addEventListener('change',update);
+  else compact.addListener(update);
+  sync();
 }
 
 // Same order as the two rows of four UV tiles in posters.webp.

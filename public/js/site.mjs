@@ -7,7 +7,7 @@ const layer = document.querySelector('.mm-glyph-field');
 // Keep the static glyph print on touch LevelUp. The page already has two 3D
 // viewers and an editor. The navigation and scroll cue stay native.
 const levelupLight=root.dataset.mementoNative==='levelup'&&(matchMedia(MEDIA.coarse+', '+MEDIA.phone).matches||navigator.connection?.saveData)
-export const field = layer && !levelupLight ? mountGlyphField(layer) : null;
+export const field = layer && !levelupLight && root.dataset.mementoNative!=='home' ? mountGlyphField(layer) : null;
 if (field) import('./effects/neon-depth.mjs').then(({mountNeonDepth}) => mountNeonDepth(field, layer));
 
 // The optional light module never blocks navigation, language selection or the reveal.

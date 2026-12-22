@@ -1,3 +1,4 @@
+import {reelScreens, reelAtlas, reelPoster, youtubeReel} from '../public/studio/v30/studio-reels.mjs';
 import { billboardPaths } from '../public/studio/v30/studio-camera.mjs';
 import { readFile, readdir } from 'node:fs/promises';
 import { posix } from 'node:path';
@@ -50,8 +51,28 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
     cssURLs(text, from);
   }
   function interactiveViews(html, from) {
+    if (html.includes('class="mm-dock"')) {
+      const rail=html.split('class="mm-dock"')[1].split('</nav>')[0];
+      if(rail.includes('class="mm-nav-label"') || [...rail.matchAll(/<a class="mm-link" [^>]+aria-label="[^"]+"/g)].length!==slugs.length)
+        throw Error('Nomi accessibili del dock mancanti in '+from);
+      for (const name of ['dock','lang']) {
+        const path='/navigation/'+name+'-flow-53.png';
+        if(!html.includes(path))throw Error('Mappa di rifrazione assente in '+from+' → '+path);
+        add(path,from);
+      }
+    }
     // The full-screen link follows the five addresses actually served in the dock.
     if (html.includes('id="seta-stage"')) {
+      for(const dir of ['-1','1']){
+        if(!html.includes('data-step="'+dir+'"'))throw Error('Manca un comando della home in '+from);
+      }
+      for(const name of ['memento','services','projects','levelup','start']){
+        for(const map of ['ice','amber','flow']){
+          const src='/navigation/'+name+'-'+map+'-53.png';
+          if(!html.includes(src))throw Error('Manca il vetro in '+from+' → '+src);
+          add(src,from);
+        }
+      }
       const prefix = html.includes('<html lang="en"') ? '/en/' : '/';
       const links = [...html.matchAll(/<a class="mm-link" data-page="([^"]+)" href="([^"]+)"/g)];
       if (links.length !== slugs.length) throw Error('Numero di destinazioni errato in ' + from);
@@ -127,6 +148,16 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
         // Check the actual addresses that the exterior opens in both languages.
         for (const project of billboardPaths) for (const lang of ['', '/en']) {
           add(lang + project + 'index.html', file);
+        }
+        for(const filePath of [reelAtlas,reelPoster]) add(filePath,file);
+        for(const screen of reelScreens) {
+          const item=portfolio.find(p=>p.id===screen.project);
+          const clip=item?.players.find(m=>m.type==='reel' && m.url.endsWith('/'+screen.id));
+          const embed=new URL(youtubeReel(screen));
+          if(!clip || embed.origin!=='https://www.youtube-nocookie.com' ||
+            embed.pathname!==new URL(clip.embed).pathname || embed.searchParams.get('autoplay')!=='1' ||
+            embed.searchParams.get('mute')!=='1') throw Error('Reel Studio non valido '+screen.title);
+          add(embed.href,file);
         }
         // V30 streams both resolutions and chooses actor files and LOD at runtime.
         for (const [,name] of text.matchAll(/"(surface-[a-f0-9]+(?:-2048)?\.webp|pocket\.png|preludes\.png)"/g)) add(name,file);

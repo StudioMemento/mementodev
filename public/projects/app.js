@@ -1,12 +1,12 @@
 import {aliases, domains, projectName} from './catalogue.js';
 import {t, isEnglish, translator} from '../js/lang.mjs';
 const {localize} = translator(isEnglish ? (await import('./strings-en.js')).dictionary : null);
-import {detailMarkup} from './project-layout.js';
+import {detailMarkup, fitGallery} from './project-layout.js';
 import {Slider} from '../js/slider.mjs';
 import {catalogueLayout} from './grid.js';
 import {fitProjectTitle} from './title-fit.js';
 import {ExperiencePlayer} from './experience.js';
-import { MEDIA } from '../js/media.mjs';
+
 import { mountChapterTitles } from '../js/chapter-titles.mjs';
 
 const view = document.querySelector('#project-view'), stack = view.querySelector('.project-stack');
@@ -22,6 +22,7 @@ function updateCatalogue(next) {
   for (const button of filters.querySelectorAll('button')) {
     button.setAttribute('aria-pressed',String(button.dataset.domain === domain));
   }
+  filters.style.setProperty('--selected', [...filters.children].findIndex(node => node.dataset.domain === domain));
   const matches = [];
   for (const tile of tiles.values()) {
     tile.hidden = domain !== 'all' && !tile.dataset.domains.split(' ').includes(domain);
@@ -85,7 +86,7 @@ function openProject(project) {
       status.textContent = photos[index].getAttribute('aria-label');
     }
     gallery = new Slider(strip,{
-      active:selected, onSettle:index=>galleryPositions.set(project.id,index),
+      active:selected, fit:()=>fitGallery(strip), onSettle:index=>galleryPositions.set(project.id,index),
       onCommit:announce, onOpen:()=>gallery.step(1)
     });
     for (const arrow of strip.parentElement.querySelectorAll('.gallery-arrow')) {
@@ -107,6 +108,7 @@ function openProject(project) {
 function hideProject() {
   if (!active && !view.open) return;
   const lastId = active?.id;
+  down=null; dragged=false;
   clearProject();
   active = null;
   if (view.open) view.close();
@@ -168,12 +170,20 @@ async function route() {
 }
 function dismiss() {
   if (!active || closing) return;
-  if (history.state?.mementoProjectEntry) {
-    closing = true;
+  // An embedded site can add history entries without firing popstate on
+  // the parent. Dismiss synchronously and never wait for an iframe to go back.
+  closing = true;
+  ++routeVersion;
+  const state = history.state;
+  const nested = !!stack.querySelector('iframe');
+  const catalogue = {domain, y:returnY};
+  hideProject();
+  if (state?.mementoProjectEntry && !nested) {
     history.back();
   } else {
-    history.replaceState({...history.state, mementoCatalogue:{domain, y:returnY}}, '', '#catalogo');
-    hideProject();
+    const {mementoProjectEntry, ...rest} = state || {};
+    history.replaceState({...rest, mementoCatalogue:catalogue}, '', '#catalogo');
+    closing = false;
   }
 }
 grid.addEventListener('click', event => {
@@ -185,21 +195,16 @@ grid.addEventListener('click', event => {
   history.pushState({mementoProjectEntry:true, mementoCatalogue:saved}, '', '#progetto/' + link.dataset.id);
   route();
 });
-const rail = filters.parentElement;
-const prev = rail.querySelector('.rail-prev'), next = rail.querySelector('.rail-next');
-function syncRail() {
-  const end = filters.scrollWidth - filters.clientWidth;
-  prev.hidden = end <= 2 || filters.scrollLeft < 2;
-  next.hidden = end <= 2 || filters.scrollLeft >= end - 2;
-  rail.toggleAttribute('data-prev',!prev.hidden);
-  rail.toggleAttribute('data-next',!next.hidden);
-}
-for (const [button,sign] of [[prev,-1],[next,1]]) {
-  button.addEventListener('click',()=>filters.scrollBy({left:sign*filters.clientWidth*.68,behavior:matchMedia(MEDIA.reducedMotion).matches?'instant':'smooth'}));
-}
-filters.addEventListener('scroll',syncRail,{passive:true});
-new ResizeObserver(syncRail).observe(filters);
-document.fonts.ready.then(syncRail);
+filters.addEventListener('keydown', event => {
+  const button = event.target.closest('[data-domain]');
+  if (!button || event.ctrlKey || event.metaKey || event.altKey) return;
+  const cells = [...filters.children], i = cells.indexOf(button), last = cells.length - 1;
+  const target = {ArrowLeft:i ? i-1 : last,ArrowRight:i===last ? 0 : i+1, Home:0,End:last}[event.key];
+  if (!Number.isInteger(target)) return;
+  event.preventDefault();
+  cells[target].focus({preventScroll:true});
+  cells[target].click();
+});
 filters.addEventListener('click', event => {
   const button = event.target.closest('[data-domain]');
   if (!button) return;
@@ -218,6 +223,13 @@ view.addEventListener('pointerdown', e => {down = [e.clientX,e.clientY]; dragged
 view.addEventListener('pointermove', e => {if (down && Math.hypot(e.clientX-down[0], e.clientY-down[1]) > 8) dragged = true;}, {passive:true});
 view.addEventListener('pointerup', () => {down = null;}, {passive:true});
 view.addEventListener('pointercancel', () => {down = null; dragged = true;}, {passive:true});
+// The close control is independent of gesture cancellation on the gallery,
+// the paper reader and the frame. It is also present in native fullscreen.
+view.addEventListener('click', event => {
+  if (!event.target.closest('[data-action="close-project"]')) return;
+  event.preventDefault();
+  dismiss();
+}, {capture:true});
 view.addEventListener('click', event => {
   if (event.defaultPrevented || (event.detail && dragged)) return;
   const el = event.target;
@@ -228,7 +240,6 @@ view.addEventListener('click', event => {
   }
   const action = el.closest('[data-action]')?.dataset.action;
   const player=players.get(el.closest('.experience-section'));
-  if (action === 'close-project') {if (player?.expanded) player.collapse();dismiss();return;}
   if (action === 'experience-start') {player.start();return;}
   if (action === 'experience-expand') {player.expand();return;}
   if (action === 'experience-collapse') {player.collapse();return;}

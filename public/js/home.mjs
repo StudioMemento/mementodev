@@ -36,7 +36,7 @@ function sync(i, announce=true) {
   active=i;
   mark(i);
   open.href=links[i].href;
-  const name=links[i].querySelector('.mm-nav-label').textContent;
+  const name=links[i].getAttribute('aria-label');
   const action=(en?'Open ':'Apri ')+name;
   open.setAttribute('aria-label',action);
   heading.textContent=labels[en][i];
@@ -54,18 +54,29 @@ const scene=mountSeta(stage,{
   onDraw(frame){
     // Multi-section shortcuts interpolate the two chosen profiles directly.
     mark(frame.f<.5?frame.a:frame.b);
+    for(let i=0;i<arrows.length;i++){
+      const offset=frame.cuts[i].toFixed(2)+'px';
+      if(arrows[i].style.getPropertyValue('--corner-x')!==offset)arrows[i].style.setProperty('--corner-x',offset);
+    }
     motion(scene.moving||!!drag?.moving);
   }
 });
 function select(index) {
   const next=wrap(index);
   if(!scene.moving && next===active && scene.position===Math.round(scene.position))return;
-  scene.goTo(next,1070);
+  scene.goTo(next,1220);
 }
 function advance(dir) {
   if(dir>0)scene.next();
   else scene.previous();
 }
+const arrows=[...hub.querySelectorAll('[data-step]')];
+// Accept a drag that starts on a chevron. Ignore its synthetic click on
+// release, while a normal tap or keyboard press still moves one section.
+for(const control of arrows)control.addEventListener('click',e=>{
+  if(e.detail&&locked){e.preventDefault();locked=false;return}
+  cancelReel();burst=null;cancelDrag();advance(Number(control.dataset.step));
+});
 function cancelReel(){clearInterval(reel);reel=0}
 function playOnce(){
   if(reel){cancelReel();return}
@@ -182,6 +193,7 @@ root.querySelector('.mm-brand').addEventListener('click',e=>{
   e.preventDefault();cancelReel();select(0);
 });
 window.addEventListener('keydown',e=>{
+  if((e.key===' '||e.key==='Enter')&&e.target.closest?.('[data-step]'))return;
   if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.repeat||drag)return;
   const k=e.key;
   if(k.toLowerCase()==='r'){playOnce();return}
@@ -213,11 +225,16 @@ if(root.hasAttribute('data-seta-preview')){
       if(entry===a)entry.setAttribute('aria-current','true');
       else entry.removeAttribute('aria-current');
     }
-    links[1].querySelector('.mm-nav-label').textContent=en?'Services':'Servizi';
+    links[1].setAttribute('aria-label',en?'Services':'Servizi');
     links.forEach((link,j)=>{
       link.href=new URL((en?'/en/':'/')+slugs[j]+'/',link.href).href;
     });
+    arrows[0].setAttribute('aria-label',en?'Previous section':'Sezione precedente');
+    arrows[1].setAttribute('aria-label',en?'Next section':'Sezione successiva');
     scene.setLanguage(root.lang);
     sync(active,false);
   });
+  if(/^en(?:-|$)/i.test(new URLSearchParams(location.search).get('lang')||'')){
+    langs.find(a=>a.dataset.langSwitch==='en')?.click();
+  }
 }

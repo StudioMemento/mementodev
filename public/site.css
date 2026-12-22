@@ -43,7 +43,9 @@
   --brand-height:34px;--lang-height:32px;
   --lang-top:calc(var(--brand-top) + var(--brand-height));
   --memento-safe-top:calc(var(--lang-top) + var(--lang-height) + clamp(15px,2.1svh,27px));
-  --memento-safe-bottom:calc(env(safe-area-inset-bottom, 0px) + clamp(65px,9.3svh,96px));
+  --dock-offset:calc(env(safe-area-inset-bottom,0px) + clamp(9px,1.8svh,20px));
+  --dock-height:46px;
+  --memento-safe-bottom:calc(var(--dock-offset) + var(--dock-height) + 15px);
 }
 html[data-memento-native],html[data-memento-native] * {-webkit-touch-callout:none;-webkit-user-select:none!important;user-select:none!important;-webkit-tap-highlight-color:transparent;}
 html[data-memento-native] ::selection,html[data-memento-native]::selection {background:transparent;text-shadow:none;}
@@ -54,6 +56,10 @@ html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td
 html[data-memento-native] :is(input,textarea,[contenteditable=true]) {-webkit-user-select:text!important;user-select:text!important;}
 html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable,input,textarea) ::selection,
 html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable,input,textarea)::selection {background:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--color-white);}
+@media (max-width:520px) { :root {--dock-height:44px} }
+@media (max-height:520px) and (orientation:landscape) {
+  :root {--dock-height:44px;--dock-offset:max(4px,env(safe-area-inset-bottom,0px));--memento-safe-bottom:calc(var(--dock-offset) + var(--dock-height) + 8px)}
+}
 @media (max-height:480px) {
   :root {--brand-top:max(10px,env(safe-area-inset-top,0px));--brand-height:28px;--lang-height:30px;}
 }

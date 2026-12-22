@@ -1,8 +1,8 @@
 import { t } from '../js/lang.mjs';
 import { icon } from '../js/interface-icons.mjs';
 
-// Covers and single leaves sit on the centre line. A digital guide is made
-// of standalone landscape boards. Printed booklets retain facing pages.
+// Leave the empty half of a printed spread empty, even at the covers.
+// Landscape guides and narrow displays keep one centred page.
 export function spreadsFor(count, single=false) {
   if (single) return Array.from({length:count},(_,i)=>[i+1]);
   if (!count) return [];
@@ -127,19 +127,19 @@ export function documentReader(media) {
       const forward=to>index;
       if(!motion.matches && book.animate) {
         const [l,r]=sheets(index), [nl,nr]=sheets(to);
-        if(l && r && nl && nr && Math.abs(index-to)===1){
+        if(!single && (forward ? r && nl : l && nr) && Math.abs(index-to)===1){
           const leaf=document.createElement('div');
           leaf.className='paper-turn';
           leaf.setAttribute('aria-hidden','true');
           leaf.append(...(forward?[r,nl]:[nr,l]));
-          book.replaceChildren(...(forward?[l,nr]:[nl,r]),leaf);
+          book.replaceChildren(...(forward?[l,nr]:[nl,r]).filter(Boolean),leaf);
           animation=leaf.animate([
             {transform:'rotateY(0deg)'},{transform:'rotateY(-86deg) skewY(-2deg)',offset:.52},
             {transform:'rotateY(-180deg)'}
           ],{direction:forward?'normal':'reverse',duration:480,fill:'both',easing:'cubic-bezier(.36,.03,.24,1)'});
         }else{
           book.replaceChildren(...[nl,nr].filter(Boolean));
-          animation=book.animate([{opacity:.25,transform:'translateX('+(forward?3:-3)+'%)'},{opacity:1,transform:'none'}],
+          animation=book.animate([{opacity:.35},{opacity:1}],
             {duration:255,easing:'cubic-bezier(.2,.8,.2,1)'});
         }
         await animation.finished;

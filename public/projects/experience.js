@@ -1,6 +1,12 @@
 import { t, localPath } from '../js/lang.mjs';
 import {documentReader} from './paper.js';
 
+function leaveFullscreen(board) {
+  if ((document.fullscreenElement || document.webkitFullscreenElement) !== board) return;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  exit?.call(document)?.catch?.(() => {});
+}
+
 export class ExperiencePlayer {
   constructor() {
     this.expanded = false;
@@ -120,7 +126,10 @@ export class ExperiencePlayer {
     const request = board.requestFullscreen || board.webkitRequestFullscreen;
     if (request && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
       try { await request.call(board); } catch { /* The same panel can expand as a modal. */ }
-      if (board !== this.board || !this.expanded) return;
+      if (board !== this.board || !this.expanded) {
+        leaveFullscreen(board);
+        return;
+      }
       this.native = (document.fullscreenElement || document.webkitFullscreenElement) === board;
     }
     if (!this.native) {
@@ -134,10 +143,7 @@ export class ExperiencePlayer {
   collapse(fromBrowser = false) {
     if (!this.expanded) return;
     this.expanded = false;
-    if (this.native && !fromBrowser && (document.fullscreenElement || document.webkitFullscreenElement)) {
-      const exit = document.exitFullscreen || document.webkitExitFullscreen;
-      exit?.call(document)?.catch?.(() => {});
-    }
+    if (!fromBrowser) leaveFullscreen(this.board);
     if (this.dialog.open) this.dialog.close();
     this.dialog.setAttribute('role','group');
     this.native = false;

@@ -1,5 +1,4 @@
-/* One full-bleed surface. Header and dock inherit the very same --mm-rail
-   from visuals.css, including the optical correction of the two outer links. */
+/* Full-bleed home. The bottom clearance uses the shared dock metrics. */
 html[data-memento-native=home],html[data-memento-native=home] body {
   height:100%; overflow:hidden; overscroll-behavior:none;
 }
@@ -18,11 +17,55 @@ html[data-memento-native=home] .mm-brand:focus-visible .mm-glyph {color:var(--ac
 }
 #seta-stage {position:absolute;inset:0;pointer-events:none}
 #open-section {
-  position:relative;display:grid;place-items:center;width:var(--content-width);
-  height:min(44vw,42vh);height:min(44vw,42dvh);
+  position:relative;display:grid;place-items:center;width:min(86vw,180dvh);
+  height:min(41vw,46vh);height:min(41vw,46dvh);
   margin:0;padding:0;text-decoration:none;touch-action:pan-x pinch-zoom;color:var(--paper);
   -webkit-user-drag:none;
 }
+/* Each arrow travels with the midpoint of its projected diagonal.
+   Keep the hit areas clear of the mark, language switch and dock. */
+.seta-arrow{
+  --dy:1;--size:clamp(72px,min(7.2vw,10.6dvh),100px);
+  --anchor:20dvh;--hit:calc(.5 * var(--size) + 22px);
+  position:absolute;z-index:2;left:50%;
+  transform:translateX(calc(-50% + var(--corner-x,0px)));
+  display:grid;place-items:center;cursor:pointer;background:none;padding:0;border:0;
+  color:#eeeae5;width:calc(var(--size) + 24px);height:var(--hit);
+  touch-action:manipulation;transition:color .28s,opacity .28s;
+}
+.seta-up{--dy:-1;top:max(calc(var(--memento-safe-top) - 11px),calc(var(--anchor) - .5 * var(--hit)))}
+.seta-down{bottom:max(calc(var(--memento-safe-bottom) - 7px),calc(var(--anchor) - .5 * var(--hit)))}
+.seta-arrow svg{width:var(--size);height:auto;overflow:visible;
+  filter:drop-shadow(0 1px 5px #000);transition:transform .35s var(--ease-out),filter .3s;
+}
+#hub.is-moving .seta-arrow{opacity:.68}
+@media (--fine-hover){
+  .seta-arrow:hover{color:#ffb68f}
+  .seta-arrow:hover svg{transform:translateY(calc(4px * var(--dy)));filter:drop-shadow(0 0 8px #fe622b)}
+}
+.seta-arrow:active svg{transform:scale(.9)}
+@media (max-aspect-ratio:4/5){
+  #open-section{width:90vw;height:min(60vw,46dvh)}
+  .seta-arrow{--anchor:23dvh;--size:clamp(58px,16vw,80px)}
+}
+@media (min-height:521px) and (max-height:640px) and (orientation:landscape){
+ .seta-arrow{--anchor:20.8dvh;--size:60px;--hit:50px}
+}
+@media (max-height:520px) and (orientation:landscape){
+ .seta-arrow{--anchor:clamp(78px,21dvh,102px);--hit:46px;--size:clamp(44px,12dvh,58px)}
+ .seta-up{top:calc(var(--anchor) - .5 * var(--hit))}
+ .seta-down{bottom:max(calc(var(--anchor) - .5 * var(--hit)),calc(var(--dock-height) + var(--dock-offset)))}
+ #open-section{height:min(36dvh,40vw)}
+}
+@media (max-height:285px) and (orientation:landscape){
+ .seta-arrow{--size:38px;--hit:44px;--anchor:27dvh}
+ .seta-up{top:max(45px,calc(var(--anchor) - 22px))}
+}
+@media (max-height:250px) and (min-width:465px){
+ .seta-arrow{left:calc(100% - 34px);transform:translateX(-50%)}
+ .seta-down{bottom:8px}.seta-up{top:8px}
+}
+@media (--reduced-motion){.seta-arrow,.seta-arrow svg{transition:none}}
 /* Clickable area follows the word and central sculpture, leaving all
    header and dock targets clear. No selectable rectangle around the canvas. */
 .home-fallback {margin:0;line-height:1;font-size:min(10vw,21vh);font-weight:620;letter-spacing:-.05em}

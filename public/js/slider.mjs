@@ -68,6 +68,7 @@ export class Slider {
     // A horizontal touch deck is a set of fixed-width layers. The video,
     // picture, text and click target always travel together.
     this.strip = !this.vertical && (linear || this.touch || matchMedia(MEDIA.phone).matches);
+    this.gallery = element.classList.contains('gallery-carousel');
     this.planar = !this.vertical && !this.strip && !paintCard;
     if (this.strip) element.dataset.mmStrip = '';
     this.threeVisible = threeVisible;
@@ -232,6 +233,12 @@ export class Slider {
         item.card.setAttribute('data-slide-visible', '');
       }
       if (!holding && item.active !== front) this.mark(item, front);
+      // A projected gallery lies on a single plane. Sort the *whole* card
+      // (including the rim outside its photo) by distance, even at the seam.
+      if (this.gallery) {
+        const layer = front ? 5 : amount < 1.5 ? 4 : amount < 2.5 ? 3 : 2;
+        if (layer !== item.layer) { item.layer=layer; item.card.style.zIndex=String(layer); }
+      }
       if (this.strip) {
         const style = item.card.style;
         const x = distance * this.stride;

@@ -15,7 +15,8 @@ export function playerMarkup(project, index = 0) {
   const poster = media.poster || project.gallery[media.posterIndex ?? 0];
   const name = escapeHTML(project.title + ' · ' + media.label);
   const paper = media.pages?.[0];
-  const preview = media.previews
+  // The reader places page one on its correct half before revealing it.
+  const preview = paper ? '' : media.previews
     ? '<img class="mm-true-colour" alt="" draggable="false" decoding="async">'
     : photo(poster,{eager:!index,className:'mm-true-colour'+(poster.alpha?' art-alpha':'')});
   return `<div class="experience-tools">
@@ -24,7 +25,7 @@ export function playerMarkup(project, index = 0) {
   </div>
   <dialog class="experience-dialog" role="group" aria-label="${name}">
     <div class="experience-board cut-frame mm-tab" data-type="${media.type}" ${paper ? `data-document="${paper.width/paper.height>1.3?'single':'spread'}"` : ''} aria-label="${name}" role="group">
-      <div class="experience-poster" aria-hidden="true">${preview}</div>
+      ${preview ? `<div class="experience-poster" aria-hidden="true">${preview}</div>` : ''}
       <div class="experience-stage"></div>
       <button class="experience-start" type="button" data-action="experience-start" aria-label="${escapeHTML(start)} · ${name}"><span class="experience-play">${icon(mark)}</span></button>
       <p class="experience-status" role="status" hidden></p>
@@ -34,15 +35,28 @@ export function playerMarkup(project, index = 0) {
   </dialog>`;
 }
 
+// Compare with the real stage (including its viewport height cap).
+// Cropping is symmetric. Keep the complete photo for larger differences.
+export function coverFits(photoAspect, frameAspect) {
+  return Math.min(photoAspect/frameAspect, frameAspect/photoAspect) >= .9 - 1e-6;
+}
+export function fitGallery(strip) {
+  const stage = strip.querySelector('.carousel-stage');
+  const aspect = stage.clientWidth / stage.clientHeight;
+  if (!Number.isFinite(aspect) || !aspect) return;
+  for (const slide of stage.children) {
+    slide.toggleAttribute('data-fit-cover', coverFits(+slide.dataset.aspect, aspect));
+  }
+}
+
 function galleryMarkup({gallery, title}) {
   const ratios = gallery.map(art => art.width / art.height);
   const square = ratios.filter(ratio => Math.abs(ratio - 1) <= .035).length > ratios.length / 2;
   const aspect = square ? 1 : ratios.reduce((sum, ratio) => sum + ratio, 0) / ratios.length;
   const count = gallery.length;
   const slides = gallery.map((item,index) => {
-    const relative = ratios[index] / aspect;
-    const fill = Math.abs(relative - 1) > .001 ? `<span class="gallery-fill" aria-hidden="true">${photo(item,{gallery:true,className:'gallery-fill-img'})}</span>` : '';
-    return `<button type="button" class="gallery-slide mm-tab" aria-label="${isEnglish ? `Image ${index+1} of ${count}` : `Immagine ${index+1} di ${count}`}" data-photo="${index}" style="--art-width:${(Math.min(1,relative)*100).toFixed(3)}%;--art-height:${(Math.min(1,1/relative)*100).toFixed(3)}%"><span class="mm-slide-face cut-frame">${fill}${photo(item,{alt:item.alt,gallery:true,className:item.alpha?'gallery-photo art-alpha':'gallery-photo'})}</span></button>`;
+    const fill = `<span class="gallery-fill" aria-hidden="true">${photo(item,{gallery:true,className:'gallery-fill-img mm-true-colour'})}</span>`;
+    return `<button type="button" class="gallery-slide mm-tab" aria-label="${isEnglish ? `Image ${index+1} of ${count}` : `Immagine ${index+1} di ${count}`}" data-photo="${index}" data-aspect="${ratios[index]}"><span class="mm-slide-face cut-frame">${fill}${photo(item,{alt:item.alt,gallery:true,className:'gallery-photo mm-true-colour'+(item.alpha?' art-alpha':'')})}</span></button>`;
   }).join('');
   return `<section class="project-gallery" style="--gallery-aspect:${aspect.toFixed(5)}" aria-label="${t('Immagini di')} ${escapeHTML(title)}"><div class="gallery-carousel" role="region" aria-roledescription="${t('carosello')}" aria-label="${t('Immagini del progetto')}"><div class="carousel-stage">${slides}</div></div>${count>1?[[-1,'left',t('Immagine precedente')],[1,'right',t('Immagine successiva')]].map(([step,side,label])=>`<button class="gallery-arrow" type="button" data-step="${step}" data-no-swipe aria-label="${label}">${chevronMark(side,'gallery-chevron')}</button>`).join(''):''}<span class="mm-sr" data-gallery-status aria-live="polite" aria-atomic="true"></span></section>`;
 }

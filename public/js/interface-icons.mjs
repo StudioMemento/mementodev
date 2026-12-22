@@ -18,6 +18,7 @@ export const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d
 // The same silhouette is used for static SVG masks and every lit navigation mark.
 export function sharpChevron(direction, className = '') {
   const orientations = {
+    up: ['0 0 64 32', 'translate(0 0)'],
     down: ['0 0 64 32', 'translate(64 32) rotate(180)'],
     left: ['0 0 32 64', 'translate(0 64) rotate(-90)'],
     right: ['0 0 32 64', 'translate(32 0) rotate(90)'],

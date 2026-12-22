@@ -23,7 +23,7 @@ for (const name of ['studio-room.glb.gz','studio-interior.glb.gz']) {
 }
 console.log('Studio V30 · modelli esterno e interno verificati in formato GLB e GZip');
 
-import { studioWalls, studioRay, studioView, studioOccluded } from '../public/studio/v30/studio-camera.mjs';
+import { studioWalls, studioRay, studioView, studioOccluded, magnifiedFov, defaultInsideFov } from '../public/studio/v30/studio-camera.mjs';
 
 // A clear path through the desk, two doorways and a stop at the back wall.
 const floor = studioWalls(null);
@@ -38,13 +38,37 @@ const camera = {
   eye:[0,0,12], forward:[0,0,1], up:[0,1,0], right:[1,0,0],
   opticalBase:10, opticalSlope:0
 };
-for (const mobileFov of [20,32,48]) {
-  const view = studioView({...camera,mobileFov});
+for (const outsideFov of [20,32,48]) {
+  const view = studioView({...camera,outsideFov});
   const ray = studioRay(view,195,0);
-  assert.ok(Math.abs(Math.atan(-ray.back[1])*360/Math.PI - mobileFov) < 1e-6);
-  if (mobileFov===32) assert.ok(Math.abs(view.halfHeight - camera.opticalBase)<1e-6);
+  assert.ok(Math.abs(Math.atan(-ray.back[1])*360/Math.PI - outsideFov) < 1e-6);
+  if (outsideFov===32) assert.ok(Math.abs(view.halfHeight - camera.opticalBase)<1e-6);
   assert.ok(studioOccluded(view.eye,view.forward,80,[[[-1,-1,-1],[1,1,1]]]));
   assert.ok(!studioOccluded(view.eye,view.forward,1,[[[-1,-1,-1],[1,1,1]]]));
 }
 assert.equal(studioView(camera).opticalSlope,0);
 console.log('Studio · pareti, passaggi e angoli di campo verificati');
+
+import {reelScreens, reelIndexCount, setReelUV, youtubeReel, screensInView} from '../public/studio/v30/studio-reels.mjs';
+
+for (const aspect of [320/568,390/844,768/1024,1440/900,1920/1080,844/390]) {
+  const angle=defaultInsideFov(aspect);
+  const near=magnifiedFov(angle,1.35);
+  assert.ok(near<angle && Math.abs(angle-magnifiedFov(near,1/1.35))<1e-5);
+  assert.equal(magnifiedFov(angle,1e3),24);
+  assert.equal(magnifiedFov(angle,.001),110);
+}
+const uv=new Float32Array(64*(10+reelScreens.length)).fill(-1);
+setReelUV(uv);
+assert.equal(reelIndexCount,96);
+assert.ok(uv.slice(0,640).every(t=>t===-1));
+for (const [i,reel] of reelScreens.entries()) {
+  const coords=uv.slice(640+i*64,640+(i+1)*64);
+  assert.ok(coords.every((v,k)=>k%2?v>0 && v<1:v>i/2 && v<(i+1)/2));
+  const url=new URL(youtubeReel(reel));
+  assert.equal(url.pathname,'/embed/'+reel.id);
+  for (const param of ['autoplay','mute','playsinline','loop']) assert.equal(url.searchParams.get(param),'1');
+}
+assert.ok(!screensInView({...camera,mode:'inside'}));
+assert.ok(screensInView({...camera,width:1600,height:900}));
+console.log('Studio · limiti zoom, inquadrature e due cartelloni video verificati');
