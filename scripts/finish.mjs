@@ -89,6 +89,6 @@ const fileCount = await checkAssets(new URL('dist/', root), routes, ORIGIN, port
   if (unknown.size) throw Error('Script inline non ammessi dalla Content-Security-Policy. Aggiungi a script-src in vercel.json:\n' + [...unknown].join('\n'));
 }
 const revision = (await readJSON('package.json')).version.split('.')[0];
-console.log(`Memento DEF48 · R${revision} · ${pages.length} pagine indicizzabili per lingua (IT + EN) · ${fileCount} file pubblici verificati · ${renamed.size} script e CSS con hash in dist/.`);
+console.log(`Memento DEF49 · R${revision} · ${pages.length} pagine indicizzabili per lingua (IT + EN) · ${fileCount} file pubblici verificati · ${renamed.size} script e CSS con hash in dist/.`);
 const missing = [...new Set([...en.missing])];
 if (missing.length) console.log(`Testi senza traduzione nelle pagine inglesi (${missing.length}). Aggiungili a i18n/en/pages.json:\n` + missing.slice(0, 40).map(s => '  · ' + s).join('\n') + (missing.length > 40 ? '\n  …' : ''));

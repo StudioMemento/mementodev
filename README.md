@@ -1,10 +1,10 @@
-# Memento Design Studio · DEF48
+# Memento Design Studio · DEF49
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-Dopo aver estratto DEF48, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
+Dopo aver estratto DEF49, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-## Home · DEF48
+## Home
 
 La home apre Studio. Un collegamento a `/#levelup` posiziona la scena sul diamante, mentre `/levelup/` apre direttamente la pagina. La stessa distinzione vale per `studio`, `services`, `portfolio` e `start`, anche sotto `/en/`.
 
@@ -14,7 +14,15 @@ La home apre Studio. Un collegamento a `/#levelup` posiziona la scena sul diaman
 - In `public/js/seta-scene.mjs` risiedono la luce, i filamenti, il disegno dei titoli e le transizioni. WebGL 2 disegna in tempo reale la superficie tridimensionale. In assenza di accelerazione il percorso Canvas calcola la stessa geometria. La preferenza di movimento ridotto mostra le scene ferme e cambia subito la selezione.
 - `public/js/home.mjs` collega i gesti, la cronologia e le destinazioni della pagina. Il controllo finale verifica i cinque collegamenti di entrambe le lingue. La tipografia segue `--content-width`, mentre firma e barra condividono `--mm-rail`.
 
-## Studio 3D · V30
+## Studio 3D · DEF49
+
+Questa versione completa di mementodev include le modifiche a Studio della revisione 49.1. La build legge i file direttamente da `templates/`, `public/`, `scripts/` e `i18n/`. Il log termina con `Memento DEF49`.
+
+- Su `/studio/` e `/en/studio/`, Interno, Esterno e Azione condividono la stessa riga. L’audio è accanto a IT ed EN.
+- In vista interna la camera può attraversare gli arredi. Le pareti e la vetrata delimitano lo spazio di movimento.
+- Su mobile la vista esterna permette di variare il FOV da 20° a 48°. Il valore resta impostato al cambio di vista. Tocca di nuovo Esterno per tornare a 32°.
+- Il modulo `public/studio/v30/studio-camera.mjs` associa i cartelloni agli otto progetti del portfolio. La build controlla i collegamenti in entrambe le lingue.
+
 
 Le pagine `/studio/` e `/en/studio/` usano la scena V30, la città, gli avatar di Nuru e Gian, il pannello Azioni e l’audio locale. Il template è in `templates/studio.html` e i file del visore sono in `public/studio/v30/`. Il modulo `studio-stream.mjs` controlla la lunghezza dei modelli GLB sia compressi sia decompressi. Aggiorna entrambe le misure se cambi i modelli.
 
@@ -103,7 +111,7 @@ Il file lossless `studio-light-36.webp` (101.026 byte) contiene la mappa di rifl
 - I nomi cambiano senza modificare gli indirizzi delle schede esistenti. `pairNext` accosta le fotografie dello studio. `mobileWide` assegna due colonne anche su telefono alle schede Coricama Dark e HyperKnife Chaos.
 - Nella galleria il lato della scheda intermedia a contatto con quella esterna rimane libero da ombre interne.
 
-## Navigazione e interazioni · DEF48
+## Navigazione e interazioni
 
 - La barra riprende le cinque sagome della home in vetro, con la sezione attiva illuminata in ambra. Firma e barra condividono gli allineamenti orizzontali.
 - In Start, “Siamo qui!” conserva la foto della vetrina e il collegamento alla sede. Otto checkpoint portano da Piazza Trento 12 a Maniago, Pordenone, Friuli Venezia Giulia, Italia, Europa, Terra e Via Lattea. Il globo è centrato sulle coordinate 46.1728195, 12.7091736. La galassia è illustrativa. I centri vicini sono posizionati in coordinate della tavola. Il perimetro di Piazza Trento segue i tracciati delle vie. La “i” conserva l’accesso alle attribuzioni dopo la comparsa iniziale. I crediti sono in `public/start/assets/atlante/credits.txt`. Lo slider supporta tocco, tastiera e trascinamento.

@@ -1,4 +1,4 @@
-<main id="experience" data-phase="loading">
+<main id="experience" data-phase="loading" data-view="outside">
   <header class="studio-intro">
     <h1 class="studio-intro-title">Lo studio Memento a Maniago</h1>
     <p class="studio-intro-copy">Siamo Gianluigi Rizzo e Nuruddin Bahar, uno studio di design in Piazza Trento 12 a Maniago (PN). Qui progettiamo identità visive, siti web, esperienze 3D, fotografia e video per brand e attività.</p>
@@ -13,18 +13,44 @@
     <span class="sr-only" id="arrivo-label">Caricamento studio</span>
     <button id="studio-retry" type="button">Riprova</button>
   </div>
-  <p class="sr-only" id="help">Nuru in camicia e Gian in pullover si muovono tra le postazioni, il bar e le poltrone. Un fumetto anticipa la prossima attività, dallo schizzo su carta alla riunione con un cliente. Tocca un cartellone laterale per aprire il progetto Memento in una nuova scheda. In vista esterna trascina per ruotare di 90° attorno allo studio. Usa la rotella, il gesto a due dita o i tasti più e meno per lo zoom. All’interno usa la levetta o W, A, S e D per camminare. Trascina lo spazio libero o usa i tasti freccia per guardarti attorno. Tocca la TV o il pulsante Azioni, oppure premi T. Scegli i personaggi e una delle 20 azioni. L’inquadratura e lo zoom rimangono invariati anche in vista interna. Nella griglia usa le frecce e Invio. Auto riattiva le azioni spontanee. Esc chiude il pannello mantenendo la vista corrente. Tocca il display sul monolite per leggere gli orari. Seleziona di nuovo la vista per tornare alla posizione iniziale.</p>
-  <button type="button" class="mm-tile" id="sound" aria-label="Riproduci musica" aria-pressed="false">
+  <p class="sr-only" id="help">Nuru in camicia e Gian in pullover si muovono tra le postazioni, il bar e le poltrone. Un fumetto anticipa la prossima attività, dallo schizzo su carta alla riunione con un cliente. Tocca un cartellone laterale per aprire il progetto Memento in una nuova scheda. In vista esterna trascina per ruotare di 90° attorno allo studio. Usa la rotella, il gesto a due dita o i tasti più e meno per lo zoom. Su mobile regola la lente esterna con il cursore FOV. All’interno usa la levetta o W, A, S e D per camminare. Trascina lo spazio libero o usa i tasti freccia per guardarti attorno. Tocca la TV o il pulsante Azione, oppure premi T. Scegli i personaggi e una delle 20 azioni. L’inquadratura e lo zoom rimangono invariati anche in vista interna. Nella griglia usa le frecce e Invio. Auto riattiva le azioni spontanee. Esc chiude il pannello mantenendo la vista corrente. Tocca il display sul monolite per leggere gli orari. Seleziona di nuovo la vista per tornare alla posizione iniziale.</p>
+  <svg class="studio-paints" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="studio-ice" x1="0" y1="0" x2=".7" y2="1">
+        <stop stop-color="#fff"/><stop offset=".36" stop-color="#d5dde2"/><stop offset=".55" stop-color="#fff"/><stop offset=".82" stop-color="#9ca5ab"/><stop offset="1" stop-color="#fff"/>
+      </linearGradient>
+      <linearGradient id="studio-fire" x1="0" y1="0" x2=".6" y2="1">
+        <stop stop-color="#fff9e6"/><stop offset=".28" stop-color="#ffbf90"/><stop offset=".61" stop-color="#ff7950"/><stop offset="1" stop-color="#ffad75"/>
+      </linearGradient>
+    </defs>
+  </svg>
+  <button type="button" id="sound" aria-label="Attiva audio" aria-pressed="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.3 9.3 0 0 1 0 13"/><path class="muted" d="m16 10 5 5m0-5-5 5"/></svg>
   </button>
   <div class="studio-controls">
+    <label class="studio-lens" for="studio-fov">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 3l5.2 9M18.3 5l-5.2 9M21.3 14h-10M15 21l-5.2-9M5.7 19l5.2-9M2.7 10h10"/></svg>
+      <span>FOV</span>
+      <input id="studio-fov" type="range" min="20" max="48" step="1" value="32" aria-label="Campo visivo esterno" aria-controls="studio">
+      <output id="studio-angle" for="studio-fov">32°</output>
+    </label>
     <button id="walk-stick" type="button" aria-label="Levetta per camminare. Trascina o usa i tasti freccia." aria-controls="studio" hidden>
       <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="m28 10 4-4 4 4M54 28l4 4-4 4M36 54l-4 4-4-4M10 36l-4-4 4-4"/></svg>
       <span class="stick-thumb" aria-hidden="true"></span>
     </button>
     <div class="switch" role="group" aria-label="Vista dello studio">
-      <button class="mm-tile" type="button" data-view="outside" aria-controls="studio" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.8 8.3 4.8v9.1L12 21.3l-8.3-4.6V7.6Zm0 9.5 8.3-4.7M12 12.3 3.7 7.6M12 12.3v9"/></svg><span>Esterno</span></button>
-      <button class="mm-tile" type="button" data-view="inside" aria-controls="studio" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19.8V4.2h18v15.6ZM3 4.2l5 4.4h8L21 4.2M3 19.8l5-4.4h8l5 4.4M8 8.6v6.8m8-6.8v6.8"/></svg><span>Interno</span></button>
+      <button class="mm-tile" type="button" data-view="inside" aria-controls="studio" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 2.5 3 5.2v14.2l6.3 2.1z"/><path d="M10 3h7v4m0 10v3h-7M21.5 12H13m3.3-3.3L13 12l3.3 3.3M6.7 12.5v.8"/></svg>
+        <span>Interno</span>
+      </button>
+      <button class="mm-tile" type="button" data-view="outside" aria-controls="studio" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9.2 5-9.2 5-9.2-5z"/><path d="M2.8 7v10l9.2 5 9.2-5V7M12 12v10"/></svg>
+        <span>Esterno</span>
+      </button>
+      <button class="mm-tile" type="button" id="tv-toggle" aria-haspopup="dialog" aria-controls="tv-remote" aria-expanded="false" aria-keyshortcuts="T">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8.7-.7-3.6L20 1.8l.7 3.6zM10 12l5.3 3-5.3 3z"/><path d="M3 8.7h18v10l-2.2 2.2H3zM7 4.5l2.7 2.7m3.5-4 2.7 2.7"/></svg>
+        <span>Azione</span>
+      </button>
     </div>
   </div>
   <output class="sr-only" id="status" aria-live="polite"></output>

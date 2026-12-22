@@ -1,3 +1,4 @@
+import { billboardPaths } from '../public/studio/v30/studio-camera.mjs';
 import { readFile, readdir } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { slugs } from '../public/js/seta-forms.mjs';
@@ -122,6 +123,10 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       for (const [,value] of text.matchAll(/["'`]((?:\/(?!\/)|(?:\.\.?\/)+)[\w./%+@-]+(?:[?#][\w&%=./-]+)?)["'`]/gi)) add(value,file);
       for (const [,value] of text.matchAll(/\b(?:new URL|new Worker|fetch|import|importScripts)\(\s*["'`]([^"'`$\n]+)["'`]/g)) add(value,file);
       if (named(file) === 'studio/v30/engine30-chibi.js') {
+        // Check the actual addresses that the exterior opens in both languages.
+        for (const project of billboardPaths) for (const lang of ['', '/en']) {
+          add(lang + project + 'index.html', file);
+        }
         // V30 streams both resolutions and chooses actor files and LOD at runtime.
         for (const [,name] of text.matchAll(/"(surface-[a-f0-9]+(?:-2048)?\.webp|pocket\.png|preludes\.png)"/g)) add(name,file);
         const dir = text.match(/"(\.\/chibi-[a-f0-9]+\/)"/)?.[1];
