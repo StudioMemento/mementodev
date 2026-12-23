@@ -29,22 +29,22 @@ export function navigationLabel(slug, label) { return DOCK_NAMES[slug] || label;
 const frame=[[-1,1-corner],[-1+corner,1],[1,1],[1,-1+corner],[1-corner,-1],[-1,-1]];
 const folder=[frame,...apertures[2]].map(ring=>'M'+ring.map(([x,y])=>
   (16+x*15.65).toFixed(2)+' '+(16-y*15.65).toFixed(2)).join('L')+'Z').join('');
-const folderIcon=`<svg class="mm-folder" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+const folderIcon=(map,revision)=>`<svg class="mm-folder" data-ice="${map}-ice-${revision}.png" data-amber="${map}-amber-${revision}.png" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
   <defs><linearGradient id="mm-folio-light" x2=".8" y2="1">
     <stop stop-color="#fff"/><stop offset=".29" stop-color="currentColor" stop-opacity=".46"/>
     <stop offset=".67" stop-color="currentColor" stop-opacity=".88"/><stop offset=".91" stop-color="currentColor" stop-opacity=".43"/>
     <stop offset="1" stop-color="#fff"/></linearGradient></defs>
   <path d="${folder}" fill-rule="evenodd" fill="url(#mm-folio-light)" stroke="currentColor" stroke-width=".58"/></svg>`;
-export function glassSymbol(id,map,revision=54) {
+export function glassSymbol(id,map,revision=53) {
   const lens = `<svg width="0" height="0" aria-hidden="true" focusable="false"><defs>
       <filter id="glass-${id}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
         <feImage href="${map}-flow-${revision}.png" width="100%" height="100%" preserveAspectRatio="none" result="normal"/>
         <feDisplacementMap in="SourceGraphic" in2="normal" scale="8" xChannelSelector="R" yChannelSelector="G"/>
       </filter></defs></svg>`;
-  const warm=revision===54?`;--glass-warm:url('${map}-amber-54.png')`:'';
+  const warm=revision===53?`;--glass-warm:url('${map}-amber-53.png')`:'';
   const glass =
       `class="mm-nav-symbol" style="--glass-clear:url('${map}-ice-${revision}.png')${warm};--refract:url(#glass-${id})"`;
-  return `<span ${glass} aria-hidden="true">${lens}${id==='projects'&&revision===54?folderIcon:''}<i class="mm-bevel"></i><i class="mm-lens"></i></span>`;
+  return `<span ${glass} aria-hidden="true">${lens}${id==='projects'&&revision===53?folderIcon(map,revision):''}<i class="mm-bevel"></i><i class="mm-lens"></i></span>`;
 }
 
 export function navigation(slug) {
@@ -58,7 +58,7 @@ export function navigation(slug) {
     return `<a class="mm-link" data-page="${destination}" href="${href}" aria-label="${label}"${current ? ` aria-current="${current}"` : ''}>${glassSymbol(id,map)}</a>`;
   }).join('');
   const surfaces=['dock','lang'].map((name,i)=>`<filter id="glass-${name}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feImage href="/navigation/${name}-flow-54.png" width="100%" height="100%" preserveAspectRatio="none" result="normal"/>
+    <feImage href="/navigation/${name}-flow-53.png" width="100%" height="100%" preserveAspectRatio="none" result="normal"/>
     <feDisplacementMap in="SourceGraphic" in2="normal" scale="${i?10:21}" xChannelSelector="R" yChannelSelector="G"/>
     </filter>`).join('');
   const dock = `<svg aria-hidden="true" focusable="false" style="position:absolute" width="0" height="0"><defs>${surfaces}</defs></svg><nav class="mm-dock" aria-label="Navigazione principale">${links}</nav>`;

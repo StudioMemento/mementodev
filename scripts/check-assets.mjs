@@ -55,7 +55,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       if(rail.includes('class="mm-nav-label"') || [...rail.matchAll(/<a class="mm-link" [^>]+aria-label="[^"]+"/g)].length!==slugs.length)
         throw Error('Nomi accessibili del dock mancanti in '+from);
       for (const name of ['dock','lang']) {
-        const path='/navigation/'+name+'-flow-54.png';
+        const path='/navigation/'+name+'-flow-53.png';
         if(!html.includes(path))throw Error('Mappa di rifrazione assente in '+from+' → '+path);
         add(path,from);
       }
@@ -67,7 +67,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       }
       for(const name of ['memento','services','projects','levelup','start']){
         for(const map of ['ice','amber','flow']){
-          const src='/navigation/'+name+'-'+map+'-54.png';
+          const src='/navigation/'+name+'-'+map+'-53.png';
           if(!html.includes(src))throw Error('Manca il vetro in '+from+' → '+src);
           add(src,from);
         }

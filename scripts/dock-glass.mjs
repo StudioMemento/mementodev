@@ -54,21 +54,18 @@ function renderGlass(field,plate=false) {
     const glint=sat(.80*rim+.53*reflection+.38*fresnel+.30*beam+.14*strip(u-.82,.028));
     const level=sat(.77+.21*beam-.46*edge-.14*sy+.055*Math.sin(x*.45+y*.6));
     if(plate){
-      // Compare the distance to the aperture and outer frame. A tiny bright
-      // return on the internal wall leaves the whole cut-out alpha at zero.
-      const border=Math.min(15.65-Math.max(Math.abs(x-16),Math.abs(y-16)),(15.65*(2-corner)-Math.abs(x+y-32))*Math.SQRT1_2);
-      const inner=border-d>.01;
-      const bevel=strip(d-.28,inner?.78:.54), falloff=strip(d-.95,1.82);
-      const ledge=strip(d-1.42,.74),bounce=strip(v-.76,.30);
-      const sheen=strip(u-.37,.22)+.73*strip(u-1.15,.22);
-      const spec=sat((inner?.99:.94)*bevel+.20*falloff+.1*reflection+.1*beam*falloff);
-      const warmth=sat(.30+.24*x/32+.48*y/32);
+      // At navigation scale there is no second icon painted on top. Both
+      // backdrops and the little caustic use the same punched silhouette.
+      const diagonal=strip(u-.37,.21)+.76*strip(u-1.11,.26);
+      const side=sat(.5+.43*(sx+sy));
+      const spec=sat(.52*rim+.50*reflection+.45*fresnel+.13*beam+.15*strip(u-.70,.028));
+      const warmth=sat(.22+.39*x/32+.48*y/32);
       for(const slot of [0,1]){
-        const shade=sat((slot?.73:.32)+.075*sheen+.09*bounce+.065*falloff+.091*y/32-.085*ledge+.085*beam);
-        const base=slot?[255,59+76*warmth,19+21*(1-warmth)]:[226,232,242];
-        const high=slot?[255,240,220]:[250,251,255];
-        const rgb=base.map((c,m)=>Math.round(c*shade*(1-spec)+high[m]*spec));
-        maps[slot].set([...rgb,Math.round(255*coverage*sat((slot?.91:.75)+.35*spec))],k)
+        const shade=sat(.51+.17*diagonal+.125*side+.12*beam+.13*(1-y/32)-.18*edge);
+        const base=slot?[255,52+97*warmth,22+18*(1-warmth)]:[226,233,245];
+        const high=slot?[255,241,213]:[255,255,255];
+        const rgb=base.map((c,m)=>Math.round(c*(slot?.78+.22*shade:shade)*(1-spec)+high[m]*spec));
+        maps[slot].set([...rgb,Math.round(255*coverage*sat((slot?.97:.82)+.17*spec))],k)
       }
       continue
     }
@@ -97,8 +94,8 @@ function png(pixels, width=N, height=N) {
 for(const [i,{id}] of PAGES.entries()){
   const maps=bake(i);
   await Promise.all(['ice','amber','flow'].map((type,i)=>
-    writeFile(new URL('../public/navigation/'+id+'-'+type+'-54.png',import.meta.url),png(maps[i]))));
-  for(const legacy of [48,51,52,53])for(const slot of ['ice','amber','flow'])await rm(new URL('../public/navigation/'+id+'-'+slot+'-'+legacy+'.png',import.meta.url),{force:true});
+    writeFile(new URL('../public/navigation/'+id+'-'+type+'-53.png',import.meta.url),png(maps[i]))));
+  for(const legacy of [48,51,52,54])for(const slot of ['ice','amber','flow'])await rm(new URL('../public/navigation/'+id+'-'+slot+'-'+legacy+'.png',import.meta.url),{force:true});
 }
 
 import { symbols } from './category-glass.mjs';
@@ -111,7 +108,7 @@ for (const [id,field] of Object.entries(symbols)){
 
 // Normal maps for the common glass plate and the language control.
 // The field is positive inside the two oblique cuts.
-for(const name of ['dock','lang']) await rm(new URL('../public/navigation/'+name+'-flow-53.png',import.meta.url),{force:true});
+for(const name of ['dock','lang']) for (const legacy of [52,54]) await rm(new URL('../public/navigation/'+name+'-flow-'+legacy+'.png',import.meta.url),{force:true});
 for (const [name,w,h,c] of [['dock',320,46,10],['lang',96,32,6]]) {
  const data=Buffer.alloc(w*h*4);
  const distance=(x,y)=>Math.min(x,y,w-x,h-y,Math.SQRT1_2*(x+y-c),Math.SQRT1_2*(w+h-x-y-c));
@@ -124,5 +121,5 @@ for (const [name,w,h,c] of [['dock',320,46,10],['lang',96,32,6]]) {
    const ny=distance(x,y+.5)-distance(x,y-.5);
    data.set([128+bend*nx+8*(.5-x/w),128+bend*ny+18*(.5-y/h),128,255],4*(j*w+i));
  }
- await writeFile(new URL('../public/navigation/'+name+'-flow-54.png',import.meta.url),png(data,w,h));
+ await writeFile(new URL('../public/navigation/'+name+'-flow-53.png',import.meta.url),png(data,w,h));
 }

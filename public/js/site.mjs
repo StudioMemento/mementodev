@@ -70,6 +70,14 @@ for (const name of ['fullscreenchange','webkitfullscreenchange','memento:overlay
 syncModal();
 const dock=document.querySelector('.mm-dock');
 if(dock){
+  // Leave the vector in place until the corresponding plate is actually available.
+  // An unavailable or filtered PNG for one state must not hide the other state.
+  const folder=dock.querySelector('.mm-folder')
+  if(folder) for(const key of ['ice','amber']){
+    const plate=new Image()
+    plate.onload=()=>folder.setAttribute('data-'+key+'-ready','')
+    plate.src=folder.dataset[key]
+  }
   const prepared=new Set()
   let restore=()=>{}
   const hint=event=>{

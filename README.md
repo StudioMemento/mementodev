@@ -1,4 +1,4 @@
-# Memento Design Studio · DEF54 + Seta IX
+# Memento Design Studio · DEF55 + Seta IX
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
@@ -15,7 +15,7 @@ Il dock apre ogni pagina con un solo clic o tocco, anche mentre cambia la scena.
 
 ## Composizione e materiali
 
-Il dock usa la grafica quadrata della DEF51, con l’icona corrente in ambra. La cartella Portfolio include il profilo vettoriale locale del vetro, visibile anche se le immagini PNG vengono bloccate. I nomi delle cinque sezioni restano accessibili ai lettori di schermo.
+Il dock recupera la finitura satinata della DEF51 originale, precedente alla revisione Seta IX. Le 17 mappe della serie 53 si rigenerano con `node scripts/dock-glass.mjs`. Le icone inattive sono all’84,5%, quelle al passaggio del puntatore al 94% e la sezione corrente in ambra al 100%. La cartella Portfolio include il profilo vettoriale locale del vetro, visibile anche se le immagini PNG vengono bloccate. I nomi delle cinque sezioni restano accessibili ai lettori di schermo.
 
 I titoli Studio, Servizi, Portfolio, LevelUp e Start usano Inter Display con peso 620. Nella versione inglese Servizi diventa Services. In `public/js/seta-scene.mjs`, `makeLetter` costruisce solidi chiusi, con facce triangolate, pareti interne ed esterne e piccoli smussi. La profondità è 0,48 su un’altezza nominale di 2. `capIndex` contiene la triangolazione dei contorni interni allo smusso. Se modifichi i profili dei caratteri, ricalcola la triangolazione.
 
@@ -25,7 +25,9 @@ Il cubo ha tre dimensioni uguali e due tagli passanti opposti. Il frammento WebG
 
 Le mappe del dock e del selettore lingua deviano lo sfondo con filtri SVG dove il browser lo consente. Negli altri browser restano i riflessi e la trasparenza. Con movimento ridotto attivo, la scena è ferma a riposo e la selezione cambia subito. Senza WebGL 2 o dopo la perdita del contesto, Canvas proietta i volumi con luci e rifrazione semplificate.
 
-## Studio 3D · DEF54
+## Studio 3D · DEF55
+
+La scena, le animazioni e le camere restano quelle della DEF54. I comandi condividono la superficie della navbar, i tagli diagonali e gli accenti ambra dei selettori.
 
 Apri `/studio/` oppure `/en/studio/`. Il cursore separa la navbar dai comandi 3D. Sopra il cursore trovi il selettore Esterno / Interno, poi Musica e Azione. La levetta a destra occupa l’altezza di entrambe le righe. Controlla l’orbita all’esterno e il movimento fra le pareti all’interno.
 

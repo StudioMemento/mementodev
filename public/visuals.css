@@ -102,15 +102,17 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
   display:flex;align-items:stretch;justify-content:space-between;
   margin:0;padding:0;pointer-events:auto;
 }
-:is(.mm-dock,.studio-glass)::before,:is(.mm-dock,.studio-glass)::after {content:"";position:absolute;inset:0;pointer-events:none}
 :is(.mm-dock,.studio-glass)::before {
+  content:"";position:absolute;inset:0;pointer-events:none;
   clip-path:var(--cut);
   background:linear-gradient(119deg,#ffffff10,transparent 23% 68%,#ffffff0d),
     linear-gradient(180deg,#262628c8 0%,#131315ca 38%,#101012db 95%,#171719ce);
   box-shadow:inset 0 2px 6px #ffffff09,inset 0 -3px 4px #0007;
   -webkit-backdrop-filter:blur(11px) saturate(1.3);backdrop-filter:blur(11px) saturate(1.3);
 }
-:is(.mm-dock,.studio-glass)::after {
+:is(.mm-dock,.studio-glass)::after,
+:where(#tv-remote .deck,#tv-remote #tv-auto,#tv-remote .tv-jobs button,.facade-focus .facade-info)::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(117deg,#f9f8f681,#88858a60 15%,#fdfaf72b 38%,#d1ced038 59%,#c4c0c16d 83%,#fff5ec81);
   clip-path:polygon(evenodd,var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c),var(--c) 0,
     calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),
@@ -193,12 +195,14 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 .mm-dock .mm-nav-symbol{
   --glass-ink:var(--glass-clear);
   position:relative;width:var(--plate-size);height:var(--plate-size);pointer-events:none;
-  transform:scale(.71);transform-origin:center;
+  transform:scale(.845);transform-origin:center;
   transition:transform .42s var(--ease-out)
 }
 /* Self-contained open-folder silhouette behind the refractive texture. */
 .mm-dock .mm-folder {inset:1%;width:98%;height:98%;color:#d9e0e9;pointer-events:none}
 .mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-folder{color:#ff9455}
+.mm-dock .mm-link:not([aria-current],[data-arriving]) .mm-folder[data-ice-ready],
+.mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-folder[data-amber-ready]{display:none}
 .mm-dock .mm-nav-symbol svg{position:absolute}
 .mm-dock .mm-nav-symbol::after,.mm-dock .mm-nav-symbol::before,.mm-dock .mm-lens{
   content:"";position:absolute;inset:0;pointer-events:none;
@@ -217,7 +221,7 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
   --glass-ink:var(--glass-warm);transform:scale(1)
 }
 @media (--fine-hover) {
- .mm-dock .mm-link:is(:hover,:focus-visible):not([aria-current],[data-arriving]) .mm-nav-symbol{transform:scale(.85)}
+ .mm-dock .mm-link:is(:hover,:focus-visible):not([aria-current],[data-arriving]) .mm-nav-symbol{transform:scale(.94)}
  .mm-dock .mm-link:is(:hover,:focus-visible) .mm-lens{background-position:-8% 0}
 }
 @media (--reduced-motion){.mm-dock :is(.mm-lens,.mm-nav-symbol){transition:none!important}}
