@@ -1,4 +1,4 @@
-# Memento Design Studio · DEF53 + Seta IX
+# Memento Design Studio · DEF54 + Seta IX
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
@@ -15,7 +15,7 @@ Il dock apre ogni pagina con un solo clic o tocco, anche mentre cambia la scena.
 
 ## Composizione e materiali
 
-Il dock usa la grafica quadrata della DEF51, con l’icona corrente in ambra. I nomi delle cinque sezioni restano accessibili ai lettori di schermo.
+Il dock usa la grafica quadrata della DEF51, con l’icona corrente in ambra. La cartella Portfolio include il profilo vettoriale locale del vetro, visibile anche se le immagini PNG vengono bloccate. I nomi delle cinque sezioni restano accessibili ai lettori di schermo.
 
 I titoli Studio, Servizi, Portfolio, LevelUp e Start usano Inter Display con peso 620. Nella versione inglese Servizi diventa Services. In `public/js/seta-scene.mjs`, `makeLetter` costruisce solidi chiusi, con facce triangolate, pareti interne ed esterne e piccoli smussi. La profondità è 0,48 su un’altezza nominale di 2. `capIndex` contiene la triangolazione dei contorni interni allo smusso. Se modifichi i profili dei caratteri, ricalcola la triangolazione.
 
@@ -25,14 +25,14 @@ Il cubo ha tre dimensioni uguali e due tagli passanti opposti. Il frammento WebG
 
 Le mappe del dock e del selettore lingua deviano lo sfondo con filtri SVG dove il browser lo consente. Negli altri browser restano i riflessi e la trasparenza. Con movimento ridotto attivo, la scena è ferma a riposo e la selezione cambia subito. Senza WebGL 2 o dopo la perdita del contesto, Canvas proietta i volumi con luci e rifrazione semplificate.
 
-## Studio 3D · DEF53
+## Studio 3D · DEF54
 
-Apri `/studio/` oppure `/en/studio/`. Sopra la barra ci sono Esterno e Interno. La riga superiore contiene il pulsante quadrato della musica e Azione. La levetta controlla l’orbita all’esterno e il movimento fra le pareti all’interno.
+Apri `/studio/` oppure `/en/studio/`. Il cursore separa la navbar dai comandi 3D. Sopra il cursore trovi il selettore Esterno / Interno, poi Musica e Azione. La levetta a destra occupa l’altezza di entrambe le righe. Controlla l’orbita all’esterno e il movimento fra le pareti all’interno.
 
 - **Esterno**. La camera ortografica V30 mantiene i raggi paralleli. Cursore, pinch e rotella cambiano solo lo zoom. Seleziona di nuovo Esterno per tornare alla vista iniziale.
-- **Interno**. Trascina per guardarti attorno. La direzione orizzontale è invertita rispetto alla DEF52. Il cursore e il pinch regolano il campo visivo fra 24° e 110°. La rotella sposta la camera in profondità. Usa la levetta o W, A, S e D per camminare.
+- **Interno**. Trascina per guardarti attorno. Il cursore e il pinch regolano la lente da naturale a ultrawide. Il campo visivo sul lato lungo è di 78° al minimo e arriva a 110° in verticale e fino a 118° in orizzontale. La posizione del cursore si conserva quando ruoti lo schermo. La rotella sposta la camera in profondità. Usa la levetta o W, A, S e D per camminare.
 - **Azioni**. Tocca Azione, la TV oppure premi T. Scegli i ritratti o il cerchio sotto Nuru, Entrambi o Gian, poi l’attività. I tasti freccia spostano il focus nella griglia. Invio avvia l’attività. Auto ripristina le attività spontanee. La sigla sui tasti riservati indica chi esegue il gesto.
-- **Città**. Le superfici sono costruite in `studio-city.mjs`. Il modulo `studio-metropolis.mjs` genera monoliti, proiettori, strade e mezzi in coordinate 3D. `studio-signals.mjs` disegna i fasci di luce e i fari con il test di profondità WebGL. I due renderer usano gli stessi edifici e le stesse traiettorie.
+- **Città**. Le superfici sono costruite in `studio-city.mjs`. Il modulo `studio-roads.mjs` genera i tre viadotti chiusi e il traffico. Cambia i punti dei percorsi solo dopo aver verificato gli ingombri delle terrazze e delle insegne. Le quote dei viadotti si misurano sulla superficie stradale. In `studio-district.mjs`, `court` riserva lo spazio libero intorno al monolito e `parcels3D` distribuisce gli edifici a gradoni. I proiettori, i veicoli in volo e le sculture di luce sono in `studio-metropolis.mjs`. Il comando `node scripts/check-studio.mjs` verifica le distanze fra i veicoli e i punti di incrocio dei viadotti. `studio-signals.mjs` disegna i fasci di luce e i fari con il test di profondità WebGL. I due renderer usano gli stessi edifici e le stesse traiettorie.
 - **Video**. I dodici display corrispondono a cinque Shorts del portfolio. WebGL decodifica una sola anteprima MP4 muta da 720 × 256 pixel, creata dai cinque master LevelUp già presenti. Un browser senza H.264 o WebGL usa la sequenza WebP. Con movimento ridotto l’anteprima resta ferma. Seleziona un display per aprire YouTube in loop. Alla chiusura il sito rimuove il player.
 - Su una parete abbastanza grande, a camera ferma, il sito può montare un solo player YouTube direttamente sulla facciata, dopo aver verificato visibilità, ingombri, orientamento e dimensioni. Sono esclusi il movimento ridotto e il risparmio dati. L’avvio dipende dai permessi del browser e dalla disponibilità del video. Il player incorporato usa `youtube-nocookie.com`. Una richiesta esterna può partire anche senza clic quando la parete soddisfa queste condizioni.
 - In `public/studio/v30/studio-reels.mjs`, `reelScreens` associa posizione e indice del filmato. `films` indica ID e progetti. Per sostituire i contenuti, aggiorna entrambe le anteprime nello stesso ordine di colonne, da sinistra a destra, Food, Knives, PHONK, Via Roma, Studio. Il file WebP ha otto righe. I controlli di build confrontano tutti gli ID con il portfolio.

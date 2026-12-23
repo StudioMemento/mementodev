@@ -102,22 +102,22 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
   display:flex;align-items:stretch;justify-content:space-between;
   margin:0;padding:0;pointer-events:auto;
 }
-.mm-dock::before,.mm-dock::after {content:"";position:absolute;inset:0;pointer-events:none}
-.mm-dock::before {
+:is(.mm-dock,.studio-glass)::before,:is(.mm-dock,.studio-glass)::after {content:"";position:absolute;inset:0;pointer-events:none}
+:is(.mm-dock,.studio-glass)::before {
   clip-path:var(--cut);
   background:linear-gradient(119deg,#ffffff10,transparent 23% 68%,#ffffff0d),
     linear-gradient(180deg,#262628c8 0%,#131315ca 38%,#101012db 95%,#171719ce);
   box-shadow:inset 0 2px 6px #ffffff09,inset 0 -3px 4px #0007;
   -webkit-backdrop-filter:blur(11px) saturate(1.3);backdrop-filter:blur(11px) saturate(1.3);
 }
-.mm-dock::after {
+:is(.mm-dock,.studio-glass)::after {
   background:linear-gradient(117deg,#f9f8f681,#88858a60 15%,#fdfaf72b 38%,#d1ced038 59%,#c4c0c16d 83%,#fff5ec81);
   clip-path:polygon(evenodd,var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c),var(--c) 0,
     calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),
     calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) 1px,calc(var(--c) + .414px) 1px);
 }
 @supports (backdrop-filter:url(#glass-dock)) {
-  .mm-dock::before {backdrop-filter:url(#glass-dock) saturate(1.45) blur(4px)}
+  :is(.mm-dock,.studio-glass)::before {backdrop-filter:url(#glass-dock) saturate(1.45) blur(4px)}
   .mm-lang {backdrop-filter:url(#glass-lang) saturate(1.3) blur(2px)}
 }
 .mm-dock .mm-link {
@@ -196,6 +196,9 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
   transform:scale(.71);transform-origin:center;
   transition:transform .42s var(--ease-out)
 }
+/* Self-contained open-folder silhouette behind the refractive texture. */
+.mm-dock .mm-folder {inset:1%;width:98%;height:98%;color:#d9e0e9;pointer-events:none}
+.mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-folder{color:#ff9455}
 .mm-dock .mm-nav-symbol svg{position:absolute}
 .mm-dock .mm-nav-symbol::after,.mm-dock .mm-nav-symbol::before,.mm-dock .mm-lens{
   content:"";position:absolute;inset:0;pointer-events:none;
