@@ -63,7 +63,7 @@ export function studioView(camera) {
   const {eye, forward, opticalBase, radius, outsideFov} = camera;
   if (!outsideFov) return {...camera, eye:eye.map((v,k) => v + forward[k] * 8)};
   // Match the existing composition at the orbit centre at 32 degrees.
-  // Pinch changes camera distance. Only the slider changes vertical FOV.
+  // The range moves the camera along this axis at a constant optical slope.
   const distance = opticalBase / reference;
   const opticalSlope = slope(outsideFov);
   return {
@@ -118,46 +118,112 @@ export function orbitByStick(camera, x, y, dt) {
   camera.rotate(-x*rate*1.1,y*rate*.55);
   return camera.yaw!==camera.targetYaw || camera.pitch!==camera.targetPitch;
 }
-export function mountStudioControls(camera, redraw) {
-  const compact=matchMedia('(max-width:767px), (pointer:coarse)');
-  const slider=document.getElementById('studio-fov'), label=document.getElementById('studio-angle');
+// The range controls orbit distance. The travel limit is sampled against the
+// existing wall sweep for this direction, so the end of the rail is reachable.
+// Even along the cutaway (where no wall is hit), keep the perspective
+// eye outside the 4.4 m diagonal envelope of the studio at full zoom.
+export const nearRadius=3.65, farRadius=10.8;
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+export function radiusAt(value,near) {
+  return farRadius * Math.pow(near/farRadius,clamp(value,0,1));
+}
+export function sliderAt(radius,near) {
+  return clamp(Math.log(radius/farRadius)/Math.log(near/farRadius),0,1);
+}
+
+// Share the requested optical scale between dolly and focal length. At a
+// lens limit the dolly gets the rest, preserving continuous wheel response.
+export function outsideGesture(fov,ratio) {
+  if(!(ratio>0 && Number.isFinite(ratio))) return {fov,travel:1};
+  const angle=clamp(Math.atan(slope(fov)/Math.pow(ratio,.22))*360/Math.PI,26,35);
+  return {fov:angle,travel:ratio*slope(angle)/slope(fov)};
+}
+
+export function mountStudioControls(camera, redraw, cancelQueuedZoom) {
+  const slider=document.getElementById('studio-lens');
   const stick=document.getElementById('walk-stick');
   const en=document.documentElement.lang.startsWith('en');
-  const settings={outside:32,inside:null};
-  function show() {
-    const inside=camera.mode==='inside';
-    camera.outsideFov=compact.matches?32:settings.outside;
-    camera.insideFov=settings.inside??defaultInsideFov(camera.width/camera.height);
-    camera.syncLens();
-    slider.min=inside?24:20;
-    slider.max=inside?110:48;
-    slider.value=Math.round(inside?camera.insideFov:camera.outsideFov);
-    label.value=slider.value+'°';
-    slider.setAttribute('aria-valuetext',label.value);
-    slider.style.setProperty('--fill',(slider.valueAsNumber-Number(slider.min))/(Number(slider.max)-Number(slider.min))*100+'%');
+  let interior=null, targetFov=32, near=5, lastField, yaw, pitch, aspect, shown;
+  camera.outsideFov=32;
+
+  function travelLimit() {
+    const ratio=camera.width/camera.height;
+    if(lastField===camera.exterior && yaw===camera.yaw && pitch===camera.pitch && aspect===ratio) return;
+    lastField=camera.exterior; yaw=camera.yaw; pitch=camera.pitch; aspect=ratio;
+    near=clamp(camera.reachableRadius(yaw,pitch,farRadius,nearRadius)+.002,nearRadius,farRadius-.01);
+  }
+  function display(value,text) {
+    if(shown===value) return;
+    shown=value;
+    slider.value=String(value);
+    slider.setAttribute('aria-valuetext',text);
+    slider.style.setProperty('--fill',String((value-Number(slider.min))/(Number(slider.max)-Number(slider.min))));
+  }
+  function reflectZoom() {
+    const value=Math.round(1000*sliderAt(camera.targetRadius,near));
+    display(value,Math.round(value/10)+'%');
+  }
+  function reflectInside() {
+    camera.insideFov=interior??defaultInsideFov(camera.width/camera.height);
+    const degrees=Math.round(camera.insideFov);
+    display(degrees,degrees+'°');
   }
   function sync() {
     const inside=camera.mode==='inside';
-    slider.setAttribute('aria-label',inside?(en?'Interior field of view':'Campo visivo interno'):(en?'Exterior field of view':'Campo visivo esterno'));
+    shown=undefined;
+    slider.min=inside?24:0;
+    slider.max=inside?110:1000;
+    slider.setAttribute('aria-label',inside?(en?'Interior field of view':'Campo visivo interno'):(en?'Exterior zoom':'Zoom esterno'));
     stick.setAttribute('aria-label',inside?(en?'Walk. Drag or use arrow keys.':'Cammina. Trascina o usa le frecce.'):(en?'Orbit. Drag or use arrow keys.':'Ruota lo studio. Trascina o usa le frecce.'));
-    show();
+    if(inside) reflectInside();
+    else {travelLimit();reflectZoom();}
+    camera.syncLens();
   }
   camera.refreshControls=sync;
-  camera.resetLens=()=>{ settings[camera.mode]=camera.mode==='inside'?null:32; sync(); };
+  camera.resetLens=()=>{
+    if(camera.mode==='inside') interior=null;
+    else camera.outsideFov=targetFov=32;
+  };
   camera.pinchLens=ratio=>{
     if(camera.mode!=='inside') return;
-    settings.inside=magnifiedFov(camera.insideFov,ratio);
-    show();
-    redraw();
+    interior=magnifiedFov(camera.insideFov,ratio);
+    reflectInside(); camera.syncLens(); redraw();
+  };
+  camera.gestureTravel=ratio=>{
+    travelLimit();
+    const next=outsideGesture(targetFov,ratio);
+    targetFov=next.fov;
+    return next.travel;
+  };
+  // Called on the existing animation frame, including a collision stop.
+  camera.stepLens=(dt,reduced,orbiting)=>{
+    if(camera.mode!=='outside') return false;
+    if(!orbiting) travelLimit();
+    reflectZoom();
+    const delta=targetFov-camera.outsideFov;
+    if(!delta) return false;
+    camera.outsideFov=reduced || Math.abs(delta)<.002 ? targetFov :
+      camera.outsideFov + delta*(-Math.expm1(-14*dt));
+    return true;
   };
   slider.addEventListener('input',()=>{
-    if(camera.mode==='outside' && compact.matches) return;
-    settings[camera.mode]=slider.valueAsNumber;
-    show(); redraw();
+    const value=slider.valueAsNumber;
+    if(camera.mode==='outside') {
+      cancelQueuedZoom();
+      travelLimit();
+      // Taking the rail during a wheel animation freezes the current lens.
+      targetFov=camera.outsideFov;
+      const goal=radiusAt(value/1000,near);
+      // Sliding is direct manipulation. Use the swept, reachable bounds
+      // and reset any spring left over from the preceding wheel or pinch.
+      camera.hold({mode:'outside',yaw:camera.yaw,pitch:camera.pitch,radius:goal});
+      reflectZoom();
+    } else {
+      interior=value;
+      reflectInside(); camera.syncLens();
+    }
+    redraw();
   });
-  const update=()=>{sync();redraw();};
-  if(compact.addEventListener) compact.addEventListener('change',update);
-  else compact.addListener(update);
   sync();
 }
 

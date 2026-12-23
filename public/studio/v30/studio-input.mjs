@@ -36,7 +36,7 @@ export function studioInput(surface, takeOverview) {
     if (mode==='inside' && dx1*dx2>0 && Math.abs(pan)>Math.max(Math.abs(dy)*1.25,Math.abs(spread)*1.4)) {
       emit('slide',-pan*3.1/Math.max(320,surface.clientWidth));
     } else if (previous>5 && current>5 && current!==previous) {
-      emit(mode==='inside'?'pinch':'zoom', current/previous);
+      emit(mode==='inside'?'pinch':'zoom',current/previous,mode==='outside');
     }
     pair=now;
   }
@@ -82,7 +82,7 @@ export function studioInput(surface, takeOverview) {
     e.preventDefault();
     const unit=e.deltaMode===1?16:e.deltaMode===2?surface.clientHeight:1;
     const value=Math.exp(-Math.max(-180,Math.min(180,e.deltaY*unit))*(e.ctrlKey ? .009 : .00155));
-    emit(e.ctrlKey && mode==='inside'?'pinch':'zoom',value);
+    emit(e.ctrlKey && mode==='inside'?'pinch':'zoom',value,mode==='outside');
   },{passive:false});
   surface.addEventListener('keydown',e=>{
     if (e.altKey||e.ctrlKey||e.metaKey) return;

@@ -54,10 +54,8 @@ const scene=mountSeta(stage,{
   onDraw(frame){
     // Multi-section shortcuts interpolate the two chosen profiles directly.
     mark(frame.f<.5?frame.a:frame.b);
-    for(let i=0;i<arrows.length;i++){
-      const offset=frame.cuts[i].toFixed(2)+'px';
-      if(arrows[i].style.getPropertyValue('--corner-x')!==offset)arrows[i].style.setProperty('--corner-x',offset);
-    }
+    const apex=frame.apex.toFixed(2)+'px';
+    if(hub.style.getPropertyValue('--apex')!==apex)hub.style.setProperty('--apex',apex);
     motion(scene.moving||!!drag?.moving);
   }
 });
@@ -124,7 +122,8 @@ function cancelDrag(){
   const old=drag; drag=null;
   hub.classList.remove('is-dragging');
   if(hub.hasPointerCapture?.(old.id))hub.releasePointerCapture(old.id);
-  if(old.moving)scene.settle(Math.round(old.base),370);
+  if(old.axis==="x")scene.releaseTwist();
+  else if(old.moving)scene.settle(Math.round(old.base),370);
 }
 hub.addEventListener('pointerdown',e=>{
   if(!e.isPrimary){cancelDrag();return}
@@ -142,12 +141,18 @@ hub.addEventListener('pointermove',e=>{
   const dy=drag.y-e.clientY,dx=drag.x-e.clientX;
   if(!drag.moving){
     if(Math.hypot(dx,dy)>7)locked=true;
-    if(abs(dy)<6||abs(dy)<abs(dx)*.93||scene.jumping)return;
+    if(!locked||scene.jumping)return;
+    drag.axis=abs(dx)>abs(dy)?'x':'y';
     drag.base=scene.position;drag.start=Math.round(drag.base);
     drag.moving=true;locked=true;
     hub.classList.add('is-dragging');
     try{hub.setPointerCapture(e.pointerId)}catch{}
     scene.clearPointer();
+  }
+  if(drag.axis==='x'){
+    // An anchored rotation is independent of vertical section selection.
+    scene.setTwist(-dx/Math.max(92,Math.min(hub.clientWidth*.38,hub.clientHeight*.65)));
+    return;
   }
   const span=Math.min(465,hub.clientHeight*.49);
   const p=Math.min(drag.start+1,Math.max(drag.start-1,drag.base+dy/span));
@@ -160,6 +165,7 @@ function up(e){
   if(hub.hasPointerCapture?.(old.id))hub.releasePointerCapture(old.id);
   const dy=old.y-e.clientY,dx=old.x-e.clientX;
   if(abs(dx)>8||abs(dy)>8)locked=true;
+  if(old.axis==='x'){scene.releaseTwist();return}
   const vertical=abs(dy)>abs(dx)*.92;
   const flick=abs(dy)>18 && performance.now()-old.t<290;
   const valid=vertical && (abs(dy)>Math.min(62,hub.clientHeight*.11)||flick);
@@ -177,17 +183,8 @@ open.addEventListener('click',e=>{
   if((e.detail&&locked)||scene.moving){e.preventDefault();locked=false}
 });
 
-// The dock is also a direct-access selector. Activating the lit symbol or
-// the central word opens its normal page. Modified clicks retain native URLs.
-dock.addEventListener('click',e=>{
-  const target=e.target.closest('a');
-  const i=links.indexOf(target);
-  if(i<0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.button)return;
-  cancelReel();
-  if(i===active&&!scene.moving)return;
-  e.preventDefault();
-  select(i);
-},true);
+// Keep native IT/EN links and modifier keys on every dock item.
+dock.addEventListener('click',cancelReel);
 root.querySelector('.mm-brand').addEventListener('click',e=>{
   if(e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
   e.preventDefault();cancelReel();select(0);

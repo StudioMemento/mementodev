@@ -23,13 +23,13 @@ export function scrollCue(label, target, hidden=false) {
 // brands Studio, Portfolio and LevelUp stay as they are.
 const DOCK_NAMES = {services:'Servizi', start:'START'};
 export function navigationLabel(slug, label) { return DOCK_NAMES[slug] || label; }
-export function glassSymbol(id,map,revision=53) {
+export function glassSymbol(id,map,revision=54) {
   const lens = `<svg width="0" height="0" aria-hidden="true" focusable="false"><defs>
       <filter id="glass-${id}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
         <feImage href="${map}-flow-${revision}.png" width="100%" height="100%" preserveAspectRatio="none" result="normal"/>
         <feDisplacementMap in="SourceGraphic" in2="normal" scale="8" xChannelSelector="R" yChannelSelector="G"/>
       </filter></defs></svg>`;
-  const warm=revision===53?`;--glass-warm:url('${map}-amber-53.png')`:'';
+  const warm=revision===54?`;--glass-warm:url('${map}-amber-55.png')`:'';
   const glass =
       `class="mm-nav-symbol" style="--glass-clear:url('${map}-ice-${revision}.png')${warm};--refract:url(#glass-${id})"`;
   return `<span ${glass} aria-hidden="true">${lens}<i class="mm-bevel"></i><i class="mm-lens"></i></span>`;
@@ -46,7 +46,7 @@ export function navigation(slug) {
     return `<a class="mm-link" data-page="${destination}" href="${href}" aria-label="${label}"${current ? ` aria-current="${current}"` : ''}>${glassSymbol(id,map)}</a>`;
   }).join('');
   const surfaces=['dock','lang'].map((name,i)=>`<filter id="glass-${name}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feImage href="/navigation/${name}-flow-53.png" width="100%" height="100%" preserveAspectRatio="none" result="normal"/>
+    <feImage href="/navigation/${name}-flow-54.png" width="100%" height="100%" preserveAspectRatio="none" result="normal"/>
     <feDisplacementMap in="SourceGraphic" in2="normal" scale="${i?10:21}" xChannelSelector="R" yChannelSelector="G"/>
     </filter>`).join('');
   const dock = `<svg aria-hidden="true" focusable="false" style="position:absolute" width="0" height="0"><defs>${surfaces}</defs></svg><nav class="mm-dock" aria-label="Navigazione principale">${links}</nav>`;

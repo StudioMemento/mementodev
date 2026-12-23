@@ -1,7 +1,7 @@
 // One local frame for both lenses. The square runs from -1 to 1. Y is up.
 // Each contour toggles the fill with the even-odd rule, starting with air.
 export const slugs=['studio','services','portfolio','levelup','start'];
-export const labels=[['STUDIO','SERVIZI','PORTFOLIO','LEVELUP','START'],['STUDIO','SERVICES','PORTFOLIO','LEVELUP','START']];
+export const labels=[['Studio','Servizi','Portfolio','LevelUp','Start'],['Studio','Services','Portfolio','LevelUp','Start']];
 export const corner=.38;
 const {sin,cos,PI}=Math;
 const circle=(x,y,r)=>Array.from({length:32},(_,i)=>[x+r*cos(PI*i/16),y+r*sin(PI*i/16)]);

@@ -13,7 +13,7 @@
     <span class="sr-only" id="arrivo-label">Caricamento studio</span>
     <button id="studio-retry" type="button">Riprova</button>
   </div>
-  <p class="sr-only" id="help">Trascina per ruotare lo studio o usa la levetta. All’interno spostati con la levetta o con W, A, S e D. Trascina lo spazio libero o usa le frecce per guardarti attorno. Allarga o avvicina due dita per lo zoom. Trascina due dita di lato per spostarti all’interno. Regola il campo visivo con FOV. Su mobile il cursore compare solo all’interno. Seleziona di nuovo la vista per ripristinarla. Tocca uno schermo video per guardare il reel su YouTube, un manifesto per aprire il progetto o il display del monolite per gli orari. Tocca la TV o Azione, oppure premi T per scegliere i personaggi e una delle 20 azioni. Usa le frecce e Invio nella griglia. Auto riattiva le azioni spontanee. Esc chiude il pannello.</p>
+  <p class="sr-only" id="help">Trascina per ruotare lo studio o usa la levetta. All’interno spostati con la levetta o con W, A, S e D. Trascina lo spazio libero o usa le frecce per guardarti attorno. All’esterno il cursore regola lo zoom. Con due dita o la rotella cambi anche la focale. All’interno regola il campo visivo con il cursore o con due dita. Trascina due dita di lato per spostarti. Seleziona di nuovo la vista per ripristinarla. Tocca uno schermo video per guardare il reel su YouTube, un manifesto per aprire il progetto o il display del monolite per gli orari. Tocca la TV o Azione, oppure premi T per scegliere i personaggi e una delle 20 azioni. Usa le frecce e Invio nella griglia. Auto riattiva le azioni spontanee. Esc chiude il pannello.</p>
   <svg class="studio-paints" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="studio-ice" x1="0" y1="0" x2=".7" y2="1">
@@ -26,19 +26,15 @@
   </svg>
   <div class="studio-controls">
     <div class="switch" role="group" aria-label="Vista dello studio">
+      <input id="studio-lens" type="range" min="0" max="1000" step="1" value="260" aria-label="Zoom esterno" aria-controls="studio">
+      <button class="mm-tile" type="button" id="sound" aria-label="Attiva audio" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9h4.2l5.5-4.4v14.8L6.7 15H2.5z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.3 9.3 0 0 1 0 13"/><path class="muted" d="m16 10 5 5m0-5-5 5"/></svg>
+        <span>Musica</span>
+      </button>
       <button class="mm-tile" type="button" id="tv-toggle" aria-haspopup="dialog" aria-controls="tv-remote" aria-expanded="false" aria-keyshortcuts="T">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8.7-.7-3.6L20 1.8l.7 3.6zM10 12l5.3 3-5.3 3z"/><path d="M3 8.7h18v10l-2.2 2.2H3zM7 4.5l2.7 2.7m3.5-4 2.7 2.7"/></svg>
         <span>Azione</span>
       </button>
-      <button class="mm-tile" id="walk-stick" type="button" aria-label="Levetta per camminare. Trascina o usa i tasti freccia." aria-controls="studio" hidden>
-      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="m28 10 4-4 4 4M54 28l4 4-4 4M36 54l-4 4-4-4M10 36l-4-4 4-4"/></svg>
-      <span class="stick-thumb" aria-hidden="true"></span>
-    </button>
-      <label class="studio-lens mm-tile" for="studio-fov">
-      <span>FOV</span>
-      <input id="studio-fov" type="range" min="20" max="48" step="1" value="32" aria-label="Campo visivo esterno" aria-controls="studio">
-      <output id="studio-angle" for="studio-fov">32°</output>
-    </label>
       <button class="mm-tile" type="button" data-view="outside" aria-controls="studio" aria-pressed="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9.2 5-9.2 5-9.2-5z"/><path d="M2.8 7v10l9.2 5 9.2-5V7M12 12v10"/></svg>
         <span>Esterno</span>
@@ -47,9 +43,14 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 2.5 3 5.2v14.2l6.3 2.1z"/><path d="M10 3h7v4m0 10v3h-7M21.5 12H13m3.3-3.3L13 12l3.3 3.3M6.7 12.5v.8"/></svg>
         <span>Interno</span>
       </button>
-      <button class="mm-tile" type="button" id="sound" aria-label="Attiva audio" aria-pressed="false">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.3 9.3 0 0 1 0 13"/><path class="muted" d="m16 10 5 5m0-5-5 5"/></svg>
-  </button>
+      <button class="mm-tile" id="walk-stick" type="button" aria-label="Levetta per camminare. Trascina o usa i tasti freccia." aria-controls="studio" hidden>
+        <svg viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+          <path class="guide" d="m28 28 10 10m20 20 10 10m0-40L58 38M38 58 28 68"/>
+          <path class="guide" d="M48 21v9m0 36v9M21 48h9m36 0h9"/>
+          <path class="arrows" d="m40 17 8-8 8 8-8-3zM79 40l8 8-8 8 3-8zM56 79l-8 8-8-8 8 3zM17 56l-8-8 8-8-3 8z"/>
+        </svg>
+        <span class="stick-thumb" aria-hidden="true"></span>
+      </button>
     </div>
   </div>
   <output class="sr-only" id="status" aria-live="polite"></output>

@@ -64,7 +64,8 @@
   "Esplora le esperienze!": "Explore the experiences!",
   "Esplorare un’idea insieme": "Explore an idea together",
   "Azione": "Action",
-  "Campo visivo esterno": "Exterior field of view",
+  "Zoom esterno": "Exterior zoom",
+  "Musica": "Music",
   "Esterno": "Exterior",
   "Interno": "Interior",
   "Fotografia": "Photography",
@@ -359,5 +360,5 @@
   "Venezia": "Venice",
   "Mosca": "Moscow",
   "1000 km": "1,000 km",
-  "Trascina per ruotare lo studio o usa la levetta. All’interno spostati con la levetta o con W, A, S e D. Trascina lo spazio libero o usa le frecce per guardarti attorno. Allarga o avvicina due dita per lo zoom. Trascina due dita di lato per spostarti all’interno. Regola il campo visivo con FOV. Su mobile il cursore compare solo all’interno. Seleziona di nuovo la vista per ripristinarla. Tocca uno schermo video per guardare il reel su YouTube, un manifesto per aprire il progetto o il display del monolite per gli orari. Tocca la TV o Azione, oppure premi T per scegliere i personaggi e una delle 20 azioni. Usa le frecce e Invio nella griglia. Auto riattiva le azioni spontanee. Esc chiude il pannello.": "Drag to orbit the studio or use the joystick. Inside, move with the joystick or W, A, S and D. Drag or use the arrow keys to look around. Spread or pinch two fingers to zoom. Swipe sideways with two fingers to move inside. Adjust the field of view with FOV. On mobile the slider appears only inside. Select the current view again to reset it. Tap a video screen to watch the reel on YouTube, a poster to open its project or the monolith display for opening hours. Tap the TV or Action, or press T to pick the characters and one of 20 actions. Use the arrow keys and Enter in the grid. Auto restores spontaneous actions. Esc closes the panel."
+  "Trascina per ruotare lo studio o usa la levetta. All’interno spostati con la levetta o con W, A, S e D. Trascina lo spazio libero o usa le frecce per guardarti attorno. All’esterno il cursore regola lo zoom. Con due dita o la rotella cambi anche la focale. All’interno regola il campo visivo con il cursore o con due dita. Trascina due dita di lato per spostarti. Seleziona di nuovo la vista per ripristinarla. Tocca uno schermo video per guardare il reel su YouTube, un manifesto per aprire il progetto o il display del monolite per gli orari. Tocca la TV o Azione, oppure premi T per scegliere i personaggi e una delle 20 azioni. Usa le frecce e Invio nella griglia. Auto riattiva le azioni spontanee. Esc chiude il pannello.": "Drag or use the joystick to orbit. Outside, use the slider to zoom. Pinch or scroll to adjust the lens as well. Inside, use the joystick or W, A, S and D to walk. Drag or use arrow keys to look around. Use the slider or pinch to change the field of view. Drag two fingers sideways to move. Select the current view again to reset it. Tap a video screen to watch the reel on YouTube, a poster to open a project or the monolith for opening hours. Tap the TV or Action, or press T to pick characters and one of 20 actions. Use arrow keys and Enter in the grid. Auto resumes spontaneous actions. Escape closes the panel."
 }

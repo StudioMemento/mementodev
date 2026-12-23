@@ -193,7 +193,7 @@ await output('index.html',frame('home',`<main id="hub" aria-label="Esplora Memen
   <h1 class="mm-sr">${escape(site.home.heading)}</h1>
   <div id="seta-stage" aria-hidden="true"></div>
   <a id="open-section" href="/studio/" draggable="false" aria-label="Apri Studio">
-    <h2 class="home-fallback">STUDIO</h2>
+    <h2 class="home-fallback">Studio</h2>
   </a>
   <button type="button" class="seta-arrow seta-up" aria-label="Sezione precedente" aria-controls="open-section" data-step="-1">${sharpChevron('up')}</button>
   <button type="button" class="seta-arrow seta-down" aria-label="Sezione successiva" aria-controls="open-section" data-step="1">${sharpChevron('down')}</button>

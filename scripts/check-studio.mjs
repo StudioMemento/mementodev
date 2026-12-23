@@ -72,3 +72,50 @@ for (const [i,reel] of reelScreens.entries()) {
 assert.ok(!screensInView({...camera,mode:'inside'}));
 assert.ok(screensInView({...camera,width:1600,height:900}));
 console.log('Studio · limiti zoom, inquadrature e due cartelloni video verificati');
+
+import {cityBlocks} from '../public/studio/v30/studio-city.mjs';
+import {farRadius,radiusAt,sliderAt,outsideGesture} from '../public/studio/v30/studio-camera.mjs';
+
+// A positive-X / positive-Z tower can be seen from all four sides. The
+// corner UVs of the returns must agree with the corresponding front panels.
+const drawn=[],front=[.2,.1,.3,.5],side=[.3,.1,.4,.5];
+const blocks=cityBlocks({
+  face(...args){drawn.push(args);},
+  quad(...args){drawn.push(args);}
+},[front,side]);
+blocks.box(7,1,6,2,4,3,0,1);
+assert.equal(drawn.length,5);
+assert.deepEqual(drawn[2],[[6,1,4.5],[6,1,7.5],[6,-3,7.5],[6,-3,4.5],side]);
+assert.deepEqual(drawn[3],[[8,1,4.5],[6,1,4.5],[6,-3,4.5],[8,-3,4.5],front]);
+drawn.length=0;
+blocks.walls(7,-3,6,2,2,3,front,side);
+assert.equal(drawn.length,4);
+assert.deepEqual(drawn[2][0],drawn[3][1]);
+drawn.length=0;
+blocks.box(-12,-1,-10,2,4,3,0,1);
+assert.equal(drawn.length,3);
+drawn.length=0;
+blocks.box(6,8,-4,2,3,3,0,1);
+assert.equal(drawn.length,5);
+assert.ok(drawn.at(-1).slice(0,4).every(p=>p[1]===5));
+
+for(const near of [3.5,4.1,5.25]) {
+  const values=Array.from({length:101},(_,i)=>i/100);
+  const lens=studioView({...camera,outsideFov:32}).opticalSlope;
+  for(const value of values) {
+    const radius=radiusAt(value,near);
+    assert.ok(radius>=near-1e-8 && radius<=farRadius);
+    assert.ok(Math.abs(sliderAt(radius,near)-value)<1e-8);
+    const view=studioView({...camera,radius,eye:[0,0,radius],opticalBase:radius*.58,outsideFov:32});
+    assert.equal(view.opticalSlope,lens);
+    assert.ok(Math.abs(view.halfHeight-radius*.58)<1e-8);
+  }
+}
+for(const ratio of [.1,.91,1,1.34,8]) {
+  const {fov,travel}=outsideGesture(32,ratio);
+  assert.ok(fov>=26 && fov<=35);
+  assert.equal(Math.sign(32-fov),Math.sign(ratio-1));
+  assert.equal(Math.sign(travel-1),Math.sign(ratio-1));
+  assert.ok(Math.abs(travel*Math.tan(32*Math.PI/360)/Math.tan(fov*Math.PI/360)-ratio)<1e-8);
+}
+console.log('Studio · facciate, sottosquadri, zoom a focale fissa e gesti combinati verificati');

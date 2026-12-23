@@ -1,39 +1,37 @@
-# Memento Design Studio · DEF51 + Seta VIII
+# Memento Design Studio · DEF52 + Seta IX
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-## Home con Seta VIII
+## Navigazione della home
 
-Le cinque destinazioni usano il monogramma, il campionario a ventaglio, la cartella, il diamante e le scintille. Il profilo di ogni apertura si trova in `apertures`. Lo stesso profilo genera l’incavo passante sulla home e la trasparenza delle icone piccole. Il colore di ogni scena si regola in `moods`. La navbar conserva l’ambra per indicare la pagina attiva.
+Il dock apre ogni pagina con un solo clic o tocco, anche mentre cambia la scena. I cinque link conservano il nome accessibile e l’indirizzo della lingua corrente. Un clic sul titolo o sul cubo apre la sezione in primo piano.
 
-## Dock, lettere e movimento
+- I chevron, la rotellina, i tasti ↑ e ↓ e il trascinamento verticale cambiano scena. Dopo Start si torna a Studio.
+- Il puntatore inclina il vetro. Trascinando in orizzontale con mouse o dito ruoti il cubo e sposti insieme lettere, onde e glifi. Al rilascio, la scena torna a riposo. Il gesto non apre la pagina.
+- I tasti da 1 a 5 selezionano una scena. Invio apre la pagina corrente quando il focus è sullo sfondo. R avvia o interrompe un giro completo.
+- IT ed EN conservano la selezione. Nel sito, `/#levelup` mostra la scena del diamante, mentre `/levelup/` apre direttamente la pagina. La stessa distinzione vale per `studio`, `services`, `portfolio` e `start`, anche sotto `/en/`.
 
-Il dock e la firma usano la stessa larghezza, definita da `--mm-rail`. L’altezza del dock è 46 px su desktop e 44 px fino a 520 px di larghezza e in orizzontale su schermi bassi. Le icone mantengono le aperture passanti e due tagli diagonali. La luce arancione segnala la voce attiva. Le voci hanno un nome accessibile in italiano e inglese. I menu interni conservano le proprie etichette.
+## Composizione e materiali
 
-Sulla home il primo tocco seleziona la scena e il secondo apre la pagina. Con una scena già selezionata si può aprire la relativa pagina toccando il titolo, il modello o l’icona illuminata. Sulle pagine interne un singolo tocco sul dock apre la destinazione.
+Il dock usa cinque tasti senza etichette visibili. I quattro inattivi hanno passo uniforme. Il tasto attivo occupa lo spazio rimanente e il disegno al centro conserva le sue proporzioni. La larghezza del dock e dei comandi di Studio è definita da `--mm-dock-width`, fino a 320 px. `scripts/dock-glass.mjs` genera il vetro ambra largo e i simboli a riposo. La punta di ogni chevron è sull’asse del titolo. La distanza dipende dai tagli del cubo in posa neutra, con un margine minimo per le dita sugli schermi stretti.
 
-I titoli usano i contorni di Inter Display, peso 620. In `public/js/seta-scene.mjs`, `makeLetter` costruisce solidi chiusi, con facce triangolate, pareti interne ed esterne e piccoli smussi. Il valore `typeDepth` è 0,48 su un’altezza nominale di 2. `capIndex` contiene la triangolazione dei contorni interni allo smusso. Se si modificano i profili dei caratteri o si aggiungono lettere, occorre ricalcolarla. La gestione della profondità è affidata a WebGL 2.
+I titoli Studio, Servizi, Portfolio, LevelUp e Start usano Inter Display con peso 620. Nella versione inglese Servizi diventa Services. In `public/js/seta-scene.mjs`, `makeLetter` costruisce solidi chiusi, con facce triangolate, pareti interne ed esterne e piccoli smussi. La profondità è 0,48 su un’altezza nominale di 2. `capIndex` contiene la triangolazione dei contorni interni allo smusso. Se modifichi i profili dei caratteri, ricalcola la triangolazione.
 
-La camera vede i lati delle lettere durante il movimento. Ogni lettera ruota e si assottiglia di profilo durante la trasformazione. Il cambio di sezione dura in genere 1,22 secondi. I glifi restano distribuiti sullo sfondo e oscillano con una fase che avanza da sinistra a destra, indipendente dalle scie di luce. I chevron seguono il centro proiettato dei tagli del cubo in alto a sinistra e in basso a destra.
+Il cambio di sezione dura in genere 1,22 secondi. La cresta luminosa attraversa il titolo e scandisce la rotazione dei caratteri. Ogni solido cambia profilo quando presenta il fianco alla camera. Le onde si incurvano e cambiano colore nello stesso passaggio. I glifi mantengono un’oscillazione indipendente sullo sfondo.
 
-Il renderer calcola la rifrazione campionando le onde dietro le lettere e l’intera scena dietro il vetro in primo piano. Le mappe di spostamento delle icone, del dock e del selettore lingua usano i filtri SVG su `backdrop-filter` quando il browser li supporta. Sugli altri browser restano i riflessi e la trasparenza. Con il movimento ridotto attivo, la scena è ferma e la selezione cambia subito. Senza WebGL 2, Canvas proietta i volumi con luci e rifrazione semplificate.
+Il cubo ha tre dimensioni uguali e due tagli passanti opposti. Il frammento WebGL calcola l’ingresso e l’uscita del raggio dal vetro con indice 1,492, un’eventuale riflessione interna e l’intersezione con il simbolo estruso al centro. La rifrazione campiona il titolo e le onde già disegnati. Le cinque palette sono in `moods`.
 
-La home apre Studio. Un collegamento a `/#levelup` posiziona la scena sul diamante, mentre `/levelup/` apre direttamente la pagina. La stessa distinzione vale per `studio`, `services`, `portfolio` e `start`, anche sotto `/en/`.
+Le mappe del dock e del selettore lingua deviano lo sfondo con filtri SVG dove il browser lo consente. Negli altri browser restano i riflessi e la trasparenza. Con movimento ridotto attivo, la scena è ferma a riposo e la selezione cambia subito. Senza WebGL 2 o dopo la perdita del contesto, Canvas proietta i volumi con luci e rifrazione semplificate.
 
-- Rotellina, scorrimento verticale sul trackpad, trascinamento e frecce su e giù cambiano sezione. La sequenza si chiude tra Start e Studio.
-- La barra seleziona la scena. Il titolo, il modello o un secondo tocco sull'icona accesa aprono la pagina. I tasti da 1 a 5 permettono la selezione diretta. Invio apre la pagina dalla scena, R avvia o interrompe un giro delle cinque sezioni.
-- Le sagome in `public/js/seta-forms.mjs` pilotano sia il volume a schermo intero sia le lenti delle icone. La build rigenera tutte le mappe con `scripts/dock-glass.mjs`.
-- In `public/js/seta-scene.mjs` risiedono la luce, i filamenti, il disegno dei titoli e le transizioni. WebGL 2 disegna in tempo reale la superficie tridimensionale. La preferenza di movimento ridotto mostra le scene ferme e cambia subito la selezione.
-- `public/js/home.mjs` collega i gesti, la cronologia e le destinazioni della pagina. Il controllo finale verifica i cinque collegamenti di entrambe le lingue. Il titolo rimane su una riga e la sua larghezza segue il collegamento centrale. Il dock riserva la propria altezza tramite `--memento-safe-bottom` in `site.css`. Le pagine Studio e LevelUp mantengono lo spazio per i propri comandi.
+## Studio 3D · DEF52
 
-## Studio 3D · DEF51
+Apri `/studio/` oppure `/en/studio/`. Sopra il dock ci sono Esterno e Interno. Nella riga superiore trovi Musica e Azione. La levetta quadrata a destra controlla l’orbita all’esterno e il movimento fra le pareti all’interno. Il cursore a rombo è disponibile su computer e telefono. Premi di nuovo il tasto della vista attiva per tornare all’inquadratura iniziale.
 
-Apri `/studio/` oppure `/en/studio/`. In alto il selettore IT/EN è quello del resto del sito. La barra inferiore riunisce Azione, levetta, campo visivo, Esterno, Interno e audio. Azione occupa due spazi. La levetta controlla l’orbita all’esterno e il movimento fra le pareti all’interno.
-
-- Trascina un dito per guardarti attorno. All’interno, trascina verso l’alto per alzare lo sguardo. Per uno spostamento laterale usa due dita parallele. Restano disponibili le frecce e i tasti W, A, S, D.
-- Su mobile il cursore FOV appare in Interno. Allarga o avvicina due dita per variare la distanza all’esterno e la focale all’interno. Su desktop la vista esterna ha anche un controllo da 20° a 48°. La vista interna va da 24° a 110°. Premi di nuovo la vista attiva per tornare all’inquadratura iniziale.
+- **Esterno**. Il cursore cambia soltanto la distanza della camera e conserva l’angolo di campo corrente. Verso destra ti avvicini. La corsa si adatta alla distanza dalle pareti. Il pinch e la rotella combinano distanza e focale. L’angolo di campo verticale parte da 32° e varia fra 26° e 35°.
+- **Interno**. Il cursore regola il campo visivo fra 24° e 110°. Anche il pinch modifica la focale. La rotella sposta la camera in profondità. Trascina un dito per guardarti attorno e due dita parallele per spostarti lateralmente. Restano disponibili le frecce e i tasti W, A, S, D.
+- **Palazzi**. Il modulo `public/studio/v30/studio-city.mjs` costruisce per WebGL e per il renderer software le pareti e le superfici inferiori visibili dall’orbita. Per gli edifici più lontani esclude ancora le pareti che restano sempre nascoste. Le torri già modellate conservano i lati posteriori del blocco di tetti. Le superfici condividono le texture esistenti.
 - I due schermi verticali mostrano in loop, senza audio, i montaggi locali di Memento Food e Memento Knives. Un tocco apre il relativo Short YouTube in riproduzione automatica silenziosa. In modalità a movimento ridotto, con risparmio dati o con il renderer di riserva, gli schermi usano le anteprime statiche. I player YouTube richiedono una connessione.
 - In `public/studio/v30/studio-reels.mjs`, `reelScreens` associa posizione e ID ai progetti del Portfolio. L’ordine corrisponde alle due metà di `reel-screens.mp4` e `reel-screens.webp`. Per cambiare i contenuti, aggiorna entrambe le risorse. L’MP4 H.264 affianca due video 192 × 384 a 15 fps. Il player si ferma quando la scheda è nascosta o si entra nello studio.
 - Il template è in `templates/studio.html` e i file del visore sono in `public/studio/v30/`. Il modulo `studio-stream.mjs` controlla la lunghezza dei modelli GLB sia compressi sia decompressi. Aggiorna entrambe le misure se cambi i modelli.
