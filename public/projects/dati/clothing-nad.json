@@ -1,0 +1,76 @@
+{
+  "id": "clothing-nad",
+  "order": 58,
+  "title": "NAD",
+  "domains": [
+    "3d",
+    "design"
+  ],
+  "format": "Abbigliamento digitale",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/clothing-nad/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/clothing-nad/cover-small.webp",
+    "smallWidth": 320
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/clothing-nad/01.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-nad/01-small.webp",
+      "smallWidth": 680,
+      "alt": "NAD · Vista hero"
+    },
+    {
+      "src": "/projects/assets/clothing-nad/02.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-nad/02-small.webp",
+      "smallWidth": 680,
+      "alt": "NAD · Vista frontale"
+    },
+    {
+      "src": "/projects/assets/clothing-nad/03.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-nad/03-small.webp",
+      "smallWidth": 680,
+      "alt": "NAD · Vista di profilo"
+    },
+    {
+      "src": "/projects/assets/clothing-nad/04.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-nad/04-small.webp",
+      "smallWidth": 680,
+      "alt": "NAD · Vista posteriore"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Showroom MementoSL",
+      "url": "https://mementosl.vercel.app/#clothing/nad",
+      "embed": "https://mementosl.vercel.app/#clothing/nad",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-nad/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-nad/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
+    }
+  ],
+  "vision": {
+    "copy": "Porta un tocco di ocra nel guardaroba.\nCon quale giacca lo abbineresti?",
+    "index": 0,
+    "look": true
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "id": "casa-runcis",
+  "order": 22,
+  "title": "Casa Runcis",
+  "domains": [
+    "branding",
+    "design",
+    "visual"
+  ],
+  "format": "Identità visiva e pieghevole",
+  "layout": "square",
+  "players": [
+    {
+      "type": "pdf",
+      "label": "Guida al brand",
+      "url": "/projects/assets/casa-runcis/brand-guide.pdf",
+      "pages": [
+        {
+          "src": "/projects/assets/casa-runcis/brand-guide-01.webp",
+          "width": 1920,
+          "height": 1080,
+          "small": "/projects/assets/casa-runcis/brand-guide-01-small.webp",
+          "smallWidth": 800
+        },
+        {
+          "src": "/projects/assets/casa-runcis/brand-guide-02.webp",
+          "width": 1920,
+          "height": 1080,
+          "small": "/projects/assets/casa-runcis/brand-guide-02-small.webp",
+          "smallWidth": 800
+        },
+        {
+          "src": "/projects/assets/casa-runcis/brand-guide-03.webp",
+          "width": 1920,
+          "height": 1080,
+          "small": "/projects/assets/casa-runcis/brand-guide-03-small.webp",
+          "smallWidth": 800
+        },
+        {
+          "src": "/projects/assets/casa-runcis/brand-guide-04.webp",
+          "width": 1920,
+          "height": 1080,
+          "small": "/projects/assets/casa-runcis/brand-guide-04-small.webp",
+          "smallWidth": 800
+        },
+        {
+          "src": "/projects/assets/casa-runcis/brand-guide-05.webp",
+          "width": 1920,
+          "height": 1080,
+          "small": "/projects/assets/casa-runcis/brand-guide-05-small.webp",
+          "smallWidth": 800
+        },
+        {
+          "src": "/projects/assets/casa-runcis/brand-guide-06.webp",
+          "width": 1920,
+          "height": 1080,
+          "small": "/projects/assets/casa-runcis/brand-guide-06-small.webp",
+          "smallWidth": 800
+        },
+        {
+          "src": "/projects/assets/casa-runcis/brand-guide-07.webp",
+          "width": 1920,
+          "height": 1080,
+          "small": "/projects/assets/casa-runcis/brand-guide-07-small.webp",
+          "smallWidth": 800
+        },
+        {
+          "src": "/projects/assets/casa-runcis/brand-guide-08.webp",
+          "width": 1920,
+          "height": 1080,
+          "small": "/projects/assets/casa-runcis/brand-guide-08-small.webp",
+          "smallWidth": 800
+        },
+        {
+          "src": "/projects/assets/casa-runcis/brand-guide-09.webp",
+          "width": 1920,
+          "height": 1080,
+          "small": "/projects/assets/casa-runcis/brand-guide-09-small.webp",
+          "smallWidth": 800
+        },
+        {
+          "src": "/projects/assets/casa-runcis/brand-guide-10.webp",
+          "width": 1920,
+          "height": 1080,
+          "small": "/projects/assets/casa-runcis/brand-guide-10-small.webp",
+          "smallWidth": 800
+        },
+        {
+          "src": "/projects/assets/casa-runcis/brand-guide-11.webp",
+          "width": 1920,
+          "height": 1080,
+          "small": "/projects/assets/casa-runcis/brand-guide-11-small.webp",
+          "smallWidth": 800
+        }
+      ],
+      "poster": {
+        "src": "/projects/assets/casa-runcis/brand-guide-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "small": "/projects/assets/casa-runcis/brand-guide-01-small.webp",
+        "smallWidth": 800
+      }
+    }
+  ],
+  "gallery": [
+    {
+      "src": "/projects/assets/casa-runcis/mockup-01.webp",
+      "width": 1550,
+      "height": 1550,
+      "small": "/projects/assets/casa-runcis/mockup-01-small.webp",
+      "smallWidth": 680,
+      "alt": "Casa Runcis · Pieghevole 1"
+    },
+    {
+      "src": "/projects/assets/casa-runcis/mockup-03.webp",
+      "width": 1550,
+      "height": 1550,
+      "small": "/projects/assets/casa-runcis/mockup-03-small.webp",
+      "smallWidth": 680,
+      "alt": "Casa Runcis · Pieghevole 2"
+    },
+    {
+      "src": "/projects/assets/casa-runcis/mockup-02.webp",
+      "width": 1550,
+      "height": 1550,
+      "small": "/projects/assets/casa-runcis/mockup-02-small.webp",
+      "smallWidth": 680,
+      "alt": "Casa Runcis · Pieghevole 3"
+    },
+    {
+      "src": "/projects/assets/casa-runcis/mockup-04.webp",
+      "width": 1550,
+      "height": 1550,
+      "small": "/projects/assets/casa-runcis/mockup-04-small.webp",
+      "smallWidth": 680,
+      "alt": "Casa Runcis · Pieghevole 4"
+    }
+  ],
+  "vision": {
+    "copy": "Apri il pieghevole di Casa Runcis.\nDa quale stanza comincia il tuo soggiorno?",
+    "index": 0,
+    "image": {
+      "src": "/projects/assets/casa-runcis/cover.webp?v=50",
+      "width": 940,
+      "height": 940,
+      "small": "/projects/assets/casa-runcis/cover-small.webp?v=50",
+      "smallWidth": 440
+    }
+  },
+  "shareArt": true,
+  "cover": {
+    "src": "/projects/assets/casa-runcis/cover.webp?v=50",
+    "width": 940,
+    "height": 940,
+    "small": "/projects/assets/casa-runcis/cover-small.webp?v=50",
+    "smallWidth": 440
+  }
+}

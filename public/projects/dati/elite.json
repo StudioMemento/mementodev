@@ -1,0 +1,96 @@
+{
+  "id": "elite",
+  "order": 5,
+  "title": "Memento Elite",
+  "domains": [
+    "web",
+    "design",
+    "branding"
+  ],
+  "format": "Sito per la ristorazione",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/elite/cover.webp?v=30",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/elite/cover-small.webp?v=30",
+    "smallWidth": 352
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/elite/apertura.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/elite/apertura-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Ingresso nel sito del ristorante"
+    },
+    {
+      "src": "/projects/assets/elite/piatto.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/elite/piatto-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Presentazione delle capesante alla piastra"
+    },
+    {
+      "src": "/projects/assets/elite/carta.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/elite/carta-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Carta illustrata e selezione delle portate"
+    },
+    {
+      "src": "/projects/assets/elite/cantina.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/elite/cantina-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Elite · Selezione della cantina"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "url": "https://mementoelite.vercel.app/",
+      "embed": "https://mementoelite.vercel.app/",
+      "previews": [
+        [
+          0.5214,
+          "/levelup/assets/preview/elite-phone.webp"
+        ],
+        [
+          0.669,
+          "/levelup/assets/preview/elite-tall.webp"
+        ],
+        [
+          1.0744,
+          "/levelup/assets/preview/elite-mid.webp"
+        ],
+        [
+          1.3418,
+          "/levelup/assets/preview/elite-desk.webp"
+        ],
+        [
+          1.6562,
+          "/levelup/assets/preview/elite-wide.webp"
+        ]
+      ]
+    }
+  ],
+  "vision": {
+    "copy": "Crea hype e prepara il cliente,\nancora prima di vivere l’esperienza!",
+    "index": 0,
+    "image": {
+      "src": "/projects/assets/elite/vision-50.webp",
+      "width": 1120,
+      "height": 452,
+      "small": "/projects/assets/elite/vision-50-small.webp",
+      "smallWidth": 660
+    }
+  },
+  "experienceProject": true,
+  "sharingIndex": 0
+}

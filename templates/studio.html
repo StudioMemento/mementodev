@@ -1,0 +1,45 @@
+<main id="experience" data-phase="loading" data-view="outside">
+  <header class="studio-intro">
+    <h1 class="studio-intro-title">Lo studio Memento a Maniago</h1>
+    <p class="studio-intro-copy">Siamo Gianluigi Rizzo e Nuruddin Bahar, uno studio di design in Piazza Trento 12 a Maniago (PN). Qui progettiamo identità visive, siti web, esperienze 3D, fotografia e video per brand e attività.</p>
+    <p class="studio-intro-more">Ruota il modello, entra e avvicinati alle postazioni di lavoro. Preferisci vederlo dal vivo? Siamo in studio dal lunedì al venerdì, 14–18. <a href="/start/">Contatti e orari</a></p>
+  </header>
+  <div id="studio" role="group" aria-busy="true" aria-label="Studio Memento in 3D" aria-keyshortcuts="T" aria-describedby="help" tabindex="0">
+    <canvas class="surface" aria-hidden="true"></canvas>
+  </div>
+  <div id="studio-boot" role="status" aria-live="polite">
+    <!--studio-poster-->
+    <span class="studio-mark" aria-hidden="true"><i></i></span>
+    <span class="sr-only" id="arrivo-label">Caricamento studio</span>
+    <button id="studio-retry" type="button">Riprova</button>
+  </div>
+  <p class="sr-only" id="help">Trascina per ruotare lo studio. All’esterno usa il cursore, la rotella o due dita per lo zoom. All’interno cammina con la levetta o W, A, S e D, trascina per guardarti attorno e usa il cursore o due dita per il campo visivo. Seleziona di nuovo la vista per ripristinarla. Tocca uno schermo per aprire il video YouTube o la facciata dello studio per gli orari. Tocca Azione, la TV o premi T. Scegli Nuru, entrambi o Gian, poi un’azione. Usa le frecce e Invio nella griglia. Auto ripristina le attività spontanee. Esc chiude il pannello.</p>
+  <div class="studio-controls">
+    <div class="switch" role="group" aria-label="Vista dello studio">
+      <button class="studio-glass" type="button" id="sound" aria-label="Attiva audio" aria-pressed="false">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M9 19V7l13-3v12M9 10.5l13-3" />
+          <path fill="currentColor" stroke="none" d="M9.9 18.5c0 3-2.7 5.2-5.3 5.2-4.9 0-3.5-6.9 3.5-6.9h1.8zm13-3c0 3-2.7 5.2-5.3 5.2-4.9 0-3.5-6.9 3.5-6.9h1.8z"/>
+          <path class="muted" d="m18.7 20 6 6m0-6-6 6"/>
+        </svg>
+      </button>
+      <button class="studio-glass" type="button" id="tv-toggle" aria-haspopup="dialog" aria-controls="tv-remote" aria-expanded="false" aria-keyshortcuts="T">
+        <span>Azione</span>
+      </button>
+      <div class="studio-glass view-switch">
+        <i class="view-selection" aria-hidden="true"></i>
+        <button type="button" data-view="outside" aria-controls="studio" aria-pressed="true"><span>Esterno</span></button>
+        <button type="button" data-view="inside" aria-controls="studio" aria-pressed="false"><span>Interno</span></button>
+      </div>
+      <button class="studio-glass" id="walk-stick" type="button" aria-label="Levetta per camminare. Trascina o usa i tasti freccia." aria-controls="studio" hidden>
+        <svg viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+          <path class="arrows" d="m40.5 19 7.5-7 7.5 7M77 40.5l7 7.5-7 7.5M40.5 77l7.5 7 7.5-7M19 40.5l-7 7.5 7 7.5"/>
+        </svg>
+        <span class="stick-thumb" aria-hidden="true"></span>
+      </button>
+      <input id="studio-lens" type="range" min="0" max="1000" step="1" value="260" aria-label="Zoom esterno" aria-controls="studio">
+    </div>
+  </div>
+  <output class="sr-only" id="status" aria-live="polite"></output>
+  <noscript><style>#studio-boot{display:none}</style><p class="studio-noscript">Per esplorare lo studio, abilita JavaScript.</p></noscript>
+</main>

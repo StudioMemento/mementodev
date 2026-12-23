@@ -1,0 +1,57 @@
+{
+  "id": "hyperwatch",
+  "order": 19,
+  "title": "HyperWatch",
+  "domains": [
+    "design",
+    "visual"
+  ],
+  "format": "Disegno di prodotto",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/hyperwatch/cover.webp?v=50",
+    "width": 452,
+    "height": 452,
+    "small": "/projects/assets/hyperwatch/cover-small.webp?v=50",
+    "smallWidth": 308
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/hyperwatch/03.webp",
+      "width": 1700,
+      "height": 956,
+      "small": "/projects/assets/hyperwatch/03-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperWatch · Tavola 3"
+    },
+    {
+      "src": "/projects/assets/hyperwatch/02.webp",
+      "width": 1700,
+      "height": 956,
+      "small": "/projects/assets/hyperwatch/02-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperWatch · Tavola 2"
+    },
+    {
+      "src": "/projects/assets/hyperwatch/04.webp",
+      "width": 1700,
+      "height": 956,
+      "small": "/projects/assets/hyperwatch/04-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperWatch · Tavola 4"
+    }
+  ],
+  "players": [],
+  "vision": {
+    "copy": "Che forma ha il tempo al tuo polso?\nLa risposta parte da un tratto di matita.",
+    "index": 0,
+    "image": {
+      "src": "/projects/assets/hyperwatch/vision-50.webp",
+      "width": 1120,
+      "height": 452,
+      "small": "/projects/assets/hyperwatch/vision-50-small.webp",
+      "smallWidth": 660
+    }
+  },
+  "shareArt": true
+}

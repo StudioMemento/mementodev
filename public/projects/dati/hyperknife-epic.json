@@ -1,0 +1,80 @@
+{
+  "id": "hyperknife-epic",
+  "order": 20,
+  "title": "HyperKnife Epic",
+  "domains": [
+    "3d",
+    "video",
+    "visual"
+  ],
+  "format": "Film di prodotto",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/hyperknife-epic/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/hyperknife-epic/cover-small.webp",
+    "smallWidth": 320,
+    "wide": {
+      "src": "/projects/assets/hyperknife-epic/cover-wide.webp",
+      "width": 960,
+      "height": 472,
+      "small": "/projects/assets/hyperknife-epic/cover-wide-small.webp",
+      "smallWidth": 480
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/hyperknife-epic/02.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-epic/02-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Epic · Fotogramma 2"
+    },
+    {
+      "src": "/projects/assets/hyperknife-epic/01.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-epic/01-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Epic · Fotogramma 1"
+    },
+    {
+      "src": "/projects/assets/hyperknife-epic/03.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-epic/03-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Epic · Fotogramma 3"
+    },
+    {
+      "src": "/projects/assets/hyperknife-epic/04.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-epic/04-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Epic · Fotogramma 4"
+    }
+  ],
+  "players": [
+    {
+      "type": "video",
+      "label": "Film",
+      "url": "https://www.youtube.com/watch?v=U7Nc6Mb14eU",
+      "embed": "https://www.youtube-nocookie.com/embed/U7Nc6Mb14eU?autoplay=1&playsinline=1&rel=0",
+      "poster": {
+        "src": "/projects/assets/hyperknife-epic/cover-wide.webp",
+        "width": 960,
+        "height": 472,
+        "small": "/projects/assets/hyperknife-epic/cover-wide-small.webp",
+        "smallWidth": 480
+      }
+    }
+  ],
+  "vision": {
+    "copy": "Prima compare il profilo.\nPoi il controluce svela l’intera lama.",
+    "index": 0,
+    "useWideCover": true
+  }
+}

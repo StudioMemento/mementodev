@@ -1,0 +1,96 @@
+{
+  "id": "hyperknife-arctic",
+  "order": 12,
+  "title": "HyperKnife Arctic",
+  "domains": [
+    "3d",
+    "video",
+    "visual"
+  ],
+  "format": "Film di prodotto",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/hyperknife-arctic/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/hyperknife-arctic/cover-small.webp",
+    "smallWidth": 320,
+    "wide": {
+      "src": "/projects/assets/hyperknife-arctic/cover-wide.webp",
+      "width": 960,
+      "height": 472,
+      "small": "/projects/assets/hyperknife-arctic/cover-wide-small.webp",
+      "smallWidth": 480
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/hyperknife-arctic/06.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-arctic/06-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Arctic · Fotogramma 6"
+    },
+    {
+      "src": "/projects/assets/hyperknife-arctic/01.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-arctic/01-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Arctic · Fotogramma 1"
+    },
+    {
+      "src": "/projects/assets/hyperknife-arctic/03.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-arctic/03-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Arctic · Fotogramma 3"
+    },
+    {
+      "src": "/projects/assets/hyperknife-arctic/05.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-arctic/05-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Arctic · Fotogramma 5"
+    },
+    {
+      "src": "/projects/assets/hyperknife-arctic/08.webp",
+      "width": 1536,
+      "height": 1080,
+      "small": "/projects/assets/hyperknife-arctic/08-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Arctic · Moodboard 8"
+    },
+    {
+      "src": "/projects/assets/hyperknife-arctic/10.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-arctic/10-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Arctic · Fotogramma 10"
+    }
+  ],
+  "players": [
+    {
+      "type": "video",
+      "label": "Film",
+      "url": "https://www.youtube.com/watch?v=9yYZ6RHJbU4",
+      "embed": "https://www.youtube-nocookie.com/embed/9yYZ6RHJbU4?autoplay=1&playsinline=1&rel=0",
+      "poster": {
+        "src": "/projects/assets/hyperknife-arctic/cover-wide.webp",
+        "width": 960,
+        "height": 472,
+        "small": "/projects/assets/hyperknife-arctic/cover-wide-small.webp",
+        "smallWidth": 480
+      }
+    }
+  ],
+  "vision": {
+    "copy": "Il ghiaccio si confonde con l’acciaio.\nRiesci a distinguere il filo della lama?",
+    "index": 0,
+    "useWideCover": true
+  }
+}

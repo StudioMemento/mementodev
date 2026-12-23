@@ -1,0 +1,76 @@
+{
+  "id": "clothing-raul",
+  "order": 64,
+  "title": "RAUL",
+  "domains": [
+    "3d",
+    "design"
+  ],
+  "format": "Abbigliamento digitale",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/clothing-raul/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/clothing-raul/cover-small.webp",
+    "smallWidth": 320
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/clothing-raul/01.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-raul/01-small.webp",
+      "smallWidth": 680,
+      "alt": "RAUL · Vista hero"
+    },
+    {
+      "src": "/projects/assets/clothing-raul/02.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-raul/02-small.webp",
+      "smallWidth": 680,
+      "alt": "RAUL · Vista frontale"
+    },
+    {
+      "src": "/projects/assets/clothing-raul/03.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-raul/03-small.webp",
+      "smallWidth": 680,
+      "alt": "RAUL · Vista di profilo"
+    },
+    {
+      "src": "/projects/assets/clothing-raul/04.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-raul/04-small.webp",
+      "smallWidth": 680,
+      "alt": "RAUL · Vista posteriore"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Showroom MementoSL",
+      "url": "https://mementosl.vercel.app/#clothing/raul",
+      "embed": "https://mementosl.vercel.app/#clothing/raul",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-raul/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-raul/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
+    }
+  ],
+  "vision": {
+    "copy": "Guarda dove la maglia incontra i jeans.\nLe pieghe raccontano il peso del tessuto.",
+    "index": 0,
+    "look": true
+  }
+}

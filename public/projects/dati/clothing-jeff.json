@@ -1,0 +1,76 @@
+{
+  "id": "clothing-jeff",
+  "order": 48,
+  "title": "JEFF",
+  "domains": [
+    "3d",
+    "design"
+  ],
+  "format": "Abbigliamento digitale",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/clothing-jeff/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/clothing-jeff/cover-small.webp",
+    "smallWidth": 320
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/clothing-jeff/01.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-jeff/01-small.webp",
+      "smallWidth": 680,
+      "alt": "JEFF · Vista hero"
+    },
+    {
+      "src": "/projects/assets/clothing-jeff/02.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-jeff/02-small.webp",
+      "smallWidth": 680,
+      "alt": "JEFF · Vista frontale"
+    },
+    {
+      "src": "/projects/assets/clothing-jeff/03.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-jeff/03-small.webp",
+      "smallWidth": 680,
+      "alt": "JEFF · Vista di profilo"
+    },
+    {
+      "src": "/projects/assets/clothing-jeff/04.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-jeff/04-small.webp",
+      "smallWidth": 680,
+      "alt": "JEFF · Vista posteriore"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Showroom MementoSL",
+      "url": "https://mementosl.vercel.app/#clothing/jeff",
+      "embed": "https://mementosl.vercel.app/#clothing/jeff",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-jeff/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-jeff/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
+    }
+  ],
+  "vision": {
+    "copy": "Fai mezzo giro intorno al look.\nLe tasche cargo cambiano il profilo degli shorts.",
+    "index": 0,
+    "look": true
+  }
+}

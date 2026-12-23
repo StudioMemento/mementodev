@@ -1,0 +1,112 @@
+{
+  "id": "desk",
+  "order": 15,
+  "title": "Desk",
+  "domains": [
+    "3d",
+    "design"
+  ],
+  "format": "Modello e render",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/desk/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/desk/cover-small.webp",
+    "smallWidth": 320,
+    "wide": {
+      "src": "/projects/assets/desk/cover-wide.webp",
+      "width": 960,
+      "height": 472,
+      "small": "/projects/assets/desk/cover-wide-small.webp",
+      "smallWidth": 480
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/desk/01.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/desk/01-small.webp",
+      "smallWidth": 680,
+      "alt": "Desk · Vista del progetto 1",
+      "alpha": true
+    },
+    {
+      "src": "/projects/assets/desk/03.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/desk/03-small.webp",
+      "smallWidth": 680,
+      "alt": "Desk · Vista del progetto 3",
+      "alpha": true
+    },
+    {
+      "src": "/projects/assets/desk/06.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/desk/06-small.webp",
+      "smallWidth": 680,
+      "alt": "Desk · Vista del progetto 6",
+      "alpha": true
+    },
+    {
+      "src": "/projects/assets/desk/09.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/desk/09-small.webp",
+      "smallWidth": 680,
+      "alt": "Desk · Vista del progetto 9",
+      "alpha": true
+    },
+    {
+      "src": "/projects/assets/desk/12.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/desk/12-small.webp",
+      "smallWidth": 680,
+      "alt": "Desk · Vista del progetto 12",
+      "alpha": true
+    },
+    {
+      "src": "/projects/assets/desk/15.webp",
+      "width": 1536,
+      "height": 1152,
+      "small": "/projects/assets/desk/15-small.webp",
+      "smallWidth": 680,
+      "alt": "Desk · Vista del progetto 15",
+      "alpha": true
+    },
+    {
+      "src": "/projects/assets/desk/18.webp",
+      "width": 1536,
+      "height": 1152,
+      "small": "/projects/assets/desk/18-small.webp",
+      "smallWidth": 680,
+      "alt": "Desk · Vista del progetto 18",
+      "alpha": true
+    },
+    {
+      "src": "/projects/assets/desk/21.webp",
+      "width": 1536,
+      "height": 1152,
+      "small": "/projects/assets/desk/21-small.webp",
+      "smallWidth": 680,
+      "alt": "Desk · Vista del progetto 21",
+      "alpha": true
+    }
+  ],
+  "players": [
+    {
+      "type": "sketchfab",
+      "label": "Modello 3D su Sketchfab",
+      "url": "https://sketchfab.com/3d-models/modern-office-desk-gameready-1309b1a1e56c45af83cb0108ff5dda4a",
+      "embed": "https://sketchfab.com/models/1309b1a1e56c45af83cb0108ff5dda4a/embed?autostart=1"
+    }
+  ],
+  "vision": {
+    "copy": "Gira intorno alla scrivania.\nImmaginala nel tuo spazio di lavoro.",
+    "index": 0,
+    "useWideCover": true
+  }
+}

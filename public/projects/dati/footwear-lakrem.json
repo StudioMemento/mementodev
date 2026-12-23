@@ -1,0 +1,76 @@
+{
+  "id": "footwear-lakrem",
+  "order": 47,
+  "title": "LAKREM",
+  "domains": [
+    "3d",
+    "design"
+  ],
+  "format": "Calzatura digitale",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/footwear-lakrem/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/footwear-lakrem/cover-small.webp",
+    "smallWidth": 320
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/footwear-lakrem/01.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/footwear-lakrem/01-small.webp",
+      "smallWidth": 680,
+      "alt": "LAKREM · Vista hero"
+    },
+    {
+      "src": "/projects/assets/footwear-lakrem/02.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/footwear-lakrem/02-small.webp",
+      "smallWidth": 680,
+      "alt": "LAKREM · Vista frontale"
+    },
+    {
+      "src": "/projects/assets/footwear-lakrem/03.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/footwear-lakrem/03-small.webp",
+      "smallWidth": 680,
+      "alt": "LAKREM · Vista di profilo"
+    },
+    {
+      "src": "/projects/assets/footwear-lakrem/04.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/footwear-lakrem/04-small.webp",
+      "smallWidth": 680,
+      "alt": "LAKREM · Vista posteriore"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Showroom MementoSL",
+      "url": "https://mementosl.vercel.app/#footwear/lakrem",
+      "embed": "https://mementosl.vercel.app/#footwear/lakrem",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/footwear-lakrem/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/footwear-lakrem/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
+    }
+  ],
+  "vision": {
+    "copy": "Segui il bordo rosso fino al tallone.\nPoi prova a rifare il percorso in blu.",
+    "index": 0,
+    "look": true
+  }
+}

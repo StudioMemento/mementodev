@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="it" data-memento-native="levelup">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="Diamo forma a ciò che rende unico il tuo brand. Esplora le esperienze Memento e immagina il tuo prossimo progetto.">
+  <link rel="license" href="/levelup/lab/credits.txt">
+  <title>LevelUp — Memento Design Studio</title>
+  
+  <link rel="preload" as="image" href="<!--domain-mobile-->" media="(max-width:767px)" fetchpriority="high">
+  <link rel="preload" as="image" href="<!--domain-desktop-->" media="(min-width:768px)" fetchpriority="high">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="player.css">
+  <link rel="stylesheet" href="percorso.css">
+  <link rel="stylesheet" href="lab.css">
+  
+  
+  <script type="module" src="run.mjs" defer></script>
+  <script type="module" src="experience.mjs"></script>
+<!--global-head-->
+</head>
+<body>
+<!--navigation-->
+  <a class="skip-link" href="#progetto">Vai al contatto</a>
+  <main id="levelup">
+    <section class="opening bundle-opening" aria-labelledby="page-title">
+      <header class="page-width opening-heading"><h1 id="page-title" class="gradient-text fitted-heading mm-type" data-fit><span class="fit-line line-wide">Cosa ti rende speciale?</span></h1>
+        <p id="page-title-phone" class="gradient-text fitted-heading fitted-phone mm-type" data-fit aria-hidden="true"><span class="fit-line line-phone">Cosa ti rende</span> <span class="fit-line line-phone">speciale?</span></p></header>
+      <div class="carousel bundle-carousel benefit-carousel" id="benefits" role="region" aria-roledescription="carosello" aria-label="Come valorizzare il tuo brand" aria-describedby="carousel-help"><div class="carousel-stage"></div></div>
+      <nav class="carousel-controls" id="benefit-dots" aria-label="Scegli un dominio"></nav>
+      <p id="carousel-help" class="sr-only">Scorri in orizzontale, usa i pulsanti ai lati o le frecce della tastiera per scegliere un dominio. La scheda centrale apre i servizi.</p>
+    </section>
+
+    <div id="lu-mount"></div>
+    <section class="page-width lu-section" id="lu-shorts" aria-labelledby="lu-shorts-title">
+      <header class="section-heading">
+        <h2 id="lu-shorts-title" class="gradient-text fitted-heading chapter-title mm-type" data-fit><span class="fit-line chapter-phrase"><span>Ogni reel,</span> <span>una storia!</span></span></h2>
+      </header>
+      <div class="lu-stage" data-lab="shorts"></div>
+    </section>
+    <section class="experiences-section" aria-labelledby="experiences-title">
+      <header class="page-width section-heading"><h2 id="experiences-title" class="gradient-text fitted-heading chapter-title mm-type" data-fit><span class="fit-line chapter-phrase"><span>Esplora le</span> <span>esperienze!</span></span></h2></header>
+      <div class="experience-player">
+        <div id="demo-slot">
+          <dialog id="demo-dialog" role="group" aria-labelledby="demo-title">
+            <div id="demo-panel" class="demo-panel" data-mode="preview">
+              <h3 class="sr-only" id="demo-title"><!--demo-title--></h3>
+              <div class="demo-actions">
+                <button type="button" id="stop-demo" aria-label="Torna all’anteprima" title="Torna all’anteprima" hidden></button>
+              </div>
+              <div class="demo-screen cut-frame mm-tab" id="demo-viewport">
+                <div id="frame-mount" inert></div>
+                <div class="demo-cover">
+                  <span class="demo-art" aria-hidden="true">
+                    <picture><source media="(max-aspect-ratio: 1/1)" srcset="<!--demo-srcset-->"><img id="demo-poster" src="<!--demo-photo-->" alt="" loading="lazy" decoding="async"></picture>
+                  </span>
+                  <button type="button" id="play-demo" aria-label="Avvia <!--demo-title-->"><span aria-hidden="true"></span></button>
+                  <p class="demo-status" id="demo-loading" role="status" hidden>Caricamento esperienza…</p>
+                  <div class="demo-recovery" id="demo-fallback" hidden>
+                    <p role="status">Il player sta impiegando più del previsto.</p>
+                    <div><button id="show-demo" type="button" class="demo-action mm-button is-quiet">Mostra la demo</button><button id="retry-demo" type="button" class="demo-action mm-button is-quiet">Riprova</button></div>
+                  </div>
+                </div>
+              </div>
+              <span class="lu-halo" aria-hidden="true"></span>
+              <nav class="demo-picker" aria-label="Scegli un’esperienza">
+                <button type="button" class="demo-direction" data-demo-step="-1" aria-label="Esperienza precedente" aria-controls="portfolio"></button>
+                <div class="demo-app-slider" id="portfolio" role="group" aria-roledescription="carosello" aria-label="Esperienze Memento" aria-describedby="portfolio-help"></div>
+                <button type="button" class="demo-direction" data-demo-step="1" aria-label="Esperienza successiva" aria-controls="portfolio"></button>
+              </nav>
+              <p id="portfolio-help" class="sr-only">Scorri le icone o usa le frecce per scegliere un’esperienza. Per avviarla, attiva l’icona selezionata o il pulsante nel player.</p>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-width lu-section" id="lu-modello" aria-labelledby="lu-modello-title">
+      <header class="section-heading">
+        <h2 id="lu-modello-title" class="gradient-text fitted-heading chapter-title mm-type" data-fit><span class="fit-line chapter-phrase"><span>Ruotalo</span> <span><!--rotation-angle--></span></span></h2>
+      </header>
+      <div class="lu-stage" data-lab="modello"></div>
+    </section>
+    <section class="page-width lu-section" id="lu-campagna" aria-labelledby="lu-campagna-title">
+      <header class="section-heading">
+        <h2 id="lu-campagna-title" class="gradient-text fitted-heading chapter-title mm-type" data-fit><span class="fit-line chapter-phrase"><span>Uno scatto,</span> <span>più canali!</span></span></h2>
+      </header>
+      <div class="lu-stage" data-lab="campagna"></div>
+    </section>
+    <section class="page-width lu-section" id="lu-montaggio" aria-labelledby="lu-montaggio-title">
+      <header class="section-heading">
+        <h2 id="lu-montaggio-title" class="gradient-text fitted-heading chapter-title mm-type" data-fit><span class="fit-line chapter-phrase"><span>Monta il</span> <span>tuo reel!</span></span></h2>
+      </header>
+      <div class="lu-stage" data-lab="montaggio"></div>
+    </section>
+    <section class="page-width lu-section" id="lu-packaging" aria-labelledby="lu-packaging-title">
+      <header class="section-heading">
+        <h2 id="lu-packaging-title" class="gradient-text fitted-heading chapter-title mm-type" data-fit><span class="fit-line chapter-phrase"><span>Crea il tuo</span> <span>pack!</span></span></h2>
+      </header>
+      <div class="lu-stage" data-lab="packaging"></div>
+    </section>
+    <section class="page-width lu-section" id="lu-merch" aria-labelledby="lu-merch-title">
+      <header class="section-heading">
+        <h2 id="lu-merch-title" class="gradient-text fitted-heading chapter-title mm-type" data-fit><span class="fit-line chapter-phrase"><span>Crea il tuo</span> <span>merch!</span></span></h2>
+      </header>
+      <div class="lu-stage" data-lab="merch"></div>
+    </section>
+    <section class="page-width lu-section" id="lu-layout" aria-labelledby="lu-layout-title">
+      <header class="section-heading">
+        <h2 id="lu-layout-title" class="gradient-text fitted-heading chapter-title mm-type" data-fit><span class="fit-line chapter-phrase"><span>Un sito per</span> <span>ogni schermo!</span></span></h2>
+      </header>
+      <div class="lu-stage" data-lab="layout"></div>
+    </section>
+    <section class="page-width lu-section" id="lu-menu-food" aria-labelledby="lu-menu-food-title">
+      <header class="section-heading">
+        <h2 id="lu-menu-food-title" class="gradient-text fitted-heading chapter-title mm-type" data-fit><span class="fit-line chapter-phrase"><span>Dal cartaceo</span> <span>al digitale!</span></span></h2>
+      </header>
+      <div class="lu-stage" data-lab="menu-food"></div>
+    </section>
+
+    <section id="progetto" data-wa="<!--studio-phone-->" data-mail="<!--studio-email-->" class="steps-section page-width" aria-labelledby="steps-title">
+      <div class="steps-sticky">
+        <header class="section-heading"><h2 id="steps-title" class="gradient-text fitted-heading chapter-title mm-type" data-fit><span class="fit-line chapter-phrase"><span>Partiamo dalla</span> <span>tua idea?</span></span></h2></header>
+        <ol class="steps-grid" id="memento-percorso"><!--levelup-steps--></ol>
+      </div>
+    </section>
+
+    <!--levelup-cta-->
+  </main>
+  <p class="sr-only" id="announcement" aria-live="polite" aria-atomic="true"></p>
+  <noscript><p class="no-script">Attiva JavaScript per provare le esperienze. <a href="https://mementostudio.it/start" target="_top">Contatta Memento</a>.</p></noscript>
+</body>
+</html>

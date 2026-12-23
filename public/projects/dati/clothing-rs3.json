@@ -1,0 +1,76 @@
+{
+  "id": "clothing-rs3",
+  "order": 68,
+  "title": "RS3 Clothing",
+  "domains": [
+    "3d",
+    "design"
+  ],
+  "format": "Abbigliamento digitale",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/clothing-rs3/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/clothing-rs3/cover-small.webp",
+    "smallWidth": 320
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/clothing-rs3/01.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-rs3/01-small.webp",
+      "smallWidth": 680,
+      "alt": "RS3 Clothing · Vista hero"
+    },
+    {
+      "src": "/projects/assets/clothing-rs3/02.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-rs3/02-small.webp",
+      "smallWidth": 680,
+      "alt": "RS3 Clothing · Vista frontale"
+    },
+    {
+      "src": "/projects/assets/clothing-rs3/03.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-rs3/03-small.webp",
+      "smallWidth": 680,
+      "alt": "RS3 Clothing · Vista di profilo"
+    },
+    {
+      "src": "/projects/assets/clothing-rs3/04.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-rs3/04-small.webp",
+      "smallWidth": 680,
+      "alt": "RS3 Clothing · Vista posteriore"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Showroom MementoSL",
+      "url": "https://mementosl.vercel.app/#clothing/rs3",
+      "embed": "https://mementosl.vercel.app/#clothing/rs3",
+      "previews": [
+        [
+          0.508,
+          "/projects/assets/clothing-rs3/mobile.webp"
+        ],
+        [
+          1.364,
+          "/projects/assets/clothing-rs3/opening.webp"
+        ]
+      ],
+      "revealMs": 1800
+    }
+  ],
+  "vision": {
+    "copy": "Cerca il rosso sulla giacca nera.\nIl disegno segue ogni piega del tessuto.",
+    "index": 0,
+    "look": true
+  }
+}

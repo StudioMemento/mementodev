@@ -1,0 +1,98 @@
+{
+  "id": "hyperknife-cloudy",
+  "order": 32,
+  "title": "HyperKnife Cloudy",
+  "domains": [
+    "3d",
+    "video",
+    "visual"
+  ],
+  "format": "Fotogrammi",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/hyperknife-cloudy/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/hyperknife-cloudy/cover-small.webp",
+    "smallWidth": 320,
+    "wide": {
+      "src": "/projects/assets/hyperknife-cloudy/cover-wide.webp",
+      "width": 960,
+      "height": 472,
+      "small": "/projects/assets/hyperknife-cloudy/cover-wide-small.webp",
+      "smallWidth": 480
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/hyperknife-cloudy/05.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/05-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 5"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/01.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/01-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 1"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/08.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/08-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 8"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/11.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/11-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 11"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/15.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/15-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 15"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/19.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/19-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 19"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/23.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/23-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 23"
+    },
+    {
+      "src": "/projects/assets/hyperknife-cloudy/26.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-cloudy/26-small.webp",
+      "smallWidth": 680,
+      "alt": "HyperKnife Cloudy · Fotogramma 26"
+    }
+  ],
+  "players": [],
+  "vision": {
+    "copy": "Lascia che una nuvola copra il sole.\nCome cambia il colore della lama?",
+    "index": 0,
+    "useWideCover": true
+  }
+}

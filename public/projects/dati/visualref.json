@@ -1,0 +1,100 @@
+{
+  "id": "visualref",
+  "order": 11,
+  "title": "VisualRef",
+  "domains": [
+    "web",
+    "3d",
+    "visual"
+  ],
+  "format": "Montaggio di sequenze 3D",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/visualref/cover.webp?v=30",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/visualref/cover-small.webp?v=30",
+    "smallWidth": 352
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/visualref/opening.webp",
+      "width": 1440,
+      "height": 816,
+      "small": "/projects/assets/visualref/opening-small.webp",
+      "smallWidth": 680,
+      "alt": "VisualRef · Apertura della timeline"
+    },
+    {
+      "src": "/projects/assets/visualref/colore.webp",
+      "width": 1728,
+      "height": 972,
+      "small": "/projects/assets/visualref/colore-small.webp",
+      "smallWidth": 680,
+      "alt": "VisualRef · Variante chiara su fondo rosato"
+    },
+    {
+      "src": "/projects/assets/visualref/inquadratura.webp",
+      "width": 1728,
+      "height": 972,
+      "small": "/projects/assets/visualref/inquadratura-small.webp",
+      "smallWidth": 680,
+      "alt": "VisualRef · Inquadratura ravvicinata a tre quarti"
+    },
+    {
+      "src": "/projects/assets/visualref/scena.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/visualref/scena-small.webp",
+      "smallWidth": 680,
+      "alt": "VisualRef · Controlli della scena su fondo sabbia"
+    },
+    {
+      "src": "/projects/assets/visualref/timeline.webp",
+      "width": 1536,
+      "height": 864,
+      "small": "/projects/assets/visualref/timeline-small.webp",
+      "smallWidth": 680,
+      "alt": "VisualRef · Montaggio delle riprese sulla timeline"
+    },
+    {
+      "src": "/projects/assets/visualref/sequenza.webp",
+      "width": 1728,
+      "height": 972,
+      "small": "/projects/assets/visualref/sequenza-small.webp",
+      "smallWidth": 680,
+      "alt": "VisualRef · Anteprima della sequenza montata"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "url": "https://visualref.vercel.app/",
+      "embed": "https://visualref.vercel.app/",
+      "previews": [
+        [
+          0.5,
+          "/projects/assets/visualref/mobile.webp"
+        ],
+        [
+          1.68,
+          "/projects/assets/visualref/opening.webp"
+        ]
+      ]
+    }
+  ],
+  "vision": {
+    "copy": "Scegli due inquadrature e accostale.\nChe ritmo vuoi dare al tuo spot?",
+    "index": 0,
+    "image": {
+      "src": "/projects/assets/visualref/cover.webp?v=30",
+      "width": 768,
+      "height": 768,
+      "small": "/projects/assets/visualref/cover-small.webp?v=30",
+      "smallWidth": 352
+    }
+  },
+  "experienceProject": true,
+  "sharingIndex": 0
+}

@@ -1,0 +1,68 @@
+{
+  "origin": "https://mementostudio.it",
+  "home": {
+    "title": "Memento Design Studio a Maniago · Identità visive, siti web e 3D",
+    "heading": "Memento Design Studio a Maniago: identità visive, siti web ed esperienze 3D",
+    "description": "A Maniago, in Friuli Venezia Giulia, progettiamo identità visive, siti web ed esperienze 3D. Entra nello studio e scopri come lavoriamo."
+  },
+  "sections": [
+    {
+      "slug": "studio",
+      "label": "Studio",
+      "name": "STUDIO",
+      "alt": "Monogramma Memento in ossidiana e ambra che si scompone nei glifi del logotipo.",
+      "title": "Lo studio Memento in 3D · Memento Design Studio, Maniago",
+      "description": "Ruota il modello dello studio di Maniago, passa dalla vista esterna a quella interna e avvicinati alle postazioni di lavoro di Memento.",
+      "heading": "Lo studio Memento a Maniago"
+    },
+    {
+      "slug": "services",
+      "label": "Services",
+      "name": "SERVICES",
+      "alt": "Un nodo di nastri sfaccettati emerge da una trama di glifi ambra.",
+      "title": "Servizi di design, web, 3D, foto e video · Memento Design Studio",
+      "description": "Sfoglia i servizi Memento per identità visiva, siti web, 3D, foto, video e stampa. Ogni scheda spiega cosa realizziamo e cosa ricevi.",
+      "heading": "Servizi e percorsi Memento Design Studio"
+    },
+    {
+      "slug": "portfolio",
+      "label": "Portfolio",
+      "name": "PORTFOLIO",
+      "alt": "Una cartella dalle pieghe angolari si dissolve in glifi Memento.",
+      "title": "Portfolio · Memento Design Studio",
+      "description": "Siti web, progetti 3D, video, fotografia, design e identità visive nel portfolio di Memento Design Studio.",
+      "heading": "PORTFOLIO"
+    },
+    {
+      "slug": "levelup",
+      "label": "LevelUp",
+      "name": "LEVELUP",
+      "alt": "Una croce scolpita nell’ambra prende forma da frammenti del logotipo.",
+      "title": "LevelUp, le esperienze da provare · Memento Design Studio",
+      "description": "Dal menù di Pizzeria Via Roma alla sneaker OFF, esplora le demo interattive di Memento e scopri come presentare un prodotto online.",
+      "heading": "Cosa ti rende speciale?"
+    },
+    {
+      "slug": "start",
+      "label": "Start",
+      "name": "START",
+      "alt": "Due stelle a quattro punte emergono da una scia di glifi ambra.",
+      "title": "Contatti · Memento Design Studio a Maniago",
+      "description": "Scrivici per un preventivo o vieni in Piazza Trento 12 a Maniago (PN). Trovi i contatti diretti e gli orari dello studio, dal lunedì al venerdì, 14–18.",
+      "heading": "LET’S WORK TOGETHER"
+    },
+    {
+      "slug": "legal",
+      "title": "Privacy e informazioni legali · Memento Design Studio",
+      "description": "Informative su privacy e cookie, recapiti e dati professionali di Gianluigi Rizzo e Nuruddin Bahar, i due professionisti di Memento Design Studio."
+    }
+  ],
+  "domains": {
+    "web": "Web",
+    "3d": "3D",
+    "video": "Video",
+    "visual": "Visual",
+    "design": "Design",
+    "branding": "Branding"
+  }
+}

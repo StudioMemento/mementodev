@@ -1,0 +1,36 @@
+Memento Design Studio · Piazza Trento 12, Maniago
+46.1728195° N, 12.7091736° E · Web Mercator
+Cartografia e rilievi elaborati per la pagina Start. Le scale sono riferite
+al centro. Il contorno di Piazza Trento segue i tracciati stradali ed è indicativo.
+La vista europea è un riferimento geografico indicativo.
+
+© OpenStreetMap contributors · ODbL 1.0
+https://www.openstreetmap.org/copyright
+OpenFreeMap · https://openfreemap.org/
+© OpenMapTiles · https://openmaptiles.org/
+
+Confini comunali, sovracomunali, regionali e nazionali
+ISTAT · Confini delle unità amministrative a fini statistici, 1 gennaio 2026
+https://www.istat.it/it/archivio/222527
+geojson-italy · guglielmo e collaboratori · https://github.com/guglielmo/geojson-italy
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+Riproiezione, semplificazione, unione dei poligoni e stile di Memento.
+
+Europa · Natural Earth, Physical Labels e Admin 0 Countries
+https://www.naturalearthdata.com/ · public domain
+Sagoma dell'Europa continentale integrata con le isole principali.
+
+Hillshade from Mapzen Terrain Tiles, accessed on 2026-12-20
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+European elevation model EU-DEM, produced with EU-funded Copernicus data.
+Austrian DGM © offene Daten Österreichs. Norway © Kartverket.
+UK © Environment Agency copyright and/or database right 2015. All rights reserved.
+Global SRTM and GMTED2010 courtesy of USGS. ETOPO1 from NOAA.
+ArcticDEM uses DigitalGlobe imagery with NSF awards 1043681, 1559691 and 1542736.
+
+Terra · Proiezione ortografica centrata su Piazza Trento 12
+Natural Earth, Admin 0 Countries e Lakes 1:50m · public domain
+Rilievi Mapzen Terrain Tiles. Illuminazione e atmosfera illustrative.
+Via Lattea · Interpretazione artistica generata per Memento.
+Il punto sulla galassia è simbolico e non ha valore astrometrico.
