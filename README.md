@@ -1,4 +1,4 @@
-# Memento Design Studio · DEF52 + Seta IX
+# Memento Design Studio · DEF53 + Seta IX
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
@@ -15,7 +15,7 @@ Il dock apre ogni pagina con un solo clic o tocco, anche mentre cambia la scena.
 
 ## Composizione e materiali
 
-Il dock usa cinque tasti senza etichette visibili. I quattro inattivi hanno passo uniforme. Il tasto attivo occupa lo spazio rimanente e il disegno al centro conserva le sue proporzioni. La larghezza del dock e dei comandi di Studio è definita da `--mm-dock-width`, fino a 320 px. `scripts/dock-glass.mjs` genera il vetro ambra largo e i simboli a riposo. La punta di ogni chevron è sull’asse del titolo. La distanza dipende dai tagli del cubo in posa neutra, con un margine minimo per le dita sugli schermi stretti.
+Il dock usa la grafica quadrata della DEF51, con l’icona corrente in ambra. I nomi delle cinque sezioni restano accessibili ai lettori di schermo.
 
 I titoli Studio, Servizi, Portfolio, LevelUp e Start usano Inter Display con peso 620. Nella versione inglese Servizi diventa Services. In `public/js/seta-scene.mjs`, `makeLetter` costruisce solidi chiusi, con facce triangolate, pareti interne ed esterne e piccoli smussi. La profondità è 0,48 su un’altezza nominale di 2. `capIndex` contiene la triangolazione dei contorni interni allo smusso. Se modifichi i profili dei caratteri, ricalcola la triangolazione.
 
@@ -25,15 +25,17 @@ Il cubo ha tre dimensioni uguali e due tagli passanti opposti. Il frammento WebG
 
 Le mappe del dock e del selettore lingua deviano lo sfondo con filtri SVG dove il browser lo consente. Negli altri browser restano i riflessi e la trasparenza. Con movimento ridotto attivo, la scena è ferma a riposo e la selezione cambia subito. Senza WebGL 2 o dopo la perdita del contesto, Canvas proietta i volumi con luci e rifrazione semplificate.
 
-## Studio 3D · DEF52
+## Studio 3D · DEF53
 
-Apri `/studio/` oppure `/en/studio/`. Sopra il dock ci sono Esterno e Interno. Nella riga superiore trovi Musica e Azione. La levetta quadrata a destra controlla l’orbita all’esterno e il movimento fra le pareti all’interno. Il cursore a rombo è disponibile su computer e telefono. Premi di nuovo il tasto della vista attiva per tornare all’inquadratura iniziale.
+Apri `/studio/` oppure `/en/studio/`. Sopra la barra ci sono Esterno e Interno. La riga superiore contiene il pulsante quadrato della musica e Azione. La levetta controlla l’orbita all’esterno e il movimento fra le pareti all’interno.
 
-- **Esterno**. Il cursore cambia soltanto la distanza della camera e conserva l’angolo di campo corrente. Verso destra ti avvicini. La corsa si adatta alla distanza dalle pareti. Il pinch e la rotella combinano distanza e focale. L’angolo di campo verticale parte da 32° e varia fra 26° e 35°.
-- **Interno**. Il cursore regola il campo visivo fra 24° e 110°. Anche il pinch modifica la focale. La rotella sposta la camera in profondità. Trascina un dito per guardarti attorno e due dita parallele per spostarti lateralmente. Restano disponibili le frecce e i tasti W, A, S, D.
-- **Palazzi**. Il modulo `public/studio/v30/studio-city.mjs` costruisce per WebGL e per il renderer software le pareti e le superfici inferiori visibili dall’orbita. Per gli edifici più lontani esclude ancora le pareti che restano sempre nascoste. Le torri già modellate conservano i lati posteriori del blocco di tetti. Le superfici condividono le texture esistenti.
-- I due schermi verticali mostrano in loop, senza audio, i montaggi locali di Memento Food e Memento Knives. Un tocco apre il relativo Short YouTube in riproduzione automatica silenziosa. In modalità a movimento ridotto, con risparmio dati o con il renderer di riserva, gli schermi usano le anteprime statiche. I player YouTube richiedono una connessione.
-- In `public/studio/v30/studio-reels.mjs`, `reelScreens` associa posizione e ID ai progetti del Portfolio. L’ordine corrisponde alle due metà di `reel-screens.mp4` e `reel-screens.webp`. Per cambiare i contenuti, aggiorna entrambe le risorse. L’MP4 H.264 affianca due video 192 × 384 a 15 fps. Il player si ferma quando la scheda è nascosta o si entra nello studio.
+- **Esterno**. La camera ortografica V30 mantiene i raggi paralleli. Cursore, pinch e rotella cambiano solo lo zoom. Seleziona di nuovo Esterno per tornare alla vista iniziale.
+- **Interno**. Trascina per guardarti attorno. La direzione orizzontale è invertita rispetto alla DEF52. Il cursore e il pinch regolano il campo visivo fra 24° e 110°. La rotella sposta la camera in profondità. Usa la levetta o W, A, S e D per camminare.
+- **Azioni**. Tocca Azione, la TV oppure premi T. Scegli i ritratti o il cerchio sotto Nuru, Entrambi o Gian, poi l’attività. I tasti freccia spostano il focus nella griglia. Invio avvia l’attività. Auto ripristina le attività spontanee. La sigla sui tasti riservati indica chi esegue il gesto.
+- **Città**. Le superfici sono costruite in `studio-city.mjs`. Il modulo `studio-metropolis.mjs` genera monoliti, proiettori, strade e mezzi in coordinate 3D. `studio-signals.mjs` disegna i fasci di luce e i fari con il test di profondità WebGL. I due renderer usano gli stessi edifici e le stesse traiettorie.
+- **Video**. I dodici display corrispondono a cinque Shorts del portfolio. WebGL decodifica una sola anteprima MP4 muta da 720 × 256 pixel, creata dai cinque master LevelUp già presenti. Un browser senza H.264 o WebGL usa la sequenza WebP. Con movimento ridotto l’anteprima resta ferma. Seleziona un display per aprire YouTube in loop. Alla chiusura il sito rimuove il player.
+- Su una parete abbastanza grande, a camera ferma, il sito può montare un solo player YouTube direttamente sulla facciata, dopo aver verificato visibilità, ingombri, orientamento e dimensioni. Sono esclusi il movimento ridotto e il risparmio dati. L’avvio dipende dai permessi del browser e dalla disponibilità del video. Il player incorporato usa `youtube-nocookie.com`. Una richiesta esterna può partire anche senza clic quando la parete soddisfa queste condizioni.
+- In `public/studio/v30/studio-reels.mjs`, `reelScreens` associa posizione e indice del filmato. `films` indica ID e progetti. Per sostituire i contenuti, aggiorna entrambe le anteprime nello stesso ordine di colonne, da sinistra a destra, Food, Knives, PHONK, Via Roma, Studio. Il file WebP ha otto righe. I controlli di build confrontano tutti gli ID con il portfolio.
 - Il template è in `templates/studio.html` e i file del visore sono in `public/studio/v30/`. Il modulo `studio-stream.mjs` controlla la lunghezza dei modelli GLB sia compressi sia decompressi. Aggiorna entrambe le misure se cambi i modelli.
 
 ## LevelUp · DEF47

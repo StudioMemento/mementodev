@@ -34,9 +34,9 @@ export function studioInput(surface, takeOverview) {
     const pan=(dx1+dx2)/2, dy=(now[0][1]+now[1][1]-pair[0][1]-pair[1][1])/2;
     const spread=current-previous;
     if (mode==='inside' && dx1*dx2>0 && Math.abs(pan)>Math.max(Math.abs(dy)*1.25,Math.abs(spread)*1.4)) {
-      emit('slide',-pan*3.1/Math.max(320,surface.clientWidth));
+      emit('slide',pan*3.1/Math.max(320,surface.clientWidth));
     } else if (previous>5 && current>5 && current!==previous) {
-      emit(mode==='inside'?'pinch':'zoom',current/previous,mode==='outside');
+      emit(mode==='inside'?'pinch':'zoom',current/previous);
     }
     pair=now;
   }
@@ -49,8 +49,8 @@ export function studioInput(surface, takeOverview) {
       if(!frame) frame=requestAnimationFrame(pinch);
     } else if(pointers.size===1 && !multi && (dx||dy)) {
       const rate=Math.PI/Math.max(330,Math.min(800,surface.clientWidth*.68));
-      if(event.shiftKey && mode==='inside') emit('slide',-dx*3.1/Math.max(320,surface.clientWidth));
-      else emit('rotate',-dx*rate,(mode==='inside'?-dy:dy)*rate);
+      if(event.shiftKey && mode==='inside') emit('slide',dx*3.1/Math.max(320,surface.clientWidth));
+      else emit('rotate',(mode==='inside'?dx:-dx)*rate,(mode==='inside'?-dy:dy)*rate);
     }
   }
   function end(event) {
@@ -82,7 +82,7 @@ export function studioInput(surface, takeOverview) {
     e.preventDefault();
     const unit=e.deltaMode===1?16:e.deltaMode===2?surface.clientHeight:1;
     const value=Math.exp(-Math.max(-180,Math.min(180,e.deltaY*unit))*(e.ctrlKey ? .009 : .00155));
-    emit(e.ctrlKey && mode==='inside'?'pinch':'zoom',value,mode==='outside');
+    emit(e.ctrlKey && mode==='inside'?'pinch':'zoom',value);
   },{passive:false});
   surface.addEventListener('keydown',e=>{
     if (e.altKey||e.ctrlKey||e.metaKey) return;

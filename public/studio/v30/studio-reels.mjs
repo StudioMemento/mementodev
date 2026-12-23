@@ -1,30 +1,41 @@
-// The last two faces use one silent video atlas. The same planes, sizes and
-// occluders are used for rendering and picking. Coordinates are in metres.
-export const reelScreens = [
-  {face:[-5.85,2.38,-1.23,1.23,1,1], project:'food', title:'Memento Food', id:'KG1R-wqIudo'},
-  {face:[.50,2.35,-6.10,1.23,0,2], project:'knives', title:'Memento Knives', id:'y7MlWmVYybM'}
+// The same five studio films as LevelUp, in the order of the columns in
+// the small silent preview strip. No YouTube data is sampled by WebGL.
+export const films=[
+  {project:'food',title:'Memento Food',id:'KG1R-wqIudo'},
+  {project:'knives',title:'Memento Knives',id:'y7MlWmVYybM'},
+  {project:'footwear-phonk',title:'PHONK',id:'nN6Ejp5H0yA'},
+  {project:'via-roma',title:'Pizzeria Via Roma',id:'ZJRsHkCyyec'},
+  {project:'studio-velo',title:'Turning a blank canvas into an experience',id:'MudAfTyoa00'}
 ];
-export const reelAtlas = './reel-screens.mp4';
-export const reelPoster = './reel-screens.webp';
-export const reelIndexCount = reelScreens.length * 8 * 6;
-export const youtubeReel = ({id}) =>
+// Centre, width, face direction and film column, shared by both renderers,
+// the embedded player and the pointer ray. The displays are twice as tall.
+export const reelScreens=[
+ [4.66,-.32,-3.65,1.32,0,4], [-4.71,-.28,3.39,1.23,1,2],
+ [7.94,1.34,-3.87,1.61,0,3], [-4.79,1.64,8.15,1.53,1,1],
+ [-8.52,-2.75,-1.68,.78,0,3], [-1.95,-2.85,-9.61,.74,1,2],
+ [1.71,-2.38,-8.35,.8,0,0], [-7.73,-2.94,-4.21,.84,1,4],
+ [-12.18,-1.84,2.63,1.14,1,1], [3.38,-1.92,-13.6,1.01,0,3],
+ [-5.85,2.38,-1.23,1.23,1,0], [.50,2.35,-6.10,1.23,0,1]
+].map(face=>({...films[face[5]],face}));
+export const reelAtlas='./reel-screens.mp4';
+export const reelPoster='./reel-screens.webp';
+export const reelIndexCount=reelScreens.length*6;
+export const youtubeReel=({id})=>
   'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&mute=1&playsinline=1&loop=1&playlist='+id+'&rel=0';
 
-// The signage batch consists of four strips, each with a front and back
-// rectangle. Freeze the seam at the right edge on the video screens.
-export function setReelUV(uv) {
-  let index=uv.length-64*reelScreens.length;
-  for(let i=0;i<reelScreens.length;i++) {
-    for(let strip=0;strip<4;strip++) for(let layer=0;layer<2;layer++) {
-      for(let corner=0;corner<4;corner++) {
-        const right=layer || corner===1 || corner===2;
-        uv[index++]=(i+(right ? .992 : .008))/reelScreens.length;
-        uv[index++]=.004+.992*(strip+(corner>=2?1:0))*.25;
-      }
-    }
+// A single quad per screen. Leave a small guard band to avoid adjacent
+// films bleeding into one another in mips on oblique viewing angles.
+export function setReelUV(uv, time=0, video=false) {
+  let n=0;
+  for(let i=0;i<reelScreens.length;i++){
+    const col=reelScreens[i].face[5];
+    const row=(Math.floor(time*1.35)+i*3+1)%8;
+    const top=video ? .012 : (row+.012)/8, bottom=video ? .988 : (row+.988)/8;
+    const a=(col+.055)/films.length, b=(col+.945)/films.length;
+    uv[n++]=a;uv[n++]=top;uv[n++]=b;uv[n++]=top;
+    uv[n++]=b;uv[n++]=bottom;uv[n++]=a;uv[n++]=bottom;
   }
 }
-
 export function screensInView(view) {
   if(view.mode!=='outside') return false;
   const dot=(a,x,y,z)=>a[0]*x+a[1]*y+a[2]*z;
@@ -43,10 +54,7 @@ export function screensInView(view) {
 export function reelTexture(gl,redraw) {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const controller=new AbortController(), options={signal:controller.signal};
-  const source=new Image();
   let video,texture,shown=false,screenTime=-1,hasImage=false,playing=false,disposed=false,blocked=false;
-  source.onload=()=>{if(!disposed) redraw();};
-  source.src=new URL(reelPoster,import.meta.url).href;
   const sync=()=>{
     const active=shown && !document.hidden && !reduced.matches && !navigator.connection?.saveData &&
       !document.documentElement.hasAttribute('data-mm-modal') && !disposed && !blocked;
@@ -80,9 +88,8 @@ export function reelTexture(gl,redraw) {
   function bind(camera) {
     visible(screensInView(camera));
     if(!shown) return null;
-    const frame=video && playing && video.readyState>=2 ? video : source;
-    if(frame===source && !source.naturalWidth) return null;
-    const stamp=frame===video?Math.floor(video.currentTime*15):-2;
+    if(!playing||!video||video.readyState<2)return null;
+    const frame=video,stamp=Math.floor(video.currentTime*15);
     if(texture && hasImage && stamp===screenTime) return texture;
     if(!texture) {
       texture=gl.createTexture();
@@ -108,7 +115,6 @@ export function reelTexture(gl,redraw) {
     dispose(){
       disposed=true; controller.abort(); sync();
       if(video){video.removeAttribute('src');video.load();}
-      source.onload=null;
       if(texture)gl.deleteTexture(texture);
     }
   };
@@ -116,7 +122,8 @@ export function reelTexture(gl,redraw) {
 
 // A full-size YouTube player is only mounted when the user chooses the
 // corresponding screen. Closing the dialog destroys playback immediately.
-export function reelViewer(surface,pause) {
+export function reelViewer(surface,pause,camera,hitTest) {
+  const clearWall=attachScreens(surface,camera,hitTest);
   const en=document.documentElement.lang.startsWith('en');
   const dialog=document.createElement('dialog');
   dialog.className='studio-film';
@@ -133,12 +140,8 @@ export function reelViewer(surface,pause) {
   const show=index=>{
     const item=reelScreens[index];
     if(!item||dialog.open)return;
-    const player=document.createElement('iframe');
-    player.title=item.title+' · YouTube';
-    player.referrerPolicy='strict-origin-when-cross-origin';
-    player.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
-    player.allowFullscreen=true;
-    player.src=youtubeReel(item);
+    clearWall();
+    const player=playerFor(item);
     direct.href='https://www.youtube.com/shorts/'+item.id;
     direct.textContent=item.title+' · YouTube ↗';
     dialog.setAttribute('aria-label',player.title);
@@ -150,7 +153,10 @@ export function reelViewer(surface,pause) {
   close.addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
   dialog.addEventListener('close',()=>{stage.replaceChildren();pause(false);surface.focus({preventScroll:true});});
+  const listed=new Set();
   for(const [index,item] of reelScreens.entries()){
+    if(listed.has(item.id))continue;
+    listed.add(item.id);
     const button=document.createElement('button');
     button.type='button';button.className='facade-launch reel-launch';
     button.setAttribute('aria-haspopup','dialog');
@@ -159,4 +165,87 @@ export function reelViewer(surface,pause) {
     surface.after(button);
   }
   return {show,get open(){return dialog.open;}};
+}
+
+// Orthographic projection maps a wall to an exact parallelogram. Fit a single
+// official player only on a settled, unobstructed screen at native CSS size.
+// Smaller faces keep the depth-tested low-bandwidth city preview underneath.
+export function screenProjection(view,index){
+  if(view.mode!=='outside'||!view.opticalBase||view.opticalSlope)return null;
+  const [x,y,z,w,side]=reelScreens[index].face;
+  const scale=view.height/(2*view.opticalBase);
+  const a=x-view.eye[0], b=y-view.eye[1], c=z-view.eye[2];
+  const dot=k=>a*k[0]+b*k[1]+c*k[2];
+  const dx=w*scale*(side?-view.right[2]:view.right[0]);
+  const dy=w*scale*(side?view.up[2]:-view.up[0]);
+  const h=2*w*scale*view.up[1];
+  if(dx<=0||-dot(view.forward)<.04)return null;
+  const cx=view.width/2+scale*dot(view.right);
+  const cy=view.height/2-scale*dot(view.up);
+  return {x:cx-dx/2,y:cy-(h+dy)/2,dx,dy,h,cx,cy};
+}
+function playerFor(item){
+  const player=document.createElement('iframe');
+  player.title=item.title+' · YouTube';
+  player.referrerPolicy='strict-origin-when-cross-origin';
+  player.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
+  player.allowFullscreen=true;
+  player.src=youtubeReel(item);
+  return player;
+}
+export function attachScreens(surface,camera,hitTest){
+  let pending=0,frame=null,signature='',lastView;
+  const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+  const clear=()=>{
+    clearTimeout(pending);pending=0;
+    frame?.remove();frame=null;signature='';
+  };
+  const enabled=()=>!quiet.matches&&!navigator.connection?.saveData&&!document.hidden&&
+    !document.documentElement.hasAttribute('data-mm-modal')&&camera.mode==='outside'&&
+    surface.parentElement.dataset.phase==='ready'&&!surface.dataset.dragging;
+  const choose=view=>{
+    if(!enabled()||!view||view.mode!=='outside')return;
+    const bar=document.querySelector('.studio-controls').getBoundingClientRect();
+    let best=null,area=0;
+    for(let i=0;i<reelScreens.length;i++){
+      const rect=screenProjection(view,i);
+      if(!rect)continue;
+      const {x,y,dx,dy,h}=rect;
+      if(dx<200||h<200||dx*h<=area||x<4||x+dx>view.width-4||
+         y+Math.min(0,dy)<92||y+h+Math.max(0,dy)>view.height-85)continue;
+      if(x<bar.right&&x+dx>bar.left&&y+h+Math.max(0,dy)>bar.top)continue;
+      const samples=[.01,.5,.99];
+      if(!samples.every(u=>samples.every(v=>hitTest(x+u*dx,y+u*dy+h*v)==='reel/'+i)))continue;
+      area=dx*h;best={...rect,i};
+    }
+    if(!best||!enabled())return;
+    const {x,y,dx,dy,h,i}=best;
+    frame=playerFor(reelScreens[i]);
+    frame.className='wall-film';
+    frame.style.width=dx+'px';frame.style.height=h+'px';
+    frame.style.transform='matrix(1,'+dy/dx+',0,1,'+x+','+y+')';
+    frame.addEventListener('error',()=>{frame?.remove();frame=null},{once:true});
+    surface.parentElement.append(frame);
+  };
+  function update(view){
+    lastView=view;
+    if(!enabled()||view.mode!=='outside'||view.height*1.61<400*view.opticalBase){
+      if(frame||pending)clear();
+      return;
+    }
+    const key=[view.width,view.height,view.yaw,view.pitch,view.opticalBase,...view.eye].join(',');
+    if(key===signature)return;
+    clear();signature=key;
+    pending=setTimeout(()=>{pending=0;choose(lastView)},700);
+  }
+  const restart=()=>{clear();if(lastView)update(lastView);};
+  camera.wallVideo=update;
+  surface.addEventListener('pointerdown',clear);
+  surface.addEventListener('pointerup',restart);
+  window.addEventListener('pagehide',clear);
+  window.addEventListener('resize',clear);
+  document.addEventListener('memento:modal-visibility',restart);
+  document.addEventListener('visibilitychange',restart);
+  quiet.addEventListener?.('change',restart);
+  return clear;
 }

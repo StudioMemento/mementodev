@@ -57,19 +57,13 @@ export function studioWalk(camera, side, ahead, sweep) {
 }
 
 const slope = angle => Math.tan(angle * Math.PI / 360);
-const reference = slope(32);
+// V30 used parallel rays throughout the exterior. Zoom changes the
+// orthographic extent in syncLens(), never the direction of a fog ray.
+// Offset the near clipping plane by the same 8 m as the original renderer.
 export function studioView(camera) {
-  if (camera.mode === 'inside') return camera;
-  const {eye, forward, opticalBase, radius, outsideFov} = camera;
-  if (!outsideFov) return {...camera, eye:eye.map((v,k) => v + forward[k] * 8)};
-  // Match the existing composition at the orbit centre at 32 degrees.
-  // The range moves the camera along this axis at a constant optical slope.
-  const distance = opticalBase / reference;
-  const opticalSlope = slope(outsideFov);
-  return {
-    ...camera, eye:eye.map((v,k) => v + forward[k] * (distance - radius)),
-    opticalBase:0, opticalSlope, halfHeight:distance * opticalSlope
-  };
+  if(camera.mode==='inside') return camera;
+  return {...camera, eye:camera.eye.map((v,k)=>v+8*camera.forward[k]),
+    opticalBase:camera.opticalBase,opticalSlope:0,halfHeight:camera.opticalBase};
 }
 
 // Project the pointer back through the same lens as the GPU and CPU renderers.
@@ -120,7 +114,7 @@ export function orbitByStick(camera, x, y, dt) {
 }
 // The range controls orbit distance. The travel limit is sampled against the
 // existing wall sweep for this direction, so the end of the rail is reachable.
-// Even along the cutaway (where no wall is hit), keep the perspective
+// Even along the cutaway (where no wall is hit), keep the rotating
 // eye outside the 4.4 m diagonal envelope of the studio at full zoom.
 export const nearRadius=3.65, farRadius=10.8;
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -131,20 +125,11 @@ export function sliderAt(radius,near) {
   return clamp(Math.log(radius/farRadius)/Math.log(near/farRadius),0,1);
 }
 
-// Share the requested optical scale between dolly and focal length. At a
-// lens limit the dolly gets the rest, preserving continuous wheel response.
-export function outsideGesture(fov,ratio) {
-  if(!(ratio>0 && Number.isFinite(ratio))) return {fov,travel:1};
-  const angle=clamp(Math.atan(slope(fov)/Math.pow(ratio,.22))*360/Math.PI,26,35);
-  return {fov:angle,travel:ratio*slope(angle)/slope(fov)};
-}
-
 export function mountStudioControls(camera, redraw, cancelQueuedZoom) {
   const slider=document.getElementById('studio-lens');
   const stick=document.getElementById('walk-stick');
   const en=document.documentElement.lang.startsWith('en');
-  let interior=null, targetFov=32, near=5, lastField, yaw, pitch, aspect, shown;
-  camera.outsideFov=32;
+  let interior=null, near=5, lastField, yaw, pitch, aspect, shown;
 
   function travelLimit() {
     const ratio=camera.width/camera.height;
@@ -182,37 +167,21 @@ export function mountStudioControls(camera, redraw, cancelQueuedZoom) {
   camera.refreshControls=sync;
   camera.resetLens=()=>{
     if(camera.mode==='inside') interior=null;
-    else camera.outsideFov=targetFov=32;
   };
   camera.pinchLens=ratio=>{
     if(camera.mode!=='inside') return;
     interior=magnifiedFov(camera.insideFov,ratio);
     reflectInside(); camera.syncLens(); redraw();
   };
-  camera.gestureTravel=ratio=>{
-    travelLimit();
-    const next=outsideGesture(targetFov,ratio);
-    targetFov=next.fov;
-    return next.travel;
-  };
-  // Called on the existing animation frame, including a collision stop.
-  camera.stepLens=(dt,reduced,orbiting)=>{
-    if(camera.mode!=='outside') return false;
-    if(!orbiting) travelLimit();
-    reflectZoom();
-    const delta=targetFov-camera.outsideFov;
-    if(!delta) return false;
-    camera.outsideFov=reduced || Math.abs(delta)<.002 ? targetFov :
-      camera.outsideFov + delta*(-Math.expm1(-14*dt));
-    return true;
+  camera.stepLens=()=>{
+    if(camera.mode==='outside'){travelLimit();reflectZoom();}
+    return false;
   };
   slider.addEventListener('input',()=>{
     const value=slider.valueAsNumber;
     if(camera.mode==='outside') {
       cancelQueuedZoom();
       travelLimit();
-      // Taking the rail during a wheel animation freezes the current lens.
-      targetFov=camera.outsideFov;
       const goal=radiusAt(value/1000,near);
       // Sliding is direct manipulation. Use the swept, reachable bounds
       // and reset any spring left over from the preceding wheel or pinch.
@@ -227,8 +196,3 @@ export function mountStudioControls(camera, redraw, cancelQueuedZoom) {
   sync();
 }
 
-// Same order as the two rows of four UV tiles in posters.webp.
-export const billboardPaths = [
-  'footwear-lvx', 'studio-2026', 'via-roma', 'cardoheaven',
-  'clothing-rage', 'hypercity', 'auren', 'visualref'
-].map(id => '/portfolio/' + id + '/');

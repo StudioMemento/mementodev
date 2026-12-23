@@ -79,7 +79,7 @@ html[data-memento-native=home] #open-section:focus-visible::after {
   content:"";position:absolute;bottom:0;width:24px;height:2px;background:var(--amber-300);
 }
 @media (--short-landscape) {
-  html[data-memento-native=home] {--brand-top:max(6px,env(safe-area-inset-top,0px));--brand-height:20px;--lang-height:26px;--mm-rail:min(320px,74vw)}
+  html[data-memento-native=home] {--brand-top:max(6px,env(safe-area-inset-top,0px));--brand-height:20px;--lang-height:26px;--mm-nav-plate:32px;--mm-rail:min(320px,74vw)}
   html[data-memento-native=home] .mm-dock {bottom:max(4px,env(safe-area-inset-bottom,0px))}
 }
 @media (--forced-colors) {

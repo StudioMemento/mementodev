@@ -1,5 +1,4 @@
 import {reelScreens, reelAtlas, reelPoster, youtubeReel} from '../public/studio/v30/studio-reels.mjs';
-import { billboardPaths } from '../public/studio/v30/studio-camera.mjs';
 import { readFile, readdir } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { slugs } from '../public/js/seta-forms.mjs';
@@ -68,7 +67,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       }
       for(const name of ['memento','services','projects','levelup','start']){
         for(const map of ['ice','amber','flow']){
-          const src='/navigation/'+name+'-'+map+(map==='amber'?'-55.png':'-54.png');
+          const src='/navigation/'+name+'-'+map+'-54.png';
           if(!html.includes(src))throw Error('Manca il vetro in '+from+' → '+src);
           add(src,from);
         }
@@ -145,10 +144,8 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       for (const [,value] of text.matchAll(/["'`]((?:\/(?!\/)|(?:\.\.?\/)+)[\w./%+@-]+(?:[?#][\w&%=./-]+)?)["'`]/gi)) add(value,file);
       for (const [,value] of text.matchAll(/\b(?:new URL|new Worker|fetch|import|importScripts)\(\s*["'`]([^"'`$\n]+)["'`]/g)) add(value,file);
       if (named(file) === 'studio/v30/engine30-chibi.js') {
-        // Check the actual addresses that the exterior opens in both languages.
-        for (const project of billboardPaths) for (const lang of ['', '/en']) {
-          add(lang + project + 'index.html', file);
-        }
+        // Art, video fallbacks and the same five IDs on every language version.
+        for(const actor of ['nuru','gian'])add('./'+actor+'-cast.webp',file);
         for(const filePath of [reelAtlas,reelPoster]) add(filePath,file);
         for(const screen of reelScreens) {
           const item=portfolio.find(p=>p.id===screen.project);

@@ -29,7 +29,7 @@ export function glassSymbol(id,map,revision=54) {
         <feImage href="${map}-flow-${revision}.png" width="100%" height="100%" preserveAspectRatio="none" result="normal"/>
         <feDisplacementMap in="SourceGraphic" in2="normal" scale="8" xChannelSelector="R" yChannelSelector="G"/>
       </filter></defs></svg>`;
-  const warm=revision===54?`;--glass-warm:url('${map}-amber-55.png')`:'';
+  const warm=revision===54?`;--glass-warm:url('${map}-amber-54.png')`:'';
   const glass =
       `class="mm-nav-symbol" style="--glass-clear:url('${map}-ice-${revision}.png')${warm};--refract:url(#glass-${id})"`;
   return `<span ${glass} aria-hidden="true">${lens}<i class="mm-bevel"></i><i class="mm-lens"></i></span>`;
