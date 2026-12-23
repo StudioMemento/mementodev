@@ -1,3 +1,4 @@
+import {mementoMark} from './studio-mark.mjs';
 import {roads,randomFrom,clearRoads,viaducts} from './studio-roads.mjs';
 import {reelScreens} from './studio-reels.mjs';
 
@@ -103,13 +104,10 @@ export function buildDistrict(o,windows,caps){
       B(-.15,level-.096,0,4.98,.039,4.1,level===3.51?12:7,15,10);
       B(-.15,level-.21,0,4.97,.049,4.09,15,1,10);
     }
-    // A monumental Memento cut into the tower's front.
-    const mark=[[-.84,1.06],[-.84,2.69],[.64,1.06],[.64,2.69],[-.84,1.06]];
-    for(let j=1;j<mark.length;j++){
-      const [u,y]=mark[j-1],[v,t]=mark[j];
-      o.quad([x+u-.07,y,z+2.031],[x+u+.07,y,z+2.031],[x+v+.07,t,z+2.031],[x+v-.07,t,z+2.031],
-        [(12*128+9)/2048,.98,(12*128+119)/2048,.99]);
-    }
+    // Recessed charcoal screen. It occludes the central lit mullion
+    // directly behind the open cuts of the three-piece monogram.
+    B(-.21,2.827,1.974,2.16,2.31,.061,9,1,1);
+    mementoMark(o,[x-.21,1.672,z+2.047],1.847);
     o.chunk();
   }
   monolith();

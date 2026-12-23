@@ -2,7 +2,6 @@
 html[data-memento-native=home],html[data-memento-native=home] body {
   height:100%; overflow:hidden; overscroll-behavior:none;
 }
-html[data-memento-native=home] .mm-glyph-field::before {background-image:url('/navigation/home-glyph-field.svg')}
 html[data-memento-native=home] .mm-brand .mm-glyph {
   transition:color var(--dur-base) ease-out,filter var(--dur-base) ease-out;
 }
@@ -74,6 +73,8 @@ html[data-memento-native=home] .mm-brand:focus-visible .mm-glyph {color:var(--ac
 }
 #hub.is-dragging, #hub.is-dragging #open-section {cursor:grabbing}
 #hub.is-moving #open-section {cursor:default}
+#hub.is-entering .seta-arrow {opacity:0;pointer-events:none}
+#hub.is-entering #open-section {cursor:progress}
 html[data-memento-native=home] #open-section:focus-visible {outline:none}
 html[data-memento-native=home] #open-section:focus-visible::after {
   content:"";position:absolute;bottom:0;width:24px;height:2px;background:var(--amber-300);

@@ -1,4 +1,4 @@
-# Memento Design Studio · DEF55 + Seta IX
+# Memento Design Studio · DEF56 + Seta XV
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
@@ -9,7 +9,7 @@ Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `pa
 Il dock apre ogni pagina con un solo clic o tocco, anche mentre cambia la scena. I cinque link conservano il nome accessibile e l’indirizzo della lingua corrente. Un clic sul titolo o sul cubo apre la sezione in primo piano.
 
 - I chevron, la rotellina, i tasti ↑ e ↓ e il trascinamento verticale cambiano scena. Dopo Start si torna a Studio.
-- Il puntatore inclina il vetro. Trascinando in orizzontale con mouse o dito ruoti il cubo e sposti insieme lettere, onde e glifi. Al rilascio, la scena torna a riposo. Il gesto non apre la pagina.
+- Il puntatore inclina il vetro. Trascinando in orizzontale con mouse o dito ruoti il cubo e sposti insieme lettere e onde. Al rilascio, la scena torna a riposo. Il gesto non apre la pagina.
 - I tasti da 1 a 5 selezionano una scena. Invio apre la pagina corrente quando il focus è sullo sfondo. R avvia o interrompe un giro completo.
 - IT ed EN conservano la selezione. Nel sito, `/#levelup` mostra la scena del diamante, mentre `/levelup/` apre direttamente la pagina. La stessa distinzione vale per `studio`, `services`, `portfolio` e `start`, anche sotto `/en/`.
 
@@ -17,17 +17,13 @@ Il dock apre ogni pagina con un solo clic o tocco, anche mentre cambia la scena.
 
 Il dock recupera la finitura satinata della DEF51 originale, precedente alla revisione Seta IX. Le 17 mappe della serie 53 si rigenerano con `node scripts/dock-glass.mjs`. Le icone inattive sono all’84,5%, quelle al passaggio del puntatore al 94% e la sezione corrente in ambra al 100%. La cartella Portfolio include il profilo vettoriale locale del vetro, visibile anche se le immagini PNG vengono bloccate. I nomi delle cinque sezioni restano accessibili ai lettori di schermo.
 
-I titoli Studio, Servizi, Portfolio, LevelUp e Start usano Inter Display con peso 620. Nella versione inglese Servizi diventa Services. In `public/js/seta-scene.mjs`, `makeLetter` costruisce solidi chiusi, con facce triangolate, pareti interne ed esterne e piccoli smussi. La profondità è 0,48 su un’altezza nominale di 2. `capIndex` contiene la triangolazione dei contorni interni allo smusso. Se modifichi i profili dei caratteri, ricalcola la triangolazione.
+La home usa Seta XV in italiano e inglese. I contorni e le metriche dei titoli sono in `public/js/seta-glyphs.mjs`, i passaggi WebGL 2 in `public/js/seta-shaders.mjs`. Il modulo `public/js/seta-scene.mjs` interpola i profili dei titoli e dei simboli e coordina le onde, i riflessi e le cinque palette. I fondi con i glifi restano nelle pagine interne.
 
-Il cambio di sezione dura in genere 1,22 secondi. La cresta luminosa attraversa il titolo e scandisce la rotazione dei caratteri. Ogni solido cambia profilo quando presenta il fianco alla camera. Le onde si incurvano e cambiano colore nello stesso passaggio. I glifi mantengono un’oscillazione indipendente sullo sfondo.
+Un cambio di sezione dura normalmente 1,72 secondi. Un clic sul titolo o sul cubo avvicina la camera al vetro per 560 ms prima di aprire il collegamento. Il tasto Indietro ripristina la scena. I collegamenti della navbar restano diretti. La preferenza di movimento ridotto rende immediato il cambio di sezione e disattiva lo zoom d’ingresso. In assenza di WebGL 2 o se il browser perde il contesto, Canvas 2D disegna le sagome e preserva la navigazione.
 
-Il cubo ha tre dimensioni uguali e due tagli passanti opposti. Il frammento WebGL calcola l’ingresso e l’uscita del raggio dal vetro con indice 1,492, un’eventuale riflessione interna e l’intersezione con il simbolo estruso al centro. La rifrazione campiona il titolo e le onde già disegnati. Le cinque palette sono in `moods`.
+## Studio 3D · DEF56
 
-Le mappe del dock e del selettore lingua deviano lo sfondo con filtri SVG dove il browser lo consente. Negli altri browser restano i riflessi e la trasparenza. Con movimento ridotto attivo, la scena è ferma a riposo e la selezione cambia subito. Senza WebGL 2 o dopo la perdita del contesto, Canvas proietta i volumi con luci e rifrazione semplificate.
-
-## Studio 3D · DEF55
-
-La scena, le animazioni e le camere restano quelle della DEF54. I comandi condividono la superficie della navbar, i tagli diagonali e gli accenti ambra dei selettori.
+I due ologrammi del logo e l’insegna sul monolite usano i tre profili dello stesso marchio della home e della navbar. `public/studio/v30/studio-mark.mjs` li riceve da `public/js/seta-forms.mjs`. Gli anelli del proiettore rimangono sotto il simbolo. Le camere, il traffico e le animazioni degli avatar restano quelli della DEF54. I comandi condividono la superficie della navbar, i tagli diagonali e gli accenti ambra dei selettori.
 
 Apri `/studio/` oppure `/en/studio/`. Il cursore separa la navbar dai comandi 3D. Sopra il cursore trovi il selettore Esterno / Interno, poi Musica e Azione. La levetta a destra occupa l’altezza di entrambe le righe. Controlla l’orbita all’esterno e il movimento fra le pareti all’interno.
 
@@ -231,4 +227,4 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
 
 ## Sfondo · DEF12
 
-- Il sito usa una sola combinazione di glifi su un'unica griglia, un solo canvas e un solo orologio. Il muro (`glyph-field.mjs`) è lo strato 0; i posti vuoti della stessa griglia appartengono a due strati più profondi (`STRATA` in `glyph-cells.mjs`: disegnati più piccoli e più tenui nella propria cella, nessuna sovrapposizione). Ogni glifo acceso, su qualsiasi strato, è una cella dello stesso campo: decodifica, colore, luce e dissolvenza hanno le stesse proprietà ovunque. `neon-depth.mjs` contiene solo le reazioni (hover irregolare, reazione a catena a click/tocco e impulsi, eco negli strati profondi, easter egg "memento"/5 tocchi) ed è eseguito nel tick del muro (`handle.tick`). Uguale su tutte le pagine, Home compresa; sfuma verso il contenuto con la maschera del margine; niente parallasse. Corretto in DEF12: in DEF10–11 il muro finiva per disegnare sul canvas degli strati, che lo cancellava a ogni frame (artefatti e scatti).
+- Le pagine interne con lo sfondo tipografico usano una sola combinazione di glifi su un'unica griglia, un solo canvas e un solo orologio. Il muro (`glyph-field.mjs`) è lo strato 0; i posti vuoti della stessa griglia appartengono a due strati più profondi (`STRATA` in `glyph-cells.mjs`: disegnati più piccoli e più tenui nella propria cella, nessuna sovrapposizione). Ogni glifo acceso, su qualsiasi strato, è una cella dello stesso campo: decodifica, colore, luce e dissolvenza hanno le stesse proprietà ovunque. `neon-depth.mjs` contiene solo le reazioni (hover irregolare, reazione a catena a click/tocco e impulsi, eco negli strati profondi, easter egg "memento"/5 tocchi) ed è eseguito nel tick del muro (`handle.tick`). Uguale su tutte le pagine, Home compresa; sfuma verso il contenuto con la maschera del margine; niente parallasse. Corretto in DEF12: in DEF10–11 il muro finiva per disegnare sul canvas degli strati, che lo cancellava a ogni frame (artefatti e scatti).

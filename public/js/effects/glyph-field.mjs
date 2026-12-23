@@ -270,7 +270,6 @@ export function mountGlyphField(layer) {
   const coarse = matchMedia(document.documentElement.dataset.mementoNative==='levelup'?MEDIA.coarse+', '+MEDIA.phone:MEDIA.coarse), saveData = navigator.connection?.saveData;
   const atlas = new Image();
   const field = new CellField(atlas);
-  const home = document.documentElement.dataset.mementoNative === 'home';
   // The wall's own canvas, taken before anything else is added to the layer.
   const wallCanvas = layer.querySelector('canvas');
   const tickers = new Set();
@@ -278,7 +277,7 @@ export function mountGlyphField(layer) {
   let backdrop = null, timer = 0, frame = 0, resizing = 0, previous = 0, sizeKey = '';
   let pointer = null, motionSample = null, nextMotionAt = 0;
   const pending=[];
-  let lastInput=-Infinity, lateFrames=0;
+  let lastInput=-Infinity;
   const listeners = {ready:new Set(), impulse:new Set(), press:new Set()};
   const emit = (name, ...args) => { for (const listener of listeners[name]) listener(...args); };
   const still = () => motion.matches || forced.matches;
@@ -293,7 +292,7 @@ export function mountGlyphField(layer) {
   function nextTick() {
     const interval = 1000 / (coarse.matches ? 18 : 30);
     // Use a capped clock for the ambient field between gestures.
-    if (home || backdrop.distortion?.active) {
+    if (backdrop.distortion?.active) {
       timer = setTimeout(() => {timer = 0; tick(performance.now());}, interval);
     } else {
       timer = setTimeout(() => {timer = 0; frame = requestAnimationFrame(tick);}, interval - 8);
@@ -304,10 +303,6 @@ export function mountGlyphField(layer) {
     if (still()) {rest(); return;}
     if (halted() || !backdrop) return;
     const elapsed = previous ? now - previous : 0;
-    if (home && elapsed) {
-      lateFrames = elapsed > 150 ? lateFrames + 1 : 0;
-      if (lateFrames === 3) document.documentElement.setAttribute('data-mm-field-economy','');
-    }
     const dt = Math.max(0,Math.min(.25,elapsed / 1000));
     previous = now;
     const started = performance.now();
@@ -315,7 +310,7 @@ export function mountGlyphField(layer) {
     motionSample = null;
     // One clock for the whole background: the reactions (neon-depth.mjs) run inside the wall's tick.
     field.step(dt,saveData ? null : () => {backdrop.before(dt); for (const ticker of tickers) ticker(dt);});
-    backdrop.distortion?.paint(home ? field.time * 1000 : now);
+    backdrop.distortion?.paint(now);
     // Reserve time for scrolling and card transforms on a busy device.
     if (performance.now() - started > 11) nextMotionAt = now + 60;
     if(saveData && !field.active.size && !field.scheduled.size && !backdrop.distortion?.active){previous=0;return;}
@@ -395,7 +390,7 @@ export function mountGlyphField(layer) {
     return sent;
   }
   atlas.onload = resize;
-  atlas.src = home ? '/navigation/home-glyph-atlas.svg' : '/navigation/glyph-atlas.svg';
+  atlas.src = '/navigation/glyph-atlas.svg';
   for (const query of [motion, forced, coarse]) {
     if (query.addEventListener) query.addEventListener('change', changePolicy);
     else query.addListener(changePolicy);
@@ -404,12 +399,12 @@ export function mountGlyphField(layer) {
   window.visualViewport?.addEventListener('resize', requestResize, {passive:true});
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('memento:modal-visibility', sync);
-  // Keep the last complete wall frame while the home changes shape or a gallery moves.
+  // Keep the last complete wall frame while a gallery moves.
   document.addEventListener('memento:deck-motion', event => {
     movingDeck = event.detail.moving || !!document.querySelector('[data-mm-slider].is-moving');
     if (movingDeck) stop(); else start();
   });
-  if (!home) window.addEventListener('scroll', () => {
+  window.addEventListener('scroll', () => {
     if ((!coarse.matches && document.documentElement.dataset.mementoNative!=='levelup') || still()) return;
     if (!scrollTimer) stop();
     clearTimeout(scrollTimer);

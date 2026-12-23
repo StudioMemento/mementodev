@@ -132,6 +132,35 @@ for(const near of [3.5,4.1,5.25]) {
 }
 console.log('Studio · facciate, sottosquadri, proiezione V30 e zoom ortografico verificati');
 
+// The sign and the projections use the same three closed pieces as the
+// nav. Verify their silhouette after removing the projector's inclination.
+import {mementoMark} from '../public/studio/v30/studio-mark.mjs';
+import {apertures} from '../public/js/seta-forms.mjs';
+const outline=apertures[0];
+assert.deepEqual(outline.map(r=>r.length),[6,6,4]);
+function area(ring){
+  return Math.abs(ring.reduce((sum,[x,y],i)=>{
+    const [u,v]=ring[(i+1)%ring.length];
+    return sum+x*v-y*u;
+  },0)/2);
+}
+for(const projected of [false,true]){
+  const quads=[];
+  mementoMark({quad:(a,b,c,d,uv)=>quads.push([a,b,c,d])},[0,0,0],1,projected);
+  const c=Math.cos(projected ? .285 : 0);
+  const points=quads.flat();
+  assert.ok(points.flat().every(Number.isFinite));
+  const span=outline[2][1][1]-outline[2][3][1];
+  for(const [x,y] of outline.flat()){
+    assert.ok(points.some(([u,v])=>Math.hypot(u-x/span,v/c-y/span)<1e-6));
+  }
+  // The coplanar caps facing away from the viewer are the full silhouette.
+  const rear=quads.filter(q=>q.every(([,y,z])=>z+(projected?y*Math.tan(.285):0)<-1e-5));
+  const total=rear.reduce((sum,q)=>sum+area(q),0)/c;
+  assert.ok(Math.abs(total-outline.reduce((sum,p)=>sum+area(p),0)/(span*span))<1e-6);
+}
+console.log('Studio · tre profili Memento verificati su insegna e proiettori');
+
 import {makeTransit} from '../public/studio/v30/studio-metropolis.mjs';
 let n=0;
 const fleet=makeTransit({size:()=>n,box:()=>{n+=6*16},quad:()=>{n+=16}});

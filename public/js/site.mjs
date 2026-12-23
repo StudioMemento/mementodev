@@ -13,7 +13,7 @@ if (field) import('./effects/neon-depth.mjs').then(({mountNeonDepth}) => mountNe
 // The optional light module never blocks navigation, language selection or the reveal.
 if(levelupLight)root.setAttribute('data-mm-intro','done');
 else if (root.getAttribute('data-mm-intro')==='') playIntro(field);
-if(!levelupLight)import('./effects/surfaces.mjs').then(({mountSurfaces}) => mountSurfaces(field));
+if(!levelupLight && root.dataset.mementoNative!=='home')import('./effects/surfaces.mjs').then(({mountSurfaces}) => mountSurfaces(field));
 const nativeBackdrop=CSS.supports('backdrop-filter','blur(1px)') || CSS.supports('-webkit-backdrop-filter','blur(1px)');
 let foreground=null,lastDialog=null;
 function frostBehind(dialog) {

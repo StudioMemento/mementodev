@@ -49,7 +49,7 @@ function sync(i, announce=true) {
 }
 sync(active,false);
 const scene=mountSeta(stage,{
-  guide:open,initial:active,transparent:true,lang:root.lang,
+  guide:open,initial:active,lang:root.lang,
   onSettle:sync,
   onDraw(frame){
     // Multi-section shortcuts interpolate the two chosen profiles directly.
@@ -62,7 +62,7 @@ const scene=mountSeta(stage,{
 function select(index) {
   const next=wrap(index);
   if(!scene.moving && next===active && scene.position===Math.round(scene.position))return;
-  scene.goTo(next,1220);
+  scene.goTo(next);
 }
 function advance(dir) {
   if(dir>0)scene.next();
@@ -84,7 +84,7 @@ function playOnce(){
     advance(1);
     if(!--left)cancelReel();
   }
-  reel=setInterval(tick,2950);tick();
+  reel=setInterval(tick,3400);tick();
 }
 
 // A new stroke advances exactly one section. Keep inertial samples attached
@@ -178,9 +178,27 @@ window.addEventListener('pointercancel',e=>{if(e.pointerId===drag?.id)cancelDrag
 hub.addEventListener('lostpointercapture',e=>{if(e.target===hub&&e.pointerId===drag?.id)cancelDrag()});
 hub.addEventListener('pointerleave',()=>{if(!drag)scene.clearPointer()});
 window.addEventListener('blur',()=>{cancelDrag();scene.clearPointer();burst=null});
+// Only a plain activation of the centre dives into the glass. Read the
+// resolved destination before the dive, in the current site's language.
+let returnTimer;
+function resurface(){
+  clearTimeout(returnTimer);
+  hub.classList.remove('is-entering');
+  scene.surface();
+}
 open.addEventListener('click',e=>{
   cancelReel();
-  if((e.detail&&locked)||scene.moving){e.preventDefault();locked=false}
+  if((e.detail&&locked)||scene.moving||hub.classList.contains('is-entering')){
+    e.preventDefault();locked=false;return;
+  }
+  if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  e.preventDefault();
+  const href=open.href;
+  hub.classList.add('is-entering');
+  scene.plungeInto(()=>{
+    location.href=href;
+    returnTimer=setTimeout(resurface,1800);
+  });
 });
 
 // Keep native IT/EN links and modifier keys on every dock item.
@@ -203,8 +221,8 @@ window.addEventListener('keydown',e=>{
   else advance(k==='ArrowUp'||k==='PageUp'||k===' '&&e.shiftKey?-1:1);
 });
 window.addEventListener('hashchange',()=>{cancelReel();cancelDrag();select(hashIndex())});
-window.addEventListener('pagehide',e=>{cancelReel();if(!e.persisted)scene.destroy()});
-window.addEventListener('pageshow',e=>{if(e.persisted){scene.clearPointer();sync(scene.active,false)}});
+window.addEventListener('pagehide',e=>{clearTimeout(returnTimer);cancelReel();if(!e.persisted)scene.destroy()});
+window.addEventListener('pageshow',e=>{if(e.persisted){resurface();scene.clearPointer();sync(scene.active,false)}});
 
 // The single-file edition can switch language without fetching a second page.
 if(root.hasAttribute('data-seta-preview')){

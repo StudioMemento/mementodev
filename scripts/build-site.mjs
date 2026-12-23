@@ -186,8 +186,6 @@ function frame(slug,body,css,js,head='') {
 }
 await output('navigation/glyph-field.svg',glyphField());
 await output('navigation/glyph-atlas.svg',glyphAtlas());
-await output('navigation/home-glyph-field.svg',glyphField(.80));
-await output('navigation/home-glyph-atlas.svg',glyphAtlas(.80));
 await output('navigation/type-facets.svg',facetTexture());
 await output('index.html',frame('home',`<main id="hub" aria-label="Esplora Memento" tabindex="-1">
   <h1 class="mm-sr">${escape(site.home.heading)}</h1>

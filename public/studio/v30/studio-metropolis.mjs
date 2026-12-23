@@ -1,3 +1,4 @@
+import {mementoMark} from './studio-mark.mjs';
 // Geometry in the original Y-up city space. Both rasterizers see the same
 // occluders. All dimensions below are metres, times in seconds.
 const TAU=Math.PI*2;
@@ -141,8 +142,15 @@ export function makeTransit(a) {
     }
     part(t=>[x,y+.19+.05*Math.sin(2*t+i),z,t*1.75,0,1]);
     if(i===1||i===3||i===5)continue;
+    if(i===0||i===6){
+      // Keep projector rings below the mark. A limited yaw lets both gaps
+      // read from the complete exterior orbit, including the side views.
+      mementoMark(a,[0,0,0],.895,true);
+      part(t=>[x,y+.395+.63*size+.065*Math.sin(1.63*t+i),z,
+        -.72+.124*Math.sin(.67*t+i),0,size]);
+      continue;
+    }
     // A rotating wireframe double pyramid with an illuminated core.
-    const meridian=(u,v)=>[u*.465,v*.52,0];
     const stroke=(p,q,thickness,color)=>{
       const dx=q[0]-p[0],dy=q[1]-p[1],dz=q[2]-p[2];
       const len=Math.hypot(dx,dz)||1,off=[-dz/len*thickness,.0,dx/len*thickness];
@@ -151,25 +159,15 @@ export function makeTransit(a) {
       const b=[dx/len*thickness,-Math.sign(dy)*thickness,dz/len*thickness];
       a.quad(p,q,q.map((x,j)=>x+b[j]),p.map((x,j)=>x+b[j]),col(color));
     };
-    if(i%3===0){
-      const path=[[-.86,-.88],[-.86,.88],[.86,-.88],[.86,.88],[-.86,-.88]];
-      for(let j=1;j<path.length;j++){
-        const [u,v]=path[j-1],[u1,v1]=path[j];
-        const from=meridian(u,v),to=meridian(u1,v1);
-        const dir=from[1]===to[1]?0:.017;
-        a.quad([from[0]-dir,from[1],0],[from[0]+dir,from[1],0],[to[0]+dir,to[1],0],[to[0]-dir,to[1],0],col(light));
-      }
-    }else{
-      let prev=[.394,0,0];
-      for(let j=1;j<=6;j++){
-        const pt=[.394*Math.cos(j*TAU/6),0,.394*Math.sin(j*TAU/6)];
-        stroke(prev,pt,.013,light);
-        for(const tip of [-.49,.49])stroke([0,tip,0],pt,.015,light);
-        prev=pt;
-      }
+    let prev=[.394,0,0];
+    for(let j=1;j<=6;j++){
+      const pt=[.394*Math.cos(j*TAU/6),0,.394*Math.sin(j*TAU/6)];
+      stroke(prev,pt,.013,light);
+      for(const tip of [-.49,.49])stroke([0,tip,0],pt,.015,light);
+      prev=pt;
     }
     for(let k=-4;k<=4;k++)ring(a,0,.084*k,0,.086+.051*(4-Math.abs(k)),.006,light,14,.62,k);
-    part(t=>[x,y+.35+.63*size+.078*Math.sin(1.63*t+i),z,i%3===0?-.63+.49*Math.sin(.74*t):.65*t,0,size]);
+    part(t=>[x,y+.35+.63*size+.078*Math.sin(1.63*t+i),z,.65*t,0,size]);
   }
   // Suspended light sculptures. Use a reserved sub-range of the cyan and
   // amber swatches to add a scanline material in the hardware renderer.
