@@ -1,4 +1,4 @@
-// SETA XVIII · Passes for silk, type, glass, reflection and cinematic grading.
+// SETA XIX · Passes for silk, type, glass, reflection and cinematic grading.
 export const shaders = {
     common: `precision highp float;
 precision highp int;
@@ -427,10 +427,9 @@ void main(){
  vec2 bend=-n*lip*lip*.075*place.z/res;
  vec4 glass=texture(background,uv+bend);
  vec3 behind=vec3(texture(background,uv+bend*1.12).r,glass.g,texture(background,uv+bend*.88).b);
- // Smoked glass over the luminous face. Keep the rim bright and the
- // refracted detail visible without letting the cube erase a stroke.
- float onCube=texture(background,uv).a;
- behind*=mix(1.,.095+.075*lip,max(onCube,glass.a));
+ // The first pass has already refracted the silk through the rotating
+ // solid and embedded symbol. Its alpha is the exact coverage of the cube.
+ vec4 surface=texture(background,uv);
 
  // Corpo: vetro nero pulito. A leggere la parola bastano bordo, prisma e luce dall'alto.
  float key=.34+.66*smoothstep(-.6,.9,facing);
@@ -464,11 +463,29 @@ void main(){
  vec3 aura=dye*(.115*exp(-out0/.040)+.050*exp(-out0/.13))*(.60+1.7*wave+.75*max(1.-smoothstep(-.16,.16,p.x-ends.x),smoothstep(-.16,.16,p.x-ends.y)))*enter;
  aura*=1.-smoothstep(melt.y*.55,melt.y,out0);
  c+=mix(dye,vec3(1.),.5)*flare*.35;
- // Contact shadow is clipped by the actual moving glass silhouette.
- // Preserve the bright bevel and separate the counters from the icon.
- float shade=onCube*.55*exp(-out0/.020);
- c*=1.-.40*onCube*smoothstep(.002,.021,d);
- color=vec4(mix(aura*(1.-shade),c,cover),mix(shade,1.,cover))*voice*shown;
+ // The lettering acts as a second lens only where the two solids meet.
+ // Trace the exit ray across the bevel with wavelength-dependent offsets.
+ if(surface.a>0.){
+   float depth=smoothstep(.0,.052,d);
+   vec2 axis=mix(-n,L,.12+.17*near);
+   vec2 ray=(axis*(.018+.046*depth)+L*.010)*place.z/res;
+   vec2 exitUV=uv+bend*.48+ray;
+   vec3 prism=vec3(texture(background,exitUV+ray*.18).r,
+                   texture(background,exitUV).g,
+                   texture(background,exitUV-ray*.18).b);
+   vec3 split=abs(prism-behind);
+   float focus=exp(-sq((d-.016-.004*facing)/(.006+px)));
+   vec3 white=mix(dye,vec3(1.),.78);
+   vec3 light=.22*prism+.18*c+.72*split
+             +white*(.08+rim*1.7+focus*(.24+.38*key)+.14*near)
+             +.30*rainbow;
+   // Screen the extra energy into the original transmission. Dark rays
+   // cannot black out the emitter. Keep the bloom out of the alpha mask.
+   vec3 lit=surface.rgb+(1.-surface.rgb)*(1.-exp(-light));
+   c=mix(c,lit,surface.a);
+   aura+=surface.a*white*.095*exp(-out0/.021);
+ }
+ color=vec4(mix(aura,c,cover),cover)*voice*shown;
 }
 `,
     cube: `in vec2 uv;

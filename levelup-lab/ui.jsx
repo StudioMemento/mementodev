@@ -89,7 +89,9 @@ export function useVisibility(node){
    if(!inView||document.hidden)show(false)
    if(document.hidden||!(inView||close))prime(false)
    if(document.hidden||!(inView||close))return
-   if(heavy||name==='shorts')cancel=whenRested(engage)
+   // Re-entering the editor during a long flick must also restart its clock.
+   if(name==='montaggio'&&inView)engage()
+   else if(heavy||name==='shorts')cancel=whenRested(engage)
    else engage()
   }
   const prep=heavy&&!navigator.connection?.saveData?new IntersectionObserver(([e])=>{

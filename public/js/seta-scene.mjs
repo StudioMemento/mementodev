@@ -1,4 +1,4 @@
-// SETA XVIII · Memento Design Studio. The layout and the two renderers
+// SETA XIX · Memento Design Studio. The layout and the two renderers
 // consume the same interpolated paths, with no external texture requests.
 import {apertures, labels, slugs, corner, palettes} from './seta-forms.mjs';
 import {typeface} from './seta-glyphs.mjs';
@@ -792,7 +792,6 @@ function flatEdition(canvas) {
       g.lineWidth=max(1/scale,.013);
       for(const path of paths){
         if(!reflect){
-          g.fillStyle='rgba(9,9,9,.64)';g.fill(path,'evenodd');
           g.shadowColor=css(c2,.84);g.shadowBlur=min(24,scale*k*.10);
         }
         g.fillStyle=body;g.fill(path,'evenodd');
@@ -805,6 +804,8 @@ function flatEdition(canvas) {
     }
     function drawTitle(reflected){
       g.save();
+      // Screen the illuminated strokes over the existing glass in 2D too.
+      if(!reflected)g.globalCompositeOperation='screen';
       g.translate(f.textX,reflected?2*f.geometry.mirrorY-f.textY:f.textY);
       g.scale(span,reflected?span:-span);
       print(wordPaths,f.wordWidth/(2*span),span,reflected);

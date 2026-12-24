@@ -148,7 +148,7 @@ export function Edit({active,warm,model,angle}){
   ro=watch(resize);ro.observe(monitors);resize()
   function lost(e){e.preventDefault();useFlat(true);mark(false);v?.destroy();v=null;scene.current=null;draw.current()}
   canvas.addEventListener('webglcontextlost',lost)
-  const cancelStart=flat?null:whenRested(()=>{
+  const startFrame=flat?null:requestAnimationFrame(()=>{
    import('./turntable').then(m=>dead?null:m.makeView(canvas,model,true)).then(async next=>{
    if(!next)return
    if(dead){next.destroy();next.renderer.forceContextLoss();return}
@@ -157,7 +157,7 @@ export function Edit({active,warm,model,angle}){
    scene.current=v;resize();mark(true);draw.current()
    }).catch(()=>{if(!dead)useFlat(true)})
   })
-  return ()=>{dead=true;cancelStart?.();ro.disconnect();canvas.removeEventListener('webglcontextlost',lost);v?.destroy();v?.renderer.forceContextLoss();scene.current=null}
+  return ()=>{dead=true;if(startFrame!==null)cancelAnimationFrame(startFrame);ro.disconnect();canvas.removeEventListener('webglcontextlost',lost);v?.destroy();v?.renderer.forceContextLoss();scene.current=null}
  },[bound,flat])
  useEffect(()=>{
   let dead=false
@@ -247,19 +247,18 @@ export function Edit({active,warm,model,angle}){
     if(!vertical.current.parentNode.hasAttribute('data-painted'))vertical.current.parentNode.dataset.painted='' 
   }
   draw.current()
-  let resume
+  // Keep the edit running through vertical scroll. Reduce draw frequency
+  // on touch devices without dropping time from the two preview monitors.
   const tick=now=>{
-   if(scrolling()){
-    last=0;resume=whenRested(()=>{if(!dead)id=requestAnimationFrame(tick)});return
-   }
    if(!last)last=now
-   if(now-last>=(loaded?(handheld.matches?40:32):78)&&!scene.current?.pending()){
+   const frameMs=!loaded?78:handheld.matches?(scrolling()?50:40):32
+   if(now-last>=frameMs&&!scene.current?.pending()){
     clock.current+=Math.min(.18,(now-last)/1000);last=now;draw.current()
    }
    id=requestAnimationFrame(tick)
   }
   if(active&&playing&&(rendered||flat))id=requestAnimationFrame(tick)
-  return()=>{dead=true;resume?.();cancelAnimationFrame(id)}
+  return()=>{dead=true;cancelAnimationFrame(id)}
  },[list,playing,active,warm,angle,model,loaded,rendered,bound,flat])
  function edit(i,key,x){
   run(false)

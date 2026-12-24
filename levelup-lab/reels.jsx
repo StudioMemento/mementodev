@@ -5,6 +5,9 @@ import {reels} from './media'
 import {Slider} from '../public/js/slider.mjs'
 import {handheld} from './mobile'
 
+// Only an explicit choice changes this preference. New cards, responsive
+// remounts and autoplay denials must not reset it during this visit.
+let quiet=false
 export function Shorts({active}){
  const [touch,setTouch]=useState(handheld.matches)
  useEffect(()=>{
@@ -13,17 +16,35 @@ export function Shorts({active}){
   return ()=>handheld.removeEventListener('change',update)
  },[])
  const [index,select]=useState(0),[screen,project]=useState(null)
- const [muted,mute]=useState(true),[paused,pause]=useState(false),[error,fail]=useState(false)
+ const [muted,mute]=useState(quiet),[paused,pause]=useState(false),[error,fail]=useState(false)
  const rail=useRef(),deck=useRef(),player=useRef(),progress=useRef()
  const recent=useRef(null)
  const item=reels[index]
  const label=step=>step<0?tr('Reel precedente','Previous reel'):tr('Reel successivo','Next reel')
- const play=video=>{
+ const attempt=useRef(0)
+ function setAudio(silent){
+  for(const v of rail.current.querySelectorAll('video.short-player')){
+   v.defaultMuted=silent
+   v.muted=silent
+  }
+  mute(silent)
+ }
+ function play(video){
+  const token=++attempt.current
   video.play().catch(e=>{
-   if(player.current!==video||e.name==='AbortError')return
-   if(!video.muted){video.muted=true;mute(true);play(video);return}
+   if(token!==attempt.current||player.current!==video||e.name==='AbortError')return
+   if(e.name==='NotAllowedError'&&!video.muted){
+    // This is a playback restriction, not a choice to mute later reels.
+    setAudio(true)
+    play(video)
+    return
+   }
    pause(true)
   })
+ }
+ function resumeSound(e){
+  if(e.target.closest('.short-sound')||quiet||!player.current?.muted)return
+  setAudio(false)
  }
  function toggle(){
   const video=player.current
@@ -35,8 +56,8 @@ export function Shorts({active}){
  function sound(){
   const video=player.current
   if(!video)return
-  video.muted=!video.muted
-  mute(video.muted)
+  quiet=!video.muted
+  setAudio(quiet)
  }
  const nav=step=><button type="button" className="short-skip lu-btn glass-key" data-no-swipe="" aria-controls="shorts-deck"
   aria-label={label(step)} onClick={()=>deck.current?.step(step)}>
@@ -80,8 +101,7 @@ export function Shorts({active}){
   }
   const el=player.current
   if(!el)return
-  mute(true);pause(false);fail(false)
-  el.muted=el.defaultMuted=true
+  setAudio(quiet);pause(false);fail(false)
   el.playsInline=true
   if(progress.current){progress.current.style.transitionDuration='0s';progress.current.style.transform='scaleX(0)'}
   const reveal=()=>{
@@ -103,6 +123,7 @@ export function Shorts({active}){
   else decoded()
   play(el)
   return ()=>{
+   attempt.current++
    clearTimeout(fallback)
    if(frame!=null)el.cancelVideoFrameCallback?.(frame)
    el.removeEventListener('loadeddata',decoded)
@@ -140,15 +161,15 @@ export function Shorts({active}){
   bar.style.transitionDuration=v.currentTime<.32?'0s':''
   bar.style.transform='scaleX('+v.currentTime/v.duration+')'
  }
- const audioLabel=muted?tr('Attiva audio','Unmute'):tr('Disattiva audio','Mute')
- return <div className="short-gallery">
+ const audioLabel=muted?tr('Attiva audio per tutti i reel','Unmute all reels'):tr('Disattiva audio per tutti i reel','Mute all reels')
+ return <div className="short-gallery" onClickCapture={resumeSound}>
   <div id="shorts-deck" ref={rail} className={touch?"short-loop reel-strip":"short-loop"} role="region"
    aria-roledescription={tr('Carosello','Carousel')} aria-label="Memento Reel">
    {touch?<div className="reel-track">
     {reels.map((r,i)=><button key={r.key} type="button" className="reel-poster" data-slide={i}
        aria-label={i===index?action+' · '+r.title:r.title}>
        <img alt="" src={r.cover} decoding="async" draggable="false"/>
-       <video className="short-player" muted playsInline loop preload="none" disablePictureInPicture aria-hidden="true"
+       <video className="short-player" playsInline loop preload="none" disablePictureInPicture aria-hidden="true"
         onTimeUpdate={tick} onPlaying={e=>{if(player.current===e.currentTarget){pause(false);fail(false)}}}
         onPause={e=>{if(player.current===e.currentTarget&&e.currentTarget.paused)pause(true)}}
         onError={e=>{if(e.currentTarget===player.current&&e.currentTarget.hasAttribute('src')){fail(true);pause(true)}}}/>
@@ -170,7 +191,7 @@ export function Shorts({active}){
    )}</div>}
   </div>
   {!touch&&screen&&active&&createPortal(<>
-    <video ref={player} key={item.key} className="short-player" poster={item.cover} muted autoPlay playsInline loop
+    <video ref={player} key={item.key} className="short-player" poster={item.cover} playsInline loop
      preload="auto" disablePictureInPicture aria-label={item.title}
      onTimeUpdate={tick} onPlay={()=>pause(false)} onPlaying={()=>{pause(false);fail(false)}}
      onPause={e=>{if(e.currentTarget===player.current&&e.currentTarget.paused)pause(true)}}

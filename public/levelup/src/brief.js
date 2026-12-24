@@ -13,6 +13,88 @@ const el=(tag,cls,label)=>{
  if(tag==='button')n.type='button'
  return n
 }
+// Keep each print on its own transform layer so that pointer input, the
+// idle motion and the selection pulse can all run without moving the label.
+function followInk(card,reduced){
+ const art=card.querySelector('.lead-art')
+ let frame=0,x=0,y=0
+ function paint(){
+  frame=0
+  const box=card.getBoundingClientRect()
+  if(!box.width||!box.height)return
+  const u=Math.max(-1,Math.min(1,2*(x-box.left)/box.width-1))
+  const v=Math.max(-1,Math.min(1,2*(y-box.top)/box.height-1))
+  art.style.setProperty('--shift-x',u*9+'%')
+  art.style.setProperty('--shift-y',v*8+'%')
+  art.style.setProperty('--tilt',(u*12-v*5)+'deg')
+  art.style.setProperty('--light-x',(50+u*41)+'%')
+  art.style.setProperty('--light-y',(50+v*42)+'%')
+  art.classList.add('tracking')
+ }
+ function move(e){
+  if(reduced.matches||e.isPrimary===false)return
+  x=e.clientX;y=e.clientY
+  if(!frame)frame=requestAnimationFrame(paint)
+ }
+ function rest(){
+  cancelAnimationFrame(frame);frame=0
+  art.classList.remove('tracking')
+ }
+ for(const name of ['pointermove','pointerdown'])card.addEventListener(name,move,{passive:true})
+ for(const name of ['pointerleave','pointercancel','focusout'])card.addEventListener(name,rest)
+ card.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')rest()})
+ card.addEventListener('focusin',e=>{
+  if(!e.target.matches(':focus-visible'))return
+  const row=e.target.getBoundingClientRect()
+  move({clientX:row.left+row.width*.67,clientY:row.top+row.height/2})
+ })
+ reduced.addEventListener('change',rest)
+}
+// Keep the native mailto link for clients without a dialog. Never send or
+// prefetch the draft. The user chooses where to open it and confirms there.
+function mailOptions(mail,addr){
+ const dialog=el('dialog','lead-compose')
+ if(typeof dialog.showModal!=='function')return
+ dialog.id='lead-compose'
+ const panel=el('div','compose-panel')
+ const heading=el('h3','',t('Dove apriamo la bozza?','Where should we open your draft?'))
+ heading.id='compose-title'
+ dialog.setAttribute('aria-labelledby',heading.id)
+ const to=el('p','mm-selectable',addr)
+ const native=el('a','compose-app',t('App di posta','Email app'))
+ const gmail=el('a','','Gmail')
+ const outlook=el('a','','Outlook.com')
+ const note=el('p','compose-note',t('Controlla la bozza e premi Invia nella tua app.','Review the draft and press Send in your app.'))
+ note.id='compose-note'
+ dialog.setAttribute('aria-describedby',note.id)
+ for(const a of [native,gmail,outlook]){
+  a.insertAdjacentHTML('beforeend',sharpChevron('right','lead-arrow'))
+  if(a!==native){a.target='_blank';a.rel='noopener noreferrer'}
+ }
+ const close=el('button','mm-dismiss','×')
+ close.setAttribute('aria-label',t('Chiudi','Close'))
+ close.onclick=()=>dialog.close()
+ panel.append(heading,to,native,gmail,outlook,note)
+ dialog.append(panel,close)
+ document.body.append(dialog)
+ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+ dialog.onclose=()=>{
+  for(const a of [native,gmail,outlook])a.removeAttribute('href')
+  mail.focus({preventScroll:true})
+ }
+ mail.setAttribute('aria-haspopup','dialog')
+ mail.setAttribute('aria-controls',dialog.id)
+ mail.addEventListener('click',event=>{
+  if(!mail.hasAttribute('href')||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
+  const fields=new URL(mail.href).searchParams
+  const query='to='+encodeURIComponent(addr)+'&subject='+encodeURIComponent(fields.get('subject'))+'&body='+encodeURIComponent(fields.get('body'))
+  native.href=mail.href
+  gmail.href='https://mail.google.com/mail/?view=cm&fs=1&'+query.replace('&subject=','&su=')
+  outlook.href='https://outlook.live.com/mail/0/deeplink/compose?'+query
+  dialog.showModal()
+  event.preventDefault()
+ })
+}
 export function mountBrief(list){
  const cards=Array.from(list.querySelectorAll('article'))
  const section=list.closest('section'),ready=document.querySelector('#contact-link')
@@ -40,6 +122,7 @@ export function mountBrief(list){
    a.append(label);a.insertAdjacentHTML('beforeend',sharpChevron('right','lead-arrow'))
  }
  mail.target='_self'
+ mailOptions(mail,addr)
  const head=el('div','lead-head')
  head.append(copy,reset)
  pad.append(text,notice);links.append(head,mail,wa)
@@ -91,12 +174,15 @@ export function mountBrief(list){
    },reduced.matches?0:245)
  }
  for(const name of ['pointerdown','wheel','keydown'])window.addEventListener(name,()=>clearTimeout(revealTimer),{passive:true})
+ cards.forEach(card=>followInk(card,reduced))
  const controls=cards.map((a,i)=>steps[i].map((s,j)=>{
    const b=el('button','');b.append(el('span','',s));b.insertAdjacentHTML('beforeend',sharpChevron('right','lead-chevron'));a.querySelector('.lead-options').append(b)
    b.onclick=e=>{
     clearTimeout(revealTimer)
     const was=picks[i]
-    picks[i]=was===j?-1:j;update()
+    if(was===j)picks.fill(-1,i)
+    else picks[i]=j
+    update()
     if(picks[i]!==-1&&!reduced.matches){
      const glow=a.querySelector('.lead-ink')
      glow.animate([{scale:'1'},{scale:'1.135',offset:.38},{scale:'1'}],{duration:790,easing:'ease-in-out'})
@@ -124,9 +210,15 @@ export function mountBrief(list){
  function update(){
   const at=picks.indexOf(-1),values=picks.map((v,i)=>steps[i][v])
   cards.forEach((card,i)=>{
+   const locked=at!==-1&&i>at
+   card.classList.toggle('locked',locked)
+   card.querySelector('.lead-options').setAttribute('aria-disabled',String(locked))
    card.classList.toggle('done',picks[i]>=0)
    card.classList.toggle('next',i===at);card.setAttribute('aria-current',i===at?'step':'false')
-   controls[i].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===picks[i])))
+   controls[i].forEach((b,j)=>{
+    b.disabled=locked
+    b.setAttribute('aria-pressed',String(j===picks[i]))
+   })
   })
   draft.hidden=false
   status.replaceChildren()

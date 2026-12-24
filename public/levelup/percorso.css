@@ -25,7 +25,7 @@
 #progetto .lead-card{
  --pad:clamp(16px,1.9cqw,32px);position:relative;overflow:hidden;isolation:isolate;
  display:flex;flex-direction:column;height:100%;padding:var(--pad);clip-path:var(--notch);
- background:#121214;scroll-margin-block:12svh;box-shadow:inset 0 1px 0 #ffffff25
+ background:#121214;scroll-margin-block:12svh
 }
 .lead-card:before{
  content:'';position:absolute;inset:0;z-index:-3;
@@ -37,9 +37,25 @@
  background:linear-gradient(110deg,#0d0d1144 12%,transparent 65%),linear-gradient(180deg,transparent 20%,#12121499 49%,#121214e6 82%,#101013)
 }
 .lead-card.done:before{opacity:.9;filter:saturate(1.13)}
+.lead-art{
+ position:absolute;inset:0;z-index:-2;pointer-events:none;mix-blend-mode:screen;
+ transition:transform .68s cubic-bezier(.15,.83,.28,1),opacity .4s
+}
+.lead-art:after{
+ content:"";position:absolute;inset:0;opacity:0;transition:opacity .4s;
+ background:radial-gradient(ellipse 42% 39% at var(--light-x,50%) var(--light-y,50%),#fff6,var(--tint) 25%,transparent 86%)
+}
+@media(prefers-reduced-motion:no-preference){
+ .lead-art.tracking{
+  transform:translate3d(var(--shift-x),var(--shift-y),0) rotate(var(--tilt)) scale(1.055);
+  transition-duration:.23s,.4s
+ }
+ .lead-art.tracking:after{opacity:.34}
+}
+#progetto .lead-card.locked .lead-art{opacity:.42}
 #progetto .lead-ink{
- position:absolute;z-index:-2;pointer-events:none;right:var(--right);top:var(--top);
- width:var(--scale);max-width:none;height:auto;mix-blend-mode:screen;
+ position:absolute;pointer-events:none;right:var(--right);top:var(--top);
+ width:var(--scale);max-width:none;height:auto;
  opacity:.56;filter:hue-rotate(var(--hue)) saturate(.4) brightness(.94);transform-origin:center;
  transition:opacity .4s,filter .46s;animation:lead-current var(--cycle,5.3s) ease-in-out alternate infinite paused
 }
@@ -54,15 +70,20 @@
 #progetto .lead-card h3{
  min-height:2em;margin:.08em 0 .76em;color:#fffcf9;line-height:1.02;
  font-size:clamp(30px,5.08cqw,90px);letter-spacing:-.064em;font-weight:402;
- text-wrap:balance;text-shadow:0 2px 6px #000b,0 2px 22px #0009
+ transition:color .36s;text-wrap:balance;text-shadow:0 2px 6px #000b,0 2px 22px #0009
 }
 .lead-options{display:grid;margin-top:auto}
 #progetto .lead-options button{
  position:relative;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:10px;
- padding:8px 4px 8px 0;min-height:clamp(46px,4.7cqw,70px);border:0;border-top:1px solid #ffffff1a;
+ padding:8px 4px 8px 0;min-height:clamp(46px,4.7cqw,70px);border:0;
  color:#f1eeeb;font:inherit;font-weight:400;font-size:clamp(14px,1.55cqw,22px);line-height:1.28;
  letter-spacing:-.029em;cursor:pointer;background:none;transition:color .22s
 }
+#progetto .lead-card.locked h3,#progetto .lead-options button:disabled{
+ color:#89898e;-webkit-text-fill-color:currentColor;opacity:1
+}
+#progetto .lead-options button:disabled{cursor:default;pointer-events:none}
+#progetto .lead-options button:disabled .lead-chevron{opacity:.46;transform:none}
 .lead-options button:before{
  content:'';position:absolute;z-index:-1;inset:0 calc(-1 * var(--pad));pointer-events:none;
  background:linear-gradient(92deg,var(--tint),transparent 82%);opacity:0;transition:opacity .32s ease
@@ -113,10 +134,10 @@
 .lead-arrow{height:1.35em;width:.68em;flex:none;transition:transform .28s}
 #progetto .lead-draft :is(a[href],button:enabled):active{transform:scale(.968)}
 @media (hover:hover) and (pointer:fine){
- #progetto .lead-card.onstage:not(.done):hover .lead-ink{opacity:.58}
- #progetto .lead-options button:hover,#progetto .lead-head button:hover{color:var(--accent-ink,#ffb291)}
- #progetto .lead-options button:hover span{transform:translateX(4px)}
- #progetto .lead-options button:hover .lead-chevron{opacity:1;transform:translateX(2px)}
+ #progetto .lead-card.onstage.next:hover .lead-ink{opacity:.82}
+ #progetto .lead-options button:enabled:hover,#progetto .lead-head button:hover{color:var(--accent-ink,#ffb291)}
+ #progetto .lead-options button:enabled:hover span{transform:translateX(4px)}
+ #progetto .lead-options button:enabled:hover .lead-chevron{opacity:1;transform:translateX(2px)}
  .lead-draft :is(a[href],button:enabled):hover{filter:brightness(1.11)}
  .lead-links a[href]:hover .lead-arrow{transform:translateX(4px)}
 }
@@ -139,3 +160,31 @@
 .lead-head button:focus-visible{outline:2px solid #ffc09a;outline-offset:-4px}
 .lead-head .lead-reset svg{transition:transform .32s ease}
 .lead-head .lead-reset:hover svg{transform:rotate(-54deg)}
+
+/* Use the site's modal signature and bottom close control. */
+html[data-mm-modal]:has(.lead-compose[open]){overflow:hidden}
+.lead-compose[open]{
+ position:fixed;inset:0;display:flex;width:100%;height:100%;height:100dvh;
+ max-width:none;max-height:none;overflow:auto;overscroll-behavior:contain;
+ margin:0;padding:calc(58px + env(safe-area-inset-top,0px)) 18px calc(74px + env(safe-area-inset-bottom,0px));
+ border:0;background:transparent;color:#f6f5f2;font:inherit;text-align:left
+}
+.compose-panel{
+ width:min(100%,480px);margin:auto;padding:clamp(20px,4vw,36px);
+ background:radial-gradient(ellipse at 92% 0%,#4a53764d,transparent 58%),linear-gradient(130deg,#23232a,#121215);
+ clip-path:polygon(15px 0,100% 0,100% calc(100% - 15px),calc(100% - 15px) 100%,0 100%,0 15px)
+}
+.compose-panel h3{margin:0;font:inherit;font-weight:470;letter-spacing:-.05em;line-height:1.04;font-size:clamp(29px,5vw,41px);text-wrap:balance}
+.compose-panel p{margin:12px 0 24px;font-size:clamp(15px,2.4vw,18px);line-height:1.35;color:#ced5eb;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.compose-panel a{
+ display:flex;align-items:center;justify-content:space-between;margin-top:8px;
+ padding:12px 17px;min-height:54px;background:linear-gradient(130deg,#36363d,#25252a);
+ clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
+ font-size:18px;letter-spacing:-.025em;line-height:1.2;color:inherit;text-decoration:none;transition:filter .25s
+}
+.compose-panel a.compose-app{background:linear-gradient(120deg,#444f79,#303850)}
+.compose-panel a:hover{filter:brightness(1.23)}
+.compose-panel a:focus-visible{outline:2px solid #ffab83;outline-offset:-5px}
+.compose-panel a:hover .lead-arrow{transform:translateX(3px)}
+.compose-panel .compose-note{margin:21px 0 0;color:#b9b8bf;font-size:15px}
+@media(prefers-reduced-motion:reduce){.compose-panel *{transition:none!important}}
