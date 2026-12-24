@@ -1,14 +1,47 @@
-import { t } from '../js/lang.mjs';
+import { isEnglish } from '../js/lang.mjs';
+import { addresses, context, readDraft } from '../js/enquiry.mjs';
 import { mountChapterTitles } from '../js/chapter-titles.mjs';
 import { fitInk, fitOnResize } from '../js/fit-ink.mjs';
 
-// Keep the enquiry associated with the experience or service that led here.
 const params = new URLSearchParams(location.search);
 const contact = document.getElementById('mm-email-studio');
-const idea = (params.get('idea') || '').trim().slice(0, 2000);
-const service = params.get('servizio');
-if (service) contact.href += '?subject=' + encodeURIComponent(t('Informazioni') + ' · ' + service.slice(0,100));
-else if (params.get('from') === 'levelup' && idea) contact.href += '?body=' + encodeURIComponent(idea);
+const whatsapp = document.getElementById('mm-whatsapp-link');
+const email=contact.href.slice('mailto:'.length);
+const phone=new URL(whatsapp.href).pathname;
+const summary=document.getElementById('enquiry');
+const names=JSON.parse(summary.dataset.names);
+let timer;
+function renderContact(){
+  clearTimeout(timer);
+  const draft=readDraft(params.get('draft'));
+  const message=context(location.search,names,isEnglish,draft);
+  // A bookmark from an older release can still open the saved draft.
+  const legacy=params.get('from')==='levelup' && params.get('idea')?.trim();
+  if (legacy && !message.label) {
+    message.body=legacy.slice(0,2000);
+    message.label='LevelUp';
+  }
+  const links=addresses({email,phone,...message});
+  contact.href=links.email;
+  whatsapp.href=links.whatsapp;
+  summary.hidden=!message.label;
+  summary.querySelector('summary').textContent=message.label ? (isEnglish?'Message':'Messaggio')+' · '+message.label : '';
+  summary.querySelector('p').textContent=message.label ? message.body : '';
+  if (message.expires) timer=setTimeout(renderContact,Math.max(1,message.expires-Date.now()+1));
+}
+renderContact();
+if (params.has('idea')) {
+  const clean=new URL(location.href);
+  clean.searchParams.delete('idea');
+  history.replaceState(history.state,'',clean);
+  for(const anchor of document.querySelectorAll('[data-lang-switch]')){
+    const next=new URL(anchor.href);
+    next.searchParams.delete('idea');
+    anchor.href=next.href;
+  }
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)renderContact()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden && params.has('draft'))renderContact()});
 
 for (const panel of document.querySelectorAll('.faq-panel')) {
   const tabs = [...panel.querySelectorAll('[role=tab]')];

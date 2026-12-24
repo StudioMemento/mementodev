@@ -46,9 +46,10 @@ function sync(i, announce=true) {
     try{history.replaceState(history.state,'',hash)}catch{}
   }
 }
+let enterAfterMove=false;
 sync(active,false);
 const scene=mountSeta(stage,{
-  dock, header:document.querySelector('.mm-header'), initial:active,
+  dock, header:document.querySelector('.home-invitation'), initial:active,
   onLayout({centerY, cap, half, arrowY, arrowWidth, hitHeight}){
     // CSS hit areas and WebGL read the same coordinates, including safe insets.
     for(const [key,value] of Object.entries({
@@ -56,7 +57,10 @@ const scene=mountSeta(stage,{
       'arrow-center':arrowY,'arrow-width':arrowWidth,'arrow-hit':hitHeight
     }))hub.style.setProperty('--'+key,value+'px');
   },
-  onSettle:sync,
+  onSettle(index){
+    sync(index);
+    if(enterAfterMove){enterAfterMove=false;dive(340)}
+  },
   onDraw(frame){
     // Multi-section shortcuts interpolate the two chosen profiles directly.
     mark(frame.f<.5?frame.a:frame.b);
@@ -87,6 +91,7 @@ function advance(dir) {
 // release, while a normal tap or keyboard press still moves one section.
 arrow.addEventListener('click',e=>{
   if(e.detail&&locked){e.preventDefault();locked=false;return}
+  if(enterAfterMove)return;
   cancelReel();burst=null;cancelDrag();advance(1);
 });
 function cancelReel(){clearInterval(reel);reel=0}
@@ -104,7 +109,7 @@ function playOnce(){
 // A new stroke advances exactly one section. Keep inertial samples attached
 // to their stroke; small reversals at the end of a trackpad swipe are ignored.
 window.addEventListener('wheel',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||drag||abs(e.deltaY)<abs(e.deltaX) ||
+  if(enterAfterMove||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||drag||abs(e.deltaY)<abs(e.deltaX) ||
      (window.visualViewport?.scale||1)>1.01)return;
   const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?hub.clientHeight:1);
   if(!dy)return;
@@ -138,7 +143,7 @@ hub.addEventListener('pointerdown',e=>{
   if(!e.isPrimary){cancelDrag();return}
   if(e.button||drag)return;
   cancelReel();burst=null;locked=false;
-  if(scene.jumping || (window.visualViewport?.scale||1)>1.01){locked=true;return}
+  if(enterAfterMove || (window.visualViewport?.scale||1)>1.01){locked=true;return}
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moving:false,peak:0,dx:0,dy:0};
 },{passive:true});
 hub.addEventListener('pointermove',e=>{
@@ -196,35 +201,44 @@ window.addEventListener('blur',()=>{cancelDrag();scene.clearPointer();burst=null
 // resolved destination before the dive, in the current site's language.
 let returnTimer;
 function resurface(){
+  enterAfterMove=false;
   clearTimeout(returnTimer);
   hub.classList.remove('is-entering');
   scene.surface();
 }
 open.addEventListener('click',e=>{
   cancelReel();
-  if((e.detail&&locked)||scene.moving||hub.classList.contains('is-entering')){
+  if((e.detail&&locked)||enterAfterMove||hub.classList.contains('is-entering')){
     e.preventDefault();locked=false;return;
   }
   if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
   e.preventDefault();
+  if(scene.moving){
+    enterAfterMove=scene.finishSoon();
+    return;
+  }
+  dive();
+});
+function dive(duration){
   const href=open.href;
   hub.classList.add('is-entering');
   scene.plungeInto(()=>{
     location.href=href;
     returnTimer=setTimeout(resurface,1800);
-  });
-});
+  },duration);
+}
 
 // Preserve localized section URLs and modifier keys on every dock item.
-dock.addEventListener('click',cancelReel);
+dock.addEventListener('click',()=>{enterAfterMove=false;cancelReel()});
 root.querySelector('.mm-brand').addEventListener('click',e=>{
   if(e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
-  e.preventDefault();cancelReel();select(0);
+  e.preventDefault();enterAfterMove=false;cancelReel();select(0);
 });
 window.addEventListener('keydown',e=>{
   if((e.key===' '||e.key==='Enter')&&e.target.closest?.('[data-step]'))return;
   if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.repeat||drag)return;
   const k=e.key;
+  if(enterAfterMove)return;
   if(k.toLowerCase()==='r'){playOnce();return}
   cancelReel();burst=null;
   if(/^[1-5]$/.test(k)){select(+k-1);return}

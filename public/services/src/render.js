@@ -2,7 +2,7 @@ import { t, prefix, isEnglish } from '../../js/lang.mjs';
 import { detailPanels } from '../../js/detail-panels.mjs';
 import { catalogue } from './content.js';
 import { media, serviceThumbnail } from './media.js';
-import { chevronMark } from '../../js/interface-icons.mjs';
+import { chevronMark,sharpChevron } from '../../js/interface-icons.mjs';
 
 const items = new Map([...catalogue.services, ...catalogue.bundles].map((item) => [item.id, item]));
 export const getItem = (id) => items.get(id);
@@ -96,14 +96,16 @@ function detailArt(art, first=false) {
 export function detail(item) {
   const [result,outputs,start]=item.slides;
   const first=copyLines(result.copy,'answer-lines');
+  const example=item.id==='b-online';
+  const proof=example ? `<a class="bundle-case" href="${prefix}/portfolio/#progetto/via-roma"><span>${t('Scopri Via Roma')}</span>${sharpChevron('diagonal')}</a>` : '';
   const second=outputs.components ?
     `<ul class="answer-list bundle-includes" aria-label="${t('Servizi compresi')}">${outputs.components.map(({id})=>`<li>${escape(getItem(id).title)}</li>`).join('')}</ul>`
-      + (outputs.scope ? `<p class="bundle-scope">${escape(outputs.scope)}</p>` : '') :
+      + (proof || (outputs.scope ? `<p class="bundle-scope">${escape(outputs.scope)}</p>` : '')) :
     `<ul class="answer-list">${outputs.list.map(line=>`<li>${escape(line)}</li>`).join('')}</ul>`;
-  const href = escape(catalogue.config.startUrl + '?servizio=' + encodeURIComponent(item.title));
+  const href = escape(catalogue.config.startUrl + '?servizio=' + encodeURIComponent(item.title) + '&ref=' + encodeURIComponent(item.id) + '#contatti');
   return detailPanels([
     {question:t('Cosa facciamo?'), media:detailArt(result.image || item.cover,true), content:first},
-    {question:t('Cosa ottieni?'), media:detailArt(outputs.image || item.cover), content:second},
-    {question:'Ready to start?', media:detailArt(start.image || item.cover), content:copyLines(start.copy,'answer-lines')},
+    {question:t('Cosa ottieni?'), media:example ? '<picture class="answer-media"><img class="answer-photo" src="/projects/assets/via-roma/intro.webp" srcset="/projects/assets/via-roma/intro-small.webp 680w, /projects/assets/via-roma/intro.webp 1600w" sizes="(max-width:767px) 80vw, 60vw" width="1600" height="900" alt="" decoding="async" draggable="false"></picture>' : detailArt(outputs.image || item.cover), content:second},
+    {question:'Ready to start?', media:detailArt(example?'details/sito/ready-to-start':(start.image || item.cover)), content:copyLines(start.copy,'answer-lines')},
   ],href);
 }

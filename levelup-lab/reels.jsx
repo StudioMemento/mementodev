@@ -7,6 +7,7 @@ import {handheld} from './mobile'
 
 // Only an explicit choice changes this preference. New cards, responsive
 // remounts and autoplay denials must not reset it during this visit.
+const manual=!!navigator.connection?.saveData || /^(slow-)?2g$/.test(navigator.connection?.effectiveType) || matchMedia('(prefers-reduced-motion: reduce)').matches
 let quiet=false
 export function Shorts({active}){
  const [touch,setTouch]=useState(handheld.matches)
@@ -16,7 +17,7 @@ export function Shorts({active}){
   return ()=>handheld.removeEventListener('change',update)
  },[])
  const [index,select]=useState(0),[screen,project]=useState(null)
- const [muted,mute]=useState(quiet),[paused,pause]=useState(false),[error,fail]=useState(false)
+ const [muted,mute]=useState(quiet),[paused,pause]=useState(manual),[error,fail]=useState(false)
  const rail=useRef(),deck=useRef(),player=useRef(),progress=useRef()
  const recent=useRef(null)
  const item=reels[index]
@@ -49,6 +50,9 @@ export function Shorts({active}){
  function toggle(){
   const video=player.current
   if(!video)return
+  if(manual && video.dataset.reel && video.getAttribute('src')!==video.dataset.reel){
+   video.src=video.dataset.reel
+  }
   if(video.error){fail(false);video.load()}
   if(video.paused)play(video)
   else video.pause()
@@ -94,14 +98,14 @@ export function Shorts({active}){
    const el=rail.current.querySelector('[data-slide="'+index+'"] video')
    if(!el)return
    for(const v of rail.current.querySelectorAll('video[src]')){
-    if(v!==el&&v!==recent.current){v.removeAttribute('data-decoded');v.removeAttribute('src');v.load()}
+    if(v!==el&&(manual||v!==recent.current)){v.removeAttribute('data-decoded');v.removeAttribute('src');v.load()}
    }
    player.current=el
    recent.current=el
   }
   const el=player.current
   if(!el)return
-  setAudio(quiet);pause(false);fail(false)
+  setAudio(quiet);pause(manual);fail(false)
   el.playsInline=true
   if(progress.current){progress.current.style.transitionDuration='0s';progress.current.style.transform='scaleX(0)'}
   const reveal=()=>{
@@ -119,9 +123,12 @@ export function Shorts({active}){
   }
   el.addEventListener('loadeddata',decoded,{once:true})
   el.addEventListener('playing',decoded,{once:true})
-  if(el.getAttribute('src')!==item.src)el.src=item.src
-  else decoded()
-  play(el)
+  el.dataset.reel=item.src
+  if(!manual){
+   if(el.getAttribute('src')!==item.src)el.src=item.src
+   else decoded()
+   play(el)
+  }else if(el.getAttribute('src')===item.src)decoded()
   return ()=>{
    attempt.current++
    clearTimeout(fallback)
@@ -192,7 +199,7 @@ export function Shorts({active}){
   </div>
   {!touch&&screen&&active&&createPortal(<>
     <video ref={player} key={item.key} className="short-player" poster={item.cover} playsInline loop
-     preload="auto" disablePictureInPicture aria-label={item.title}
+     preload={manual?"none":"auto"} disablePictureInPicture aria-label={item.title}
      onTimeUpdate={tick} onPlay={()=>pause(false)} onPlaying={()=>{pause(false);fail(false)}}
      onPause={e=>{if(e.currentTarget===player.current&&e.currentTarget.paused)pause(true)}}
      onError={e=>{if(e.currentTarget===player.current&&e.currentTarget.hasAttribute('src')){fail(true);pause(true)}}}/>

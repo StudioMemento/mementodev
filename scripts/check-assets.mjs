@@ -147,6 +147,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       for (const [,value] of text.matchAll(/\b(?:new URL|new Worker|fetch|import|importScripts)\(\s*["'`]([^"'`$\n]+)["'`]/g)) add(value,file);
       if (named(file) === 'studio/v30/engine30-chibi.js') {
         add('./seta-idle.webp',file);
+        for (const model of ['studio-room.glb.gz','studio-room-lite62.glb.gz','studio-interior.glb.gz']) add('./'+model,file);
         // Art, video fallbacks and the same five IDs on every language version.
         for(const actor of ['nuru','gian'])add('./'+actor+'-cast.webp',file);
         for(const filePath of [reelAtlas,reelPoster]) add(filePath,file);

@@ -195,3 +195,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 @media(hover:none) and (pointer:coarse){
  #benefits[data-mm-slider=x]{--mm-visible-cards:3}
 }
+
+#levelup .brief-jump {position:relative;z-index:2;margin:0;text-align:center}
+.brief-jump a {display:inline-flex;align-items:center;gap:.55em;min-height:44px;padding-inline:12px;color:var(--accent-text);font-size:clamp(15px,1.2vw,20px);font-weight:500;letter-spacing:-.025em;text-decoration:none;touch-action:manipulation}
+.brief-jump a:is(:hover,:focus-visible) {color:var(--color-ink)}
+#progetto {scroll-margin-top:clamp(18px,4svh,48px)}

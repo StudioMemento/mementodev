@@ -324,5 +324,14 @@
   },
   "experienceProject": true,
   "sharingIndex": 0,
-  "shareArt": true
+  "shareArt": true,
+  "services": [
+    "sito",
+    "menu-digitale",
+    "branding",
+    "guida-brand"
+  ],
+  "need": "Far scegliere una pizza prima di chiamare per l’asporto.",
+  "work": "Abbiamo disegnato il sito e il menù intorno alle categorie di pizza.",
+  "delivered": "Il cliente può sfogliare il menù interattivo o aprire il PDF."
 }

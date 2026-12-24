@@ -159,7 +159,9 @@ html[data-memento-native=studio]{
   #walk-stick .stick-thumb::before{background:ButtonText}
   #studio-lens{appearance:auto;filter:none}
 }
-#experience[data-phase=loading] .studio-poster {visibility:hidden;}
+#experience[data-phase=loading] .studio-poster {visibility:visible;background:#090909}
+#experience[data-phase=loading] .studio-poster-img {opacity:.33;filter:saturate(.8)}
+#experience[data-phase=loading] .studio-poster::after {content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#0909096e,transparent 58%,#09090988)}
 #experience[data-phase=loading] .studio-intro,
 #experience[data-phase=error] .studio-intro {
   position:absolute;z-index:4;top:var(--memento-safe-top,76px);inset-inline:6%;

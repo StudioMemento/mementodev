@@ -47,10 +47,17 @@ const renamed = await fingerprint(new URL('public/', root), new URL('dist/', roo
 // Use the CSS after expanding the project's custom media conditions.
 {
   const {transform}=await import('esbuild');
-  const {rm}=await import('node:fs/promises');
+  const {shellStyles}=await import('./levelup-shell.mjs');
   const name=renamed.get('levelup/lab.css');
   const sheet=new URL('dist/'+name,root);
   const css=(await transform(await readFile(sheet,'utf8'),{loader:'css',minify:true,target:'es2020'})).code;
+  const {shell,controls}=shellStyles(css);
+  if(!shell.includes('#benefits') || !shell.includes('.lu-stage') || shell.length>38000) throw Error('LevelUp shell budget');
+  for (const text of [shell,controls]) {
+    const {warnings}=await transform(text,{loader:'css',logLevel:'silent'});
+    if(warnings.length)throw Error('Invalid LevelUp CSS: '+warnings[0].text);
+  }
+  await writeFile(sheet,controls);
   const stages=['shorts','modello','campagna','montaggio','packaging','merch','layout','menu-food'];
   for(const locale of ['','en/']){
     const file=new URL('dist/'+locale+'levelup/index.html',root);
@@ -65,10 +72,9 @@ const renamed = await fingerprint(new URL('public/', root), new URL('dist/', roo
     const labs=[...html.matchAll(/<div class="lu-stage" data-lab="([^"]+)"><\/div>/g)].map(m=>m[1]);
     if(labs.join()!==stages.join()||html.includes('/levelup/assets/stills/'))
       throw Error('LevelUp requires eight correctly ordered live stages in '+file);
-    await writeFile(file,html.replace(link,()=>'<style id="lu-studio">'+css+'</style>'));
+    await writeFile(file,html.replace(link,()=>'<style id="lu-studio">'+shell+'</style>'));
   }
-  await rm(sheet);
-  renamed.delete('levelup/lab.css');
+
 }
 const fileCount = await checkAssets(new URL('dist/', root), routes, ORIGIN, portfolio, renamed);
 // Every inline script must be allowed by the script-src in vercel.json, or the
@@ -89,6 +95,6 @@ const fileCount = await checkAssets(new URL('dist/', root), routes, ORIGIN, port
   if (unknown.size) throw Error('Script inline non ammessi dalla Content-Security-Policy. Aggiungi a script-src in vercel.json:\n' + [...unknown].join('\n'));
 }
 const revision = (await readJSON('package.json')).version.split('.')[0];
-console.log(`Memento DEF61 + Seta XX · R${revision} · ${pages.length} pagine indicizzabili per lingua (IT + EN) · ${fileCount} file pubblici verificati · ${renamed.size} script e CSS con hash in dist/.`);
+console.log(`Memento DEF62 + Seta XX · R${revision} · ${pages.length} pagine indicizzabili per lingua (IT + EN) · ${fileCount} file pubblici verificati · ${renamed.size} script e CSS con hash in dist/.`);
 const missing = [...new Set([...en.missing])];
 if (missing.length) console.log(`Testi senza traduzione nelle pagine inglesi (${missing.length}). Aggiungili a i18n/en/pages.json:\n` + missing.slice(0, 40).map(s => '  · ' + s).join('\n') + (missing.length > 40 ? '\n  …' : ''));

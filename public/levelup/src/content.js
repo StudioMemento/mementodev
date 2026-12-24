@@ -47,7 +47,7 @@ export function contactUrl(experience) {
   url.searchParams.set('from', 'levelup');
   if (experience) {
     url.searchParams.set('experience', experience.id);
-    url.searchParams.set('idea', isEnglish ? `I'm interested in an experience like ${experience.title}.` : `Mi interessa un’esperienza come ${experience.title}.`);
   }
+  url.hash = 'contatti';
   return url.href;
 }

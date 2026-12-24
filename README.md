@@ -1,10 +1,19 @@
-# Memento Design Studio · DEF61 + Seta XX
+# Memento Design Studio · DEF62 + Seta XX
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-Per passare dalla DEF60 alla DEF61 puoi anche estrarre la patch nella radice della DEF60, sovrascrivere i file con lo stesso nome e ripetere la build. Il pacchetto Clean include già la patch.
+## DEF62 · Dalla scoperta al contatto
+
+La versione Clean è autonoma. Estrai lo ZIP in una cartella vuota.
+
+- **Home**. “Parliamone” apre i contatti. Durante il cambio scena un tocco sul titolo o sul cubo apre la sezione in arrivo.
+- **Servizi e Portfolio**. “Brand online” mostra il sito di Via Roma e apre il progetto. Sotto “Vision” si può richiedere un preventivo anche dal popup. Start riprende il servizio o il progetto scelto in italiano e inglese.
+- **LevelUp**. Il collegamento prima delle demo porta al brief. Passando a Start, il browser conserva una bozza per scheda per 30 minuti. L’indirizzo interno contiene un riferimento temporaneo. Se `sessionStorage` è bloccato si può usare la bozza direttamente da LevelUp.
+- **Start**. `public/js/enquiry.mjs` prepara lo stesso messaggio per email e WhatsApp. Il visitatore lo conferma nell’app scelta. `scripts/check-funnel.mjs` controlla a ogni build i percorsi nelle due lingue, la corrispondenza dei messaggi e la scadenza della bozza.
+- **Misurazione facoltativa**. `public/js/funnel.mjs` emette sul documento gli eventi locali `memento:funnel` con fase, origine, lingua, fascia di larghezza e, se presente, canale. Il modulo non registra testo, non salva dati e non contatta servizi esterni. Un evento `contact_click` indica un clic. Le richieste ricevute vanno contate separatamente.
+- **Caricamento**. `scripts/levelup-shell.mjs` separa gli stili delle demo dal primo HTML. `public/studio/v30/studio-quality.mjs` sceglie una sola versione del modello esterno. `scripts/check-studio.mjs` controlla che la geometria coincida.
 
 ## Navigazione della home
 
@@ -25,7 +34,7 @@ Le palette comuni sono in `public/js/seta-forms.mjs`. Studio va dal rosso all’
 
 Un cambio di sezione dura normalmente 1,72 secondi. Un clic sul titolo o sul cubo avvicina la camera al vetro per 560 ms prima di aprire il collegamento. Il tasto Indietro ripristina la scena. I collegamenti della navbar restano diretti. La preferenza di movimento ridotto rende immediato il cambio di sezione e disattiva lo zoom d’ingresso. In assenza di WebGL 2 o se il browser perde il contesto, Canvas 2D disegna le sagome e preserva la navigazione.
 
-## Studio 3D · DEF60
+## Studio 3D · DEF62
 
 I due ologrammi del logo e l’insegna sul monolite usano i tre profili dello stesso marchio della home e della navbar. `public/studio/v30/studio-mark.mjs` li riceve da `public/js/seta-forms.mjs`. Gli anelli del proiettore rimangono sotto il simbolo. Le proiezioni partono dalle sommità degli edifici. In WebGL le linee luminose si sommano allo sfondo e lasciano visibili le facciate attraverso la proiezione. I comandi condividono la superficie della navbar, i tagli diagonali e gli accenti ambra dei selettori.
 
@@ -42,7 +51,7 @@ Apri `/studio/` oppure `/en/studio/`. Il cursore separa la navbar dai comandi 3D
 - In `public/studio/v30/studio-reels.mjs`, `reelScreens` associa posizione e indice del filmato. `films` indica ID e progetti. Per sostituire i contenuti, aggiorna entrambe le anteprime nello stesso ordine di colonne, da sinistra a destra, Food, Knives, PHONK, Via Roma, Studio. Il file WebP ha otto righe. I controlli di build confrontano tutti gli ID con il portfolio.
 - Il template è in `templates/studio.html` e i file del visore sono in `public/studio/v30/`. Il modulo `studio-stream.mjs` controlla la lunghezza dei modelli GLB sia compressi sia decompressi. Aggiorna entrambe le misure se cambi i modelli.
 
-## LevelUp · DEF60
+## LevelUp · DEF62
 
 Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `templates/levelup.html`. I testi provengono da `public/levelup/src/content.js`, `public/levelup/src/strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
 
@@ -54,7 +63,7 @@ Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `template
 - I tasti selezionati usano lo stesso bordo e gli stessi riflessi della barra di navigazione. Le variabili condivise sono in `public/visuals.css`. Le dimensioni dell’isola di modifica clip e dei cinque pulsanti sono definite insieme in `levelup-lab/levelup46.css`.
 - I dieci titoli si adattano alla larghezza di “Cosa ti rende speciale?” con lo stesso carattere Inter. Su telefono ogni titolo è diviso in due righe. La prima galleria mostra cinque schede su desktop e tre sui dispositivi touch. Le nuove icone in vetro della barra e la scritta “Ready to start?” sono condivise con il resto del sito.
 - Su touch, `public/levelup/src/focus.js` attiva i riflessi al centro del viewport. Lo scorrimento mantiene il controllo della pagina. Questa luce non sposta il focus della tastiera e non seleziona mai una risposta. La sfocatura progressiva usa cinque maschere per bordo, con campionamento esteso oltre la zona visibile. La diffusione dietro le didascalie varia con la posizione delle schede.
-- “Ogni reel, una storia!” riproduce in linea il video centrale in loop, con audio attivo di default. La scelta di attivare o disattivare il suono vale per tutti i reel della pagina. Se il browser blocca l’avvio con audio, il video parte in muto e puoi riattivare il suono con il pulsante. I quattro pulsanti sotto il video permettono di passare al reel precedente, cambiare lo stato di riproduzione, regolare l’audio e passare al successivo. Il comando audio conserva la pausa. Puoi anche toccare il video o scorrere lateralmente. Durante lo swipe il video rimane sulla sua scheda fino a fine corsa. Sul telefono lo slider occupa tutta la finestra e mostra le anteprime ai lati. Il video centrale in 9∶16 riempie la larghezza fra i margini in verticale. In orizzontale si adatta all’altezza fra logo e navigazione. Se il browser blocca l’avvio automatico compare Play. Uscendo dalla sezione o nascondendo la scheda la riproduzione si ferma.
+- Con risparmio dati, connessione 2G o movimento ridotto i reel attendono Play. Negli altri casi “Ogni reel, una storia!” riproduce in linea il video centrale in loop, con audio attivo di default. La scelta di attivare o disattivare il suono vale per tutti i reel della pagina. Se il browser blocca l’avvio con audio, il video parte in muto e puoi riattivare il suono con il pulsante. I quattro pulsanti sotto il video permettono di passare al reel precedente, cambiare lo stato di riproduzione, regolare l’audio e passare al successivo. Il comando audio conserva la pausa. Puoi anche toccare il video o scorrere lateralmente. Durante lo swipe il video rimane sulla sua scheda fino a fine corsa. Sul telefono lo slider occupa tutta la finestra e mostra le anteprime ai lati. Il video centrale in 9∶16 riempie la larghezza fra i margini in verticale. In orizzontale si adatta all’altezza fra logo e navigazione. Se il browser blocca l’avvio automatico compare Play. Uscendo dalla sezione o nascondendo la scheda la riproduzione si ferma.
 - Le copertine sono in `public/levelup/assets/lab/reels/CHIAVE-39.webp`. Lo stesso percorso ospita `CHIAVE-40.mp4` (H.264, 720 × 1280, 30 fps, audio AAC, avvio rapido). Per sostituire un montaggio usa un nuovo nome versionato e aggiorna `levelup-lab/media.js`. La build controlla video e copertine.
 - I montaggi locali scelti, in ordine, sono `PHONK-Glitch-B.mp4`, `Memento-Knives-Cinema.mp4`, `Memento-Food-25s-E.mp4`, `ViaRoma-V5-Light.mp4` e `Memento-IG-25s-B.mp4`. La corrispondenza fotogramma per fotogramma con gli Short pubblicati resta da verificare.
 - Il player e la barra delle esperienze occupano insieme 80 svh. La sfocatura si applica alla copertina e scompare avviando la demo. Solo l’icona selezionata è a colori. Le otto esperienze usano icone in vetro WebP in `public/levelup/assets/icons/` e cinque proporzioni di copertina per ogni progetto in `preview/`. Le demo esterne richiedono una connessione.
@@ -113,7 +122,7 @@ Il file lossless `studio-light-36.webp` (101.026 byte) contiene la mappa di rifl
 - Puoi scrivere direttamente nella bozza. Per compilarla con le schede, scegli prima l’obiettivo, poi la partenza e infine il budget. Le schede grigie si illuminano in sequenza. Cambiare risposta conserva le altre scelte. Deselezionarla azzera anche i passaggi successivi. Le grafiche Orb, Threads e Silk di React Bits sono in `public/levelup/assets/brief/`. Le trame seguono il puntatore, il tocco e il focus da tastiera. Alla selezione, il movimento si accentua, la scheda si illumina e accanto alla risposta compare una spunta. Tocca nuovamente per deselezionarla. Le trame restano ferme con movimento ridotto. La bozza conserva le note personali mentre cambiano le opzioni. Copia trasferisce il messaggio negli appunti. Azzera ripristina il testo iniziale e cancella le risposte, i riferimenti e le note personali. “Invia email” apre la scelta fra app di posta, Gmail e Outlook.com. Il destinatario, l’oggetto e la bozza sono già compilati. Il visitatore conferma l’invio nell’app scelta o in WhatsApp.
 - Il banner condiviso “Ready to start?” usa tre risoluzioni della nuova immagine `ignition` in `public/assets/ready/`.
 
-## Portfolio · DEF61
+## Portfolio · DEF62
 
 Il catalogo “Esplora i nostri progetti!” contiene 74 schede in italiano e inglese. La build verifica i sette filtri su griglie da due, tre e quattro colonne, gli abbinamenti dei video e la sequenza delle pagine. Il layout iniziale e i filtri usano la stessa funzione in `public/projects/grid.js`. Le icone delle categorie usano il materiale della navbar e le sagome di `scripts/category-glass.mjs`.
 
@@ -196,7 +205,7 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
 
 - Intro: le superfici partono da opacità 0,01 (non 0), così l'LCP non aspetta l'animazione.
 - `scripts/module-preload.mjs`: la build aggiunge a ogni pagina i `<link rel="modulepreload">` di tutto il grafo degli import (in inglese anche i dizionari). `document-input.js` è in `defer`; il flag dell'intro è un piccolo script inline nell'`<head>`.
-- Lo Studio V30 avvia subito il caricamento del modello esterno, circa 4,9 MB, anche su telefono. La barra di avanzamento è nel marchio. Il visore conserva le texture ridotte e l’opzione per riprovare in caso di errore.
+- Lo Studio V30 mostra subito la copertina. Su reti lente, con risparmio dati o su dispositivi con risorse limitate usa texture a risoluzione ridotta. Il modello esterno pesa 3,22 MB compressi in modalità leggera e 4,86 MB alla qualità originale. La barra di avanzamento è nel marchio.
 - Cache (`vercel.json`): un anno `immutable` per i file con hash nel nome (texture dello Studio, chunk, font); un giorno + stale-while-revalidate per `.glb`, `.gz`, `.bin`, `.wasm`, video, PDF e immagini.
 - Font: `InterVariable-<hash>.woff2` è un subset (stessi caratteri e assi, solo le funzioni tipografiche usate): da 98 a 62 KB. Se cambiate font, rigenerate il nome con l'hash.
 - Gli slider preparano le immagini vicine e aggiornano le schede una volta per fotogramma. Il rilascio del dito prosegue dalla posizione visualizzata. Nei Reel, video e copertine sono locali e viene attivato un solo video alla volta.

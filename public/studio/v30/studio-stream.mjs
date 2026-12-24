@@ -1,6 +1,6 @@
 // A CDN may return a .gz file as a compressed asset or transparently decode it.
 // Derive the representation from the first bytes and match the packager's size.
-const sizes={'studio-room.glb.gz':4855512,'studio-interior.glb.gz':550624}, expanded={'studio-room.glb.gz':6450164,'studio-interior.glb.gz':595940};
+const sizes={'studio-room.glb.gz':4855512,'studio-room-lite62.glb.gz':3215650,'studio-interior.glb.gz':550624}, expanded={'studio-room.glb.gz':6450164,'studio-room-lite62.glb.gz':4671192,'studio-interior.glb.gz':595940};
 export async function modelBytes(response, report, sourceURL) {
   const name = new URL(sourceURL || response.url).pathname.split('/').pop();
   const plain = expanded[name], packed = sizes[name];

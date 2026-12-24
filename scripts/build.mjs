@@ -26,3 +26,4 @@ await rm(new URL('public/en/', root), {recursive: true, force: true});
 run('scripts/build-site.mjs', 'it');
 run('scripts/build-site.mjs', 'en');
 run('scripts/finish.mjs', 'it');
+for (const language of ['it','en']) run('scripts/check-funnel.mjs',language);

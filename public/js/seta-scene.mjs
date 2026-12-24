@@ -882,7 +882,7 @@ export function mountSeta(host, options = {}) {
   }
   let original = canvas;
   accelerated && original.addEventListener("webglcontextlost", onLoss);
-  let w, h, dpr, geometry, lastTop, lastDock, ready = !1, alive = !0, visible = !0, dirty = !0, raf = 0, stamp = 0, age = 0, time = options.time ?? 0.38, paused = !!options.paused, p = pageNumber(options.initial ?? 0), lastP = p, velocity = 0, transition = null, pending = null, twist = 0, aim = 0, held = !1, mx = 0, my = 0, tx = 0, ty = 0, want = 0, hover = 0, grip = 0, hold = 0, preloadId = 0, rx = 0, ry = 0, px = 0, py = 0, dive = 0, plunge = null, tier = 0, beat = 0, beats = 0, follow = null, rate = 0, slow = 0, lowPower = navigator.connection?.saveData === !0;
+  let w, h, dpr, geometry, lastTop, lastDock, ready = !1, alive = !0, visible = !0, dirty = !0, raf = 0, stamp = 0, age = 0, time = options.time ?? 0.38, paused = !!options.paused, p = pageNumber(options.initial ?? 0), lastP = p, velocity = 0, transition = null, pending = null, twist = 0, aim = 0, held = !1, mx = 0, my = 0, tx = 0, ty = 0, want = 0, hover = 0, grip = 0, hold = 0, preloadId = 0, rx = 0, ry = 0, px = 0, py = 0, dive = 0, plunge = null, tier = 0, beat = 0, beats = 0, follow = null, rate = 0, slow = 0, lowPower = navigator.connection?.saveData === true || (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 2;
   function request() {
     !raf && ready && visible && alive && !document.hidden && w > 0 && h > 0 && (raf = requestAnimationFrame(loop));
   }
@@ -1085,6 +1085,17 @@ export function mountSeta(host, options = {}) {
       return !!transition?.jump;
     },
     ready: loaded,
+    // A deliberate tap commits the incoming scene. Preserve its easing phase,
+    // compress the remaining travel and wait for sync() to resolve the link.
+    finishSoon(){
+      if(!transition)return false;
+      pending=null;
+      const phase=transition.clock/transition.duration;
+      transition.duration=min(transition.duration,300);
+      transition.clock=phase*transition.duration;
+      repaint();
+      return true;
+    },
     setPosition,
     scrub,
     goTo,

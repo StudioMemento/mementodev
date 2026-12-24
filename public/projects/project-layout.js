@@ -1,3 +1,4 @@
+import {projectLink} from '../js/enquiry.mjs';
 import { domains } from './catalogue.js';
 import { t, isEnglish, localPath } from '../js/lang.mjs';
 import {escapeHTML, photo} from './media.js';
@@ -75,6 +76,9 @@ function galleryMarkup({gallery, title}) {
 export function detailMarkup(project) {
   const name = escapeHTML(project.title);
   const vision = project.vision;
+  const story = [['need','Obiettivo'],['work','Il nostro lavoro'],['delivered','Risultato']]
+    .filter(([key])=>project[key])
+    .map(([key,title])=>`<div><dt>${t(title)}</dt><dd>${escapeHTML(project[key])}</dd></div>`).join('');
   const visionImage = vision.image || (vision.useWideCover && project.cover?.wide) || project.gallery[vision.index];
   const art = vision.look
     ? `<div class="vision-look" aria-hidden="true">${[2,0,3].map(i=>photo(project.gallery[i],{className:'mm-true-colour'})).join('')}</div>`
@@ -86,7 +90,13 @@ export function detailMarkup(project) {
     ${project.gallery.length>1 ? galleryMarkup(project) : ''}
     <section class="vision-section content-width cut-frame mm-tab" aria-labelledby="vision-heading">
       ${art}
-      <div class="vision-mist" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="vision-mist" aria-hidden="true">${art}</div>
       <div class="vision-body"><h3 id="vision-heading">VISION</h3><p>${vision.copy.split('\n').map(line=>`<span>${escapeHTML(line)}</span>`).join(' ')}</p></div>
-    </section>`;
+    </section>
+    <footer class="content-width project-next">
+      ${story ? `<dl class="project-summary">${story}</dl>` : ''}
+      <div class="project-quote"><h3 class="mm-type">${t('Hai un progetto simile?')}</h3>
+        <a class="mm-button" href="${projectLink(project.id,isEnglish)}">${t('Scrivici per un preventivo')}</a>
+      </div>
+    </footer>`;
 }

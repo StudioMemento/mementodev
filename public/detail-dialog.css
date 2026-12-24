@@ -12,7 +12,7 @@ html[data-memento-native] .mm-detail-dialog::backdrop {
 .mm-detail-dialog .detail-stack {display:grid;box-sizing:border-box;gap:clamp(10px,2.1dvh,22px);}
 dialog.mm-detail-dialog .detail-stack {
   --detail-gap:clamp(7px,2.1dvh,22px);
-  width:100%;min-height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(min-content,1fr));
+  width:100%;min-height:100%;overflow-x:clip;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(min-content,1fr));
   padding-inline:calc((100% - var(--page-content))/2);
   padding-block:var(--mm-top-band) var(--mm-popup-bottom);
   gap:var(--detail-gap);
@@ -100,3 +100,7 @@ dialog.mm-detail-dialog .answer-copy :is(.answer-list,.answer-lines) {font-size:
   .mm-detail-dialog :is(.answer-photo,.answer-diffusion),.mm-detail-dialog .answer-face::before {visibility:hidden;}
   .mm-detail-dialog .answer-copy,.mm-detail-dialog .detail-close {background:Canvas;color:CanvasText;}
 }
+
+.mm-detail-dialog .bundle-case {display:inline-flex;gap:.45em;align-items:center;min-height:36px;margin-block:0 -4px;color:var(--accent-text);font-weight:500;text-decoration:none}
+.mm-detail-dialog .bundle-case:is(:hover,:focus-visible) {color:white}
+.mm-detail-dialog .bundle-case svg {display:block;width:.76em;height:.76em;flex:none}

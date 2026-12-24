@@ -1,5 +1,6 @@
 import {sharpChevron} from '../../js/interface-icons.mjs'
 import {isEnglish} from '../../js/lang.mjs'
+import {addresses,saveDraft,forgetDraft} from '../../js/enquiry.mjs'
 import {contactUrl} from './content.js'
 const t=(a,b)=>isEnglish?b:a
 const steps=[
@@ -191,21 +192,36 @@ export function mountBrief(list){
    }
    return b
  }))
+ const token=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
+ let transfer=false
+ function prepare(event){
+  if(!transfer)return
+  if(saveDraft(token,subject,text.value))return
+  // Private mode / full storage: stay on the original ready-to-send draft.
+  if(event.type==='click'){
+   event.preventDefault()
+   notice.textContent=t('Scegli email o WhatsApp qui sotto per usare la bozza.','Choose email or WhatsApp below to use your draft.')
+   draft.scrollIntoView({block:'center',behavior:'instant'})
+   mail.focus({preventScroll:true})
+  }
+ }
+ for(const type of ['click','auxclick'])ready.addEventListener(type,prepare)
  function sync(){
   revision++
   restoreCopy()
   const body=text.value,hasBody=!!body.trim(),goal=steps[0][picks[0]],url=new URL(contactUrl(example))
-  if(hasBody&&(picks.some(x=>x!==-1)||custom||example||bag))url.searchParams.set('idea',body)
-  else url.searchParams.delete('idea')
+  transfer=!!(hasBody&&(picks.some(x=>x!==-1)||custom||example||bag))
+  if(transfer)url.searchParams.set('draft',token)
+  else forgetDraft(token)
   ready.href=url.href
   fit()
   copy.disabled=!hasBody
   for(const link of [wa,mail])link.setAttribute('aria-disabled',String(!hasBody))
   if(!hasBody){for(const link of [wa,mail])link.removeAttribute('href');return}
   subject=(goal||'LevelUp')+' · Memento'
-  const enc=encodeURIComponent,txt=enc(body.replace(/\r?\n/g,'\r\n'))
-  wa.href='https://wa.me/'+digits+'?text='+enc(body)
-  mail.href='mailto:'+addr+'?subject='+enc(subject)+'&body='+txt
+  const targets=addresses({email:addr,phone:digits,subject,body})
+  wa.href=targets.whatsapp
+  mail.href=targets.email
  }
  function update(){
   const at=picks.indexOf(-1),values=picks.map((v,i)=>steps[i][v])

@@ -1,6 +1,6 @@
 import {handheld,horizontal,grip} from './mobile'
 import {useEffect,useRef,useState,useLayoutEffect} from 'react'
-import {useRendererLifetime,useStageResize,Button,Icon,Phone,Logo,mod,clamp,still,useSwipe,tr,goTo} from './ui'
+import {useRendererLifetime,useStageResize,Button,Icon,Phone,Logo,mod,clamp,still,useSwipe,tr,goTo,viewAt} from './ui'
 import {models,lines} from './media'
 import {inscribe} from './backdrop'
 import {frame as framing} from './framing'
@@ -19,7 +19,6 @@ function Backdrop({name}){
 </>
 }
 
-export const viewAt=(model,d)=>model.views[mod(Math.round((d-model.angle)/360*model.views.length),model.views.length)]
 const modelNames=['OFF · Low Top','17PRO','Porsche 918 Spyder','ASUS ROG Strix RTX 3090','Gigabyte TRX40 Aorus Xtreme']
 const displayOrder=[0,2,1,3,4]
 

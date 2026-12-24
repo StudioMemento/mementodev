@@ -272,5 +272,14 @@
       "small": "/projects/assets/cardoheaven/cover-small.webp?v=30",
       "smallWidth": 320
     }
-  }
+  },
+  "services": [
+    "branding",
+    "guida-brand",
+    "scatole",
+    "espositori"
+  ],
+  "need": "Rendere il marchio riconoscibile anche da lontano, in fiera.",
+  "work": "Abbiamo definito marchio, colori e tipografia in una guida visiva.",
+  "delivered": "La confezione e il banco espositivo riprendono gli stessi segni grafici."
 }

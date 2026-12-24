@@ -1,4 +1,5 @@
 import { t, isEnglish } from '../../js/lang.mjs';
+import { signal } from '../../js/funnel.mjs';
 import { bindDetailDismiss } from '../../js/detail-panels.mjs';
 import { catalogue } from './content.js';
 import { detail as renderDetail } from './render.js';
@@ -78,6 +79,7 @@ export function createDialogs(bundleCarousel) {
     }
     const previousClose=detail.querySelector(':scope > .detail-close');
     stack.innerHTML=renderDetail(item);
+    signal('detail_view','service');
     const close=stack.querySelector('.detail-close');
     if (previousClose) close.remove();
     else detail.prepend(close);

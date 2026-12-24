@@ -13,10 +13,11 @@ for (const name of labels) {
 const screens=[
   [2048,805],[1885,1354],[884,1354],[503,895],
   [1920,1080],[1366,768],[1024,768],[768,1024],
-  [390,844],[360,740],[320,568],[844,390],[667,375],[568,320]
+  [390,844],[360,740],[320,568],[844,390],[667,375],[568,320],
+  [3440,1440],[2560,1080],[810,1080],[430,932]
 ];
 for (const [w,h] of screens) for (const inset of [0,34]) {
-  const header=h<=520?26:50;
+  const header=h<=520?54:82;
   const dock=h-(h<=520?48:66)-inset;
   const g=homeLayout(w,h,header,dock);
   assert.ok(g.centerY>header && g.floor<dock);

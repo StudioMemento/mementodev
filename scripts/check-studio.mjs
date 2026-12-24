@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { modelBytes } from '../public/studio/v30/studio-stream.mjs';
 
-for (const name of ['studio-room.glb.gz','studio-interior.glb.gz']) {
+let original;
+for (const name of ['studio-room.glb.gz','studio-room-lite62.glb.gz','studio-interior.glb.gz']) {
   const file = new URL('../public/studio/v30/' + name, import.meta.url);
   const bytes = await readFile(file);
   const read = async payload => {
@@ -20,6 +21,29 @@ for (const name of ['studio-room.glb.gz','studio-interior.glb.gz']) {
   assert.equal(raw.readUInt32LE(4), 2, name);
   assert.equal(raw.readUInt32LE(8), raw.length, name);
   assert.ok(raw.equals(await read(raw)), name);
+  if(name.startsWith('studio-room')){
+    const end=20+raw.readUInt32LE(12);
+    const data=JSON.parse(raw.subarray(20,end));
+    const binary=raw.subarray(end+8);
+    const geometry=[];
+    const textures=new Set(data.images.map(i=>i.bufferView));
+    for (const [i,v] of data.bufferViews.entries()){
+      for(const block of [v, v.extensions?.EXT_meshopt_compression]){
+        if(block?.buffer!==0) continue;
+        const start=block.byteOffset||0;
+        const piece=binary.subarray(start,start+block.byteLength);
+        assert.equal(piece.length,block.byteLength);
+        if(textures.has(i))assert.equal(piece.toString('ascii',8,12),'WEBP');
+        else geometry.push(piece);
+      }
+    }
+    const identity={meshes:data.meshes,accessors:data.accessors,nodes:data.nodes,geometry};
+    if(!original)original=identity;
+    else {
+      assert.ok(bytes.length<3400000);
+      assert.deepEqual(identity,original,'Lite must preserve animation vertices and all geometry');
+    }
+  }
 }
 console.log('Studio V30 · modelli esterno e interno verificati in formato GLB e GZip');
 

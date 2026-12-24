@@ -64,7 +64,7 @@ html[data-memento-native=home] .mm-glyph-field {filter:grayscale(1);opacity:.86}
   position:absolute;clip-path:inset(50%);white-space:nowrap;overflow:hidden;width:1px;height:1px;
 }
 #hub.is-dragging, #hub.is-dragging #open-section {cursor:grabbing}
-#hub.is-moving #open-section {cursor:default}
+#hub.is-moving #open-section {cursor:pointer}
 #hub.is-entering .seta-arrow {opacity:0;pointer-events:none}
 #hub.is-entering #open-section {cursor:progress}
 html[data-memento-native=home] #open-section:focus-visible {outline:none}
@@ -83,3 +83,21 @@ html[data-memento-native=home] #open-section:focus-visible::after {
 @media (--reduced-motion) {
   html[data-memento-native=home] .mm-brand .mm-glyph {transition:none}
 }
+
+/* The offer shares the masthead axis. WebGL and Canvas both take its
+   lower edge as the beginning of the playable area. */
+.home-invitation {
+  position:fixed;z-index:var(--z-chrome);top:calc(var(--lang-top) - 6px);
+  inset-inline:0;margin:0 auto;width:max-content;max-width:96vw;
+  display:flex;align-items:center;justify-content:center;gap:clamp(12px,1.35vw,23px);
+  pointer-events:none;color:#ece9e6;font:400 clamp(13px,1.02vw,17px)/1.2 var(--font-sans);
+  letter-spacing:-.025em;text-shadow:0 1px 5px #090909;
+}
+.home-invitation a {display:inline-flex;align-items:center;min-height:44px;gap:.45em;pointer-events:auto;color:var(--accent-text);font-weight:500;text-decoration:none;touch-action:manipulation}
+.home-invitation svg {display:block;width:.76em;height:.76em;fill:currentColor}
+.home-invitation a:is(:hover,:focus-visible) {color:white}
+@media (max-height:520px) {
+  .home-invitation {font-size:12px;top:calc(var(--lang-top) - 7px)}
+  .home-invitation a {min-height:36px}
+}
+@media (max-width:339px) {.home-invitation {font-size:12px;gap:10px}}

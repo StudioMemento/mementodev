@@ -1,3 +1,4 @@
+import {studioLite} from './studio-quality.mjs';
 // The same five studio films as LevelUp, in the order of the columns in
 // the small silent preview strip. No YouTube data is sampled by WebGL.
 export const films=[
@@ -56,7 +57,7 @@ export function reelTexture(gl,redraw) {
   const controller=new AbortController(), options={signal:controller.signal};
   let video,texture,shown=false,screenTime=-1,hasImage=false,playing=false,disposed=false,blocked=false;
   const sync=()=>{
-    const active=shown && !document.hidden && !reduced.matches && !navigator.connection?.saveData &&
+    const active=shown && !document.hidden && !reduced.matches && !studioLite &&
       !document.documentElement.hasAttribute('data-mm-modal') && !disposed && !blocked;
     if(playing===active) return;
     playing=active;
@@ -200,7 +201,7 @@ export function attachScreens(surface,camera,hitTest){
     clearTimeout(pending);pending=0;
     frame?.remove();frame=null;signature='';
   };
-  const enabled=()=>!quiet.matches&&!navigator.connection?.saveData&&!document.hidden&&
+  const enabled=()=>!quiet.matches&&!studioLite&&!document.hidden&&
     !document.documentElement.hasAttribute('data-mm-modal')&&camera.mode==='outside'&&
     surface.parentElement.dataset.phase==='ready'&&!surface.dataset.dragging;
   const choose=view=>{

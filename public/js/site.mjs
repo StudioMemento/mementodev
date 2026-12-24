@@ -1,6 +1,14 @@
 import { mountGlyphField } from './effects/glyph-field.mjs';
 import { playIntro } from './effects/surface-intro.mjs';
 import { MEDIA } from './media.mjs';
+import { observeJourney } from './funnel.mjs';
+observeJourney();
+// sessionStorage has no expiry. Remove only an expired brief on a new visit.
+try {
+  const key='memento.brief.v1';
+  const draft=JSON.parse(sessionStorage.getItem(key));
+  if (draft && draft.expires<=Date.now())sessionStorage.removeItem(key);
+}catch {}
 
 const root=document.documentElement;
 const layer = document.querySelector('.mm-glyph-field');

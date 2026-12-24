@@ -1,5 +1,6 @@
 // One indexable page for every Portfolio project: the popup on /portfolio/ stays the
 // interactive view, this page answers a direct visit, a shared link or a crawler.
+import { projectLink } from '../public/js/enquiry.mjs';
 import { catalogue } from '../public/services/src/content.js';
 import { domains as DOMAIN_LABELS } from '../public/projects/catalogue.js';
 import { isEnglish } from '../public/js/lang.mjs';
@@ -10,7 +11,7 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp
 export const projectPath = project => '/portfolio/' + project.id + '/';
 
 // Optional texts a project JSON can carry; the page shows the sections that exist.
-const STORY = [['need','L’esigenza'], ['work','Il nostro intervento'], ['delivered','Cosa abbiamo consegnato']];
+const STORY = [['need','Obiettivo'], ['work','Il nostro lavoro'], ['delivered','Risultato']];
 
 function description(project) {
   const domains = project.domains.map(d => DOMAIN_LABELS[d]).join(', ');
@@ -36,8 +37,8 @@ export function projectPage(project, {navigation, footer, head, og}) {
     const external = /^https?:/.test(player.url) && !player.url.startsWith(ORIGIN);
     return `<li><a class="service-page-link mm-tab" href="${escape(player.url)}"${external ? ' target="_blank" rel="noopener"' : ''}><span class="service-page-link-title">${escape(player.label)}</span><span class="service-page-link-note">${escape(player.type === 'pdf' ? 'PDF' : external ? new URL(player.url).host : 'Memento')}</span></a></li>`;
   }).join('');
-  // Services of the same fields: the first ones of each catalogue category.
-  const related = [...new Set(project.domains.flatMap(domain => (catalogue.categories.find(c => c.id === domain)?.services || []).slice(0, 2)))]
+  // Prefer the actual deliverables on a case study. Other projects use their domains.
+  const related = [...new Set(project.services || project.domains.flatMap(domain => (catalogue.categories.find(c => c.id === domain)?.services || []).slice(0, 2)))]
     .map(id => catalogue.services.find(s => s.id === id)).filter(Boolean).slice(0, 6);
   const story = STORY.filter(([key]) => project[key]).map(([key, label]) =>
     `<section class="project-page-story"><h2 class="service-page-subtitle mm-type">${label}</h2><p>${escape(project[key])}</p></section>`).join('');
@@ -72,7 +73,7 @@ export function projectPage(project, {navigation, footer, head, og}) {
     <section class="project-page-gallery" aria-label="Immagini del progetto">${gallery}</section>
     ${links ? `<section class="service-page-related"><h2 class="service-page-subtitle mm-type">Il progetto online</h2><ul class="service-page-list">${links}</ul></section>` : ''}
     ${related.length ? `<section class="service-page-related"><h2 class="service-page-subtitle mm-type">Servizi collegati</h2><ul class="service-page-list">${related.map(s => `<li><a class="service-page-link mm-tab" href="${servicePath(s)}"><span class="service-page-link-title">${escape(s.title)}</span></a></li>`).join('')}</ul></section>` : ''}
-    <section class="service-page-related project-page-contact"><h2 class="service-page-subtitle mm-type">Hai un progetto simile?</h2><p><a class="mm-button" href="/start/">Scrivici per un preventivo</a></p></section>
+    <section class="service-page-related project-page-contact"><h2 class="service-page-subtitle mm-type">Hai un progetto simile?</h2><p><a class="mm-button" href="${projectLink(project.id,isEnglish)}">Scrivici per un preventivo</a></p></section>
     <p class="service-page-back"><a href="/portfolio/">Vedi tutto il Portfolio</a></p>
   </main>
   ${footer}

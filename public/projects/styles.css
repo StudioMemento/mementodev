@@ -248,15 +248,14 @@ html .experience-dialog .experience-board:fullscreen,html .experience-dialog[ope
   background:linear-gradient(0deg,#060606f2,#07070799 23%,transparent 60%),
     radial-gradient(ellipse 66% 56% at 0% 0%,#000a,transparent);
 }
-.vision-mist,.vision-mist i {position:absolute;pointer-events:none;inset:0;}
-.vision-mist {top:32%;}
-.vision-mist i {
-  -webkit-backdrop-filter:blur(var(--spread));backdrop-filter:blur(var(--spread));
-  -webkit-mask-image:linear-gradient(transparent var(--from),#000 var(--to));mask-image:linear-gradient(transparent var(--from),#000 var(--to));
+/* Blur the same responsive resource once. A single mask fades the duplicate
+   continuously instead of stacking backdrop readbacks while scrolling. */
+.vision-mist {
+  position:absolute;pointer-events:none;inset:0;
+  --mist-ramp:linear-gradient(to bottom,transparent 25%,#0001 34%,#0005 46%,#000d 66%,#000 85%);
+  -webkit-mask-image:var(--mist-ramp);mask-image:var(--mist-ramp)
 }
-.vision-mist i:first-child {--spread:2px;--from:0%;--to:55%;}
-.vision-mist i:nth-child(2) {--spread:6px;--from:26%;--to:78%;}
-.vision-mist i:last-child {--spread:13px;--from:48%;--to:100%;}
+.vision-mist > * {filter:blur(clamp(7px,1.3cqw,14px));transform:scale(1.055)}
 .vision-body {
   position:relative;z-index:2;display:flex;flex-direction:column;justify-content:space-between;
   align-items:flex-start;gap:clamp(35px,8cqw,130px);width:100%;padding:clamp(16px,4cqw,66px);
@@ -361,3 +360,16 @@ html .experience-dialog .experience-board:fullscreen,html .experience-dialog[ope
 .paper-controls svg {width:20px;height:20px;}
 .paper-controls output {min-width:6ch;text-align:center;font-size:clamp(14px,1.25vw,18px);font-weight:420;letter-spacing:.025em;}
 @media (--reduced-motion) {.paper-turn .paper-page::after {animation:none;}}
+
+/* The quote stays in the scrolling stack, above the fixed close control. */
+.project-next {container-type:inline-size}
+.project-quote {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px 28px}
+.project-quote h3 {font-size:clamp(23px,4.2cqw,42px);line-height:1.04;font-weight:var(--weight-light);letter-spacing:-.05em}
+.project-quote .mm-button {max-width:100%;text-align:center;letter-spacing:-.025em;font-size:clamp(14px,1.9cqw,18px);padding:12px 20px}
+.project-summary {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3cqw,36px);margin:0 0 clamp(30px,5cqw,56px)}
+.project-summary dt {color:var(--accent-hover);font-size:clamp(13px,1.65cqw,16px);font-weight:500;letter-spacing:-.02em}
+.project-summary dd {margin:6px 0 0;font-size:clamp(15px,2.1cqw,20px);line-height:1.32;letter-spacing:-.03em;text-wrap:pretty}
+@container (max-width:590px) {
+  .project-summary {grid-template-columns:1fr}
+  .project-quote {flex-direction:column;text-align:center}
+}

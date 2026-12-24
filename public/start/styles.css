@@ -29,11 +29,23 @@ main {position:relative;isolation:isolate;overflow:clip;}
 .hero-line {font-size:calc((100cqw - 4px) / 4.21);text-indent:calc(2px - .092123em);}
 .hero-line+.hero-line {margin-top:.055em;font-size:calc((100cqw - 4px) / 3.95);text-indent:calc(2px - .050293em);}
 
-.contact-section {--card-pad:clamp(16px,2.7cqw,36px);--card-gap:clamp(8px,1.18cqw,16px);}
-.email-grid,.channels {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--card-gap);}
-.channels {grid-template-columns:repeat(4,minmax(0,1fr));margin-top:var(--card-gap);}
-.contact-card {display:flex;align-items:flex-end;min-width:0;padding:var(--card-pad);aspect-ratio:2/1;touch-action:manipulation;}
-.channel {aspect-ratio:1.12;}
+/* A direct enquiry has a one-line masthead and opens at the top, without
+   slicing the large two-line title used by a visit from the main dock. */
+#contatti {scroll-margin-top:0}
+#contatti:target {scroll-margin-top:100svh}
+#start:has(#contatti:target) .hero {padding-top:max(calc(var(--lang-top) + var(--lang-height) + 22px),12svh);padding-bottom:clamp(10px,2.4svh,32px)}
+#start:has(#contatti:target) .hero-title {display:flex;align-items:baseline;justify-content:center;gap:.22em;font-size:min(11.45cqw,10svh);white-space:nowrap}
+#start:has(#contatti:target) .hero-line {margin:0;padding:0;line-height:1.13;font-size:inherit!important;text-indent:0!important;letter-spacing:-.055em!important;width:auto}
+
+.contact-section {--card-pad:clamp(12px,2.1cqw,26px);--card-gap:clamp(8px,1.18cqw,16px);}
+.email-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--card-gap);}
+.contact-card {display:flex;align-items:flex-end;min-width:0;padding:var(--card-pad);aspect-ratio:1.28;touch-action:manipulation;}
+#enquiry {margin:0 auto var(--card-gap);font-size:clamp(14px,2.1cqw,20px);line-height:1.4;text-align:center;overflow-wrap:anywhere;}
+#enquiry summary {display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:.7em;list-style:none;letter-spacing:-.025em;cursor:pointer;}
+#enquiry summary::-webkit-details-marker {display:none;}
+#enquiry summary::after {content:"";width:.46em;height:.46em;border:solid var(--accent-hover);border-width:0 1.5px 1.5px 0;transform:translateY(-.1em) rotate(45deg);flex:none}
+#enquiry[open] summary::after {transform:translateY(.1em) rotate(225deg)}
+#enquiry p {max-width:48ch;white-space:pre-wrap;text-align:left;margin:.5em auto 1.5em;color:var(--color-ink-2);font-size:clamp(14px,1.8cqw,17px)}
 .contact-card picture,.contact-photo,.card-legibility {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 .contact-photo {object-fit:cover;filter:grayscale(1) brightness(.92);transition:filter 140ms ease-out;}
 .contact-card[data-mm-hover] .contact-photo {
@@ -48,7 +60,7 @@ main {position:relative;isolation:isolate;overflow:clip;}
 }
 .contact-card:focus-visible .contact-photo {filter:grayscale(0) brightness(1.04);}
 .card-legibility {background:linear-gradient(to top,rgba(8,8,8,.74),rgba(8,8,8,.16) 25%,transparent 42%);}
-.contact-title {position:relative;z-index:1;max-width:100%;font-size:clamp(17px,2.35cqw,30px);line-height:1.14;letter-spacing:var(--tracking-display);font-weight:var(--weight-book);}
+.contact-title {position:relative;z-index:1;max-width:100%;font-size:clamp(14px,2.25cqw,27px);line-height:1.14;letter-spacing:var(--tracking-display);font-weight:var(--weight-book);}
 .channel .contact-title {font-size:clamp(14px,1.65cqw,22px);}
 .mm-ink-mark {
   display:block;flex:none;pointer-events:none;
@@ -171,14 +183,9 @@ html[data-memento-native=start] .start-ending .explore-section {
   .explore-link>.explore-chevron {background:inherit;background-clip:border-box;-webkit-background-clip:border-box;}
 }
 
-@media (min-width:768px) and (max-width:1023px) {
-  .channels {grid-template-columns:repeat(2,minmax(0,1fr));}
-  .channel {aspect-ratio:1.45;}
-  .email-card {aspect-ratio:1.7;}
-}
 @media (--phone) {
   .contact-section {--card-pad:clamp(10px,3.15cqw,19px);}
-  .channels {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .email-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
   .contact-card {--cut:clamp(9px,3cqw,15px);aspect-ratio:1;}
   .contact-title,.channel .contact-title {font-size:clamp(12px,4cqw,20px);line-height:1.16;}
   #mm-phone-link .contact-title {white-space:nowrap;}
@@ -214,3 +221,21 @@ html[data-memento-native=start] .start-ending .explore-section {
 
 /* Protect descending letters in clipped ink, using the size of the line itself. */
 #start .hero-line:last-child,#start .explore-line:last-child {padding-bottom:.085em;}
+
+@media (orientation:landscape) and (max-height:520px) {
+  .email-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+  .email-grid .contact-card {aspect-ratio:1.68;--card-pad:clamp(8px,1.8cqw,14px)}
+  .email-grid .contact-title {font-size:clamp(11px,2.5cqw,16px)}
+  #start:has(#contatti:target) .hero {padding-top:calc(var(--lang-top) + var(--lang-height) + 8px);padding-bottom:4px}
+  #start:has(#contatti:target) .hero-title {font-size:min(10.5cqw,8svh)}
+  .email-grid :is(#mm-whatsapp-link,.channel) .contact-photo {object-position:50% 30%}
+  #enquiry summary {min-height:36px}
+  #enquiry {margin-bottom:3px}
+}
+
+@media (min-width:768px) and (min-aspect-ratio:16/9) {
+  #start:has(#contatti:target) .contact-card {aspect-ratio:1.46}
+}
+@media (max-height:350px) and (orientation:landscape) {
+  #start:has(#contatti:target) .hero-title {display:none}
+}

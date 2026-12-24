@@ -96,5 +96,13 @@
     }
   },
   "experienceProject": true,
-  "sharingIndex": 0
+  "sharingIndex": 0,
+  "services": [
+    "configuratore",
+    "modello-3d",
+    "showroom"
+  ],
+  "need": "Far vedere come cambia il prodotto al variare delle finiture.",
+  "work": "Abbiamo modellato la collezione e progettato il configuratore 3D.",
+  "delivered": "Chi visita lo showroom può abbinare lama e manico e ruotare il modello."
 }

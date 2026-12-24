@@ -1,7 +1,7 @@
 import {handheld,scrolling,whenRested,horizontal,grip} from './mobile'
 import {useState,useEffect,useRef,useLayoutEffect} from 'react'
 import {useRendererLifetime,useStageResize,tr,mod,clamp,Button,lite,Scrub,Icon} from './ui'
-import {viewAt} from './product'
+import {viewAt} from './ui'
 import {sets,cuts,lens,light,compose} from './scene'
 
 // Keep thin hardware readable in the film strip without changing the edit.

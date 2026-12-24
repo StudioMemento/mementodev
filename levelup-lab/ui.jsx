@@ -4,6 +4,7 @@ export const en=document.documentElement.lang.startsWith('en')
 export const tr=(it,eng)=>en?eng:it
 export const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n))
 export const mod=(a,n)=>(a%n+n)%n
+export const viewAt=(model,d)=>model.views[mod(Math.round((d-model.angle)/360*model.views.length),model.views.length)]
 export const still=matchMedia('(prefers-reduced-motion: reduce)')
 export const lite=still.matches||!!navigator.connection?.saveData
 export function Icon({id}){

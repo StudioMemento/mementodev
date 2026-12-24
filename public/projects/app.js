@@ -1,6 +1,7 @@
 import {aliases, domains, projectName} from './catalogue.js';
 import {t, isEnglish, translator} from '../js/lang.mjs';
 const {localize} = translator(isEnglish ? (await import('./strings-en.js')).dictionary : null);
+import {signal} from '../js/funnel.mjs';
 import {detailMarkup, fitGallery} from './project-layout.js';
 import {Slider} from '../js/slider.mjs';
 import {catalogueLayout} from './grid.js';
@@ -69,6 +70,7 @@ function openProject(project) {
   clearProject();
   active = project;
   stack.innerHTML = detailMarkup(project);
+  signal('detail_view','project');
   if (!view.open) {
     document.documentElement.setAttribute('data-project-open', '');
     view.showModal();
@@ -243,7 +245,7 @@ view.addEventListener('click', event => {
   if (action === 'experience-start') {player.start();return;}
   if (action === 'experience-expand') {player.expand();return;}
   if (action === 'experience-collapse') {player.collapse();return;}
-  if (el.closest('.project-heading,.project-gallery,.experience-section,.vision-section,.experience-dialog[open],.mm-scrollbar,a')) return;
+  if (el.closest('.project-heading,.project-gallery,.experience-section,.vision-section,.project-next,.experience-dialog[open],.mm-scrollbar,a')) return;
   dismiss();
 });
 window.addEventListener('popstate', route);
