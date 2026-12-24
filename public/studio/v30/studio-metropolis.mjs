@@ -14,11 +14,21 @@ function ring(batch,x,y,z,r,thickness,colour,count=32,arc=1,angle=0) {
   for(let k=0;k<count;k++)batch.quad(point(k,r),point(k+1,r),point(k+1,r-thickness),point(k,r-thickness),panel);
 }
 // Projectors on the two existing near rooftops, then in the outer boroughs.
-const pads=[[-2.61,-2.456,7.71,2.38],[7.88,-2.795,-.49,2.77],[-9.04,-2.68,4.76,1.44],
-  [-10.91,-2.79,8.52,3.8],[6.68,-4.18,-11.33,2.03],[-5.58,-4.88,-9.41,2.86],
+const anchors=[[-1.77,-2.456,7.12,2.38],[7.88,-2.795,-.49,2.77],[-9.04,-2.68,4.76,1.44],
+  [-10.91,-2.79,8.52,3.8],[6.68,-4.18,-11.33,2.03],[-5.24,-4.88,-9.76,1.77],
   [-10.87,-4.68,-4.8,1.38],[10.23,-3.52,6.12,2.07]];
+// Raise each projector on a narrow service core above its own roof.
+const lifts=[.88,2.12,2.4,2.74,2.47,4.53,3.54,1.73];
+const pads=anchors.map(([x,y,z,diameter],i)=>[x,y+lifts[i],z,diameter*(i===1?.93:1)]);
 function ports(o) {
-  for(const [x,y,z] of pads){
+  for(const [i,[x,y,z]] of pads.entries()){
+    const height=lifts[i];
+    o.box(x,y,z,.61,height+.36,.61,9,10,9);
+    for(const dir of [-1,1]){
+      o.box(x+dir*.28,y-.08,z+.315,.052,height,.036,10,15,9);
+      o.box(x+dir*.28,y-.1,z+.335,.018,height*.55,.018,12,12,10);
+    }
+    for(let k=0;k<4;k++)o.box(x,y-.05-k*.062,z,.97-k*.092,.034,.97-k*.092,10,1,7);
     o.box(x,y+.073,z,1.04,.15,1.04,1,9,2);
     o.box(x,y+.09,z,.92,.05,.92,9,9,0);
     ring(o,x,y+.095,z,.436,.016,cold);
@@ -89,13 +99,15 @@ export function makeTransit(a) {
   }
   // The aircraft share the continuous skyways. Precompute flight levels
   // with rotor clearance above neighbouring lots and a smooth climb-in.
+  const airspace=[...permanent,...parcels3D,
+    ...pads.map(([x,y,z,size])=>[x,z,size*.78,size*.68,y+.49+size*1.17])];
   function flightPath(id,start,speed,scale,altitude){
     const r=roads[id],n=r.points.length;
     const floor=r.points.map(({x,z})=>{
       // Give the central studio extra headroom on close flyovers.
       const distance=Math.hypot(Math.max(0,Math.abs(x)-3.4),Math.max(0,Math.abs(z+.53)-2.74));
       let h=Math.max(altitude,6.45-distance*.59);
-      for(const [u,v,w,d,y] of [...permanent,...parcels3D]){
+      for(const [u,v,w,d,y] of airspace){
         if(Math.hypot(Math.max(0,Math.abs(x-u)-w),Math.max(0,Math.abs(z-v)-d))<.96*scale+.32)
           h=Math.max(h,y+.71+scale*.23);
       }
@@ -113,9 +125,9 @@ export function makeTransit(a) {
       return [x,y,z,theta,-.043+.045*Math.cos(t*.87+id),scale];
     };
   }
-  aircraft(flightPath(0,27.65,-1.62,2.17,1.23),2.17);
-  aircraft(flightPath(1,-24.5,2.23,1.68,1.55),1.68);
-  aircraft(flightPath(2,1.75,-1.11,1.57,1.41),1.57);
+  aircraft(flightPath(0,27.65,-1.62,1.38,1.23),1.38);
+  aircraft(flightPath(1,-24.5,2.23,1.12,1.55),1.12);
+  aircraft(flightPath(2,1.75,-1.11,1.03,1.41),1.03);
   function drone(track) {
     a.box(0,.055,0,.215,.085,.168,11,3,steel);
     a.box(.107,.023,0,.021,.045,.093,cold,ivory,ivory);
@@ -135,6 +147,7 @@ export function makeTransit(a) {
       return [x,y+.79+(i%3)*.153+.094*Math.sin(t*1.72+i),z,h,-.073+.045*Math.sin(t),.9+.18*(i%4)];
     });
   }
+  const luminousStart=a.size()/16*6;
   for(const [i,[x,y,z,size]] of pads.entries()){
     const light=i===1||i%2===0?cold:ember;
     for(let k=0;k<3;k++){
@@ -250,6 +263,7 @@ export function makeTransit(a) {
   }
   for(const id of [1,3,5])sculpture(id);
   return mesh=>{
+    mesh.luminousStart=luminousStart;
     const data=new Float32Array(512*8);
     const lamps=mesh.lamps={data,count:0};
     function light(x,y,z,r,R,G,B,type) {
@@ -263,8 +277,8 @@ export function makeTransit(a) {
       for(let j=0;j<pads.length;j++){
         const [x,y,z,size]=pads[j],hot=j%2&&j!==1;
         light(x,y+.197,z,.81,hot?.85:.19,hot?.31:.63,hot?.11:.97,1);
-        light(x,y+size*1.06,z,size*.59,hot?.99:.1,hot?.48:.73,hot?.22:.97,3);
-        light(x,y+.79*size,z,size*.82,hot?.39:.018,hot?.1:.19,hot?.03:.33,0);
+        light(x,y+size*1.06,z,size*.64,hot?.92:.11,hot?.42:.69,hot?.19:.99,3);
+        light(x,y+.79*size,z,size*.92,hot?.48:.045,hot?.14:.24,hot?.052:.46,4);
       }
       for(const part of parts){
         const [x,y,z,angle,roll=0,scale=1]=part.motion(t);

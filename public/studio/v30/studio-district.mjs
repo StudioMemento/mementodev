@@ -1,3 +1,4 @@
+import {col} from './studio-roads.mjs';
 import {mementoMark} from './studio-mark.mjs';
 import {roads,randomFrom,clearRoads,viaducts} from './studio-roads.mjs';
 import {reelScreens} from './studio-reels.mjs';
@@ -55,7 +56,18 @@ function parcels(){
        far?-(r-15)*(.18+rand()*.26)+rand()*3.92:-3.66+rand()*5.13;
     if(far&&Math.max(x,z)>0&&Math.min(x,z)>-6)continue;
     put(x,z,width,depth,y,far?4:Math.floor(rand()*4));
-    if(lots.length>=410)break;
+    if(lots.length>=475)break;
+  }
+  // Three receding rings continue beyond the original street grid.
+  // Lower districts open sight lines to a denser row of spires.
+  for(let tier=0;tier<3;tier++){
+    const radius=29+tier*9;
+    for(let i=0;i<111+18*tier;i++){
+      const angle=Math.PI*(.315+1.395*(i+.33*rand())/(111+18*tier));
+      const r=radius+rand()*5.4,x=r*Math.cos(angle),z=r*Math.sin(angle);
+      const height=r*(-.205+.078*rand())+3.45*Math.sin(4*angle+1.4*tier)+rand()*3.72;
+      put(x,z,.62+rand()*.95,.57+rand()*.88,height,4);
+    }
   }
   return lots;
 }
@@ -68,7 +80,7 @@ export function buildDistrict(o,windows,caps){
   // Three staggered shafts with a deep, luminous reveal. A dark front
   // shields the core, which is exposed again above the observation deck.
   function monolith(){
-    const [x,z]=court,top=5.84;
+    const [x,z]=court,top=6.57;
     const B=(u,y,v,w,h,d,f,s=1,c=9)=>o.box(x+u,y,z+v,w,h,d,f,s,c);
     B(0,-2.97,0,6.86,12,6.58,1,1,roof(11));
     B(0,-2.81,0,6.42,.22,6.25,9,10,roof(6));
@@ -110,12 +122,106 @@ export function buildDistrict(o,windows,caps){
     mementoMark(o,[x-.21,1.672,z+2.047],1.847);
     o.chunk();
   }
+  // Radial floor plates, tapered curtain walls and caps. The long axes of
+  // adjacent districts have separate alignments, textures and crown heights.
+  function drum(x,y,z,rx,rz,h,N,rot,f,cap,tip=1) {
+    const point=(i,top)=>{const a=rot+i*Math.PI*2/N,r=top?tip:1;
+      return [x+rx*r*Math.cos(a),top?y:y-h,z+rz*r*Math.sin(a)]};
+    for(let j=0;j<N;j++){
+      const left=point(j+1,true),right=point(j,true);
+      o.quad(left,right,point(j,false),point(j+1,false),typeof f==='function'?f(j):col(f));
+      o.quad([x,y,z],right,left,[x,y,z],typeof cap==='number'?col(cap):cap);
+    }
+  }
+  function skyline(x,z,W,D,top,i,k,form,cap){
+    const c=i%4?15:12;
+    const am=Math.min(W,D);
+    if(form===0) {
+      // Tapered, faceted observatory with a recessed service crown.
+      for(let j=0;j<4;j++){
+        const w=.43+j*.016,y=top-2.37*j;
+        drum(x,y,z,W*w,D*w,2.38,9,i,a=>window(k+2*j+a%3),cap,.92);
+        drum(x,y+.018,z,W*w,D*w,.062,9,i,j===0?c:9,cap);
+      }
+      drum(x,top+.29,z,.319*W,.319*D,.31,9,i,9,roof(k+7));
+      drum(x,top+.33,z,.283*W,.283*D,.053,9,i,7,9);
+      o.box(x,top+.79,z,.032,.58,.032,10,15,13);
+    } else if(form===1) {
+      // A twin gate with a high public concourse, notched piers and a void.
+      for(const s of [-1,1]){
+        const u=x+s*W*.316,level=top+(s*.28);
+        for(let j=0;j<3;j++)o.box(u,level-j*3.2,z,W*.315,3.21,D*.78,window(k+j),window(k+j+2),cap);
+        o.box(u-s*W*.139,level,z+D*.395,.034,7,.046,c,9,7);
+        o.box(u,level+.039,z,W*.34,.081,D*.8,1,9,cap);
+      }
+      o.box(x,top-.62,z,W*.81,.38,D*.48,window(k+11),9,roof(k));
+      o.box(x,top-.98,z,W*.81,.048,D*.52,7,c,1);
+      o.box(x,top-2.81,z,W*.89,.21,D*.68,window(k+8),9,cap);
+    } else if(form===2){
+      // Alternating cantilevered banks of studios and an elevated terrace.
+      for(let j=0;j<7;j++){
+        const phase=.83*j+i,level=top-j*1.35;
+        const u=x+Math.sin(phase)*W*.127,v=z+Math.cos(phase)*D*.13;
+        o.box(u,level,v,W*.707,1.372,D*.705,window(k+j),window(k+j+1),cap);
+        o.box(u,level+.014,v,W*.725,.102,D*.735,10,9,cap);
+        if(j%3===0)o.box(u,level-.079,v,W*.727,.026,D*.739,c,7,cap);
+      }
+    } else {
+      // Dorsal fins and a raked asymmetric crest.
+      for(let j=0;j<5;j++){
+        const u=x+W*.186*(j-2),high=top-.271*j;
+        o.box(u,high,z,W*.177,10,D*(.93-j*.061),window(k+j),window(k+3),cap);
+        o.box(u,high+.022,z,W*.18,.1,D*(.93-j*.061),9,1,10);
+        if(j%2===0)o.box(u,high-.09,z+D*(.466-j*.0305),.016,am*.61,.016,c,9,9);
+      }
+    }
+    o.box(x,top-8.98,z,W*.956,17,D*.948,window(k+1),window(k+3),cap);
+    o.chunk();
+  }
+  // An angular bronze figure stands on the stepped sky court.
+  function guardian(x,y,z,s,flip){
+    function band(a,b,w,d,f){
+      const p=([u,h,v],i,k,r)=>[x+s*(flip*u+i*w*r),y+h*s,z+s*(v+k*d*r)];
+      const shape=[[-1,-1],[1,-1],[1,1],[-1,1]];
+      for(let i=0;i<4;i++){
+        const q=shape[i],n=shape[(i+1)%4];
+        o.quad(p(b,...n,.7),p(b,...q,.7),p(a,...q,1),p(a,...n,1),col(i===2?f:9));
+      }
+    }
+    for(const sign of [-1,1]){
+      band([sign*.128,0,.026*sign],[sign*.071,.41,0],.068,.086,10);
+      band([sign*.071,.41,0],[sign*.08,.69,-.027],.078,.07,10);
+      band([sign*.232,.935,0],[sign*.277,.69,.11],.063,.052,10);
+      band([sign*.277,.69,.11],[sign*.057,.797,.2],.058,.062,7);
+    }
+    band([0,.69,0],[0,1.02,0],.215,.146,10);
+    band([0,1.02,.025],[0,1.233,.051],.118,.095,9);
+    o.box(x,y+s*1.156,z+s*.136,.14*s,.016*s,.014*s,12,12,1);
+    o.box(x,y+s*.87,z+s*.213,.021*s,.732*s,.021*s,7,7,6);
+  }
+  function courtDeck(x,z,W,D,top,i,k,cap){
+    o.box(x,top-.65,z,W*.86,19,D*.86,window(k),window(k+4),cap);
+    for(let j=0;j<3;j++)o.box(x,top-.126*j-.38,z,W*(.94-j*.094),.143,D*(.94-j*.094),j===1?7:9,1,cap);
+    drum(x,top-.319,z,.308*W,.308*D,.082,12,0,10,1);
+    drum(x,top-.247,z,.239*W,.239*D,.082,12,0,15,9);
+    guardian(x,top-.245,z,Math.min(1.38,.49*Math.min(W,D)),i%2?1:-1);
+    for(const a of [-1,1])for(const b of [-1,1]){
+      o.box(x+a*W*.414,top-.057,z+b*D*.414,.036,.34,.036,9,10,6);
+      o.box(x+a*W*.414,top-.04,z+b*D*.414,.054,.06,.054,12,7,12);
+    }
+    o.chunk();
+  }
   monolith();
+  courtDeck(court[0]-.36,court[1]+2.76,3.72,1.41,-1.34,2,4,roof(11));
   for(const [i,[x,z,w,d,top,form]] of parcels3D.entries()){
     const k=Math.floor(24*rand()),cap=roof(k),neon=i%6===0?12:i%4===0?15:7;
     const W=w*1.92,D=d*1.92;
     if(form===4){
       const size=Math.max(1.6,W*2.7);
+      if(i%4===0){
+        o.box(x,top+.56,z,W*.62,.61,D*.58,window(k+2),1,cap);
+        o.box(x,top+.94,z,W*.16,.47,D*.15,9,7,9);
+      }
       o.box(x,top,z,W,size,D,window(k),window(k+1),cap);
       o.box(x,top-size,z,W,16,D,window(k+5),window(k+2),cap);
       if(i%3===1)o.box(x,top+.16,z,.65*w,.2,d,9,1,9);
@@ -123,6 +229,12 @@ export function buildDistrict(o,windows,caps){
       o.chunk();continue;
     }
     const grand=w>1.16||d>1.16;
+    if(grand&&(i===1||i%8===5||i===0)){
+      courtDeck(x,z,W,D,top,i,k,cap);continue;
+    }
+    if(i%3!==2&&Math.min(W,D)>1.24){
+      skyline(x,z,W,D,top,i,k,(i+form)%4,cap);continue;
+    }
     const levels=grand?4:3;
     const spacing=grand?2.06+rand()*.69:1.77+rand()*.71;
     let base=top;

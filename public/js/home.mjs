@@ -110,24 +110,19 @@ window.addEventListener('wheel',e=>{
   if(!dy)return;
   if(e.cancelable)e.preventDefault();
   cancelReel();
-  const now=performance.now(),dir=sign(dy),amount=abs(dy);
+  const now=e.timeStamp,amount=abs(dy);
   const gap=burst?now-burst.time:Infinity;
-  const tail=burst?.fired && dir===burst.dir && amount<=burst.last && gap<520 && amount<18;
-  const newRun=burst?.fired && burst.tail && dir===burst.dir && gap>45 &&
-      amount>Math.max(14,burst.last*2.15);
-  if(!burst||(!tail&&gap>194)||newRun || dir!==burst.dir && amount>=5){
-    burst={time:now,dir,total:0,fired:false,last:0,peak:0,tail:false};
+  // Trackpad momentum can reverse sign or arrive late while the GPU is busy.
+  // Only a quiet gap followed by a fresh impulse can re-arm the same stroke.
+  if(!burst || gap>465 || (gap>195 && (amount>12 || !burst.fired))){
+    burst={time:now,total:0,fired:false};
   }
-  if(dir!==burst.dir)return;
-  burst.time=now;burst.last=amount;burst.peak=Math.max(burst.peak,amount);
-  if(burst.fired){
-    if(amount<burst.peak*.38)burst.tail=true;
-    return;
-  }
-  burst.total+=amount;
-  if(burst.total>=16){
+  burst.time=now;
+  if(burst.fired)return;
+  burst.total+=dy;
+  if(abs(burst.total)>=16){
     burst.fired=true;
-    advance(dir);
+    if(!scene.moving)advance(sign(burst.total));
   }
 },{passive:false});
 
@@ -144,7 +139,7 @@ hub.addEventListener('pointerdown',e=>{
   if(e.button||drag)return;
   cancelReel();burst=null;locked=false;
   if(scene.jumping || (window.visualViewport?.scale||1)>1.01){locked=true;return}
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moving:false};
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moving:false,peak:0,dx:0,dy:0};
 },{passive:true});
 hub.addEventListener('pointermove',e=>{
   if(!drag){
@@ -153,11 +148,13 @@ hub.addEventListener('pointermove',e=>{
   }
   if(e.pointerId!==drag.id)return;
   const dy=drag.y-e.clientY,dx=drag.x-e.clientX;
+  drag.dx=dx;drag.dy=dy;
+  if(abs(dy)>abs(drag.peak)||dy*drag.peak<0)drag.peak=dy;
   if(!drag.moving){
     if(Math.hypot(dx,dy)>7)locked=true;
-    if(!locked||scene.jumping)return;
-    drag.axis=abs(dx)>abs(dy)?'x':'y';
-    drag.base=scene.position;drag.start=Math.round(drag.base);
+    if(!locked || scene.jumping || (Math.hypot(dx,dy)<17 && Math.abs(abs(dx)-abs(dy))<4))return;
+    drag.axis=abs(dx)>abs(dy)*1.18?'x':'y';
+    drag.base=scene.position;drag.start=scene.destination;
     drag.moving=true;locked=true;
     hub.classList.add('is-dragging');
     try{hub.setPointerCapture(e.pointerId)}catch{}
@@ -177,19 +174,22 @@ function up(e){
   const old=drag; drag=null;
   hub.classList.remove('is-dragging');
   if(hub.hasPointerCapture?.(old.id))hub.releasePointerCapture(old.id);
-  const dy=old.y-e.clientY,dx=old.x-e.clientX;
+  const interrupted=e.type!=='pointerup';
+  let dy=interrupted?old.dy:old.y-e.clientY, dx=interrupted?old.dx:old.x-e.clientX;
+  if(abs(old.peak)>abs(dy) && abs(old.peak-dy)<22)dy=old.peak;
   if(abs(dx)>8||abs(dy)>8)locked=true;
   if(old.axis==='x'){scene.releaseTwist();return}
-  const vertical=abs(dy)>abs(dx)*.92;
+  const vertical=old.axis==='y'||abs(dy)>abs(dx)*.92;
   const flick=abs(dy)>18 && performance.now()-old.t<290;
-  const valid=vertical && (abs(dy)>Math.min(62,hub.clientHeight*.11)||flick);
+  const valid=vertical && (abs(dy)>Math.min(41,hub.clientHeight*.066)||flick);
   if(!old.moving){if(valid)advance(sign(dy));return}
   const dest=old.start+(valid?sign(dy):0);
+  burst={time:e.timeStamp,total:0,fired:true};
   scene.settle(dest,Math.min(1050,Math.max(225,(valid?882:530)*Math.pow(abs(dest-scene.position),.82))));
 }
 window.addEventListener('pointerup',up);
-window.addEventListener('pointercancel',e=>{if(e.pointerId===drag?.id)cancelDrag()});
-hub.addEventListener('lostpointercapture',e=>{if(e.target===hub&&e.pointerId===drag?.id)cancelDrag()});
+window.addEventListener('pointercancel',up);
+hub.addEventListener('lostpointercapture',e=>{if(e.target===hub)up(e)});
 hub.addEventListener('pointerleave',()=>{if(!drag)scene.clearPointer()});
 window.addEventListener('blur',()=>{cancelDrag();scene.clearPointer();burst=null});
 // Only a plain activation of the centre dives into the glass. Read the

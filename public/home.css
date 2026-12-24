@@ -1,6 +1,6 @@
 /* Full-bleed home. The bottom clearance uses the shared dock metrics. */
 html[data-memento-native=home],html[data-memento-native=home] body {
-  height:100%; overflow:hidden; overscroll-behavior:none;
+  background:#090909; height:100%; overflow:hidden; overscroll-behavior:none;
 }
 html[data-memento-native=home] .mm-brand .mm-glyph {
   transition:color var(--dur-base) ease-out,filter var(--dur-base) ease-out;
@@ -9,6 +9,7 @@ html[data-memento-native=home] .mm-brand:focus-visible .mm-glyph {color:var(--ac
 @media (--fine-hover) {
   html[data-memento-native=home] .mm-brand:hover .mm-glyph {color:var(--accent-hover);filter:drop-shadow(0 0 2px #ff821075)}
 }
+html[data-memento-native=home] .mm-glyph-field {filter:grayscale(1);opacity:.86}
 #hub {
   position:relative; isolation:isolate; display:grid;place-items:center;
   width:100%;height:100vh;height:100dvh;
@@ -24,7 +25,7 @@ html[data-memento-native=home] .mm-brand:focus-visible .mm-glyph {color:var(--ac
 }
 /* Only the sculpture extends the link upwards, leaving the silk interactive. */
 #open-section::before {
-  content:"";position:absolute;bottom:50%;left:50%;transform-origin:50% 100%;
+  content:"";position:absolute;bottom:44%;left:50%;transform-origin:50% 100%;
   transform:var(--cube-hit,translateX(-50%));
   width:var(--cube-box,0px);height:var(--cube-box,0px);
 }
@@ -45,16 +46,17 @@ html[data-memento-native=home] .mm-brand:focus-visible .mm-glyph {color:var(--ac
     background:radial-gradient(closest-side,rgb(var(--dock-tint) / .31),transparent)
   }
   html[data-memento-native=home] .mm-dock .mm-nav-symbol::after{
-    filter:brightness(.91) drop-shadow(0 1px 3px #0009);
+    filter:grayscale(1) brightness(.98) drop-shadow(0 1px 3px #0009);
     transition:filter .33s ease;
   }
-  html[data-memento-native=home] .mm-dock .mm-folder {color:rgb(var(--dock-tint))}
+  html[data-memento-native=home] .mm-dock .mm-link:not([aria-current],[data-arriving]) .mm-nav-symbol {filter:grayscale(1)}
+  html[data-memento-native=home] .mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-folder {color:rgb(var(--dock-tint))}
   html[data-memento-native=home] .mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-nav-symbol::after{
     filter:brightness(1.16) drop-shadow(0 0 5px rgb(var(--dock-tint) / .69))
   }
   @media (--fine-hover) {
     html[data-memento-native=home] .mm-dock .mm-link:is(:hover,:focus-visible):not([aria-current],[data-arriving]) .mm-nav-symbol::after{
-      filter:brightness(1.11) drop-shadow(0 0 3px rgb(var(--dock-tint) / .37))
+      filter:grayscale(1) brightness(1.21) drop-shadow(0 0 3px #fff3)
     }
   }
   @media (--reduced-motion) {

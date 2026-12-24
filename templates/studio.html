@@ -13,7 +13,7 @@
     <span class="sr-only" id="arrivo-label">Caricamento studio</span>
     <button id="studio-retry" type="button">Riprova</button>
   </div>
-  <p class="sr-only" id="help">Trascina per ruotare lo studio. All’esterno usa il cursore, la rotella o due dita per lo zoom. All’interno cammina con la levetta o W, A, S e D, trascina per guardarti attorno e usa il cursore o due dita per il campo visivo. Seleziona di nuovo la vista per ripristinarla. Tocca uno schermo per aprire il video YouTube o la facciata dello studio per gli orari. Tocca Azione, la TV o premi T. Scegli Nuru, entrambi o Gian, poi un’azione. Usa le frecce e Invio nella griglia. Auto ripristina le attività spontanee. Esc chiude il pannello.</p>
+  <p class="sr-only" id="help">Trascina per ruotare lo studio. All’esterno usa il cursore, la rotella o due dita per lo zoom. All’interno cammina con la levetta o W, A, S e D, trascina per guardarti attorno e usa il cursore o due dita per il campo visivo. Seleziona di nuovo la vista per ripristinarla. Tocca uno schermo per aprire il video YouTube o la facciata dello studio per gli orari. Tocca Nuru o Gian per scegliere le sue azioni. Puoi anche toccare Azione, la TV o premere T. Scegli Nuru, entrambi o Gian, poi un’azione. Usa le frecce e Invio nella griglia. Auto ripristina le attività spontanee. Esc chiude il pannello.</p>
   <div class="studio-controls">
     <div class="switch" role="group" aria-label="Vista dello studio">
       <button class="studio-glass" type="button" id="sound" aria-label="Attiva audio" aria-pressed="false">
@@ -21,11 +21,11 @@
           <defs>
             <mask id="studio-mute-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="28" height="28">
               <path fill="white" d="M0 0h28v28H0z"/>
-              <path fill="none" stroke="black" stroke-width="5.6" d="M2 2l24 24"/>
+              <path fill="none" stroke="black" stroke-width="5.6" d="M2 26l24 -24"/>
             </mask>
           </defs>
           <path class="notes" d="M8 6.1 23.5 3v15.3c0 2.4-2.7 4.3-5.3 4.3-2.2 0-3.7-1.1-3.7-2.9 0-2.5 3.4-4.8 6.6-4.1V8.3l-10.7 2.2V21c0 2.5-2.7 4.3-5.2 4.3-2.2 0-3.7-1.2-3.7-2.9 0-2.4 3.2-4.7 6.5-4z"/>
-          <path class="muted" fill="none" stroke="currentColor" stroke-width="2.2" d="M3 3l22 22"/>
+          <path class="muted" fill="none" stroke="currentColor" stroke-width="2.2" d="M3 25l22 -22"/>
         </svg>
       </button>
       <button class="studio-glass" type="button" id="tv-toggle" aria-haspopup="dialog" aria-controls="tv-remote" aria-expanded="false" aria-keyshortcuts="T">

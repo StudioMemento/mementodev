@@ -47,19 +47,19 @@ export function path(knots,maxStep=.4){
 
 const road=(width,knots,speed,density)=>({...path(knots),half:width/2,speed,density});
 export const roads=[
-  road(1.13,[
+  road(.81,[
     [-13.4,1,-1.69],[-10,1.94,-1.97],[-6.3,1.76,-1.91],[-3.4,3.54,-1.87],
     [-.3,4.35,-1.7],[3.5,3.25,-1.63],[7,2.77,-1.69],[12,3.25,-1.73],
     [16,-.6,-1.82],[15.4,-5.7,-1.69],[13.6,-11,-1.57],[5,-14.5,-1.95],
     [-3,-13.7,-2.1],[-9,-15.1,-1.91],[-14,-11,-1.72],[-17,-4,-1.67]
   ],[1.82,1.14],[2.43,2.91]),
-  road(.92,[
+  road(.675,[
     [1.32,12.4,-.54],[.74,7.88,-.54],[2.8,5.25,-.41],[4.62,1.76,-.38],
     [4.53,-2.15,-.29],[3.42,-5.33,-.14],[.28,-7.65,-.08],[-3.66,-7.14,-.28],
     [-7.3,-7.69,-.51],[-10.34,-10.1,-.38],[-10.54,-15.8,-.25],[-3,-20,-.26],
     [9,-20.4,-.32],[16.8,-16.3,-.48],[20.6,-8,-.45],[19,4.4,-.44],[12.1,10.6,-.38],[5.3,14.4,-.44]
   ],[2.32,1.73],[3.04,3.61]),
-  road(.82,[
+  road(.61,[
     [-4.62,6.6,-.63],[-4.37,3.12,-.61],[-5.58,-.5,-.4],[-7.88,-3.1,-.37],
     [-12,-3.4,-.34],[-15,-6.8,-.52],[-20.8,-7.08,-.42],[-24.4,-1.2,-.54],
     [-22,8,-.44],[-15.04,11.7,-.58],[-9.82,12.74,-.54],[-5.46,10.7,-.46]
@@ -88,15 +88,15 @@ export function viaducts(o,lots){
       const v=(p,d,y)=>[p.x-p.tz*d,p.y+y,p.z+p.tx*d];
       const strip=(u,l,w,k,c)=>o.quad(v(p,u,l),v(q,u,l),v(q,w,k),v(p,w,k),col(c));
       strip(-h,0,h,0,0);
-      strip(-h,-.17,h,-.17,1);
+      strip(-h,-.114,h,-.114,1);
       strip(-.009,.005,.009,.005,id===1?7:15);
       for(const s of [-1,1]){
-        const edge=h*s,kerb=(h-.043)*s;
-        strip(edge,-.17,edge,.077,9);
-        strip(kerb,.076,kerb,0,1);
-        strip(kerb,.078,edge,.078,id===1?15:10);
+        const edge=h*s,kerb=(h-.031)*s;
+        strip(edge,-.114,edge,.054,9);
+        strip(kerb,.054,kerb,0,1);
+        strip(kerb,.055,edge,.055,id===1?15:10);
         strip(edge*1.004,-.084,edge*1.004,-.108,i%6===0?1:id===2?15:7);
-        if(i%3!==2)strip((h-.109)*s,.007,(h-.126)*s,.007,15);
+        if(i%3!==2)strip((h-.068)*s,.007,(h-.081)*s,.007,15);
         if(i%7===0){
           const [x,y,z]=v(p,edge,.084);
           o.box(x,y,z,.063,.071,.061,4,4,id===1?12:6);
@@ -104,15 +104,15 @@ export function viaducts(o,lots){
       }
       if(i%6===1){
         const [x,y,z]=v(p,h*(i%12===1?-1:1),0);
-        o.box(x,y+.393,z,.024,.4,.024,10,9,10);
-        o.box(x,y+.412,z,.077,.044,.077,6,6,4);
+        o.box(x,y+.259,z,.016,.27,.016,10,9,10);
+        o.box(x,y+.274,z,.058,.031,.058,6,6,4);
       }
       // No pillars through a lower carriageway or the preserved roof set.
       if(i%8===0 && roads.every(other=>other===r||!hits(other,[p.x,p.z,.23,.23],.04)) &&
         !lots.some(([x,z,w,d])=>Math.abs(p.x-x)<w+.26&&Math.abs(p.z-z)<d+.26)){
-        o.box(p.x,p.y-.155,p.z,.23,13,.26,9,1,1);
-        o.box(p.x,p.y-.165,p.z,.42,.18,.42,1,9,1);
-        o.box(p.x,p.y-.33,p.z,.31,.052,.31,id===1?15:7,9,1);
+        o.box(p.x,p.y-.102,p.z,.169,13,.182,9,1,1);
+        o.box(p.x,p.y-.109,p.z,.351,.13,.351,1,9,1);
+        o.box(p.x,p.y-.23,p.z,.231,.038,.231,id===1?15:7,9,1);
         piers.push([p.x,p.z,.22,.22]);
       }
       if(i%16===15)o.chunk();
@@ -136,7 +136,7 @@ const designs=[
 export function trafficPlan(){
   const rand=randomFrom(520422),plan=[];
   for(const [road,r] of roads.entries())for(const dir of [-1,1]){
-    const lane=dir===1?0:1,scale=[1.11,.96,.85][road],cars=[];
+    const lane=dir===1?0:1,scale=[.79,.68,.59][road],cars=[];
     const speed=r.speed[lane],phase=rand()*TAU;
     let length=0;
     for(let i=0;i<Math.floor(r.total/r.density[lane]);i++){
@@ -199,7 +199,7 @@ export function vehicles(a,part){
       const z=W*d*.697;
       a.box(L,h*.846,z,.02,h*.32,b*.255,12,12,6);
       a.box(-L,h*.873,z,.02,h*.376,b*.261,13,13,13);
-      panel([L,.012,z-.012],[L+.29,.012,z-.032],[L+.29,.012,z+.032],[L,.012,z+.012],15);
+      panel([L,.012,z-.012],[L+.21,.012,z-.032],[L+.21,.012,z+.032],[L,.012,z+.012],15);
       if(type!==5){
         for(const x of [-.32,.305])panel([x*l-.045,h*.53,W*d],[x*l+.045,h*.53,W*d],
           [x*l+.045,.005,W*d],[x*l-.045,.005,W*d],0);

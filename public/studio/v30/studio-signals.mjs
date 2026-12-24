@@ -43,6 +43,10 @@ void main(){
     g=core*(1.-smoothstep(.0,1.,t))*.285;
     if(kind==3)g*=.8+.2*sin(t*156.-time*6.28);
   }
+  if(kind==4){
+    // Wide, low-intensity scattering without a hard point in the core.
+    g=(.46*exp(-5.2*r)+.27*exp(-13.0*r))*(.96+.04*cos(time*3.1));
+  }
   colour=vec4(power*g,0.);
 }`;
 export function makeSignals(gl){

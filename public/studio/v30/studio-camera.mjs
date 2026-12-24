@@ -100,24 +100,23 @@ export function studioOccluded(origin, back, limit, boxes) {
 
 // Normalise the lens on the long side of the viewport. A wide desktop
 // window must not turn a portrait setting into a telephoto crop on rotation.
-// Interpolate tan(FOV/2), the extent covered at unit distance.
+// Equal travel on the slider produces equal ratios of magnification.
 const degrees=s=>Math.atan(s)*360/Math.PI;
 const span=aspect=>Math.max(1,aspect);
 export function interiorLens(aspect,position) {
-  const maxAngle=aspect>1?110+8*Math.min(1,(aspect-1)/.78):110;
-  const min=slope(78),max=slope(maxAngle);
-  return degrees((min+(max-min)*clamp(position,0,1))/span(aspect));
+  const wide=slope(124+6*clamp((aspect-1)/.78,0,1));
+  return degrees(wide*Math.pow(slope(74)/wide,clamp(position,0,1))/span(aspect));
 }
 export function defaultInsideFov(aspect) {
   return interiorLens(aspect,.53);
 }
 export function magnifiedFov(fov,ratio,aspect=1) {
   const r=Number.isFinite(ratio)&&ratio>0?ratio:1;
-  return clamp(degrees(slope(fov)/r),interiorLens(aspect,0),interiorLens(aspect,1));
+  return clamp(degrees(slope(fov)/r),interiorLens(aspect,1),interiorLens(aspect,0));
 }
 function lensPosition(fov,aspect){
-  const min=slope(interiorLens(aspect,0)),max=slope(interiorLens(aspect,1));
-  return clamp((slope(fov)-min)/(max-min),0,1);
+  const wide=slope(interiorLens(aspect,0)),natural=slope(interiorLens(aspect,1));
+  return clamp(Math.log(slope(fov)/wide)/Math.log(natural/wide),0,1);
 }
 export function orbitByStick(camera, x, y, dt) {
   if(camera.mode!=='outside'||!(x||y)) return false;
@@ -165,7 +164,7 @@ export function mountStudioControls(camera, redraw, cancelQueuedZoom) {
     const aspect=camera.width/camera.height;
     camera.insideFov=interior===null?defaultInsideFov(aspect):interiorLens(aspect,interior);
     const position=interior??.53;
-    const label=position<.15?(en?'Natural':'Naturale'):position>.84?'Ultrawide':(en?'Wide':'Grandangolo');
+    const label=position>.85?(en?'Natural':'Naturale'):position<.16?'Super ultrawide':(en?'Wide':'Grandangolo');
     const angle=Math.round(degrees(slope(camera.insideFov)*span(aspect)));
     display(Math.round(1000*position),label+' · '+angle+'°');
   }

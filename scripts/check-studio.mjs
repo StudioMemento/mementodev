@@ -56,12 +56,13 @@ for (const aspect of [320/568,390/844,768/1024,1440/900,1920/1080,844/390,32/9])
   const angle=defaultInsideFov(aspect);
   const near=magnifiedFov(angle,1.27,aspect);
   assert.ok(near<angle && Math.abs(angle-magnifiedFov(near,1/1.27,aspect))<1e-5);
-  assert.equal(magnifiedFov(angle,1e3,aspect),interiorLens(aspect,0));
-  assert.equal(magnifiedFov(angle,.001,aspect),interiorLens(aspect,1));
+  assert.equal(magnifiedFov(angle,1e3,aspect),interiorLens(aspect,1));
+  assert.equal(magnifiedFov(angle,.001,aspect),interiorLens(aspect,0));
   for(let i=0;i<=100;i++){
     const a=interiorLens(aspect,i/100);
+    if(i>0)assert.ok(a<interiorLens(aspect,(i-1)/100));
     const long=360/Math.PI*Math.atan(Math.tan(a*Math.PI/360)*Math.max(1,aspect));
-    assert.ok(long>=77.999 && long<=118.001);
+    assert.ok(long>=73.999 && long<=130.001);
   }
 }
 const uv=new Float32Array(8*reelScreens.length).fill(-1);
@@ -219,4 +220,48 @@ console.log('Studio ·',lots.length,'volumi,',cars.length,'veicoli, distanza min
 for(const r of roads)for(const p of r.points){
   const reach=Math.hypot(Math.max(0,p.x),Math.max(0,p.z+.48),Math.max(0,p.y));
   assert.ok(clipOffset - reach+3.65>r.half+1,'Margine di ritaglio insufficiente');
+}
+
+// CPU and GPU actors use the same positions and lens. A hidden actor must
+// never intercept a tap intended for a visible one or for the wall screen.
+import { castData, pickAvatar } from '../public/studio/v30/studio-tv.mjs';
+import { chairPath, stroke, mousePath } from '../public/studio/v30/studio-contacts.mjs';
+{
+  const actor=(x,z)=>({x,z,sit:.4,center:[x,-.19,z],opacity:1});
+  const cast=[actor(-.68,0),actor(.68,.3)];
+  const tap=(x,people=cast)=>pickAvatar(studioRay(camera,x,422),people,camera);
+  assert.equal(tap(166),'actor/0');
+  assert.equal(tap(224),'actor/1');
+  assert.equal(tap(195),'');
+  assert.equal(tap(195,[actor(0,-1),actor(0,1)]),'actor/1');
+  assert.equal(tap(195,[castData({...actor(0,1),opacity:.1}),null]),'');
+  for(const id of [0,1]){
+    const anchor=id?[1.469,0,-1.784,-.794]:[-.834,0,-1.891,Math.PI/2];
+    const entry=id?[1.138,-.965]:[-.127,-.979], yaw=id?-.27:.27;
+    const desk=id?[1.314,-1.819]:[-.422,-1.902];
+    let last=null;
+    for(let i=0;i<=500;i++){
+      const progress=i/500,a=chairPath(id,progress,anchor,entry,yaw,desk,0,[0,0,0],i/60);
+      assert.ok(a.crouch<=0 && a.sit>=0 && a.sit<=1);
+      if(progress>=.21&&progress<.45)assert.equal(a.grip,1);
+      if(progress<=.21)assert.deepEqual(a.chair,anchor);
+      if(last){
+        assert.ok(a.sit>=last.sit);
+        assert.ok(Math.hypot(a.x-last.x,a.z-last.z)<.024);
+        assert.ok(Math.abs(Math.sin(.5*(a.dir-last.dir)))<.055);
+      }
+      last=a;
+    }
+    assert.equal(last.sit,1);
+    const fingers=new Set();
+    for(let i=0;i<600;i++){
+      const {finger,depth}=stroke(i/60,id,true,1,0);
+      assert.ok(depth>=0&&depth<=1);
+      fingers.add(finger);
+      const [x,z,press]=mousePath(i/60,id,1,1);
+      assert.ok(Math.abs(x)<.086 && Math.abs(z)<.083 && press>=0 && press<=1);
+    }
+    assert.equal(fingers.size,4);
+  }
+  console.log('Studio · selezione dei personaggi, sedie e movimenti delle mani verificati');
 }

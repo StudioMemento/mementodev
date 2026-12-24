@@ -1,4 +1,4 @@
-// SETA XVI · Memento Design Studio. The layout and the two renderers
+// SETA XVII · Memento Design Studio. The layout and the two renderers
 // consume the same interpolated paths, with no external texture requests.
 import {apertures, labels, slugs, corner, palettes} from './seta-forms.mjs';
 import {typeface} from './seta-glyphs.mjs';
@@ -102,7 +102,7 @@ function letter(c) {
   // Set the rounded glyphs on the same contact plane as the flat stems.
   const metrics=bounds(rings.flat());
   const scaleY=(min(CAP,metrics.y1))/(metrics.y1-metrics.y0);
-  for(const ring of rings)for(const pt of ring)pt[1]=(pt[1]-metrics.y0)*scaleY;
+  for(const ring of rings)for(const pt of ring)pt[1]=(pt[1]-metrics.y0)*scaleY-(/[SoceUsua]/.test(c)?.005:0);
   let outers = rings.filter((r) => signedArea(r) > 0), holes = rings.filter((r) => signedArea(r) < 0), pieces = outers.map((o) => piece(o, holes.filter((h) => inside(o, ...h[0])))), box = bounds(outers.flat()), print = new Uint8Array(252);
   for (let j = 0; j < 18; j++) for (let i = 0; i < 14; i++) {
     let x = box.cx + (i - 6.5) * 0.052, y = -0.2 + (j + 0.5) * 0.054, k = 0;
@@ -494,7 +494,7 @@ function layout(frame) {
   frame.bounds=cube;
   frame.size=scale*(1+5.2*dive**2.4);
   frame.cx=w*.5+scale*(-.5*(cube.left+cube.right)+.032*mx+.064*frame.torque)*(1-dive);
-  frame.cy=mix(h-centerY-scale*cube.low,h*.5,dive);
+  frame.cy=mix(h-centerY-cap*.06-scale*cube.low,h*.5,dive);
 
   const A=g.fits[a],B=g.fits[b];
   frame.fits=[A,B];frame.cell=cell;frame.half=half;
@@ -516,7 +516,8 @@ function layout(frame) {
   frame.whip=frame.still?0:min(1.6,speed+1.6*step(.04,.5,dive));
   frame.bars=.115*step(.02,.55,dive);
   frame.floor=floor;
-  frame.falloff=min(cap*.85,gap*.69);
+  frame.falloff=min(cap*1.21,gap*.59);
+  frame.reflection=cap*.44+scale*(cube.high-cube.low)*.71;
   frame.gloss=.46*(1-step(.02,.4,dive));
   frame.voice=1-step(.05,.62,dive);
   frame.enter=.74+.26*entry;
@@ -645,12 +646,6 @@ function optics(gl, host) {
     }
     to(film, W, H), gl.bindFramebuffer(gl.READ_FRAMEBUFFER, stage2.fb), gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST), gl.bindFramebuffer(FB, film.fb), gl.enable(gl.BLEND), gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA), use(cube, stage2), useField(glyph, ICON_BOX, SYMBOL);
     let z = f.size * px, X = f.cx * px, Y = f.cy * px;
-    // A second transmitted ray keeps strokes legible through the lower face.
-    bind(4,letters.tex);
-    gl.uniform1i(u.typeSheet,4);
-    gl.uniform4fv(u.typeWorld,TYPE_BOX);
-    gl.uniform3f(u.typePlace,f.textX*px,(f.h-f.textY)*px,f.cell*f.spread*px);
-    gl.uniform1f(u.letterLight,f.voice*step(.24,.86,f.gather));
     gl.uniform2f(u.center,X,Y);
     gl.uniform1f(u.zoom,z);
     gl.uniformMatrix3fv(u.spin,false,f.spin);
@@ -664,8 +659,8 @@ function optics(gl, host) {
     [tw, th, px] = [W, H, ratio], to(null, W, H), use(grade, film), [soft1, soft2, soft3, flare2].forEach((t, i) => {
       bind(i + 1, t.tex), gl.uniform1i(u[["soft1", "soft2", "soft3", "streaks"][i]], i + 1);
     });
-    bind(5,mid.tex);gl.uniform1i(u.silkOnly,5);
-    gl.uniform4f(u.shot, f.exposure, f.whip, f.focus, (f.t * 24 | 0) % 97 * 1.37), gl.uniform4f(u.stagefloor, 1 - f.floor / f.h, f.gloss, f.falloff / f.h, max(1, ratio * 0.8)), gl.uniform2f(u.eye, f.cx / f.w, f.cy / f.h), gl.uniform1f(u.bars, f.bars), quad();
+    gl.uniform1f(u.mirrorRange,f.reflection/f.h);
+    gl.uniform4f(u.shot, f.exposure, f.whip, f.focus, (f.t * 24 | 0) % 97 * 1.37), gl.uniform4f(u.stagefloor, 1 - (f.floor-min(1.4,f.geometry.cap*.008)) / f.h, f.gloss, f.falloff / f.h, max(1, ratio * 0.8)), gl.uniform2f(u.eye, f.cx / f.w, f.cy / f.h), gl.uniform1f(u.bars, f.bars), quad();
   }
   function* warm(i) {
     for (let j of [i, (i + 1) % 5, (i + 4) % 5]) {
@@ -745,15 +740,6 @@ function flatEdition(canvas) {
     const faces=[front,back,...front.map((p,i)=>[p,front[(i+1)%6],back[(i+1)%6],back[i]])];
     const radius=f.size;
     const glass=gradient(f.cx-radius,cy-radius,f.cx+radius,cy+radius,.39);
-    g.save();
-    g.lineWidth=max(1,.011*radius);
-    g.strokeStyle='rgba(255,255,255,.52)';
-    g.fillStyle=glass;
-    for(const face of faces){
-      const shape=path(face);
-      g.fill(shape);g.stroke(shape);
-    }
-    g.restore();
     const fits=f.fits.map(shape=>shape.unit);
     const wordPaths=trace(planWord(labels[f.a],labels[b]),f.f,'type',fits);
     function print(paths,extent,scale,reflect=false) {
@@ -783,11 +769,21 @@ function flatEdition(canvas) {
     }
     for(const reflected of [true,false]){
       g.save();
-      g.translate(f.textX,reflected?2*f.floor-f.textY:f.textY);
+      g.translate(f.textX,reflected?2*f.floor-f.textY-1:f.textY);
       g.scale(span,reflected?span:-span);
       print(wordPaths,f.wordWidth/(2*span),span,reflected);
       g.restore();
     }
+    function sculpture(){
+    g.save();
+    g.lineWidth=max(1,.011*radius);
+    g.strokeStyle='rgba(255,255,255,.52)';
+    g.fillStyle=glass;
+    for(const face of faces){
+      const shape=path(face);
+      g.fill(shape);g.stroke(shape);
+    }
+    g.restore();
     g.save();
     g.translate(f.cx,cy);
     const size=f.size*.93;
@@ -799,6 +795,12 @@ function flatEdition(canvas) {
       g.shadowBlur=size*.19*k;g.fill(shape,'evenodd');g.shadowBlur=0;g.stroke(shape);
     }
     g.restore();
+    }
+    const reflectedHeight=f.falloff/f.reflection;
+    g.save();
+    g.translate(0,f.floor-1);g.scale(1,-reflectedHeight);g.translate(0,-f.floor);
+    g.globalAlpha=.16;sculpture();g.restore();
+    sculpture();
     g.save();
     g.translate(f.w*.5,f.arrowY);g.scale(f.arrowWidth*.5,-f.arrowWidth*.5);
     print([path(chevron)],1,f.arrowWidth*.5);
@@ -884,7 +886,7 @@ export function mountSeta(host, options = {}) {
       transition = null, p = lastP = end, velocity = rate = 0, repaint(), settled();
       return;
     }
-    let dir = Math.sign(end - p), length = abs(end - p), initial = clamp2(dir * rate * 1e-3 * duration, -min(0.56, length * 1.05), length * 2.15);
+    let dir = Math.sign(end - p), length = abs(end - p), initial = clamp2(dir * rate * 1e-3 * duration, 0, length * 2.15);
     transition = { from: p, to: end, clock: 0, last: performance.now(), duration: max(1, duration), jump: !1, initial: dir * initial }, repaint();
   }
   function goTo(section, duration = PACE) {
@@ -923,7 +925,10 @@ export function mountSeta(host, options = {}) {
       p = follow + (rest + j * dt) * decay, rate = (rate - 52 * j * dt) * decay, abs(p - follow) < 2e-5 && abs(rate) < 2e-3 && (p = follow, rate = 0, follow = null);
     } else if (transition) {
       let { from, to, duration, jump, initial } = transition;
-      transition.clock += max(0, ms - transition.last), transition.last = max(ms, transition.last);
+      // Preserve intermediate frames even when compiling a material or
+      // resuming a tab delays the first paint after a trackpad gesture.
+      transition.clock += min(160, duration*.2, max(0, ms - transition.last));
+      transition.last = max(ms, transition.last);
       let f = clamp2(transition.clock / duration), q = ease(f), before = p;
       p = mix(from, to, q) + initial * f * (1 - f) ** 4, rate = (p - before) / dt, jump && f < 1 && (pairs = to > from ? between(from, to, q) : between(to, from, 1 - q)), f >= 1 && (p = to, rate = 0, transition = null, done = !0);
     }
@@ -1031,6 +1036,7 @@ export function mountSeta(host, options = {}) {
     alive = !1, transition = pending = follow = null, cancelAnimationFrame(raf), window.cancelIdleCallback ? cancelIdleCallback(preloadId) : clearTimeout(preloadId), resize.disconnect(), visibility.disconnect(), original.removeEventListener("webglcontextlost", onLoss), document.removeEventListener("visibilitychange", onShow), window.removeEventListener("resize", fit), reduced.removeEventListener?.("change", reducedChanged), canvas.remove(), host.removeAttribute("data-drawn"), art.dispose(), accelerated && gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
   return {
+    get destination() {return transition?.to ?? round(p)},
     get position() {
       return p;
     },

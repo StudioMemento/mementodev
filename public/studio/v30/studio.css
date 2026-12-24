@@ -80,6 +80,13 @@ html[data-memento-native=studio]{
 #sound svg{width:53%;height:auto;fill:currentColor;filter:drop-shadow(0 1px 1px #000a)}
 #sound[aria-pressed=false] .notes{mask:url(#studio-mute-cut)}
 #sound[aria-pressed=true] .muted{display:none}
+#experience #sound[aria-pressed=true] svg {
+  color:#ff983d;
+  filter:drop-shadow(0 0 2px #ff6922) drop-shadow(0 0 7px #ff5b11c9)
+}
+#experience #sound[aria-pressed=true] {
+  background:radial-gradient(ellipse at center,#ff711f2e,transparent 71%)
+}
 #experience #sound[aria-pressed=true],#experience #tv-toggle[aria-expanded=true]{color:var(--studio-accent)}
 #experience .switch :is(#sound,#tv-toggle):active :is(svg,span){transform:scale(.94)}
 /* Equal button hit areas. Only the inset metal selector moves. */
@@ -100,7 +107,7 @@ html[data-memento-native=studio]{
   color:inherit;filter:drop-shadow(0 1px 1px #0008)
 }
 #walk-stick .stick-thumb {
-  width:23%;aspect-ratio:1;display:grid;filter:drop-shadow(0 1px 4px #ff6c293f);
+  width:15%;aspect-ratio:1;display:grid;filter:drop-shadow(0 1px 4px #ff6c293f);
   transform:translate(var(--stick-x,0px),var(--stick-y,0px));transition:transform 155ms ease-out;
 }
 #walk-stick .stick-thumb::before {

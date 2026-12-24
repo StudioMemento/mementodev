@@ -41,9 +41,9 @@ export function glassSymbol(id,map,revision=53,home=false) {
         <feImage href="${map}-flow-${revision}.png" width="100%" height="100%" preserveAspectRatio="none" result="normal"/>
         <feDisplacementMap in="SourceGraphic" in2="normal" scale="8" xChannelSelector="R" yChannelSelector="G"/>
       </filter></defs></svg>`;
-  const clear=home?`${map}-tint-57.png`:`${map}-ice-${revision}.png`;
-  const highlight=home?clear:`${map}-amber-53.png`;
-  const warm=revision===53?`;--glass-warm:${home?'var(--glass-clear)':"url('"+highlight+"')"}`:'';
+  const clear=`${map}-ice-${revision}.png`;
+  const highlight=home?`${map}-tint-57.png`:`${map}-amber-53.png`;
+  const warm=revision===53?`;--glass-warm:${"url('"+highlight+"')"}`:'';
   const glass =
       `class="mm-nav-symbol" style="--glass-clear:url('${clear}')${warm};--refract:url(#glass-${id})"`;
   return `<span ${glass} aria-hidden="true">${lens}${id==='projects'&&revision===53?folderIcon(clear,highlight):''}<i class="mm-bevel"></i><i class="mm-lens"></i></span>`;
@@ -69,7 +69,7 @@ export function navigation(slug) {
   // The gradual blur under the logotype and over the dock: continuous, cumulative diffusion at both edges.
   const blur = '<i></i>'.repeat(5);
   const bands = home ? '' : `<div class="mm-blur mm-blur-top" aria-hidden="true">${blur}</div><div class="mm-blur mm-blur-bottom" aria-hidden="true">${blur}</div>`;
-  const field = home || slug === 'studio' ? '' : '<div class="mm-glyph-field" aria-hidden="true"><canvas></canvas></div>';
+  const field = slug === 'studio' ? '' : '<div class="mm-glyph-field" aria-hidden="true"><canvas></canvas></div>';
   return `${field}<div class="mm-site-chrome">${bands}<header class="mm-header"><a class="mm-brand" href="${home||missing||slug==='legal'?'/':'/#'+slug}" aria-label="Memento — torna alla home"><span class="mm-letter-row">${mark}</span></a></header>
   ${dock}</div>${cue}`;
 }

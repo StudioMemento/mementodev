@@ -1,4 +1,4 @@
-// SETA XVI · Passes for silk, type, glass, reflection and cinematic grading.
+// SETA XVII · Passes for silk, type, glass, reflection and cinematic grading.
 export const shaders = {
     common: `precision highp float;
 precision highp int;
@@ -228,12 +228,17 @@ void main(){
     grade: `// Finitura: obiettivo, pavimento lucido, bagliori, vignettatura, grana.
 in vec2 uv;
 out vec4 color;
-uniform sampler2D soft1,soft2,soft3,streaks,silkOnly;
+uniform sampler2D soft1,soft2,soft3,streaks;
+uniform float mirrorRange;
 uniform vec4 shot;          // esposizione, mosso, fuoco, seme della grana
 uniform vec4 stagefloor;    // quota, forza, altezza della sfumatura, passo della grana
 uniform vec2 eye;           // centro ottico
 uniform float bars;
-vec3 still(vec2 p){vec4 c=texture(background,p);return c.rgb+vec3(.0353)*(1.-c.a);}
+vec3 still(vec2 p){return texture(background,p).rgb;}
+vec3 mirrorSample(vec2 p){
+ vec4 hit=texture(background,p);
+ return hit.rgb*hit.a;
+}
 void main(){
  vec2 c=uv-eye;
  vec2 round=c*vec2(res.x/res.y,1.);
@@ -255,16 +260,14 @@ void main(){
  vec3 s1=texture(soft1,uv).rgb,s2=texture(soft2,uv).rgb,s3=texture(soft3,uv).rgb;
  img=mix(img,mix(s1,s2,.55),shot.z);
 
- // Pavimento nero lucido sotto la scena.
+ // The alpha plane contains only the glass. The sky, silk and dust write no coverage.
  float below=(stagefloor.x-uv.y)/stagefloor.z;
  if(below>0.&&below<1.&&stagefloor.y>0.){
-  float wob=mist(vec2(uv.x*46.,uv.y*res.y*.055-time*.35))-.5;
-  vec2 m=vec2(uv.x+wob*.0065*below,2.*stagefloor.x-uv.y);
-  // Preserve the very first reflected pixel and diffuse it progressively.
-  vec3 mirror=mix(mix(still(m),texture(soft1,m).rgb,smoothstep(.015,.38,below)),
-                  texture(soft2,m).rgb,smoothstep(.23,.94,below));
-  vec3 surface=max(mirror-texture(silkOnly,m).rgb-vec3(.023),0.);
-  img+=surface*stagefloor.y*sq(1.-below)*(.97+.21*wob*below);
+  vec2 m=vec2(uv.x,stagefloor.x+below*mirrorRange);
+  vec2 d=(.25+3.4*below*below)/res;
+  vec3 r=mirrorSample(m)*.38;
+  r+=.155*(mirrorSample(m+d)+mirrorSample(m-d)+mirrorSample(m+vec2(-d.x,d.y))+mirrorSample(m+vec2(d.x,-d.y)));
+  img+=r*stagefloor.y*(1.-smoothstep(.0,1.,below))*(1.-.49*below)*(1.-texture(background,uv).a);
  }
  // Bagliore, alone caldo della pellicola, riflesso anamorfico.
  img+=s1*s1*.045+s2*s2*.135+s3*s3*.36;
@@ -286,7 +289,10 @@ void main(){
  img+=g*(.013+.026*sqrt(clamp(lum,0.,1.))*(1.-.65*lum));
  float edge=min(uv.y,1.-uv.y);
  img*=smoothstep(bars-.0012,bars+.0012,edge+.0013*step(bars,.0001));
- color=vec4(max(img,0.),1.);
+ // Premultiplied glass and light over the original monochrome glyph wall.
+ float alpha=max(texture(background,uv).a,smoothstep(.03,.16,max(img.r,max(img.g,img.b))));
+ alpha=max(alpha,smoothstep(.0,.06,bars));
+ color=vec4(max(img,vec3(9./255.))*alpha,alpha);
 }
 `,
     haze: `in vec2 uv;
@@ -459,10 +465,7 @@ void main(){
 out vec4 color;
 uniform mat3 spin;
 uniform vec2 center;
-uniform float zoom, cutCorner, letterLight;
-uniform sampler2D typeSheet;
-uniform vec3 typePlace;
-uniform vec4 typeWorld;
+uniform float zoom, cutCorner;
 const float focal=11.5;
 
 // Il simbolo arriva dal campo esatto: stesso rilievo, contorni che combaciano.
@@ -690,19 +693,6 @@ void main(){
  c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.20);
  c+=white*(.39*lobe+.11*roll+.1*glint)+.058*dye;
  c+=max(base-.82,0.)*mix(.29,.17,icon.a);
- // Read the same interpolated contours as the word pass. A thin layer
- // of glass over the strokes keeps them optically joined at the lower edge.
- vec2 tp=(gl_FragCoord.xy-typePlace.xy)/typePlace.z;
- if(abs(tp.y)<.38 && letterLight>0.){
-   vec2 offset=clamp(shift,-.13,.13)*zoom*.084*smoothstep(0.,.16,dst);
-   vec2 tc=(tp+offset/typePlace.z-typeWorld.xy)/typeWorld.zw;
-   float ink=texture(typeSheet,clamp(tc,0.,1.)).a;
-   float aa=1./typePlace.z;
-   float mask=smoothstep(-1.1*aa,.75*aa,ink)*(1.-icon.a)*letterLight;
-   vec3 stroke=texture(background,uv+offset/res).rgb;
-   vec3 light=mix(stroke,stroke*trans,.35)+.12*dye;
-   c=mix(c,light,.87*mask);
- }
  c+=(random(floor(gl_FragCoord.xy))-.5)*.021;
  color=vec4(clamp(c,0.,1.)*body,body);
 }
@@ -712,7 +702,7 @@ out vec4 color;
 void main(){
  vec4 c=texture(background,uv);
  c.rgb+=(random(gl_FragCoord.xy)-.5)*(1.6/255.);
- color=max(c,0.);
+ color=vec4(max(c.rgb,0.),0.);
 }
 `
   };

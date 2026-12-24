@@ -68,7 +68,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       const names=[...html.matchAll(/<a class="mm-link" [^>]+aria-label="([^"]+)"/g)].map(m=>m[1]);
       if(names.join('|')!==labels.join('|'))throw Error('Nomi della home non allineati in '+from);
       for(const name of ['memento','services','projects','levelup','start']){
-        for(const map of ['tint-57','flow-53']){
+        for(const map of ['ice-53','tint-57','flow-53']){
           const src='/navigation/'+name+'-'+map+'.png';
           if(!html.includes(src))throw Error('Manca il vetro in '+from+' → '+src);
           add(src,from);
@@ -146,6 +146,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       for (const [,value] of text.matchAll(/["'`]((?:\/(?!\/)|(?:\.\.?\/)+)[\w./%+@-]+(?:[?#][\w&%=./-]+)?)["'`]/gi)) add(value,file);
       for (const [,value] of text.matchAll(/\b(?:new URL|new Worker|fetch|import|importScripts)\(\s*["'`]([^"'`$\n]+)["'`]/g)) add(value,file);
       if (named(file) === 'studio/v30/engine30-chibi.js') {
+        add('./seta-idle.webp',file);
         // Art, video fallbacks and the same five IDs on every language version.
         for(const actor of ['nuru','gian'])add('./'+actor+'-cast.webp',file);
         for(const filePath of [reelAtlas,reelPoster]) add(filePath,file);
