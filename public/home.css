@@ -39,25 +39,19 @@ html[data-memento-native=home] .mm-glyph-field {filter:grayscale(1);opacity:.86}
 .seta-arrow svg{width:var(--arrow-width,56px);height:auto}
 #seta-stage[data-drawn] ~ .seta-arrow svg {visibility:hidden}
 .seta-arrow:focus-visible {outline:1px solid currentColor;outline-offset:1px}
-/* Section colour is baked into the refractive plate. Scale and brightness
-   distinguish the current scene independently of its colour. */
+/* The active plate carries the section gradient. All plates stay sharp. */
 @media (forced-colors:none) {
   html[data-memento-native=home] .mm-dock .mm-link::before {
     background:radial-gradient(closest-side,rgb(var(--dock-tint) / .31),transparent)
   }
   html[data-memento-native=home] .mm-dock .mm-nav-symbol::after{
-    filter:grayscale(1) brightness(.98) drop-shadow(0 1px 3px #0009);
+    filter:brightness(1.09) drop-shadow(0 1px 3px #0009);
     transition:filter .33s ease;
   }
   html[data-memento-native=home] .mm-dock .mm-link:not([aria-current],[data-arriving]) .mm-nav-symbol {filter:grayscale(1)}
   html[data-memento-native=home] .mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-folder {color:rgb(var(--dock-tint))}
   html[data-memento-native=home] .mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-nav-symbol::after{
     filter:brightness(1.16) drop-shadow(0 0 5px rgb(var(--dock-tint) / .69))
-  }
-  @media (--fine-hover) {
-    html[data-memento-native=home] .mm-dock .mm-link:is(:hover,:focus-visible):not([aria-current],[data-arriving]) .mm-nav-symbol::after{
-      filter:grayscale(1) brightness(1.21) drop-shadow(0 0 3px #fff3)
-    }
   }
   @media (--reduced-motion) {
     html[data-memento-native=home] .mm-dock .mm-nav-symbol::after{transition:none}
@@ -78,8 +72,7 @@ html[data-memento-native=home] #open-section:focus-visible::after {
   content:"";position:absolute;bottom:-6px;width:24px;height:2px;background:currentColor;
 }
 @media (--short-landscape) {
-  html[data-memento-native=home] {--brand-top:max(6px,env(safe-area-inset-top,0px));--brand-height:20px;--lang-height:26px;--mm-nav-plate:32px;--mm-rail:min(320px,74vw)}
-  html[data-memento-native=home] .mm-dock {bottom:max(4px,env(safe-area-inset-bottom,0px))}
+  html[data-memento-native=home] {--brand-height:20px;--lang-height:26px;--mm-nav-plate:32px;--mm-rail:min(320px,74vw)}
 }
 @media (--forced-colors) {
   #seta-stage {visibility:hidden}

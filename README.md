@@ -1,10 +1,10 @@
-# Memento Design Studio · DEF60 + Seta XIX
+# Memento Design Studio · DEF61 + Seta XX
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-Per passare dalla DEF59 alla DEF60 puoi anche estrarre la patch nella radice della DEF59, sovrascrivere i file con lo stesso nome e ripetere la build. Il pacchetto Clean include già la patch.
+Per passare dalla DEF60 alla DEF61 puoi anche estrarre la patch nella radice della DEF60, sovrascrivere i file con lo stesso nome e ripetere la build. Il pacchetto Clean include già la patch.
 
 ## Navigazione della home
 
@@ -17,7 +17,7 @@ Il dock apre ogni pagina con un solo clic o tocco, anche mentre cambia la scena.
 
 ## Composizione e materiali
 
-Il modulo `public/js/seta-scene.mjs` calcola la composizione in `homeLayout`. I cinque titoli condividono corpo e linea di base. Le lettere passano davanti al cubo. Dove le lettere incrociano il cubo, il secondo passaggio WebGL rifrange la luce del primo lungo il profilo dei caratteri. I canali RGB seguono percorsi leggermente diversi e le due superfici producono un bagliore. In Canvas 2D la fusione usa la modalità screen. Il riflesso ripete il titolo in scala 1:1, capovolto rispetto alla linea di base. Lo spazio disponibile regola solo la sfumatura. Il cubo si riflette in WebGL dove l’altezza lo consente. La versione Canvas 2D riflette solo il titolo. Il chevron si trova a metà dello spazio fra la linea di base e il bordo superiore della navbar. Quando cambia il formato della finestra, le aree cliccabili si spostano con la scena.
+Il modulo `public/js/seta-scene.mjs` calcola la composizione in `homeLayout`. I cinque titoli condividono corpo e linea di base. Le aste di “u” e “d” in Studio e di “a” in Start toccano il riflesso grazie a una correzione verticale calcolata sui contorni. Le lettere passano davanti al cubo. Dove le lettere incrociano il cubo, il secondo passaggio WebGL rifrange la luce del primo lungo il profilo dei caratteri. I canali RGB seguono percorsi leggermente diversi e le due superfici producono un bagliore. In Canvas 2D la fusione usa la modalità screen. Il riflesso ripete il titolo in scala 1:1, capovolto rispetto alla linea di base. Lo spazio disponibile regola solo la sfumatura. Il cubo si riflette in WebGL dove l’altezza lo consente. La versione Canvas 2D riflette solo il titolo. Il chevron si trova a metà dello spazio fra la linea di base e il bordo superiore della navbar. Quando cambia il formato della finestra, le aree cliccabili si spostano con la scena.
 
 Il testo e il chevron usano lo stesso shader in `public/js/seta-shaders.mjs`. Il simbolo luminoso sta dentro il vetro e ruota con il cubo. I contorni dei caratteri si trovano in `public/js/seta-glyphs.mjs`.
 
@@ -113,11 +113,11 @@ Il file lossless `studio-light-36.webp` (101.026 byte) contiene la mappa di rifl
 - Puoi scrivere direttamente nella bozza. Per compilarla con le schede, scegli prima l’obiettivo, poi la partenza e infine il budget. Le schede grigie si illuminano in sequenza. Cambiare risposta conserva le altre scelte. Deselezionarla azzera anche i passaggi successivi. Le grafiche Orb, Threads e Silk di React Bits sono in `public/levelup/assets/brief/`. Le trame seguono il puntatore, il tocco e il focus da tastiera. Alla selezione, il movimento si accentua, la scheda si illumina e accanto alla risposta compare una spunta. Tocca nuovamente per deselezionarla. Le trame restano ferme con movimento ridotto. La bozza conserva le note personali mentre cambiano le opzioni. Copia trasferisce il messaggio negli appunti. Azzera ripristina il testo iniziale e cancella le risposte, i riferimenti e le note personali. “Invia email” apre la scelta fra app di posta, Gmail e Outlook.com. Il destinatario, l’oggetto e la bozza sono già compilati. Il visitatore conferma l’invio nell’app scelta o in WhatsApp.
 - Il banner condiviso “Ready to start?” usa tre risoluzioni della nuova immagine `ignition` in `public/assets/ready/`.
 
-## Portfolio · DEF51
+## Portfolio · DEF61
 
 Il catalogo “Esplora i nostri progetti!” contiene 74 schede in italiano e inglese. La build verifica i sette filtri su griglie da due, tre e quattro colonne, gli abbinamenti dei video e la sequenza delle pagine. Il layout iniziale e i filtri usano la stessa funzione in `public/projects/grid.js`. Le icone delle categorie usano il materiale della navbar e le sagome di `scripts/category-glass.mjs`.
 
-Il dock delle categorie segue i margini della griglia. Scegli la categoria con un tocco oppure usa i tasti freccia con il focus sul dock. Le miniature rimangono a colori. La X chiude il progetto anche dopo aver navigato in un sito incorporato e ripristina il filtro e la posizione precedenti.
+Nel dock delle categorie le sette etichette sono sotto le icone. I titoli delle copertine 1×1 e 2×1 usano la stessa misura, calcolata sulla larghezza di una colonna. Nei dettagli, il triangolo avvia il filmato, la finestra con il puntatore apre il sito e il cubo carica il modello 3D. Scegli la categoria con un tocco oppure usa i tasti freccia con il focus sul dock. Le miniature rimangono a colori. La X chiude il progetto anche dopo aver navigato in un sito incorporato e ripristina il filtro e la posizione precedenti.
 
 Se il ritaglio è al massimo del 5% per lato, l’immagine riempie la scheda senza fascia sfocata. Negli altri casi si vede tutta la foto. Per cambiare la soglia modifica `coverFits` in `public/projects/project-layout.js`. Desk apre il modello Modern Office Desk su Sketchfab.
 
@@ -130,10 +130,10 @@ Ogni scheda è in `public/projects/dati/`. Gli indici delle immagini partono da 
 
 ## Navigazione e interazioni
 
-- Nelle pagine interne la barra riprende le cinque sagome della home in vetro, con la sezione attiva illuminata in ambra. Firma e barra condividono gli allineamenti orizzontali.
-- In Start, “Siamo qui!” conserva la foto della vetrina e il collegamento alla sede. Otto checkpoint portano da Piazza Trento 12 a Maniago, Pordenone, Friuli Venezia Giulia, Italia, Europa, Terra e Via Lattea. Il globo è centrato sulle coordinate 46.1728195, 12.7091736. La galassia è illustrativa. I centri vicini sono posizionati in coordinate della tavola. Il perimetro di Piazza Trento segue i tracciati delle vie. La “i” conserva l’accesso alle attribuzioni dopo la comparsa iniziale. I crediti sono in `public/start/assets/atlante/credits.txt`. Lo slider supporta tocco, tastiera e trascinamento.
-- Su Start le dodici domande sono organizzate in tre schede illustrate. Il file `templates/start.json` alimenta anche i dati strutturati. Le traduzioni sono in `i18n/en/pages.json`.
-- La scheda finale “Ready to start?” di Servizi, Portfolio e LevelUp è generata da `templates/ready-card.mjs`. Le pagine condividono la misura dei titoli in `public/js/chapter-titles.mjs`.
+- La distanza della navbar dal bordo inferiore coincide con quella tra il marchio e il bordo superiore, salvo gli spazi di sicurezza del dispositivo. Le cinque icone mantengono le stesse dimensioni durante la navigazione.
+- In Start, “Siamo qui!” conserva la foto della vetrina, gli orari e il collegamento a Google Maps. Il percorso fino alla Via Lattea è sospeso.
+- Le dodici domande frequenti sono raccolte in un solo pannello. Per cambiare categoria usa un tocco oppure, con la categoria a fuoco, le frecce orizzontali, Home e Fine. Ciascuna mantiene la domanda aperta e la propria illustrazione. Il file `templates/start.json` alimenta anche i dati strutturati. Le traduzioni sono in `i18n/en/pages.json`.
+- Servizi, Portfolio e LevelUp condividono la scheda finale “Ready to start?” in `templates/ready-card.mjs`. La larghezza delle due righe è calcolata con il font caricato. Il chevron si trova dentro la scheda, a metà altezza.
 - “Più servizi insieme, una soluzione più efficace.” introduce i sei bundle. Ogni anteprima usa le due righe di `caption` in `public/services/src/content.js` e la descrizione completa resta nel dettaglio. Aprendo ciascun dettaglio si leggono i servizi inclusi e le note sotto “Cosa ottieni?”. I nomi nel catalogo hanno una sfocatura locale dietro al testo.
 
 - In Servizi i sei domini hanno altezza minima di una schermata stabile (`100svh`). La distanza interna tra titolo, immagine e indicatori resta indipendente da quella fra le sezioni. Su telefono i due titoli del catalogo sono sempre su due righe.

@@ -162,7 +162,7 @@ function structuredData(slug,url,page) {
         .filter(Boolean).map((item,i)=>({'@type':'ListItem', position:i+1, name:item.title, url:site.origin+servicePath(item)}))
     });
     case 'projects': return jsonLd(webPage({url,name:page.title,description,type:'CollectionPage'}), organization(), crumb('Portfolio'));
-    case 'start': return jsonLd(webPage({url,name:page.title,description,type:'ContactPage'}), organization({full:true}), faq(contact.questions), crumb('Contatti'));
+    case 'start': return jsonLd(webPage({url,name:page.title,description,type:'ContactPage'}), organization({full:true}), faq(contact.faq.flatMap(group => group.questions)), crumb('Contatti'));
     case 'studio': return jsonLd(webPage({url,name:page.heading,description}), organization(), crumb('Studio'));
     case 'levelup': return jsonLd(webPage({url,name:page.title,description}), organization(), crumb('LevelUp'));
     case 'legal': return jsonLd(webPage({url,name:page.title,description}), organization(), crumb('Informazioni legali'));

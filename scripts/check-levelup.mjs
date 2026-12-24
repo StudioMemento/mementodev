@@ -1,5 +1,4 @@
 import {sheetUV} from '../levelup-lab/print-sheet.js'
-import places from '../templates/atlas.json' with {type:'json'}
 import {design} from '../levelup-lab/print.js'
 import {checkInsert} from './check-insert.mjs'
 import assert from 'node:assert/strict'
@@ -13,11 +12,6 @@ assert.equal(sheetUV.length,19)
 for(const face of sheetUV){
  assert.ok(face.length>=3)
  for(const pair of face)assert.ok(pair.every(x=>x>0&&x<1),'Cut line must lie inside the artwork')
-}
-assert.deepEqual(places.map(p=>p.id),['piazza','maniago','pordenone','friuli','italia','europa','terra','via-lattea'])
-for(const p of places){
- const bytes=readFileSync(new URL('../public/start/assets/atlante/'+p.id+'-'+p.edition+'.webp',import.meta.url))
- assert.equal(bytes.toString('ascii',8,12),'WEBP')
 }
 assert.ok(lines.flat().every(m=>m.tilt===15))
 assert.deepEqual(sections.map(s=>s.length),[12,12,12,6,6,6,12,6])

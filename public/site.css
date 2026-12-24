@@ -39,11 +39,13 @@
   --z-raised:8;--z-effects:640;--z-blur:880;--z-blur-top:900;--z-player:905;--z-scrollbar:950;
   --z-chrome:1000;--z-chrome-top:1001;--z-skip:1010;--z-overlay:1100;--z-top:2147483647;
   color-scheme:dark;--memento-orange:var(--accent);--ground:var(--color-ground);--paper:var(--color-ink);
-  --brand-top:max(16px,env(safe-area-inset-top,0px));
+  /* Ink starts 3px inside the link. Match the visible edge of the dock. */
+  --rail-inset:12px;
+  --brand-top:calc(max(var(--rail-inset),env(safe-area-inset-top,0px)) - 3px);
   --brand-height:34px;--lang-height:32px;
   --lang-top:calc(var(--brand-top) + var(--brand-height));
   --memento-safe-top:calc(var(--lang-top) + var(--lang-height) + clamp(15px,2.1svh,27px));
-  --dock-offset:calc(env(safe-area-inset-bottom,0px) + clamp(9px,1.8svh,20px));
+  --dock-offset:max(var(--rail-inset),env(safe-area-inset-bottom,0px));
   --dock-height:46px;
   --memento-safe-bottom:calc(var(--dock-offset) + var(--dock-height) + 15px);
 }
@@ -56,12 +58,14 @@ html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td
 html[data-memento-native] :is(input,textarea,[contenteditable=true]) {-webkit-user-select:text!important;user-select:text!important;}
 html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable,input,textarea) ::selection,
 html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable,input,textarea)::selection {background:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--color-white);}
+@media (min-height:1100px) { :root {--rail-inset:15px} }
+@media (max-height:740px) { :root {--rail-inset:9px} }
 @media (max-width:520px) { :root {--dock-height:44px} }
 @media (max-height:520px) and (orientation:landscape) {
-  :root {--dock-height:44px;--dock-offset:max(4px,env(safe-area-inset-bottom,0px));--memento-safe-bottom:calc(var(--dock-offset) + var(--dock-height) + 8px)}
+  :root {--dock-height:44px;--rail-inset:6px;--memento-safe-bottom:calc(var(--dock-offset) + var(--dock-height) + 8px)}
 }
 @media (max-height:480px) {
-  :root {--brand-top:max(10px,env(safe-area-inset-top,0px));--brand-height:28px;--lang-height:30px;}
+  :root {--rail-inset:6px;--brand-height:28px;--lang-height:30px;}
 }
 /* A long press on a link offers the system menu: open in a new tab, copy, share. */
 html[data-memento-native] a[href] {-webkit-touch-callout:default;}
@@ -109,14 +113,17 @@ html[data-memento-native] .catalogue-frame .mm-ready-section {width:100%;}
 .mm-ready-face::after,.answer-face::after {
   content:'';position:absolute;inset:0;z-index:3;pointer-events:none;clip-path:var(--card-rim);background:var(--frame-gradient);
 }
-.mm-ready-face {min-height:clamp(162px,37cqw,505px);justify-content:flex-end;gap:clamp(14px,2.5cqw,38px);background:var(--ground);}
 .mm-ready-art,.answer-photo {position:absolute;inset:0;width:100%;height:100%;max-width:none;z-index:-2;pointer-events:none;object-fit:cover;}
 .mm-ready-media {position:absolute;inset:0;z-index:-2;pointer-events:none;}
-.mm-ready-face .mm-ready-art {z-index:auto;object-position:center;object-fit:contain;background:var(--ground);}
-html[data-memento-native] .mm-ready.mm-tab .mm-ready-art {filter:none;}
-.mm-ready-face::before {content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(0deg,rgb(9 9 9 / .7),rgb(9 9 9 / 0) 60%);}
+.mm-ready-media .mm-ready-art {
+  z-index:auto;width:90%;height:auto;inset:50% 6.25% auto auto;transform:translateY(-46.5%);
+  mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);
+}
+.mm-ready-face::before {
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,#0009 0%,#0008 38%,transparent 57%);
+}
 @media (--phone) {
-  .mm-ready-face {min-height:57cqw;}
   html[data-memento-native=levelup] main#levelup,html[data-memento-native=services] main#memento-catalogo,html[data-memento-native=projects] main#main {padding-bottom:50vh;padding-bottom:50svh;}
   html[data-memento-native] main .mm-ready-section {margin-bottom:0;}
 }
@@ -259,11 +266,6 @@ html[data-memento-native]:has(.legal-foot) .mm-blur-bottom {max-height:var(--foo
 }
 html[data-memento-native] main .mm-ready-section {min-height:90svh;min-height:100dvh;display:grid;align-content:center;margin-block:0;}
 html[data-memento-native=services] main#memento-catalogo,html[data-memento-native=levelup] main#levelup,html[data-memento-native=projects] main#main {padding-bottom:0;}
-.mm-ready-face .mm-ready-art {object-fit:cover;object-position:center;}
-@media (--phone) {
- .mm-ready-section .mm-ready-face {min-height:64cqw;justify-content:stretch;}
-}
-
 /* The link and its visible destination arrow share one hit target. */
 .mm-ready-next {
   position:absolute;z-index:6;left:calc(100% + var(--chevron-nav-gap) - var(--chevron-inset));top:50%;
@@ -286,24 +288,26 @@ html[data-memento-native=services] main#memento-catalogo,html[data-memento-nativ
 html[data-memento-native] main .mm-ending > .mm-ready-section {
   grid-row:1;align-self:center;box-sizing:border-box;width:100%;min-height:0;margin:0;padding-block:clamp(14px,2.5svh,32px);display:block;
 }
+/* The bright point of the artwork falls at x=88% and y=50% of the card. */
 .mm-ending .mm-ready-face {
-  --ready-height:clamp(162px,37cqw,505px);
-  min-height:var(--ready-height);justify-content:flex-end;align-items:flex-start;
+  min-height:40cqw;justify-content:center;align-items:flex-start;padding:3cqw 5cqw;gap:0;background:#000;
 }
-.mm-ready-label {
-  font-size:13.9cqw;font-weight:var(--weight-book);letter-spacing:-.055em;line-height:1.1;
-  white-space:nowrap;padding:.04em .065em .12em .01em;margin:-.04em -.065em -.12em -.01em;
+.mm-ready-label {display:block;width:40.8cqw;--fit-tracking:-.054;position:relative;}
+.mm-ready-line {
+  display:block;width:100%;font-size:10.45cqw;line-height:1.09;font-weight:var(--weight-book);
+  letter-spacing:-.054em;white-space:nowrap;font-optical-sizing:none;
 }
+.mm-ready-line:first-child {padding-bottom:.08em;margin-bottom:-.08em;}
+.mm-ready-line+.mm-ready-line {font-size:14.5cqw;line-height:1.05;}
+.mm-ready-section .mm-ready-next {left:93%;height:9.2cqw;width:4.6cqw;padding:0;pointer-events:none;}
+.mm-ready-section .mm-ready-next>.mm-ready-arrow {width:100%;height:100%;}
 .mm-ending .legal-foot {grid-row:2;align-self:end;justify-self:center;}
 @media (--phone) {
-  .mm-ending .mm-ready-face {--ready-height:64cqw;}
-  .mm-ready-label {font-size:13.9cqw;}
+  .mm-ending .mm-ready-face {min-height:45cqw;}
 }
 @media (--short-landscape) {
   .mm-ending {padding-top:clamp(22px,6svh,36px);}
   html[data-memento-native] main .mm-ending > .mm-ready-section {padding-block:14px;}
-  .mm-ending .mm-ready-face {min-height:min(var(--ready-height),max(94px,calc(100svh - var(--end-tail) - 24px)));padding-block:clamp(5px,2.1svh,11px);}
-  .mm-ready-label {font-size:clamp(17px,min(4.5cqw,6svh),29px);}
 }
 
 html[data-memento-native] .mm-ready-section .mm-ready.mm-tab .mm-ready-art {filter:none;}
@@ -322,9 +326,6 @@ html[data-memento-native] .mm-ready-section .mm-ready.mm-tab .mm-ready-art {filt
 }
 .mm-ready-section .mm-ready>.mm-edge {display:none;}
 @media (--reduced-motion), (--forced-colors) {.mm-ready-electric {display:none;}}
-@media (--phone) {
-  .mm-ready-section .mm-ready-face .mm-ready-art {object-position:72% center;}
-}
 @media (--forced-colors) {
   .mm-ready-next .mm-ready-arrow {background:LinkText;forced-color-adjust:none;}
   .mm-ready-section .mm-ready-face::after {background:LinkText;opacity:1;}
@@ -358,22 +359,9 @@ html[data-memento-native] .mm-ready-section .mm-ready.mm-tab .mm-ready-art {filt
   position:absolute;inset:0;display:block;width:100%;height:100%;
   z-index:-1;pointer-events:none;mix-blend-mode:screen;
   /* Keep the title readable when the crest passes directly underneath. */
-  --label-shade:radial-gradient(ellipse 62% 35% at 29% 80%,#0004 46%,#000 100%);
+  --label-shade:linear-gradient(to right,#0003 33%,#000 60%);
   -webkit-mask-image:var(--label-shade);mask-image:var(--label-shade);
-}
-@media (--phone) {
-  .mm-ready-sweep {--label-shade:radial-gradient(ellipse 72% 31% at 37% 82%,#0004 47%,#000 100%);}
 }
 @media (--reduced-motion), (--forced-colors) {.mm-ready-sweep {display:none;}}
 
-/* The four points of the LevelUp mark stay within the illuminated frame. */
-.mm-ready-section .mm-ready .mm-ready-face .mm-ready-media {background:#000}
-.mm-ready-section .mm-ready .mm-ready-face .mm-ready-art {
-  background:#000;inset:5% 0 auto auto;width:100%;height:90%;object-fit:contain;object-position:90% center;
-  mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);
-}
-@media (max-width:767px) {
-  .mm-ready-section .mm-ready .mm-ready-face .mm-ready-art {
-    height:74%;inset:5% 0 auto auto;object-fit:cover;object-position:91% center;
-  }
-}
+

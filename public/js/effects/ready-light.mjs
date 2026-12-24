@@ -1,6 +1,13 @@
 import './ready-electric.mjs';
 import { MEDIA } from '../media.mjs';
 
+import { fitInk, fitOnResize } from '../fit-ink.mjs';
+
+// Match the width of the actual letterforms, including the bearings on R and ?.
+fitOnResize(document.querySelectorAll('.mm-ready-label'), (label,width) => {
+  for (const line of label.children) fitInk(line,width);
+});
+
 const still=matchMedia(MEDIA.still);
 const cycle=7800;
 const clamp=t=>Math.min(1,Math.max(0,t));

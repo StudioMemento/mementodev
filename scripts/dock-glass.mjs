@@ -114,7 +114,9 @@ import { symbols } from './category-glass.mjs';
 for (const [id,field] of Object.entries(symbols)){
   const [ink,,flow]=renderGlass(field);
   for (const [type,map] of [['ice',ink],['flow',flow]]) {
-    await writeFile(new URL('../public/navigation/filter-'+id+'-'+type+'-50.png',import.meta.url),png(map));
+    const base='../public/navigation/filter-'+id+'-'+type;
+    await writeFile(new URL(base+'-61.png',import.meta.url),png(map));
+    await rm(new URL(base+'-50.png',import.meta.url),{force:true});
   }
 }
 

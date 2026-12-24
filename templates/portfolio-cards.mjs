@@ -6,7 +6,8 @@ import { glassSymbol } from './navigation.mjs';
 import { catalogueLayout } from '../public/projects/grid.js';
 
 export function filtersMarkup() {
-  return [['all','Tutti'], ...Object.entries(domains)].map(([id,label]) => `<button type="button" class="filter-chip" data-domain="${id}" aria-controls="project-grid" aria-pressed="${id === 'all'}">${glassSymbol('filter-'+id,'/navigation/filter-'+id,50)}<span class="mm-nav-label">${label}</span></button>`).join('');
+  const caption = label => label === '3D' ? label : label[0] + label.slice(1).toLowerCase();
+  return [['all','Tutti'], ...Object.entries(domains)].map(([id,label]) => `<button type="button" class="filter-chip" data-domain="${id}" aria-controls="project-grid" aria-pressed="${id === 'all'}">${glassSymbol('filter-'+id,'/navigation/filter-'+id,61)}<span class="mm-nav-label">${caption(label)}</span></button>`).join('');
 }
 
 export function tileMarkup(project, eager, spans) {

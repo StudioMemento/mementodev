@@ -1,4 +1,4 @@
-// SETA XIX · Memento Design Studio. The layout and the two renderers
+// SETA XX · Memento Design Studio. The layout and the two renderers
 // consume the same interpolated paths, with no external texture requests.
 import {apertures, labels, slugs, corner, palettes} from './seta-forms.mjs';
 import {typeface} from './seta-glyphs.mjs';
@@ -102,7 +102,10 @@ function letter(c) {
   // Set the rounded glyphs on the same contact plane as the flat stems.
   const metrics=bounds(rings.flat());
   const scaleY=(min(CAP,metrics.y1))/(metrics.y1-metrics.y0);
-  for(const ring of rings)for(const pt of ring)pt[1]=(pt[1]-metrics.y0)*scaleY-(/[SoceUsua]/.test(c)?.005:0);
+  // The bowls of u, d and a overshoot the baseline. Seat their flat
+  // stems on the mirror too, with a tiny overlap for antialiasing.
+  const drop='uda'.includes(c) ? -metrics.y0*scaleY+.001 : /[SoceUs]/.test(c) ? .005 : 0;
+  for(const ring of rings)for(const pt of ring)pt[1]=(pt[1]-metrics.y0)*scaleY-drop;
   let outers = rings.filter((r) => signedArea(r) > 0), holes = rings.filter((r) => signedArea(r) < 0), pieces = outers.map((o) => piece(o, holes.filter((h) => inside(o, ...h[0])))), box = bounds(outers.flat()), print = new Uint8Array(252);
   for (let j = 0; j < 18; j++) for (let i = 0; i < 14; i++) {
     let x = box.cx + (i - 6.5) * 0.052, y = -0.2 + (j + 0.5) * 0.054, k = 0;

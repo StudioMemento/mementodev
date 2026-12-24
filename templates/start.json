@@ -10,79 +10,88 @@
   "mapsUrl": "https://www.google.com/maps/place/Studio+Memento/@46.1728195,12.7091736,17z/data=!3m1!4b1!4m6!3m5!1s0x477983c7589f96e3:0xc01de6724c9b8d3d!8m2!3d46.1728195!4d12.7091736!16s%2Fg%2F11xlzkk8fv?entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D",
   "addressLine": "Piazza Trento 12",
   "addressCity": "33085 Maniago (PN)",
-  "questions": [
+  "facebookUrl": "https://www.facebook.com/mementostudio.it/",
+  "faq": [
     {
-      "id": "who",
+      "id": "studio",
+      "title": "Lo studio",
       "image": "colloquio",
-      "q": "Chi siete?",
-      "a": "Siamo Gianluigi e Nuruddin, i designer di Memento. Lavoriamo insieme nel nostro studio a Maniago."
+      "questions": [
+        {
+          "id": "who",
+          "q": "Chi siete?",
+          "a": "Siamo Gianluigi e Nuruddin,\ndue designer con studio a Maniago."
+        },
+        {
+          "id": "what",
+          "q": "Che cosa fate?",
+          "a": "Creiamo marchi e siti web,\nfoto, video ed esperienze 3D."
+        },
+        {
+          "id": "visit",
+          "q": "Posso passare in studio?",
+          "a": "Sì, dal lunedì al venerdì, 14–18.\nScrivici per fissare l’orario."
+        },
+        {
+          "id": "remote",
+          "q": "E se abito lontano?",
+          "a": "Ci vediamo in videochiamata.\nCondividiamo le bozze online."
+        }
+      ]
     },
     {
-      "id": "what",
+      "id": "project",
+      "title": "Il progetto",
       "image": "idea",
-      "q": "Che cosa fate?",
-      "a": "Disegniamo marchi, realizziamo siti e creiamo immagini, video ed esperienze 3D per raccontare la tua attività."
+      "questions": [
+        {
+          "id": "idea",
+          "q": "Basta un’idea?",
+          "a": "Sì, raccontaci la tua idea.\nPuoi partire da uno schizzo."
+        },
+        {
+          "id": "existing",
+          "q": "Posso tenere il mio logo o sito?",
+          "a": "Mandaci il file o il link.\nVediamo cosa vale la pena tenere."
+        },
+        {
+          "id": "single",
+          "q": "Offrite servizi singoli?",
+          "a": "Certo, anche una sola foto\no una pagina per il tuo sito."
+        },
+        {
+          "id": "materials",
+          "q": "Servono già testi e foto?",
+          "a": "Porta pure le tue bozze.\nVediamo insieme cosa manca."
+        }
+      ]
     },
     {
-      "id": "visit",
-      "image": "colloquio",
-      "q": "Posso passare in studio?",
-      "a": "Ci trovi in Piazza Trento 12 a Maniago, dal lunedì al venerdì dalle 14 alle 18. Scrivici per scegliere l’orario."
-    },
-    {
-      "id": "remote",
-      "image": "materiale",
-      "q": "E se abito lontano?",
-      "a": "Possiamo sentirci in videochiamata e scambiarci bozze e materiali online."
-    },
-    {
-      "id": "idea",
-      "image": "idea",
-      "q": "Basta un’idea?",
-      "a": "Sì. Raccontaci cosa vorresti cambiare e per chi. Anche una foto o uno schizzo ci aiuta a capire da dove partire."
-    },
-    {
-      "id": "existing",
-      "image": "materiale",
-      "q": "Ho già un logo o un sito. Lo teniamo?",
-      "a": "Mandaci il file o il link. Vediamo cosa funziona e quali parti conviene aggiornare per il tuo obiettivo."
-    },
-    {
-      "id": "single",
-      "image": "colloquio",
-      "q": "Posso chiedere un solo servizio?",
-      "a": "Certo. Possiamo partire anche da una foto prodotto, una pagina web o un’animazione del tuo logo."
-    },
-    {
-      "id": "materials",
-      "image": "materiale",
-      "q": "Devo avere già testi e foto?",
-      "a": "Porta quello che hai, anche in bozza. Facciamo insieme una lista di ciò che manca e decidiamo chi se ne occupa."
-    },
-    {
-      "id": "budget",
+      "id": "timing",
+      "title": "Tempi e costi",
       "image": "tempi",
-      "q": "Quanto costa un progetto?",
-      "a": "Dipende da cosa serve. Per un sito, ad esempio, contano le pagine, i contenuti da creare e funzioni come le prenotazioni."
-    },
-    {
-      "id": "time",
-      "image": "colloquio",
-      "q": "Quanto tempo ci vuole?",
-      "a": "Dipende dai materiali e dalle revisioni. Se hai una data di lancio, partiamo da lì per concordare le tappe."
-    },
-    {
-      "id": "quote",
-      "image": "materiale",
-      "q": "Cosa vi serve per un preventivo?",
-      "a": "Dicci cosa vuoi realizzare, a chi ti rivolgi e quando ti serve. Un esempio che ti piace ci aiuta a definire la proposta."
-    },
-    {
-      "id": "commit",
-      "image": "idea",
-      "q": "Scrivervi mi impegna?",
-      "a": "No. Ci conosciamo, parliamo del progetto e poi decidi se partire."
+      "questions": [
+        {
+          "id": "budget",
+          "q": "Quanto costa un progetto?",
+          "a": "Dipende da cosa ti serve.\nChiedici un preventivo su misura."
+        },
+        {
+          "id": "time",
+          "q": "Quanto tempo ci vuole?",
+          "a": "Dipende da bozze e revisioni.\nConcordiamo le date insieme."
+        },
+        {
+          "id": "quote",
+          "q": "Come chiedo un preventivo?",
+          "a": "Scrivici cosa vuoi realizzare,\nper chi e per quando."
+        },
+        {
+          "id": "commit",
+          "q": "Scrivervi mi impegna?",
+          "a": "No, prima ne parliamo.\nPoi decidi tu se partire."
+        }
+      ]
     }
-  ],
-  "facebookUrl": "https://www.facebook.com/mementostudio.it/"
+  ]
 }

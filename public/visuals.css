@@ -92,11 +92,11 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 }
 .mm-letter-row {display:flex;align-items:center;justify-content:space-between;width:100%;height:11px;}
 .mm-glyph {display:block;flex:none;height:11px;width:calc(11px * var(--glyph-aspect));fill:currentColor;overflow:visible;}
-/* Keep full-height targets. Only the optical size of the glass changes. */
+/* Full-height targets with one plate size in every state. */
 /* The global dock has a continuous smoked lens. Local menu symbols are
    independent and never inherit the dock's geometry or selection marker. */
 .mm-dock {
-  --c:10px;--plate-size:calc(var(--dock-height) - 6px);
+  --c:10px;--plate-size:calc(var(--dock-height) - 8px);
   --cut:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
   bottom:var(--dock-offset);height:var(--dock-height);width:var(--mm-rail);
   display:flex;align-items:stretch;justify-content:space-between;
@@ -195,8 +195,6 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 .mm-dock .mm-nav-symbol{
   --glass-ink:var(--glass-clear);
   position:relative;width:var(--plate-size);height:var(--plate-size);pointer-events:none;
-  transform:scale(.845);transform-origin:center;
-  transition:transform .42s var(--ease-out)
 }
 /* Self-contained open-folder silhouette behind the refractive texture. */
 .mm-dock .mm-folder {inset:1%;width:98%;height:98%;color:#d9e0e9;pointer-events:none}
@@ -218,10 +216,9 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
   transition:background-position .45s var(--ease-out)
 }
 .mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-nav-symbol{
-  --glass-ink:var(--glass-warm);transform:scale(1)
+  --glass-ink:var(--glass-warm)
 }
 @media (--fine-hover) {
- .mm-dock .mm-link:is(:hover,:focus-visible):not([aria-current],[data-arriving]) .mm-nav-symbol{transform:scale(.94)}
  .mm-dock .mm-link:is(:hover,:focus-visible) .mm-lens{background-position:-8% 0}
 }
 @media (--reduced-motion){.mm-dock :is(.mm-lens,.mm-nav-symbol){transition:none!important}}

@@ -4,9 +4,20 @@ import {escapeHTML, photo} from './media.js';
 import {icon, chevronMark} from '../js/interface-icons.mjs';
 
 const labels = {
-  web: [t('Avvia l’esperienza'),'play'], video: [t('Guarda il film'),'play'], reel: [t('Guarda il film'),'play'],
+  web: [t('Avvia l’esperienza'),'interact'], video: [t('Guarda il film'),'play'], reel: [t('Guarda il film'),'play'],
   model: [t('Esplora il modello'),'cube'], sketchfab: [t('Esplora il modello'),'cube'], pdf: [t('Sfoglia il documento'),'book']
 };
+
+// Filled silhouettes stay readable over detailed cover artwork.
+const launchMarks = {
+  play:'<path d="M12 5.5 55.8 31v2L12 58.5Z"/><path opacity=".56" d="M8 8v48l4 2.5v-53Z"/>',
+  interact:'<path opacity=".87" d="M9 5H59V29L53 26.8V17H9V44H22L24 50H3V11Z"/><path d="M21 21 60 35 44 40.2 56.8 54 50.3 60 37.8 46.1 30 60Z"/>',
+  cube:'<path d="M32 2 58.3 16.4 32 30.5 5.7 16.4Z"/><path opacity=".92" d="M4.6 21 29.7 34.7V62L4.6 48Z"/><path opacity=".74" d="M34.3 34.7 59.4 21V48L34.3 62Z"/>'
+}
+function launchIcon(mark){
+  const paths=launchMarks[mark]
+  return paths ? `<svg class="launch-mark launch-${mark}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${paths}</svg>` : icon(mark)
+}
 
 export function playerMarkup(project, index = 0) {
   const media = project.players[index];
@@ -27,7 +38,7 @@ export function playerMarkup(project, index = 0) {
     <div class="experience-board cut-frame mm-tab" data-type="${media.type}" ${paper ? `data-document="${paper.width/paper.height>1.3?'single':'spread'}"` : ''} aria-label="${name}" role="group">
       ${preview ? `<div class="experience-poster" aria-hidden="true">${preview}</div>` : ''}
       <div class="experience-stage"></div>
-      <button class="experience-start" type="button" data-action="experience-start" aria-label="${escapeHTML(start)} · ${name}"><span class="experience-play">${icon(mark)}</span></button>
+      <button class="experience-start" type="button" data-action="experience-start" aria-label="${escapeHTML(start)} · ${name}"><span class="experience-play">${launchIcon(mark)}</span></button>
       <p class="experience-status" role="status" hidden></p>
       <button class="experience-exit" type="button" data-action="experience-collapse" data-expanded-control hidden aria-label="${t('Riduci player')}">${icon('collapse')}</button>
       <button class="project-close expanded-project-close" type="button" data-action="close-project" data-expanded-control hidden aria-label="${t('Chiudi progetto')}">${icon('close')}</button>

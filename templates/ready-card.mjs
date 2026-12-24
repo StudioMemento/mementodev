@@ -8,8 +8,11 @@ const bannerChevron = readyChevron();
 export function contactEnding({section, id, href, footer}) {
   return `<div class="mm-ending">
     <section class="mm-ready-section" id="${escape(section)}" aria-label="Contatti">
-      <a class="mm-ready mm-tab" id="${escape(id)}" href="${escape(href)}">
-        <div class="mm-ready-face">${bannerArt}<span class="mm-ready-label mm-type">Ready to start?</span></div>${electric}${bannerChevron}
+      <a class="mm-ready mm-tab" id="${escape(id)}" lang="en" aria-label="Ready to start?" href="${escape(href)}">
+        <div class="mm-ready-face">${bannerArt}<span class="mm-ready-label" aria-hidden="true">
+          <span class="mm-ready-line mm-type">Ready to</span>
+          <span class="mm-ready-line mm-type">start ?</span>
+        </span></div>${electric}${bannerChevron}
       </a>
     </section>
     ${footer}

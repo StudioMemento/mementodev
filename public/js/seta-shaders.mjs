@@ -1,4 +1,4 @@
-// SETA XIX · Passes for silk, type, glass, reflection and cinematic grading.
+// SETA XX · Passes for silk, type, glass, reflection and cinematic grading.
 export const shaders = {
     common: `precision highp float;
 precision highp int;
