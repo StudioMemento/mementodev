@@ -1,10 +1,10 @@
-# Memento Design Studio · DEF58 + Seta XVII
+# Memento Design Studio · DEF59 + Seta XVIII
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-Per passare dalla DEF57 alla DEF58 puoi anche estrarre la patch nella radice della DEF57, sovrascrivere i file con lo stesso nome e ripetere la build. Il pacchetto Clean include già la patch.
+Per passare dalla DEF58 alla DEF59 puoi anche estrarre la patch nella radice della DEF58, sovrascrivere i file con lo stesso nome e ripetere la build. Il pacchetto Clean include già la patch.
 
 ## Navigazione della home
 
@@ -17,7 +17,7 @@ Il dock apre ogni pagina con un solo clic o tocco, anche mentre cambia la scena.
 
 ## Composizione e materiali
 
-Il modulo `public/js/seta-scene.mjs` calcola la composizione in `homeLayout`. I cinque titoli condividono corpo e linea di base. Il cubo passa davanti alle lettere e il bordo inferiore arriva appena sotto la loro metà. Il riflesso parte dalla linea di base e sfuma sotto il titolo. La maschera del vetro isola cubo e lettere dalle onde e dallo sfondo. Il chevron si trova a metà dello spazio fra la linea di base e il bordo superiore della navbar. Quando cambia il formato della finestra, le aree cliccabili si spostano con la scena.
+Il modulo `public/js/seta-scene.mjs` calcola la composizione in `homeLayout`. I cinque titoli condividono corpo e linea di base. Le lettere passano davanti al cubo. Nei punti di sovrapposizione una lieve ombra distingue i bordi del testo dalle superfici luminose. Il riflesso ripete il titolo in scala 1:1, capovolto rispetto alla linea di base. Lo spazio disponibile regola solo la sfumatura. Il cubo si riflette in WebGL dove l’altezza lo consente. La versione Canvas 2D riflette solo il titolo. Il chevron si trova a metà dello spazio fra la linea di base e il bordo superiore della navbar. Quando cambia il formato della finestra, le aree cliccabili si spostano con la scena.
 
 Il testo e il chevron usano lo stesso shader in `public/js/seta-shaders.mjs`. Il simbolo luminoso sta dentro il vetro e ruota con il cubo. I contorni dei caratteri si trovano in `public/js/seta-glyphs.mjs`.
 

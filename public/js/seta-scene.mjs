@@ -1,4 +1,4 @@
-// SETA XVII · Memento Design Studio. The layout and the two renderers
+// SETA XVIII · Memento Design Studio. The layout and the two renderers
 // consume the same interpolated paths, with no external texture requests.
 import {apertures, labels, slugs, corner, palettes} from './seta-forms.mjs';
 import {typeface} from './seta-glyphs.mjs';
@@ -455,7 +455,10 @@ export function homeLayout(w,h,headerEnd,dockTop) {
   const floor=centerY+cap*.5, gap=dockTop-floor;
   const arrowWidth=min(clamp(min(w*.134,h*.108),42,96),gap*.99);
   const cell=cap*longest/(3*CAP);
-  return {ink,portrait,cap,cell,half,centerY,headroom,floor,gap,arrowWidth,
+  // One common axis for WebGL and Canvas. Let the curves overlap the mirror
+  // by a fraction of a stroke so there is no seam along the baseline.
+  const mirrorY=floor-min(1.4,cap*.008), fadeHeight=min(cap*.96,gap*.54);
+  return {ink,portrait,cap,cell,half,centerY,headroom,floor,gap,arrowWidth,mirrorY,fadeHeight,
     fits:labels.map(n=>fitWord(n,cap/CAP,cell)),
     arrowY:(floor+dockTop)/2,hitHeight:min(gap-2,max(44,arrowWidth*.5+22))};
 }
@@ -474,7 +477,7 @@ function cubeBounds(m) {
 }
 function layout(frame) {
   const {w,h,t,mx,my,hover,entry,a,b,u,travel,twist,dive,geometry:g}=frame;
-  const {ink,portrait,half,cell,centerY,cap,floor,gap,arrowWidth,arrowY}=g;
+  const {ink,portrait,half,cell,centerY,cap,floor,arrowWidth,arrowY}=g;
   frame.palette=moods[a].map((v,i)=>v.map((q,j)=>mix(q,moods[b][i][j],u)));
   frame.direct=mix(a===2||a===3?0:1,b===2||b===3?0:1,u);
   frame.unit=min(w,1.93*h);
@@ -516,8 +519,6 @@ function layout(frame) {
   frame.whip=frame.still?0:min(1.6,speed+1.6*step(.04,.5,dive));
   frame.bars=.115*step(.02,.55,dive);
   frame.floor=floor;
-  frame.falloff=min(cap*1.21,gap*.59);
-  frame.reflection=cap*.44+scale*(cube.high-cube.low)*.71;
   frame.gloss=.46*(1-step(.02,.4,dive));
   frame.voice=1-step(.05,.62,dive);
   frame.enter=.74+.26*entry;
@@ -620,8 +621,49 @@ function optics(gl, host) {
     gl.uniform1f(u.count, count), gl.uniform1f(u.steps, steps);
     for (let g = 0; g < 2; g++)
       gl.uniform1f(u.group, g), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (steps + 1) * 2, count);
-    if (use(specks), useField(letters, TYPE_BOX, WORD), gl.uniform3f(u.place, f.textX * px, (f.h - f.textY) * px, f.cell * f.spread * px), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.compact ? 76 : 260), gl.disable(gl.BLEND), spill(near, base, bw / 3, bh / 3, 1.1, 1), spill(halo, near, bw / 8, bh / 8, 1.55), spill(wide, halo, bw / 16, bh / 16, 2.1), [tw, th] = [bw, bh], to(mid, bw, bh), use(haze, base), bind(1, halo.tex), gl.uniform1i(u.bloom, 1), bind(2, wide.tex), gl.uniform1i(u.halo, 2), quad(), [tw, th, px] = [W, H, ratio], to(stage2, W, H), use(copy, mid), quad(), f.ink > 0 && f.voice > 0) {
-      gl.enable(gl.BLEND), gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA), use(type, mid), bind(2, wide.tex), gl.uniform1i(u.halo, 2), useField(letters, TYPE_BOX, WORD);
+    use(specks);
+    useField(letters, TYPE_BOX, WORD);
+    gl.uniform3f(u.place, f.textX * px, (f.h - f.textY) * px, f.cell * f.spread * px);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.compact ? 76 : 260);
+    gl.disable(gl.BLEND);
+    spill(near, base, bw / 3, bh / 3, 1.1, 1);
+    spill(halo, near, bw / 8, bh / 8, 1.55);
+    spill(wide, halo, bw / 16, bh / 16, 2.1);
+    [tw, th] = [bw, bh];
+    to(mid, bw, bh);
+    use(haze, base);
+    bind(1, halo.tex);gl.uniform1i(u.bloom, 1);
+    bind(2, wide.tex);gl.uniform1i(u.halo, 2);
+    quad();
+
+    // The cube refracts the silk. Its alpha records the exact silhouette
+    // under the moving type, including every rotation and morph.
+    [tw, th, px] = [W, H, ratio];
+    to(stage2, W, H);
+    use(copy, mid);quad();
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    use(cube, mid);
+    useField(glyph, ICON_BOX, SYMBOL);
+    let z = f.size * px, X = f.cx * px, Y = f.cy * px;
+    gl.uniform2f(u.center,X,Y);
+    gl.uniform1f(u.zoom,z);
+    gl.uniformMatrix3fv(u.spin,false,f.spin);
+    gl.uniform1f(u.cutCorner,CORNER);
+    // Bound the glass pass to its projection plus two anti-aliasing pixels.
+    const {left,right,low,high}=f.bounds;
+    quad(X+left*z-2,Y+low*z-2,(right-left)*z+4,(high-low)*z+4);
+
+    // Composite the lettering last. A separate target lets its bevels
+    // sample the glass underneath without a read/write feedback loop.
+    to(film, W, H);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, stage2.fb);
+    gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.bindFramebuffer(FB, film.fb);
+    if (f.ink > 0 && f.voice > 0) {
+      use(type, stage2);
+      bind(2, wide.tex);gl.uniform1i(u.halo, 2);
+      useField(letters, TYPE_BOX, WORD);
       let size = f.cell * px * f.spread, tx = f.textX * px, ty = (f.h - f.textY) * px, [k0, k1] = f.fits, t0 = localPhase(0.06, f.f, "type"), t1 = localPhase(0.94, f.f, "type");
       // Same program, light, dispersion, silk, exposure and colour pass for
       // both objects. The smaller field only needs one upload per context.
@@ -642,25 +684,19 @@ function optics(gl, host) {
       useField(arrowField,ARROW_BOX,WORD);
       const aw=f.arrowWidth*px;
       glassType(W*.5,(f.h-f.arrowY)*px,aw*.5,ARROW_BOX,-.5,1,1.1,1.2,f.arrowPoke,aw,f.direct);
-      gl.disable(gl.BLEND);
     }
-    to(film, W, H), gl.bindFramebuffer(gl.READ_FRAMEBUFFER, stage2.fb), gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST), gl.bindFramebuffer(FB, film.fb), gl.enable(gl.BLEND), gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA), use(cube, stage2), useField(glyph, ICON_BOX, SYMBOL);
-    let z = f.size * px, X = f.cx * px, Y = f.cy * px;
-    gl.uniform2f(u.center,X,Y);
-    gl.uniform1f(u.zoom,z);
-    gl.uniformMatrix3fv(u.spin,false,f.spin);
-    gl.uniform1f(u.cutCorner,CORNER);
-    // Bound the glass pass to its projection plus two anti-aliasing pixels.
-    const {left,right,low,high}=f.bounds;
-    quad(X+left*z-2,Y+low*z-2,(right-left)*z+4,(high-low)*z+4);
     gl.blendFunc(gl.ONE, gl.ONE), use(silk), gl.uniform1f(u.front, 1 - f.dive), gl.uniform1f(u.count, 9), gl.uniform1f(u.steps, 90), gl.uniform1f(u.group, 0), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 182, 9), use(bokeh), gl.uniform1f(u.ratio, ratio), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.compact ? 14 : 26), gl.disable(gl.BLEND), spill(soft1, film, W / 4, H / 4, 1), spill(soft2, soft1, W / 10, H / 10, 1.7), spill(soft3, soft2, W / 28, H / 28, 2);
     for (let [out, src, reach, cut2] of [[flare, soft1, 0.11, 0.62], [flare2, flare, 0.24, 0]])
       [tw, th] = [max(16, round(W / 24)), max(16, round(H / 5))], to(out, tw, th), use(streak, src), gl.uniform1f(u.reach, reach), gl.uniform1f(u.cut, cut2), quad();
     [tw, th, px] = [W, H, ratio], to(null, W, H), use(grade, film), [soft1, soft2, soft3, flare2].forEach((t, i) => {
       bind(i + 1, t.tex), gl.uniform1i(u[["soft1", "soft2", "soft3", "streaks"][i]], i + 1);
     });
-    gl.uniform1f(u.mirrorRange,f.reflection/f.h);
-    gl.uniform4f(u.shot, f.exposure, f.whip, f.focus, (f.t * 24 | 0) % 97 * 1.37), gl.uniform4f(u.stagefloor, 1 - (f.floor-min(1.4,f.geometry.cap*.008)) / f.h, f.gloss, f.falloff / f.h, max(1, ratio * 0.8)), gl.uniform2f(u.eye, f.cx / f.w, f.cy / f.h), gl.uniform1f(u.bars, f.bars), quad();
+    const {mirrorY,fadeHeight}=f.geometry;
+    gl.uniform4f(u.shot, f.exposure, f.whip, f.focus, (f.t * 24 | 0) % 97 * 1.37);
+    gl.uniform4f(u.stagefloor, 1-mirrorY/f.h, f.gloss, fadeHeight/f.h, max(1,ratio*.8));
+    gl.uniform2f(u.eye, f.cx / f.w, f.cy / f.h);
+    gl.uniform1f(u.bars, f.bars);
+    quad();
   }
   function* warm(i) {
     for (let j of [i, (i + 1) % 5, (i + 4) % 5]) {
@@ -747,7 +783,7 @@ function flatEdition(canvas) {
       let body=gradient(-extent,0,extent,0,.43);
       if(reflect){
         const y0=-f.geometry.cap*.5/f.cell;
-        body=g.createLinearGradient(0,y0,0,y0+f.falloff/span);
+        body=g.createLinearGradient(0,y0,0,y0+f.geometry.fadeHeight/span);
         body.addColorStop(0,css(c2,.32));
         body.addColorStop(.45,css(c2,.11));
         body.addColorStop(1,css(c2,0));
@@ -767,14 +803,13 @@ function flatEdition(canvas) {
         }
       }
     }
-    for(const reflected of [true,false]){
+    function drawTitle(reflected){
       g.save();
-      g.translate(f.textX,reflected?2*f.floor-f.textY-1:f.textY);
+      g.translate(f.textX,reflected?2*f.geometry.mirrorY-f.textY:f.textY);
       g.scale(span,reflected?span:-span);
       print(wordPaths,f.wordWidth/(2*span),span,reflected);
       g.restore();
     }
-    function sculpture(){
     g.save();
     g.lineWidth=max(1,.011*radius);
     g.strokeStyle='rgba(255,255,255,.52)';
@@ -795,12 +830,8 @@ function flatEdition(canvas) {
       g.shadowBlur=size*.19*k;g.fill(shape,'evenodd');g.shadowBlur=0;g.stroke(shape);
     }
     g.restore();
-    }
-    const reflectedHeight=f.falloff/f.reflection;
-    g.save();
-    g.translate(0,f.floor-1);g.scale(1,-reflectedHeight);g.translate(0,-f.floor);
-    g.globalAlpha=.16;sculpture();g.restore();
-    sculpture();
+    drawTitle(true);
+    drawTitle(false);
     g.save();
     g.translate(f.w*.5,f.arrowY);g.scale(f.arrowWidth*.5,-f.arrowWidth*.5);
     print([path(chevron)],1,f.arrowWidth*.5);

@@ -1,4 +1,4 @@
-// SETA XVII · Passes for silk, type, glass, reflection and cinematic grading.
+// SETA XVIII · Passes for silk, type, glass, reflection and cinematic grading.
 export const shaders = {
     common: `precision highp float;
 precision highp int;
@@ -229,7 +229,6 @@ void main(){
 in vec2 uv;
 out vec4 color;
 uniform sampler2D soft1,soft2,soft3,streaks;
-uniform float mirrorRange;
 uniform vec4 shot;          // esposizione, mosso, fuoco, seme della grana
 uniform vec4 stagefloor;    // quota, forza, altezza della sfumatura, passo della grana
 uniform vec2 eye;           // centro ottico
@@ -261,9 +260,11 @@ void main(){
  img=mix(img,mix(s1,s2,.55),shot.z);
 
  // The alpha plane contains only the glass. The sky, silk and dust write no coverage.
- float below=(stagefloor.x-uv.y)/stagefloor.z;
+ // One screen pixel below the baseline samples one pixel above it.
+ float distanceY=stagefloor.x-uv.y;
+ float below=distanceY/stagefloor.z;
  if(below>0.&&below<1.&&stagefloor.y>0.){
-  vec2 m=vec2(uv.x,stagefloor.x+below*mirrorRange);
+  vec2 m=vec2(uv.x,stagefloor.x+distanceY);
   vec2 d=(.25+3.4*below*below)/res;
   vec3 r=mirrorSample(m)*.38;
   r+=.155*(mirrorSample(m+d)+mirrorSample(m-d)+mirrorSample(m+vec2(-d.x,d.y))+mirrorSample(m+vec2(d.x,-d.y)));
@@ -424,7 +425,12 @@ void main(){
  // Lente piatta: il centro è limpido, il bordo piega la seta che passa dietro.
  float lip=sat(1.-d/.034);
  vec2 bend=-n*lip*lip*.075*place.z/res;
- vec3 behind=vec3(texture(background,uv+bend*1.12).r,texture(background,uv+bend).g,texture(background,uv+bend*.88).b);
+ vec4 glass=texture(background,uv+bend);
+ vec3 behind=vec3(texture(background,uv+bend*1.12).r,glass.g,texture(background,uv+bend*.88).b);
+ // Smoked glass over the luminous face. Keep the rim bright and the
+ // refracted detail visible without letting the cube erase a stroke.
+ float onCube=texture(background,uv).a;
+ behind*=mix(1.,.095+.075*lip,max(onCube,glass.a));
 
  // Corpo: vetro nero pulito. A leggere la parola bastano bordo, prisma e luce dall'alto.
  float key=.34+.66*smoothstep(-.6,.9,facing);
@@ -458,7 +464,11 @@ void main(){
  vec3 aura=dye*(.115*exp(-out0/.040)+.050*exp(-out0/.13))*(.60+1.7*wave+.75*max(1.-smoothstep(-.16,.16,p.x-ends.x),smoothstep(-.16,.16,p.x-ends.y)))*enter;
  aura*=1.-smoothstep(melt.y*.55,melt.y,out0);
  c+=mix(dye,vec3(1.),.5)*flare*.35;
- color=vec4(mix(aura,c,cover),cover)*voice*shown;
+ // Contact shadow is clipped by the actual moving glass silhouette.
+ // Preserve the bright bevel and separate the counters from the icon.
+ float shade=onCube*.55*exp(-out0/.020);
+ c*=1.-.40*onCube*smoothstep(.002,.021,d);
+ color=vec4(mix(aura*(1.-shade),c,cover),mix(shade,1.,cover))*voice*shown;
 }
 `,
     cube: `in vec2 uv;

@@ -23,10 +23,12 @@ for (const [w,h] of screens) for (const inset of [0,34]) {
   assert.ok(Math.abs((g.arrowY-g.floor)-(dock-g.arrowY))<1e-6);
   assert.ok(g.hitHeight>=44 && g.hitHeight<g.gap);
   assert.ok(g.arrowWidth*.5<=g.hitHeight);
+  assert.ok(g.mirrorY<=g.floor && g.floor-g.mirrorY<=1.401);
+  assert.ok(g.fadeHeight>0 && g.fadeHeight<=g.cap && g.mirrorY+g.fadeHeight<dock);
   for(const fit of g.fits) {
     assert.ok(fit.width<=w*.915);
     assert.ok(Math.abs(fit.em*typeface.cap-g.cap)<1e-6);
     assert.ok(Math.abs(g.centerY-fit.unit[1]*g.cell-g.floor)<1e-6);
   }
 }
-console.log('Home · '+labels.length+' titoli, linea di base e chevron verificati su '+screens.length+' formati con due margini di sicurezza');
+console.log('Home · '+labels.length+' titoli, linea di base, riflesso e chevron verificati su '+screens.length+' formati con due margini di sicurezza');
