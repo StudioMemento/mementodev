@@ -1,4 +1,4 @@
-// SETA XV · Passes for silk, type, glass, reflection and cinematic grading.
+// SETA XVI · Passes for silk, type, glass, reflection and cinematic grading.
 export const shaders = {
     common: `precision highp float;
 precision highp int;
@@ -228,7 +228,7 @@ void main(){
     grade: `// Finitura: obiettivo, pavimento lucido, bagliori, vignettatura, grana.
 in vec2 uv;
 out vec4 color;
-uniform sampler2D soft1,soft2,soft3,streaks;
+uniform sampler2D soft1,soft2,soft3,streaks,silkOnly;
 uniform vec4 shot;          // esposizione, mosso, fuoco, seme della grana
 uniform vec4 stagefloor;    // quota, forza, altezza della sfumatura, passo della grana
 uniform vec2 eye;           // centro ottico
@@ -260,8 +260,11 @@ void main(){
  if(below>0.&&below<1.&&stagefloor.y>0.){
   float wob=mist(vec2(uv.x*46.,uv.y*res.y*.055-time*.35))-.5;
   vec2 m=vec2(uv.x+wob*.0065*below,2.*stagefloor.x-uv.y);
-  vec3 mirror=mix(mix(still(m),texture(soft1,m).rgb,smoothstep(0.,.18,below)),texture(soft2,m).rgb,smoothstep(.12,.85,below));
-  img+=mirror*stagefloor.y*sq(1.-below)*smoothstep(0.,.16,below)*(.82+.36*wob);
+  // Preserve the very first reflected pixel and diffuse it progressively.
+  vec3 mirror=mix(mix(still(m),texture(soft1,m).rgb,smoothstep(.015,.38,below)),
+                  texture(soft2,m).rgb,smoothstep(.23,.94,below));
+  vec3 surface=max(mirror-texture(silkOnly,m).rgb-vec3(.023),0.);
+  img+=surface*stagefloor.y*sq(1.-below)*(.97+.21*wob*below);
  }
  // Bagliore, alone caldo della pellicola, riflesso anamorfico.
  img+=s1*s1*.045+s2*s2*.135+s3*s3*.36;
@@ -270,7 +273,7 @@ void main(){
 
  img*=shot.x;
  vec2 v=(uv-.5)*vec2(1.05,1.18);
- img*=mix(.52,1.,smoothstep(.90,.26,length(v)));
+ img*=mix(1.,.52,smoothstep(.26,.90,length(v)));
  img*=mix(.80,1.,smoothstep(0.,.13,uv.y)*smoothstep(0.,.11,1.-uv.y));
  float lum=dot(img,vec3(.2126,.7152,.0722));
  // Curva: neri pieni, ombre appena fredde, luci che si chiudono morbide.
@@ -375,10 +378,10 @@ uniform vec3 place;     // centro in px, unità in px
 uniform vec2 rise;      // linea di base, altezza maiuscole
 uniform vec4 lamp;      // luce in em, distanza, energia
 uniform vec2 ends;      // fine della prima lettera, inizio dell'ultima
-uniform float solid,voice,gather;
+uniform float direct,voice,gather;
 uniform vec3 poke;       // puntatore x, y, forza
 // Shader delle due lettere estreme: luce liquida, piatta, che scorre nella forma.
-vec3 liquidLight(vec2 p,float d,float side){
+vec3 liquidLight(vec2 p,float d,float side,float across){
  float t=time*.34+side*2.6;
  vec2 q=p*3.1+vec2(side*4.,-.18*time);
  q+=.62*vec2(sin(q.y*1.35+t),cos(q.x*1.22-t*.8));
@@ -390,6 +393,7 @@ vec3 liquidLight(vec2 p,float d,float side){
  vec3 hue=ramp(sat(v*1.2-.1));
  hue=mix(hue,film*mix(vec3(1.),hue*1.6,.90),.20);
  hue=max(mix(vec3(dot(hue,vec3(.30,.59,.11))),hue,1.35),0.);
+ hue=mix(hue,ramp(sat(across+.18*(v-.5))),direct*.95);
  return hue*(.05+1.25*v*v*v)+mix(hue,vec3(1.),.55)*crease*.75;
 }
 void main(){
@@ -431,17 +435,22 @@ void main(){
  // Riflesso morbido: chiaro in alto, si perde a metà lettera.
  float top=smoothstep(.18,1.12,y+.07*sin(p.x*2.1+time*.35));
  c+=mix(vec3(1.),dye*1.25,.30)*top*top*mix(.50,.20,hero)*(1.-.75*wave)*(.75+.25*near);
- c+=dye*.16*near;
+ c+=dye*(.16*near+.076*direct);
+ rainbow=mix(rainbow,dot(rainbow,vec3(.32,.44,.24))*mix(dye,vec3(1.),.28),direct*.73);
  c+=rainbow*mix(.30,1.05,lift)*(.62+.55*key)*mix(vec3(1.),dye*1.7,.38);
  c+=rim*mix(.60,1.18,lift)*(mix(.70,.45,max(wave,hero))+.92*key)*mix(vec3(1.),dye*1.45,.42)*.85;
- if(hero>.001)c+=liquidLight(p,d,last)*hero*mix(.62,.95,sat(1.-d/.05))*(1.-.25*wave);
+ if(hero>.001)c+=liquidLight(p,d,last,across)*hero*mix(.62,.95,sat(1.-d/.05))*(1.-.25*wave);
  c=1.-exp(-c*1.75);
+ // Preserve saturated colours in high-luminance scenes.
+ float soft=smoothstep(.15,.55,min(dye.r,min(dye.g,dye.b)));
+ c*=mix(vec3(1.),mix(vec3(.86),dye,.38),direct*soft);
+ c+=dye*.18*sat((px-.011)*90.);
  c+=(random(floor(gl_FragCoord.xy))-.5)*.010;
 
  // Alone: la parola illumina l'aria intorno.
  float out0=max(-d,0.);
  vec3 aura=dye*(.115*exp(-out0/.040)+.050*exp(-out0/.13))*(.60+1.7*wave+.75*max(1.-smoothstep(-.16,.16,p.x-ends.x),smoothstep(-.16,.16,p.x-ends.y)))*enter;
- aura*=smoothstep(melt.y,melt.y*.55,out0);
+ aura*=1.-smoothstep(melt.y*.55,melt.y,out0);
  c+=mix(dye,vec3(1.),.5)*flare*.35;
  color=vec4(mix(aura,c,cover),cover)*voice*shown;
 }
@@ -450,7 +459,10 @@ void main(){
 out vec4 color;
 uniform mat3 spin;
 uniform vec2 center;
-uniform float zoom, cutCorner;
+uniform float zoom, cutCorner, letterLight;
+uniform sampler2D typeSheet;
+uniform vec3 typePlace;
+uniform vec4 typeWorld;
 const float focal=11.5;
 
 // Il simbolo arriva dal campo esatto: stesso rilievo, contorni che combaciano.
@@ -517,6 +529,11 @@ vec3 glassDye(vec2 p){
 float relief(vec2 q){
  return opening(q/.97)*.97;
 }
+// An emissive gradient follows the object as it turns, even in the side
+// faces. It occupies the extruded mark itself, including all its cut-outs.
+vec3 emitter(vec2 p){
+ return ramp(sat(.5+.60*p.x-.40*p.y+.042*sin(.55*time+.9*p.x)));
+}
 vec4 inclusion(vec3 pos,vec3 dir,float maxT,vec3 dye,vec3 through,float px){
  const float depth=.139;
  float dz=max(abs(dir.z),.00001);
@@ -572,6 +589,10 @@ vec4 inclusion(vec3 pos,vec3 dir,float maxT,vec3 dye,vec3 through,float px){
  col+=mix(ice,dye,.23)*(.42*inside+.86*ridge)*shine*(1.-wall);
  col+=ice*.34*bell((edge-.005)*178.)*(1.-wall);
  col+=ice*.26*pow(1.-cosI,3.);
+ vec3 pigment=emitter(p);
+ float soft=smoothstep(.15,.55,min(pigment.r,min(pigment.g,pigment.b)));
+ float energy=(1.00+.20*pane+.12*thickness+.14*travel)*(1.-.52*wall)*(1.-.38*soft);
+ col=col*mix(.72,.53,soft)+pigment*energy+mix(pigment,ice,.62)*(.19+.15*bevel)*(1.-.69*soft);
  return vec4(col,1.-smoothstep(.05*px,1.04*px,least));
 }
 void main(){
@@ -648,6 +669,14 @@ void main(){
  base+=dye*.22*bell(rear*27.)+mix(dye,vec3(1.),.42)*.33*glint;
  base+=dye*.13*bell((abs(v.z)-.97)*79.)*(1.-facing);
  vec4 icon=inclusion(v,inward,path,dye,scene,px);
+ // Light from the inclusion leaks into the surrounding optical glass.
+ float plane=clamp(-v.z/(inward.z+(inward.z<0.?-1.:1.)*.00001),0.,path);
+ vec3 core=v+inward*plane;
+ float gap=length(vec2(max(0.,relief(core.xy)),max(0.,abs(core.z)-.139)));
+ float scatter=exp(-gap*10.);
+ float contact=exp(-gap*43.);
+ base*=.75-.32*contact;
+ base+=emitter(core.xy)*(.23*scatter+.075*exp(-gap*3.6))*(1.-contact);
  base=mix(base,icon.rgb,icon.a);
  float edgeLight=abs(dot(spin*side,normalize(vec3(-.69,.67,.91))));
  float gleam=spark((p.x+.54-.43*sin(time*.6))*9.)+spark((p.y+.45-.51*cos(time*.49))*12.);
@@ -660,7 +689,20 @@ void main(){
  vec3 c=1.-exp(-pow(max(vec3(0.),base),vec3(1.245))*1.49);
  c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.20);
  c+=white*(.39*lobe+.11*roll+.1*glint)+.058*dye;
- c+=max(base-.82,0.)*.29;
+ c+=max(base-.82,0.)*mix(.29,.17,icon.a);
+ // Read the same interpolated contours as the word pass. A thin layer
+ // of glass over the strokes keeps them optically joined at the lower edge.
+ vec2 tp=(gl_FragCoord.xy-typePlace.xy)/typePlace.z;
+ if(abs(tp.y)<.38 && letterLight>0.){
+   vec2 offset=clamp(shift,-.13,.13)*zoom*.084*smoothstep(0.,.16,dst);
+   vec2 tc=(tp+offset/typePlace.z-typeWorld.xy)/typeWorld.zw;
+   float ink=texture(typeSheet,clamp(tc,0.,1.)).a;
+   float aa=1./typePlace.z;
+   float mask=smoothstep(-1.1*aa,.75*aa,ink)*(1.-icon.a)*letterLight;
+   vec3 stroke=texture(background,uv+offset/res).rgb;
+   vec3 light=mix(stroke,stroke*trans,.35)+.12*dye;
+   c=mix(c,light,.87*mask);
+ }
  c+=(random(floor(gl_FragCoord.xy))-.5)*.021;
  color=vec4(clamp(c,0.,1.)*body,body);
 }

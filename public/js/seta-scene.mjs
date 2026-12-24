@@ -1,16 +1,14 @@
-// SETA XV · Memento Design Studio. The layout and the two renderers
+// SETA XVI · Memento Design Studio. The layout and the two renderers
 // consume the same interpolated paths, with no external texture requests.
-import {apertures, labels, slugs, corner} from './seta-forms.mjs';
+import {apertures, labels, slugs, corner, palettes} from './seta-forms.mjs';
 import {typeface} from './seta-glyphs.mjs';
 import {shaders} from './seta-shaders.mjs';
 
-const moods = [
-  [[0.485, 0.016, 0.69], [1, 0.046, 0.28], [1, 0.45, 0.145], [0.12, 0.18, 0.09, 0.16]],
-  [[0.012, 0.344, 0.93], [0.016, 0.86, 0.625], [0.72, 1, 0.2], [0.79, -0.67, 0.76, -0.88]],
-  [[0.27, 0.086, 1], [0.79, 0.15, 1], [1, 0.42, 0.755], [-0.65, 0.96, -0.66, 0.73]],
-  [[0.22, 0.117, 0.9], [0.055, 0.54, 1], [0.34, 1, 0.995], [0.83, 0.23, -0.52, 0.88]],
-  [[0.88, 0.028, 0.115], [1, 0.282, 0.047], [1, 0.785, 0.226], [-0.5, -1, 0.78, -0.31]]
+const flow = [
+  [.12,.18,.09,.16], [.79,-.67,.76,-.88], [-.65,.96,-.66,.73],
+  [.83,.23,-.52,.88], [-.5,-1,.78,-.31]
 ];
+const moods=palettes.map((stops,i)=>[...stops,flow[i]]);
 
 const { sin, cos, PI, hypot, floor, min, max, abs, round, sqrt, tanh, exp } = Math;
 const circle = (x, y, r) => Array.from({ length: 48 }, (_, i) => [x + r * cos(PI * i / 24), y + r * sin(PI * i / 24)]);
@@ -100,7 +98,12 @@ function letter(c) {
     let r = [];
     for (let i = 0; i < flat.length; i += 2) r.push([flat[i], flat[i + 1]]);
     return r;
-  }), outers = rings.filter((r) => signedArea(r) > 0), holes = rings.filter((r) => signedArea(r) < 0), pieces = outers.map((o) => piece(o, holes.filter((h) => inside(o, ...h[0])))), box = bounds(outers.flat()), print = new Uint8Array(252);
+  });
+  // Set the rounded glyphs on the same contact plane as the flat stems.
+  const metrics=bounds(rings.flat());
+  const scaleY=(min(CAP,metrics.y1))/(metrics.y1-metrics.y0);
+  for(const ring of rings)for(const pt of ring)pt[1]=(pt[1]-metrics.y0)*scaleY;
+  let outers = rings.filter((r) => signedArea(r) > 0), holes = rings.filter((r) => signedArea(r) < 0), pieces = outers.map((o) => piece(o, holes.filter((h) => inside(o, ...h[0])))), box = bounds(outers.flat()), print = new Uint8Array(252);
   for (let j = 0; j < 18; j++) for (let i = 0; i < 14; i++) {
     let x = box.cx + (i - 6.5) * 0.052, y = -0.2 + (j + 0.5) * 0.054, k = 0;
     for (let r of rings) inside(r, x, y) && (k ^= 1);
@@ -431,30 +434,101 @@ function* prepareWord(a, b) {
   planWord(a, b);
 }
 
-// Project the cube, words, camera and two navigation targets.
-const CORNER = corner, clamp2 = (x, lo = 0, hi = 1) => max(lo, min(hi, x)), mix = (a, b, t) => a + (b - a) * t, step = (a, b, x) => (x = clamp2((x - a) / (b - a)), x * x * (3 - 2 * x)), TAIL = 0.205;
-function fitWord(text, ink, h) {
-  let w = word(text), tail = text.includes("p"), limit = h * mix(0.392, 0.3, step(610, 325, h)) * (tail ? 0.9 : 1), em = min(ink / w.width, limit / CAP), cell = ink / 3, k = em / cell, drop = CAP / 2 - (tail ? TAIL * 0.42 : 0), L = w.letters, n = L.length, gap = (a, b) => (a.x + a.box.x1 + b.x + b.box.x0) / 2 * k;
-  return { em, width: em * w.width, unit: [k, -drop * k], ends: [gap(L[0], L[1]), gap(L[n - 2], L[n - 1])] };
+// Home geometry in CSS pixels. A single measured cap height and a single
+// baseline keep the bottom of every word on the reflective surface.
+const CORNER = corner, FOCAL = 11.5;
+const clamp2 = clamp, mix = (a,b,t) => a+(b-a)*t;
+const step = (a,b,x) => (x=clamp((x-a)/(b-a)), x*x*(3-2*x));
+const longest = max(...labels.map(name => word(name).width));
+function fitWord(text, em, cell) {
+  const shape = word(text), k = em/cell, L = shape.letters, n = L.length;
+  const gap = (a,b) => (a.x+a.box.x1+b.x+b.box.x0)*.5*k;
+  return { em, width: em*shape.width, unit:[k,-CAP*.5*k], ends:[gap(L[0], L[1]),gap(L[n-2], L[n-1])] };
+}
+export function homeLayout(w,h,headerEnd,dockTop) {
+  const portrait=step(1.14,.63,w/h), short=step(650,345,h);
+  const ink=min(w*mix(.87,.914,portrait),h*1.8);
+  const cap=min(ink*CAP/longest,h*mix(.295,.248,short),max(18,(dockTop-headerEnd-52)*.49));
+  const headroom=headerEnd+clamp(.035*h,7,44);
+  const centerY=min(h*mix(.602,.585,portrait),dockTop-max(51,min(.17*h,115))-cap*.5);
+  const half=min(ink*(.173+.064*portrait),h*mix(.242,.211,short),max(5,(centerY-headroom)/2.19));
+  const floor=centerY+cap*.5, gap=dockTop-floor;
+  const arrowWidth=min(clamp(min(w*.134,h*.108),42,96),gap*.99);
+  const cell=cap*longest/(3*CAP);
+  return {ink,portrait,cap,cell,half,centerY,headroom,floor,gap,arrowWidth,
+    fits:labels.map(n=>fitWord(n,cap/CAP,cell)),
+    arrowY:(floor+dockTop)/2,hitHeight:min(gap-2,max(44,arrowWidth*.5+22))};
+}
+
+// The lower projected vertex, not the object's origin, meets the word's
+// midline. Project all twelve corners with exactly the cube shader's camera.
+const faceCorners=[[-1,1-CORNER],[-1+CORNER,1],[1,1],[1,-1+CORNER],[1-CORNER,-1],[-1,-1]];
+function cubeBounds(m) {
+  let left=Infinity, right=-Infinity, low=Infinity, high=-Infinity;
+  for(const [x,y] of faceCorners) for(let z=-1;z<=1;z+=2) {
+    const k=(FOCAL-1)/(FOCAL-(m[2]*x+m[5]*y+m[8]*z));
+    const u=(m[0]*x+m[3]*y+m[6]*z)*k, v=(m[1]*x+m[4]*y+m[7]*z)*k;
+    low=min(low,v);high=max(high,v);left=min(left,u);right=max(right,u);
+  }
+  return {low,high,left,right};
 }
 function layout(frame) {
-  let { w, h, ink, t, mx, my, hover, entry, a, b, u, travel, twist = 0, en, dive = 0 } = frame;
-  frame.palette = moods[a].map((v, i) => v.map((q, j) => mix(q, moods[b][i][j], u)));
-  let portrait = step(1.14, 0.63, w / h), short = step(650, 345, h);
-  frame.unit = min(w, 1.93 * h), frame.portrait = portrait, frame.torque = tanh(twist * 1.08 + mx * (0.21 + 0.17 * hover)), frame.amplitude = mix(0.28, 0.69, portrait) * min(1.08, h / (0.6 * frame.unit));
-  let half = min(ink * (0.144 + 0.022 * portrait), h * mix(0.211, 0.143, short));
-  frame.apex = max(half * (2 - CORNER), half + min(43, max(23, w * 0.065)) + 24);
-  let yaw = 1.48 * twist + mx * (0.26 + 0.257 * hover), rx = 0.139 - 0.038 * sin(t * 0.62) + my * (0.115 + 0.22 * hover) - 0.32 * travel + 0.17 * frame.torque, ry = -0.147 + 0.045 * sin(t * 0.53 + 0.21) + yaw + 0.482 * travel, rz = 0.025 + 0.016 * sin(t * 0.63 + 0.51) - 0.039 * mx - 0.148 * travel - 0.056 * frame.torque;
-  frame.angles = [rx * (1 - dive), ry * (1 - dive), rz * (1 - dive)];
-  let compensate = 1.055 - 0.154 * abs(sin(2 * ry)) - 0.084 * abs(sin(2 * rx));
-  frame.size = half * (0.857 + 0.143 * entry) * (1 + 0.047 * hover + 0.023 * travel + 6e-3 * sin(t * 0.76)) * compensate * (1 + 5.2 * dive ** 2.4), frame.cx = w * 0.5 + frame.size * (0.032 * mx + 0.064 * frame.torque) * (1 - dive), frame.cy = h * 0.5 + frame.size * (0.018 * sin(0.83 * t) + 0.012 * portrait - 0.028 * my + 0.068 * travel) * (1 - dive);
-  let A = fitWord(labels[en][a], ink, h), B = fitWord(labels[en][b], ink, h);
-  frame.fits = [A, B], frame.cell = ink / 3, frame.wordWidth = mix(A.width, B.width, u), frame.textX = w / 2 - mx * ink * 6e-3, frame.textY = h / 2 + my * ink * 4e-3;
-  let reach = frame.wordWidth / frame.cell / 2;
-  frame.lamp = [mix(0.3 * sin(t * 0.31), mx * reach * 1.15, frame.grip), mix(0.95, -my * 0.9, frame.grip), 1, 0.5 + 0.5 * hover], frame.solid = step(0.25, 1, entry), frame.poke = [frame.rx * w / 2 / frame.cell, -frame.ry * h / 2 / frame.cell, frame.grip * (1 - travel) * (1 - dive)], frame.half = half;
-  let speed = min(1, abs(frame.velocity || 0) * 0.62), open2 = frame.open;
-  return frame.lens = 1 + 0.03 * sin(t * 0.13) + 0.17 * travel + 0.22 * (1 - open2) ** 2 + 0.9 * dive, frame.spread = (1 + 8e-3 * sin(t * 0.17 + 1) + 0.035 * travel + 0.07 * (1 - open2) ** 2) * (1 + 1.1 * dive * dive), frame.exposure = step(0, 0.62, open2) * (1 - 0.1 * travel), frame.focus = 0.85 * (1 - step(0.12, 0.86, open2)), frame.whip = frame.still ? 0 : min(1.6, speed + 1.6 * step(0.04, 0.5, dive)), frame.bars = 0.115 * step(0.02, 0.55, dive), frame.floor = h * 0.5 + half * 1.3, frame.falloff = min(h * 0.27, h - frame.floor + 10), frame.gloss = 0.52 * step(70, 150, h - frame.floor) * (1 - step(0.02, 0.4, dive)), frame.voice = 1 - step(0.05, 0.62, dive), frame.enter = 0.74 + 0.26 * entry, frame;
+  const {w,h,t,mx,my,hover,entry,a,b,u,travel,twist,dive,geometry:g}=frame;
+  const {ink,portrait,half,cell,centerY,cap,floor,gap,arrowWidth,arrowY}=g;
+  frame.palette=moods[a].map((v,i)=>v.map((q,j)=>mix(q,moods[b][i][j],u)));
+  frame.direct=mix(a===2||a===3?0:1,b===2||b===3?0:1,u);
+  frame.unit=min(w,1.93*h);
+  frame.portrait=portrait;
+  frame.torque=tanh(twist*1.08+mx*(.21+.17*hover));
+  frame.amplitude=mix(.28,.69,portrait)*min(1.08,h/(.6*frame.unit));
+  const yaw=1.48*twist+mx*(.26+.257*hover);
+  const rx=.139-.038*sin(t*.62)+my*(.115+.22*hover)-.32*travel+.17*frame.torque;
+  const ry=-.147+.045*sin(t*.53+.21)+yaw+.482*travel;
+  const rz=.025+.016*sin(t*.63+.51)-.039*mx-.148*travel-.056*frame.torque;
+  frame.angles=[rx*(1-dive),ry*(1-dive),rz*(1-dive)];
+  frame.spin=rotation(frame.angles);
+  const cube=cubeBounds(frame.spin);
+  const compensate=1.055-.154*abs(sin(2*ry))-.084*abs(sin(2*rx));
+  const ideal=half*(.857+.143*entry)*(1+.036*hover+.023*travel+.006*sin(t*.76))*compensate;
+  const scale=min(ideal,(centerY-g.headroom)/(cube.high-cube.low));
+  frame.bounds=cube;
+  frame.size=scale*(1+5.2*dive**2.4);
+  frame.cx=w*.5+scale*(-.5*(cube.left+cube.right)+.032*mx+.064*frame.torque)*(1-dive);
+  frame.cy=mix(h-centerY-scale*cube.low,h*.5,dive);
+
+  const A=g.fits[a],B=g.fits[b];
+  frame.fits=[A,B];frame.cell=cell;frame.half=half;
+  frame.spread=(1+.035*travel+.07*(1-frame.open)**2)*(1+1.1*dive*dive);
+  frame.wordWidth=mix(A.width,B.width,u);
+  frame.textX=w/2-mx*ink*.006;
+  frame.textY=floor-cap*frame.spread*.5;
+  const reach=frame.wordWidth/cell/2;
+  frame.lamp=[mix(.3*sin(t*.31),mx*reach*1.15,frame.grip),mix(.95,-my*.9,frame.grip),1,.5+.5*hover];
+  const px=(1+frame.rx)*w*.5,py=(1+frame.ry)*h*.5;
+  const strength=frame.grip*(1-travel)*(1-dive);
+  frame.poke=[(px-frame.textX)/(cell*frame.spread),(frame.textY-py)/(cell*frame.spread),strength];
+  frame.arrowY=arrowY;frame.arrowWidth=arrowWidth;
+  frame.arrowPoke=[(px-w*.5)*2/arrowWidth,(arrowY-py)*2/arrowWidth,strength];
+  const speed=min(1,abs(frame.velocity||0)*.62),open=frame.open;
+  frame.lens=1+.03*sin(t*.13)+.17*travel+.22*(1-open)**2+.9*dive;
+  frame.exposure=step(0,.62,open)*(1-.1*travel);
+  frame.focus=.85*(1-step(.12,.86,open));
+  frame.whip=frame.still?0:min(1.6,speed+1.6*step(.04,.5,dive));
+  frame.bars=.115*step(.02,.55,dive);
+  frame.floor=floor;
+  frame.falloff=min(cap*.85,gap*.69);
+  frame.gloss=.46*(1-step(.02,.4,dive));
+  frame.voice=1-step(.05,.62,dive);
+  frame.enter=.74+.26*entry;
+  return frame;
 }
+
+// Render the existing tapered Memento chevron with the glyph material.
+// Local coordinates run from -1 to 1, with positive Y pointing up.
+const chevron=[[-1,.5],[0,-.5],[1,.5],[.70,.374],[0,-.222],[-.70,.374]];
+const arrowPiece=piece(chevron);
+const arrowPlan=[{from:0,to:0,same:true,lag:0,wa:1,wb:1,pieces:[pairPieces(arrowPiece,arrowPiece)]}];
+const ARROW_BOX=[-1.24,-.74,2.48,1.48];
 
 // WebGL 2 passes. Allocate intermediate targets only on size changes.
 const mix2 = (a, b, t) => a + (b - a) * t, EDGE_ROWS = 16, WORD = { sharp: 30, margin: 0.24 }, SYMBOL = { sharp: 15, margin: 0.42, half: 1.06 }, TYPE_BOX = [-1.5 - WORD.margin, -0.57 - WORD.margin, 3 + 2 * WORD.margin, 1.14 + 2 * WORD.margin], ICON_BOX = [-SYMBOL.half, -SYMBOL.half, 2 * SYMBOL.half, 2 * SYMBOL.half];
@@ -499,6 +573,7 @@ function optics(gl, host) {
     let fb = gl.createFramebuffer();
     return buffers.push(fb), { fb, tex: texture(), w: 0, h: 0, float };
   }
+  const arrowField=target(true);
   let base = target(!0), mid = target(!0), near = target(!0), halo = target(!0), wide = target(!0), stage2 = target(), film = target(), soft1 = target(!0), soft2 = target(!0), soft3 = target(!0), flare = target(!0), flare2 = target(!0), letters = Object.assign(target(!0), { key: "" }), glyph = Object.assign(target(!0), { key: "" });
   function to(out, w, h) {
     if (gl.bindFramebuffer(FB, out ? out.fb : null), out && (w !== out.w || h !== out.h) && (out.w = w, out.h = h, out.key = "", bind(0, out.tex), out.float ? gl.texImage2D(TEX, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null) : gl.texImage2D(TEX, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null), gl.framebufferTexture2D(FB, gl.COLOR_ATTACHMENT0, TEX, out.tex, 0), gl.checkFramebufferStatus(FB) !== gl.FRAMEBUFFER_COMPLETE))
@@ -535,8 +610,9 @@ function optics(gl, host) {
   }
   function paint(frame) {
     f = frame;
-    let W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, ratio = W / f.w, names = labels[f.en], step2 = f.f.toFixed(5), same = f.f <= 0 || f.a === f.b, b = same ? f.a : f.b, cell = f.cell * ratio, density = same || f.f === 1 ? min(cell * 0.9, 640) : min(cell * 0.6, f.lite ? 170 : 240), fits = f.fits.map((k2) => k2.unit);
-    shape(letters, [f.en, f.a, b, step2, fits.join()].join(), planWord(names[f.a], names[b]), "type", TYPE_BOX, density, WORD, fits), shape(glyph, [f.a, b, step2].join(), planSymbol(f.a, b), "symbol", ICON_BOX, min(210, max(110, f.half * ratio)), SYMBOL);
+    let W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, ratio = W / f.w, step2 = f.f.toFixed(5), same = f.f <= 0 || f.a === f.b, b = same ? f.a : f.b, cell = f.cell * ratio, density = same || f.f === 1 ? min(cell * 0.9, 640) : min(cell * 0.6, f.lite ? 170 : 240), fits = f.fits.map((k2) => k2.unit);
+    shape(arrowField,"down",arrowPlan,"type",ARROW_BOX,116,WORD);
+    shape(letters, [f.a, b, step2, fits.join()].join(), planWord(labels[f.a], labels[b]), "type", TYPE_BOX, density, WORD, fits), shape(glyph, [f.a, b, step2].join(), planSymbol(f.a, b), "symbol", ICON_BOX, min(210, max(110, f.half * ratio)), SYMBOL);
     let k = min(1, sqrt((f.lite ? 52e4 : 115e4) / (W * H))), bw = round(W * k), bh = round(H * k);
     [tw, th, px] = [bw, bh, bw / f.w], to(base, bw, bh), use(air), quad(), gl.enable(gl.BLEND), gl.blendFunc(gl.ONE, gl.ONE), use(silk), gl.uniform1f(u.front, 0);
     let count = f.compact ? 64 : 96, steps = f.compact ? 140 : 200;
@@ -546,21 +622,55 @@ function optics(gl, host) {
     if (use(specks), useField(letters, TYPE_BOX, WORD), gl.uniform3f(u.place, f.textX * px, (f.h - f.textY) * px, f.cell * f.spread * px), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.compact ? 76 : 260), gl.disable(gl.BLEND), spill(near, base, bw / 3, bh / 3, 1.1, 1), spill(halo, near, bw / 8, bh / 8, 1.55), spill(wide, halo, bw / 16, bh / 16, 2.1), [tw, th] = [bw, bh], to(mid, bw, bh), use(haze, base), bind(1, halo.tex), gl.uniform1i(u.bloom, 1), bind(2, wide.tex), gl.uniform1i(u.halo, 2), quad(), [tw, th, px] = [W, H, ratio], to(stage2, W, H), use(copy, mid), quad(), f.ink > 0 && f.voice > 0) {
       gl.enable(gl.BLEND), gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA), use(type, mid), bind(2, wide.tex), gl.uniform1i(u.halo, 2), useField(letters, TYPE_BOX, WORD);
       let size = f.cell * px * f.spread, tx = f.textX * px, ty = (f.h - f.textY) * px, [k0, k1] = f.fits, t0 = localPhase(0.06, f.f, "type"), t1 = localPhase(0.94, f.f, "type");
-      gl.uniform3f(u.place, tx, ty, size), gl.uniform2f(u.rise, mix2(fits[0][1], fits[1][1], f.u), CAP * mix2(fits[0][0], fits[1][0], f.u)), gl.uniform4fv(u.lamp, f.lamp), gl.uniform2f(u.ends, mix2(k0.ends[0], k1.ends[0], t0), mix2(k0.ends[1], k1.ends[1], t1)), gl.uniform1f(u.voice, f.voice), gl.uniform1f(u.gather, f.gather), gl.uniform3fv(u.poke, f.poke), quad(tx + TYPE_BOX[0] * size, ty + TYPE_BOX[1] * size, TYPE_BOX[2] * size, TYPE_BOX[3] * size), gl.disable(gl.BLEND);
+      // Same program, light, dispersion, silk, exposure and colour pass for
+      // both objects. The smaller field only needs one upload per context.
+      function glassType(x,y,scale,box,rise,height,left,right,poke,span,direct){
+        gl.uniform3f(u.place,x,y,scale);
+        gl.uniform2f(u.rise,rise,height);
+        gl.uniform4fv(u.lamp,f.lamp);
+        gl.uniform2f(u.ends,left,right);
+        gl.uniform1f(u.voice,f.voice);
+        gl.uniform1f(u.gather,f.gather);
+        gl.uniform3fv(u.poke,poke);
+        gl.uniform1f(u.span,span);
+        gl.uniform1f(u.direct,direct);
+        quad(x+box[0]*scale,y+box[1]*scale,box[2]*scale,box[3]*scale);
+      }
+      glassType(tx,ty,size,TYPE_BOX,mix2(fits[0][1],fits[1][1],f.u),CAP*mix2(fits[0][0],fits[1][0],f.u),
+        mix2(k0.ends[0],k1.ends[0],t0),mix2(k0.ends[1],k1.ends[1],t1),f.poke,f.wordWidth*px,f.direct);
+      useField(arrowField,ARROW_BOX,WORD);
+      const aw=f.arrowWidth*px;
+      glassType(W*.5,(f.h-f.arrowY)*px,aw*.5,ARROW_BOX,-.5,1,1.1,1.2,f.arrowPoke,aw,f.direct);
+      gl.disable(gl.BLEND);
     }
     to(film, W, H), gl.bindFramebuffer(gl.READ_FRAMEBUFFER, stage2.fb), gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST), gl.bindFramebuffer(FB, film.fb), gl.enable(gl.BLEND), gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA), use(cube, stage2), useField(glyph, ICON_BOX, SYMBOL);
     let z = f.size * px, X = f.cx * px, Y = f.cy * px;
-    gl.uniform2f(u.center, X, Y), gl.uniform1f(u.zoom, z), gl.uniformMatrix3fv(u.spin, !1, rotation(f.angles)), gl.uniform1f(u.cutCorner, CORNER), quad(X - 1.8 * z, Y - 1.8 * z, 3.6 * z, 3.6 * z), gl.blendFunc(gl.ONE, gl.ONE), use(silk), gl.uniform1f(u.front, 1 - f.dive), gl.uniform1f(u.count, 9), gl.uniform1f(u.steps, 90), gl.uniform1f(u.group, 0), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 182, 9), use(bokeh), gl.uniform1f(u.ratio, ratio), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.compact ? 14 : 26), gl.disable(gl.BLEND), spill(soft1, film, W / 4, H / 4, 1), spill(soft2, soft1, W / 10, H / 10, 1.7), spill(soft3, soft2, W / 28, H / 28, 2);
+    // A second transmitted ray keeps strokes legible through the lower face.
+    bind(4,letters.tex);
+    gl.uniform1i(u.typeSheet,4);
+    gl.uniform4fv(u.typeWorld,TYPE_BOX);
+    gl.uniform3f(u.typePlace,f.textX*px,(f.h-f.textY)*px,f.cell*f.spread*px);
+    gl.uniform1f(u.letterLight,f.voice*step(.24,.86,f.gather));
+    gl.uniform2f(u.center,X,Y);
+    gl.uniform1f(u.zoom,z);
+    gl.uniformMatrix3fv(u.spin,false,f.spin);
+    gl.uniform1f(u.cutCorner,CORNER);
+    // Bound the glass pass to its projection plus two anti-aliasing pixels.
+    const {left,right,low,high}=f.bounds;
+    quad(X+left*z-2,Y+low*z-2,(right-left)*z+4,(high-low)*z+4);
+    gl.blendFunc(gl.ONE, gl.ONE), use(silk), gl.uniform1f(u.front, 1 - f.dive), gl.uniform1f(u.count, 9), gl.uniform1f(u.steps, 90), gl.uniform1f(u.group, 0), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 182, 9), use(bokeh), gl.uniform1f(u.ratio, ratio), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.compact ? 14 : 26), gl.disable(gl.BLEND), spill(soft1, film, W / 4, H / 4, 1), spill(soft2, soft1, W / 10, H / 10, 1.7), spill(soft3, soft2, W / 28, H / 28, 2);
     for (let [out, src, reach, cut2] of [[flare, soft1, 0.11, 0.62], [flare2, flare, 0.24, 0]])
       [tw, th] = [max(16, round(W / 24)), max(16, round(H / 5))], to(out, tw, th), use(streak, src), gl.uniform1f(u.reach, reach), gl.uniform1f(u.cut, cut2), quad();
     [tw, th, px] = [W, H, ratio], to(null, W, H), use(grade, film), [soft1, soft2, soft3, flare2].forEach((t, i) => {
       bind(i + 1, t.tex), gl.uniform1i(u[["soft1", "soft2", "soft3", "streaks"][i]], i + 1);
-    }), gl.uniform4f(u.shot, f.exposure, f.whip, f.focus, (f.t * 24 | 0) % 97 * 1.37), gl.uniform4f(u.stagefloor, 1 - f.floor / f.h, f.gloss, f.falloff / f.h, max(1, ratio * 0.8)), gl.uniform2f(u.eye, f.cx / f.w, f.cy / f.h), gl.uniform1f(u.bars, f.bars), quad();
+    });
+    bind(5,mid.tex);gl.uniform1i(u.silkOnly,5);
+    gl.uniform4f(u.shot, f.exposure, f.whip, f.focus, (f.t * 24 | 0) % 97 * 1.37), gl.uniform4f(u.stagefloor, 1 - f.floor / f.h, f.gloss, f.falloff / f.h, max(1, ratio * 0.8)), gl.uniform2f(u.eye, f.cx / f.w, f.cy / f.h), gl.uniform1f(u.bars, f.bars), quad();
   }
-  function* warm(i, en) {
+  function* warm(i) {
     for (let j of [i, (i + 1) % 5, (i + 4) % 5]) {
       let [a, b] = j === (i + 4) % 5 ? [j, i] : [i, j];
-      yield* prepareWord(labels[en][a], labels[en][b]), planSymbol(a, b), yield;
+      yield* prepareWord(labels[a], labels[b]), planSymbol(a, b), yield;
     }
   }
   function dispose() {
@@ -591,20 +701,107 @@ function flatEdition(canvas) {
     });
   }
   function paint(f) {
-    let k = canvas.width / f.w, b = f.f > 0 ? f.b : f.a, [c1, c2, c3] = f.palette;
-    g.setTransform(k, 0, 0, k, 0, 0), g.clearRect(0, 0, f.w, f.h);
-    let glow = g.createRadialGradient(f.cx, f.cy, 0, f.cx, f.cy, f.unit * 0.42);
-    glow.addColorStop(0, css(c2, 0.16)), glow.addColorStop(1, css(c2, 0)), g.fillStyle = glow, g.fillRect(0, 0, f.w, f.h), g.save();
-    let fits = f.fits.map((k2) => k2.unit);
-    g.translate(f.textX, f.textY), g.scale(f.cell, -f.cell);
-    let names = labels[f.en], k0 = fits[0], k1 = b === f.a ? k0 : fits[1], body = g.createLinearGradient(-1.5, 0, 1.5, 0);
-    body.addColorStop(0, css(c1, 0.42)), body.addColorStop(0.5, css(c2, 0.2)), body.addColorStop(1, css(c3, 0.42)), g.fillStyle = body, g.strokeStyle = "rgb(255 255 255 / .9)", g.lineWidth = 6e-3;
-    for (let p of trace(planWord(names[f.a], names[b]), f.f, "type", fits))
-      g.fillStyle = "#090909", g.fill(p, "evenodd"), g.fillStyle = body, g.fill(p, "evenodd"), g.stroke(p);
-    g.restore(), g.save(), g.translate(f.cx, f.cy), g.scale(f.size, -f.size);
-    let rim = g.createLinearGradient(-1, 1, 1, -1);
-    rim.addColorStop(0, css(c1)), rim.addColorStop(0.5, css(c2)), rim.addColorStop(1, css(c3)), g.strokeStyle = rim, g.lineWidth = 0.02, g.stroke(new Path2D("M-.62 1 1 1 1-.62.62-1-1-1-1 .62Z")), g.lineWidth = 0.028;
-    for (let p of trace(planSymbol(f.a, b), f.f, "symbol")) g.stroke(p);
+    const k=canvas.width/f.w, b=f.f>0?f.b:f.a, [c1,c2,c3]=f.palette;
+    const cy=f.h-f.cy, span=f.cell*f.spread;
+    const gradient=(x,y,u,v,a=1)=>{
+      const fill=g.createLinearGradient(x,y,u,v);
+      fill.addColorStop(0,css(c1,a));fill.addColorStop(.5,css(c2,a));fill.addColorStop(1,css(c3,a));
+      return fill;
+    };
+    const path=points=>{
+      const p=new Path2D();
+      points.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));
+      p.closePath();
+      return p;
+    };
+    g.setTransform(k,0,0,k,0,0);
+    g.clearRect(0,0,f.w,f.h);
+    const glow=g.createRadialGradient(f.cx,cy,0,f.cx,cy,f.unit*.47);
+    glow.addColorStop(0,css(c2,.23));glow.addColorStop(1,css(c2,0));
+    g.fillStyle=glow;g.fillRect(0,0,f.w,f.h);
+    g.save();
+    // Two faint bundles of silk when the fragment shaders are unavailable.
+    g.lineWidth=.85;
+    for(const dir of [-1,1]){
+      const silk=new Path2D();
+      const sway=sin(f.t*.27+dir+f.torque*1.35);
+      for(let j=0;j<=28;j++){
+        const t=j/28-.5, y=f.h*.5, dy=f.unit*f.amplitude*dir;
+        silk.moveTo(-.06*f.w,y+dy*(.44+t*.17));
+        silk.bezierCurveTo(f.w*.19,y+dy*(-1.78+.48*sway+t*1.2),
+          f.w*.29,y+dy*(1.12-.45*sway-.84*t),f.w*.56,y+dy*(.09+.25*sway+t*.22));
+        silk.bezierCurveTo(f.w*.84,y+dy*(-1.24+.95*t),f.w*.7,y+dy*(1.37-.88*t),f.w*1.13,y+dy*(.13+.14*sway));
+      }
+      g.strokeStyle=gradient(0,0,f.w,0,.068);
+      g.stroke(silk);
+    }
+    g.restore();
+    // Real projected vertices keep the lowermost corner on the text midline.
+    const m=f.spin, project=([x,y],z)=>{
+      const q=(FOCAL-1)*f.size/(FOCAL-(m[2]*x+m[5]*y+m[8]*z));
+      return [f.cx+q*(m[0]*x+m[3]*y+m[6]*z),cy-q*(m[1]*x+m[4]*y+m[7]*z)];
+    };
+    const front=faceCorners.map(v=>project(v,1)),back=faceCorners.map(v=>project(v,-1));
+    const faces=[front,back,...front.map((p,i)=>[p,front[(i+1)%6],back[(i+1)%6],back[i]])];
+    const radius=f.size;
+    const glass=gradient(f.cx-radius,cy-radius,f.cx+radius,cy+radius,.39);
+    g.save();
+    g.lineWidth=max(1,.011*radius);
+    g.strokeStyle='rgba(255,255,255,.52)';
+    g.fillStyle=glass;
+    for(const face of faces){
+      const shape=path(face);
+      g.fill(shape);g.stroke(shape);
+    }
+    g.restore();
+    const fits=f.fits.map(shape=>shape.unit);
+    const wordPaths=trace(planWord(labels[f.a],labels[b]),f.f,'type',fits);
+    function print(paths,extent,scale,reflect=false) {
+      const rail=gradient(-extent,0,extent,0);
+      let body=gradient(-extent,0,extent,0,.43);
+      if(reflect){
+        const y0=-f.geometry.cap*.5/f.cell;
+        body=g.createLinearGradient(0,y0,0,y0+f.falloff/span);
+        body.addColorStop(0,css(c2,.32));
+        body.addColorStop(.45,css(c2,.11));
+        body.addColorStop(1,css(c2,0));
+      }
+      g.lineJoin='round';
+      g.lineWidth=max(1/scale,.013);
+      for(const path of paths){
+        if(!reflect){
+          g.fillStyle='rgba(9,9,9,.64)';g.fill(path,'evenodd');
+          g.shadowColor=css(c2,.84);g.shadowBlur=min(24,scale*k*.10);
+        }
+        g.fillStyle=body;g.fill(path,'evenodd');
+        g.shadowBlur=0;g.strokeStyle=reflect?body:rail;g.stroke(path);
+        if(!reflect){
+          g.lineWidth=max(.62/scale,.006);g.strokeStyle='rgba(255,255,255,.87)';g.stroke(path);
+          g.lineWidth=max(1/scale,.013);
+        }
+      }
+    }
+    for(const reflected of [true,false]){
+      g.save();
+      g.translate(f.textX,reflected?2*f.floor-f.textY:f.textY);
+      g.scale(span,reflected?span:-span);
+      print(wordPaths,f.wordWidth/(2*span),span,reflected);
+      g.restore();
+    }
+    g.save();
+    g.translate(f.cx,cy);
+    const size=f.size*.93;
+    g.transform(size*m[0],-size*m[1],size*m[3],-size*m[4],0,0);
+    g.fillStyle=gradient(-.55,.55,.55,-.55);
+    g.shadowColor=css(c2,.94);g.lineWidth=.016;
+    g.strokeStyle='rgba(255,255,255,.88)';
+    for(const shape of trace(planSymbol(f.a,b),f.f,'symbol')){
+      g.shadowBlur=size*.19*k;g.fill(shape,'evenodd');g.shadowBlur=0;g.stroke(shape);
+    }
+    g.restore();
+    g.save();
+    g.translate(f.w*.5,f.arrowY);g.scale(f.arrowWidth*.5,-f.arrowWidth*.5);
+    print([path(chevron)],1,f.arrowWidth*.5);
     g.restore();
   }
   return { paint, *warm() {
@@ -613,7 +810,7 @@ function flatEdition(canvas) {
 }
 
 // Frame clock, gesture interpolation, adaptive resolution and lifecycle.
-const PACE = 1720, smooth2 = (x) => step(0, 1, x), fract = (x) => x - floor(x), cycle = (i) => (i % 5 + 5) % 5, language = (value) => /^en(?:-|$)/i.test(value || "") ? 1 : 0;
+const PACE = 1720, smooth2 = (x) => step(0, 1, x), fract = (x) => x - floor(x), cycle = (i) => (i % 5 + 5) % 5;
 function pageNumber(value) {
   let n = typeof value == "number" ? value : slugs.indexOf(value);
   if (!Number.isInteger(n) || n < 0 || n >= slugs.length) throw new RangeError("Section must be an index from 0 to 4 or its slug.");
@@ -648,7 +845,7 @@ export function mountSeta(host, options = {}) {
   }
   let original = canvas;
   accelerated && original.addEventListener("webglcontextlost", onLoss);
-  let w, h, dpr, ink, ready = !1, alive = !0, visible = !0, dirty = !0, raf = 0, stamp = 0, age = 0, time = options.time ?? 0.38, paused = !!options.paused, en = language(options.lang || host.closest("[lang]")?.lang || document.documentElement.lang), p = pageNumber(options.initial ?? 0), lastP = p, velocity = 0, transition = null, pending = null, twist = 0, aim = 0, held = !1, mx = 0, my = 0, tx = 0, ty = 0, want = 0, hover = 0, grip = 0, hold = 0, preloadId = 0, rx = 0, ry = 0, px = 0, py = 0, dive = 0, plunge = null, tier = 0, beat = 0, beats = 0, follow = null, rate = 0, slow = 0, lowPower = navigator.connection?.saveData === !0;
+  let w, h, dpr, geometry, lastTop, lastDock, ready = !1, alive = !0, visible = !0, dirty = !0, raf = 0, stamp = 0, age = 0, time = options.time ?? 0.38, paused = !!options.paused, p = pageNumber(options.initial ?? 0), lastP = p, velocity = 0, transition = null, pending = null, twist = 0, aim = 0, held = !1, mx = 0, my = 0, tx = 0, ty = 0, want = 0, hover = 0, grip = 0, hold = 0, preloadId = 0, rx = 0, ry = 0, px = 0, py = 0, dive = 0, plunge = null, tier = 0, beat = 0, beats = 0, follow = null, rate = 0, slow = 0, lowPower = navigator.connection?.saveData === !0;
   function request() {
     !raf && ready && visible && alive && !document.hidden && w > 0 && h > 0 && (raf = requestAnimationFrame(loop));
   }
@@ -656,8 +853,15 @@ export function mountSeta(host, options = {}) {
     dirty = !0, request();
   }
   function fit() {
-    let width = host.clientWidth, height = host.clientHeight, budget = accelerated ? lowPower ? 21e5 : [48e5, 32e5, 21e5][tier] : 21e5, scale = min(window.devicePixelRatio || 1, lowPower ? 1.6 : 2.5, sqrt(budget / max(1, width * height)), 4096 / max(1, width, height)), guides = options.guide?.getBoundingClientRect().width || min(width * (width / height < 0.8 ? 0.9 : 0.86), height * 1.8);
-    width === w && height === h && scale === dpr && guides === ink || (ink = guides, w = width, h = height, dpr = scale, !(!w || !h) && (canvas.width = max(1, round(w * dpr)), canvas.height = max(1, round(h * dpr)), repaint()));
+    let width = host.clientWidth, height = host.clientHeight, budget = accelerated ? lowPower ? 21e5 : [48e5, 32e5, 21e5][tier] : 21e5, scale = min(window.devicePixelRatio || 1, lowPower ? 1.6 : 2.5, sqrt(budget / max(1, width * height)), 4096 / max(1, width, height));
+    const top=options.header?.getBoundingClientRect().bottom ?? 0;
+    const bottom=options.dock?.getBoundingClientRect().top ?? height;
+    if(!width||!height || (width===w&&height===h&&scale===dpr&&lastTop===top&&lastDock===bottom))return;
+    w=width;h=height;dpr=scale;lastTop=top;lastDock=bottom;
+    geometry=homeLayout(w,h,top,bottom);
+    options.onLayout?.(geometry);
+    canvas.width=max(1,round(w*dpr));canvas.height=max(1,round(h*dpr));
+    repaint();
   }
   function settled() {
     typeof options.onSettle == "function" && options.onSettle(cycle(round(p)));
@@ -735,7 +939,8 @@ export function mountSeta(host, options = {}) {
     let position2 = reduced.matches ? round(p) : p, frame = {
       w,
       h,
-      ink,
+      ink:geometry.ink,
+      geometry,
       dpr,
       dive,
       grip,
@@ -751,7 +956,6 @@ export function mountSeta(host, options = {}) {
       mx,
       my,
       hover,
-      en,
       twist,
       jump: !!pairs,
       entry: still || options.intro === !1 ? 1 : step(0, 1.25, age),
@@ -797,25 +1001,23 @@ export function mountSeta(host, options = {}) {
   function surface() {
     plunge = null, dive = 0, canvas.style.opacity = "", repaint();
   }
-  function setLanguage(v) {
-    en = language(v), preloadId = schedule(warmup), repaint();
-  }
   function onShow() {
     document.hidden || (stamp = performance.now(), transition && (transition.last = stamp), repaint());
   }
   let resize = new ResizeObserver(fit);
-  resize.observe(host), options.guide && resize.observe(options.guide);
+  for(const target of [host,options.header,options.dock])if(target)resize.observe(target);
   let visibility = new IntersectionObserver((events) => {
     visible = events[events.length - 1].isIntersecting, visible && onShow();
   });
   visibility.observe(host), document.addEventListener("visibilitychange", onShow), reduced.addEventListener?.("change", reducedChanged), window.addEventListener("resize", fit, { passive: !0 }), fit();
-  let queue = null, queueKey = "", schedule = (fn) => window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 260 }) : setTimeout(fn, 40);
+  let queue = null, schedule = (fn) => window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 260 }) : setTimeout(fn, 40);
   function* everything() {
-    for (let k of [0, 1, -1, 2, -2]) yield* art.warm(cycle(round(p) + k), en);
+    for (let k of [0, 1, -1, 2, -2]) yield* art.warm(cycle(round(p) + k));
   }
   function warmup() {
     if (alive) {
-      if (queueKey !== "" + en && (queueKey = "" + en, queue = everything()), !transition && follow === null) {
+      if (!transition && follow === null) {
+        queue ||= everything();
         let start = performance.now();
         for (; performance.now() - start < 7; ) if (queue.next().done) return;
       }
@@ -857,7 +1059,6 @@ export function mountSeta(host, options = {}) {
     get canvas() {
       return canvas;
     },
-    setLanguage,
     destroy,
     settle: (value, duration) => travelTo(round(value), duration)
   };

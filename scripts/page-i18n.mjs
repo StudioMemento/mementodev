@@ -105,6 +105,8 @@ export function languageLinks(html, lang) {
     html = html.replace(/<meta property="og:locale" content="[^"]*">/, '');
     html = html.replace(/(<link rel="canonical" href="[^"]+">)/, `$1${alternates}${locale}`);
   }
+  // The home uses one set of titles. Keep hreflang, locales and localized links.
+  if (html.includes('data-memento-native="home"')) return html;
   const link = (code, path, label) => `<a class="mm-lang-link" href="${path}" hreflang="${code}" lang="${code}" data-lang-switch="${code}"${code === lang ? ' aria-current="true"' : ''} title="${label}">${code.toUpperCase()}</a>`;
   const toggle = `<nav class="mm-lang" aria-label="${lang === 'en' ? 'Language' : 'Lingua'}">${link('it', itPath, 'Italiano')}<span class="mm-lang-divider" aria-hidden="true"></span>${link('en', enPath, 'English')}</nav>`;
   return html.replace(/(<header class="mm-header">[\s\S]*?<\/header>)/, `$1${toggle}`);

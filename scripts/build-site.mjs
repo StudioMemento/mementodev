@@ -193,7 +193,6 @@ await output('index.html',frame('home',`<main id="hub" aria-label="Esplora Memen
   <a id="open-section" href="/studio/" draggable="false" aria-label="Apri Studio">
     <h2 class="home-fallback">Studio</h2>
   </a>
-  <button type="button" class="seta-arrow seta-up" aria-label="Sezione precedente" aria-controls="open-section" data-step="-1">${sharpChevron('up')}</button>
   <button type="button" class="seta-arrow seta-down" aria-label="Sezione successiva" aria-controls="open-section" data-step="1">${sharpChevron('down')}</button>
   <p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p>
 </main>`,'/home.css','/js/home.mjs'));

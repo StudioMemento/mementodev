@@ -1,7 +1,16 @@
 // One local frame for both lenses. The square runs from -1 to 1. Y is up.
 // Each contour toggles the fill with the even-odd rule, starting with air.
 export const slugs=['studio','services','portfolio','levelup','start'];
-export const labels=[['Studio','Servizi','Portfolio','LevelUp','Start'],['Studio','Services','Portfolio','LevelUp','Start']];
+export const labels=['Studio','Services','Portfolio','LevelUP','Start'];
+
+// Shared sRGB stops for the scene, the inclusion and the five navigation plates.
+export const palettes = [
+  [[.91,.012,.014], [1,.163,.025], [1,.343,.049]],
+  [[.026,.255,1], [.025,.653,1], [.012,.94,.748]],
+  [[.27,.086,1], [.79,.15,1], [1,.42,.755]],
+  [[.22,.117,.9], [.055,.54,1], [.34,1,.995]],
+  [[.777,.598,.422], [.923,.779,.595], [1,.946,.762]]
+];
 export const corner=.38;
 const {sin,cos,PI}=Math;
 const circle=(x,y,r)=>Array.from({length:32},(_,i)=>[x+r*cos(PI*i/16),y+r*sin(PI*i/16)]);

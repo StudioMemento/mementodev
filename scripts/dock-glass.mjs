@@ -1,6 +1,6 @@
 // Bake the five Seta outlines as compact, optically compensated glass
 // symbols. No additional GPU contexts or icon libraries on the inner pages.
-import {apertures,corner} from '../public/js/seta-forms.mjs';
+import {apertures,corner,palettes} from '../public/js/seta-forms.mjs';
 import {PAGES} from '../templates/home-config.mjs';
 import { deflateSync, crc32 } from 'node:zlib';
 import { writeFile, rm } from 'node:fs/promises';
@@ -28,10 +28,11 @@ function bake(id) {
     const square=Math.min(1-Math.max(Math.abs(x),Math.abs(y)), (2-corner-Math.abs(x-y))*Math.SQRT1_2);
     return Math.min(square,(inside?-1:1)*Math.sqrt(best))*scale;
   };
-  return renderGlass(field,true);
+  return renderGlass(field,palettes[id]);
 }
-function renderGlass(field,plate=false) {
+function renderGlass(field,plate=null) {
   const maps=['ice','amber','flow'].map(()=>Buffer.alloc(N*N*4));
+  if(plate)maps.push(Buffer.alloc(N*N*4));
   for(let j=0;j<N;j++) for(let i=0;i<N;i++){
     const x=(i+.5)*32/N,y=(j+.5)*32/N,k=(j*N+i)*4;
     const d=field(x,y),coverage=sat(.5+d*N/32);
@@ -67,6 +68,16 @@ function renderGlass(field,plate=false) {
         const rgb=base.map((c,m)=>Math.round(c*(slot?.78+.22*shade:shade)*(1-spec)+high[m]*spec));
         maps[slot].set([...rgb,Math.round(255*coverage*sat((slot?.97:.82)+.17*spec))],k)
       }
+      // Project the same diagonal gradient through this plate, including its
+      // refracted rim and specular light. The cut-outs stay transparent.
+      const t=sat((.57*x+.43*y)/32+.08*(rx+ry));
+      const dye=t<.5?0:1, blend=t*2-dye;
+      const light=sat(.66+.19*diagonal+.125*side+.15*beam+.11*(1-y/32)-.22*edge);
+      const rgb=plate[dye].map((c,m)=>{
+        const pigment=c+(plate[dye+1][m]-c)*blend;
+        return Math.round(255*sat(pigment*light*(1-spec*.83)+spec*.87));
+      });
+      maps[3].set([...rgb,Math.round(255*coverage*sat(.95+.08*spec))],k);
       continue
     }
     for (let a=0;a<2;a++) {
@@ -93,6 +104,7 @@ function png(pixels, width=N, height=N) {
 }
 for(const [i,{id}] of PAGES.entries()){
   const maps=bake(i);
+  await writeFile(new URL('../public/navigation/'+id+'-tint-57.png',import.meta.url),png(maps[3]));
   await Promise.all(['ice','amber','flow'].map((type,i)=>
     writeFile(new URL('../public/navigation/'+id+'-'+type+'-53.png',import.meta.url),png(maps[i]))));
   for(const legacy of [48,51,52,54])for(const slot of ['ice','amber','flow'])await rm(new URL('../public/navigation/'+id+'-'+slot+'-'+legacy+'.png',import.meta.url),{force:true});

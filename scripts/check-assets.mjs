@@ -1,7 +1,7 @@
 import {reelScreens, reelAtlas, reelPoster, youtubeReel} from '../public/studio/v30/studio-reels.mjs';
 import { readFile, readdir } from 'node:fs/promises';
 import { posix } from 'node:path';
-import { slugs } from '../public/js/seta-forms.mjs';
+import { slugs, labels } from '../public/js/seta-forms.mjs';
 import { menu } from '../levelup-lab/food-index.js';
 import { labAssets } from '../levelup-lab/media.js';
 import { detailMarkup, playerMarkup } from '../public/projects/project-layout.js';
@@ -54,7 +54,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       const rail=html.split('class="mm-dock"')[1].split('</nav>')[0];
       if(rail.includes('class="mm-nav-label"') || [...rail.matchAll(/<a class="mm-link" [^>]+aria-label="[^"]+"/g)].length!==slugs.length)
         throw Error('Nomi accessibili del dock mancanti in '+from);
-      for (const name of ['dock','lang']) {
+      for (const name of (html.includes('id="seta-stage"') ? ['dock'] : ['dock','lang'])) {
         const path='/navigation/'+name+'-flow-53.png';
         if(!html.includes(path))throw Error('Mappa di rifrazione assente in '+from+' → '+path);
         add(path,from);
@@ -62,12 +62,14 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
     }
     // The full-screen link follows the five addresses actually served in the dock.
     if (html.includes('id="seta-stage"')) {
-      for(const dir of ['-1','1']){
-        if(!html.includes('data-step="'+dir+'"'))throw Error('Manca un comando della home in '+from);
-      }
+      const controls=[...html.matchAll(/data-step="([^"]+)"/g)];
+      if(controls.length!==1 || controls[0][1]!=='1' || html.includes('data-lang-switch') || html.includes('seta-up'))
+        throw Error('Controlli della home non validi in '+from);
+      const names=[...html.matchAll(/<a class="mm-link" [^>]+aria-label="([^"]+)"/g)].map(m=>m[1]);
+      if(names.join('|')!==labels.join('|'))throw Error('Nomi della home non allineati in '+from);
       for(const name of ['memento','services','projects','levelup','start']){
-        for(const map of ['ice','amber','flow']){
-          const src='/navigation/'+name+'-'+map+'-53.png';
+        for(const map of ['tint-57','flow-53']){
+          const src='/navigation/'+name+'-'+map+'.png';
           if(!html.includes(src))throw Error('Manca il vetro in '+from+' → '+src);
           add(src,from);
         }

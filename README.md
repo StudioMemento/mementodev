@@ -1,4 +1,4 @@
-# Memento Design Studio · DEF56 + Seta XV
+# Memento Design Studio · DEF57 + Seta XVI
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
@@ -8,16 +8,18 @@ Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `pa
 
 Il dock apre ogni pagina con un solo clic o tocco, anche mentre cambia la scena. I cinque link conservano il nome accessibile e l’indirizzo della lingua corrente. Un clic sul titolo o sul cubo apre la sezione in primo piano.
 
-- I chevron, la rotellina, i tasti ↑ e ↓ e il trascinamento verticale cambiano scena. Dopo Start si torna a Studio.
+- Il chevron inferiore passa alla scena successiva. Puoi muoverti in entrambe le direzioni con la rotellina, i tasti ↑ e ↓ o il trascinamento verticale. Dopo Start si torna a Studio.
 - Il puntatore inclina il vetro. Trascinando in orizzontale con mouse o dito ruoti il cubo e sposti insieme lettere e onde. Al rilascio, la scena torna a riposo. Il gesto non apre la pagina.
 - I tasti da 1 a 5 selezionano una scena. Invio apre la pagina corrente quando il focus è sullo sfondo. R avvia o interrompe un giro completo.
-- IT ed EN conservano la selezione. Nel sito, `/#levelup` mostra la scena del diamante, mentre `/levelup/` apre direttamente la pagina. La stessa distinzione vale per `studio`, `services`, `portfolio` e `start`, anche sotto `/en/`.
+- La home usa i titoli Studio, Services, Portfolio, LevelUP e Start in entrambe le lingue. Il selettore IT/EN resta nelle pagine interne. Nel sito, `/#levelup` mostra la scena del diamante, mentre `/levelup/` apre direttamente la pagina. La stessa distinzione vale per `studio`, `services`, `portfolio` e `start`, anche sotto `/en/`.
 
 ## Composizione e materiali
 
-Il dock recupera la finitura satinata della DEF51 originale, precedente alla revisione Seta IX. Le 17 mappe della serie 53 si rigenerano con `node scripts/dock-glass.mjs`. Le icone inattive sono all’84,5%, quelle al passaggio del puntatore al 94% e la sezione corrente in ambra al 100%. La cartella Portfolio include il profilo vettoriale locale del vetro, visibile anche se le immagini PNG vengono bloccate. I nomi delle cinque sezioni restano accessibili ai lettori di schermo.
+Il modulo `public/js/seta-scene.mjs` calcola la composizione in `homeLayout`. I cinque titoli condividono corpo e linea di base. Il riflesso comincia su quella linea. Il bordo inferiore del cubo coincide con il centro delle lettere e il chevron si trova a metà dello spazio fra la linea di base e il bordo superiore della navbar. Quando cambia il formato della finestra, le aree cliccabili si spostano con la scena.
 
-La home usa Seta XV in italiano e inglese. I contorni e le metriche dei titoli sono in `public/js/seta-glyphs.mjs`, i passaggi WebGL 2 in `public/js/seta-shaders.mjs`. Il modulo `public/js/seta-scene.mjs` interpola i profili dei titoli e dei simboli e coordina le onde, i riflessi e le cinque palette. I fondi con i glifi restano nelle pagine interne.
+Il testo e il chevron usano lo stesso shader in `public/js/seta-shaders.mjs`. Il simbolo luminoso sta dentro il vetro e ruota con il cubo. I contorni dei caratteri si trovano in `public/js/seta-glyphs.mjs`.
+
+Le palette comuni sono in `public/js/seta-forms.mjs`. Studio va dal rosso all’arancione, Services dal blu al verde acqua, Start dal beige al vaniglia. Portfolio e LevelUP mantengono le palette della DEF56. Il generatore `scripts/dock-glass.mjs` ricrea le cinque icone della home e le mappe di vetro delle pagine interne durante la build. Nella home il simbolo attivo aumenta di dimensione e luminosità.
 
 Un cambio di sezione dura normalmente 1,72 secondi. Un clic sul titolo o sul cubo avvicina la camera al vetro per 560 ms prima di aprire il collegamento. Il tasto Indietro ripristina la scena. I collegamenti della navbar restano diretti. La preferenza di movimento ridotto rende immediato il cambio di sezione e disattiva lo zoom d’ingresso. In assenza di WebGL 2 o se il browser perde il contesto, Canvas 2D disegna le sagome e preserva la navigazione.
 
@@ -124,7 +126,7 @@ Ogni scheda è in `public/projects/dati/`. Gli indici delle immagini partono da 
 
 ## Navigazione e interazioni
 
-- La barra riprende le cinque sagome della home in vetro, con la sezione attiva illuminata in ambra. Firma e barra condividono gli allineamenti orizzontali.
+- Nelle pagine interne la barra riprende le cinque sagome della home in vetro, con la sezione attiva illuminata in ambra. Firma e barra condividono gli allineamenti orizzontali.
 - In Start, “Siamo qui!” conserva la foto della vetrina e il collegamento alla sede. Otto checkpoint portano da Piazza Trento 12 a Maniago, Pordenone, Friuli Venezia Giulia, Italia, Europa, Terra e Via Lattea. Il globo è centrato sulle coordinate 46.1728195, 12.7091736. La galassia è illustrativa. I centri vicini sono posizionati in coordinate della tavola. Il perimetro di Piazza Trento segue i tracciati delle vie. La “i” conserva l’accesso alle attribuzioni dopo la comparsa iniziale. I crediti sono in `public/start/assets/atlante/credits.txt`. Lo slider supporta tocco, tastiera e trascinamento.
 - Su Start le dodici domande sono organizzate in tre schede illustrate. Il file `templates/start.json` alimenta anche i dati strutturati. Le traduzioni sono in `i18n/en/pages.json`.
 - La scheda finale “Ready to start?” di Servizi, Portfolio e LevelUp è generata da `templates/ready-card.mjs`. Le pagine condividono la misura dei titoli in `public/js/chapter-titles.mjs`.
@@ -140,7 +142,7 @@ Ogni scheda è in `public/projects/dati/`. Gli indici delle immagini partono da 
 - La prossimità del puntatore tiene conto delle card laterali. L’ultima voce del dock è START in entrambe le lingue.
 - Le distanze interne di Servizi usano `--catalogue-gap` per titoli, griglia e indicatori. Il popup divide l’altezza disponibile fra tre pannelli, i relativi intervalli e le fasce riservate alla firma e alla chiusura. Sui telefoni in orizzontale il testo si dispone su due colonne.
 - Il bordo di Ready to Start usa lo shader della DEF13 a velocità ridotta. La freccia esterna a destra fa parte dello stesso link.
-- Le variabili `--chevron-nav-size` e `--chevron-nav-gap` in `public/visuals.css` regolano le frecce nelle sezioni. La home usa `--size` in `public/home.css`. Lo spazio del selettore IT/EN dipende da `--memento-safe-top` in `public/site.css`.
+- Le variabili `--chevron-nav-size` e `--chevron-nav-gap` in `public/visuals.css` regolano le frecce nelle sezioni. La home calcola `--arrow-width` in base allo spazio disponibile. Lo spazio del selettore IT/EN dipende da `--memento-safe-top` in `public/site.css`.
 
 ## Avvio locale
 
@@ -184,7 +186,7 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
   - `names.json`: nomi propri che restano uguali; `patterns.json`: etichette composte (es. "Apri progetto X").
 - Non modificare a mano i file `strings-en.js`: sono generati da `scripts/i18n.mjs`.
 - Se un testo italiano nuovo non ha traduzione, la build lo elenca alla fine ("Testi senza traduzione"): basta aggiungerlo al JSON giusto e rilanciare la build. La pagina inglese intanto mostra il testo italiano.
-- Il selettore IT/EN si trova sotto il logo e conserva il progetto o il servizio aperto al cambio di lingua.
+- Nelle pagine interne il selettore IT/EN si trova sotto il logo e conserva il progetto o il servizio aperto al cambio di lingua.
 
 ## Performance e mobile (DEF3, Sprint 2)
 

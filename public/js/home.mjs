@@ -8,7 +8,7 @@ const heading = open.querySelector('h2');
 const status = document.querySelector('#home-status');
 const dock = document.querySelector('.mm-dock');
 const links = slugs.map(id => dock.querySelector('[data-page="'+id+'"]'));
-const langs = [...document.querySelectorAll('[data-lang-switch]')];
+const arrow = hub.querySelector('[data-step]');
 const root = document.documentElement;
 const wrap = n => (n%5+5)%5;
 const sign = Math.sign, abs = Math.abs;
@@ -39,23 +39,38 @@ function sync(i, announce=true) {
   const name=links[i].getAttribute('aria-label');
   const action=(en?'Open ':'Apri ')+name;
   open.setAttribute('aria-label',action);
-  heading.textContent=labels[en][i];
+  heading.textContent=labels[i];
   if(announce)status.textContent=action;
   const hash='#'+slugs[i];
   if((announce||location.hash) && location.hash!==hash) {
     try{history.replaceState(history.state,'',hash)}catch{}
   }
-  for(const a of langs)a.hash=location.hash;
 }
 sync(active,false);
 const scene=mountSeta(stage,{
-  guide:open,initial:active,lang:root.lang,
+  dock, header:document.querySelector('.mm-header'), initial:active,
+  onLayout({centerY, cap, half, arrowY, arrowWidth, hitHeight}){
+    // CSS hit areas and WebGL read the same coordinates, including safe insets.
+    for(const [key,value] of Object.entries({
+      'word-center':centerY,'word-cap':cap,'cube-box':2.27*half,
+      'arrow-center':arrowY,'arrow-width':arrowWidth,'arrow-hit':hitHeight
+    }))hub.style.setProperty('--'+key,value+'px');
+  },
   onSettle:sync,
   onDraw(frame){
     // Multi-section shortcuts interpolate the two chosen profiles directly.
     mark(frame.f<.5?frame.a:frame.b);
-    const apex=frame.apex.toFixed(2)+'px';
-    if(hub.style.getPropertyValue('--apex')!==apex)hub.style.setProperty('--apex',apex);
+    const width=Math.ceil(frame.wordWidth)+'px';
+    if(open.style.width!==width)open.style.width=width;
+    // Track the actual glass rather than making the entire upper band a link.
+    if(!frame.dive){
+      const {left,right,high,low}=frame.bounds;
+      const side=frame.half*2.27;
+      const dx=frame.cx+(left+right)*frame.size*.5-frame.textX;
+      const sx=(right-left)*frame.size/side,sy=(high-low)*frame.size/side;
+      const hit='translateX(calc(-50% + '+Math.round(dx)+'px)) scale('+sx.toFixed(3)+','+sy.toFixed(3)+')';
+      if(open.style.getPropertyValue('--cube-hit')!==hit)open.style.setProperty('--cube-hit',hit);
+    }
     motion(scene.moving||!!drag?.moving);
   }
 });
@@ -68,12 +83,11 @@ function advance(dir) {
   if(dir>0)scene.next();
   else scene.previous();
 }
-const arrows=[...hub.querySelectorAll('[data-step]')];
 // Accept a drag that starts on a chevron. Ignore its synthetic click on
 // release, while a normal tap or keyboard press still moves one section.
-for(const control of arrows)control.addEventListener('click',e=>{
+arrow.addEventListener('click',e=>{
   if(e.detail&&locked){e.preventDefault();locked=false;return}
-  cancelReel();burst=null;cancelDrag();advance(Number(control.dataset.step));
+  cancelReel();burst=null;cancelDrag();advance(1);
 });
 function cancelReel(){clearInterval(reel);reel=0}
 function playOnce(){
@@ -201,7 +215,7 @@ open.addEventListener('click',e=>{
   });
 });
 
-// Keep native IT/EN links and modifier keys on every dock item.
+// Preserve localized section URLs and modifier keys on every dock item.
 dock.addEventListener('click',cancelReel);
 root.querySelector('.mm-brand').addEventListener('click',e=>{
   if(e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
@@ -223,33 +237,3 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('hashchange',()=>{cancelReel();cancelDrag();select(hashIndex())});
 window.addEventListener('pagehide',e=>{clearTimeout(returnTimer);cancelReel();if(!e.persisted)scene.destroy()});
 window.addEventListener('pageshow',e=>{if(e.persisted){resurface();scene.clearPointer();sync(scene.active,false)}});
-
-// The single-file edition can switch language without fetching a second page.
-if(root.hasAttribute('data-seta-preview')){
-  const title=hub.querySelector('h1'),italian=title.textContent;
-  for(const a of langs)a.addEventListener('click',e=>{
-    e.preventDefault();
-    const en=a.dataset.langSwitch==='en'?1:0;
-    root.lang=en?'en':'it';
-    title.textContent=en?'Memento Design Studio in Maniago, Italy: visual identities, websites and 3D experiences':italian;
-    root.querySelector('.mm-brand').setAttribute('aria-label',en?'Memento — back to home':'Memento — torna alla home');
-    dock.setAttribute('aria-label',en?'Main navigation':'Navigazione principale');
-    hub.setAttribute('aria-label',en?'Explore Memento':'Esplora Memento');
-    a.parentElement.setAttribute('aria-label',en?'Language':'Lingua');
-    for(const entry of langs){
-      if(entry===a)entry.setAttribute('aria-current','true');
-      else entry.removeAttribute('aria-current');
-    }
-    links[1].setAttribute('aria-label',en?'Services':'Servizi');
-    links.forEach((link,j)=>{
-      link.href=new URL((en?'/en/':'/')+slugs[j]+'/',link.href).href;
-    });
-    arrows[0].setAttribute('aria-label',en?'Previous section':'Sezione precedente');
-    arrows[1].setAttribute('aria-label',en?'Next section':'Sezione successiva');
-    scene.setLanguage(root.lang);
-    sync(active,false);
-  });
-  if(/^en(?:-|$)/i.test(new URLSearchParams(location.search).get('lang')||'')){
-    langs.find(a=>a.dataset.langSwitch==='en')?.click();
-  }
-}

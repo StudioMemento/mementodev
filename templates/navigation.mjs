@@ -1,4 +1,4 @@
-import { apertures, corner } from '../public/js/seta-forms.mjs';
+import { apertures, corner, labels, palettes } from '../public/js/seta-forms.mjs';
 import { readFile } from 'node:fs/promises';
 import { PAGES } from './home-config.mjs';
 import { tile, TILE_COLS, TILE_ROWS, TILE_PITCH } from '../public/js/effects/glyph-tile.mjs';
@@ -29,35 +29,38 @@ export function navigationLabel(slug, label) { return DOCK_NAMES[slug] || label;
 const frame=[[-1,1-corner],[-1+corner,1],[1,1],[1,-1+corner],[1-corner,-1],[-1,-1]];
 const folder=[frame,...apertures[2]].map(ring=>'M'+ring.map(([x,y])=>
   (16+x*15.65).toFixed(2)+' '+(16-y*15.65).toFixed(2)).join('L')+'Z').join('');
-const folderIcon=(map,revision)=>`<svg class="mm-folder" data-ice="${map}-ice-${revision}.png" data-amber="${map}-amber-${revision}.png" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+const folderIcon=(clear,highlight)=>`<svg class="mm-folder" data-ice="${clear}" data-amber="${highlight}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
   <defs><linearGradient id="mm-folio-light" x2=".8" y2="1">
     <stop stop-color="#fff"/><stop offset=".29" stop-color="currentColor" stop-opacity=".46"/>
     <stop offset=".67" stop-color="currentColor" stop-opacity=".88"/><stop offset=".91" stop-color="currentColor" stop-opacity=".43"/>
     <stop offset="1" stop-color="#fff"/></linearGradient></defs>
   <path d="${folder}" fill-rule="evenodd" fill="url(#mm-folio-light)" stroke="currentColor" stroke-width=".58"/></svg>`;
-export function glassSymbol(id,map,revision=53) {
+export function glassSymbol(id,map,revision=53,home=false) {
   const lens = `<svg width="0" height="0" aria-hidden="true" focusable="false"><defs>
       <filter id="glass-${id}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
         <feImage href="${map}-flow-${revision}.png" width="100%" height="100%" preserveAspectRatio="none" result="normal"/>
         <feDisplacementMap in="SourceGraphic" in2="normal" scale="8" xChannelSelector="R" yChannelSelector="G"/>
       </filter></defs></svg>`;
-  const warm=revision===53?`;--glass-warm:url('${map}-amber-53.png')`:'';
+  const clear=home?`${map}-tint-57.png`:`${map}-ice-${revision}.png`;
+  const highlight=home?clear:`${map}-amber-53.png`;
+  const warm=revision===53?`;--glass-warm:${home?'var(--glass-clear)':"url('"+highlight+"')"}`:'';
   const glass =
-      `class="mm-nav-symbol" style="--glass-clear:url('${map}-ice-${revision}.png')${warm};--refract:url(#glass-${id})"`;
-  return `<span ${glass} aria-hidden="true">${lens}${id==='projects'&&revision===53?folderIcon(map,revision):''}<i class="mm-bevel"></i><i class="mm-lens"></i></span>`;
+      `class="mm-nav-symbol" style="--glass-clear:url('${clear}')${warm};--refract:url(#glass-${id})"`;
+  return `<span ${glass} aria-hidden="true">${lens}${id==='projects'&&revision===53?folderIcon(clear,highlight):''}<i class="mm-bevel"></i><i class="mm-lens"></i></span>`;
 }
 
 export function navigation(slug) {
   const home=slug==='home', missing=slug==='404';
-  const links = PAGES.map(({id, slug: destination, label}) => {
-    label = navigationLabel(destination, label);
+  const links = PAGES.map(({id, slug: destination, label}, index) => {
+    label = home ? labels[index] : navigationLabel(destination, label);
+    const tint = home ? ` style="--dock-tint:${palettes[index][1].map(c=>Math.round(c*255)).join(' ')}"` : '';
     const current = destination === slug ? 'page' : home && destination === 'studio' ? 'location' : '';
     const href = `/${destination}/`;
     // Keep an accessible name even when the global dock is icon-only.
     const map = '/navigation/' + id;
-    return `<a class="mm-link" data-page="${destination}" href="${href}" aria-label="${label}"${current ? ` aria-current="${current}"` : ''}>${glassSymbol(id,map)}</a>`;
+    return `<a class="mm-link" data-page="${destination}" href="${href}" aria-label="${label}"${tint}${current ? ` aria-current="${current}"` : ''}>${glassSymbol(id,map,53,home)}</a>`;
   }).join('');
-  const surfaces=['dock','lang'].map((name,i)=>`<filter id="glass-${name}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+  const surfaces=(home?['dock']:['dock','lang']).map((name,i)=>`<filter id="glass-${name}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
     <feImage href="/navigation/${name}-flow-53.png" width="100%" height="100%" preserveAspectRatio="none" result="normal"/>
     <feDisplacementMap in="SourceGraphic" in2="normal" scale="${i?10:21}" xChannelSelector="R" yChannelSelector="G"/>
     </filter>`).join('');
