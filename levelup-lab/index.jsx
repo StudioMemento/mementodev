@@ -1,13 +1,12 @@
 import {Component,useState,useEffect,lazy,Suspense} from 'react'
 import {createRoot} from 'react-dom/client'
 import {createPortal} from 'react-dom'
-import {useVisibility,tr,viewAt} from './ui'
+import {useVisibility,tr} from './ui'
 import icons from './icons.svg'
 import {models,lines} from './media'
 import {Shorts} from './reels'
-const Edit=lazy(()=>import('./motion').then(m=>({default:m.Edit})))
-const Turntable=lazy(()=>import('./product').then(m=>({default:m.Turntable})))
-const Campaign=lazy(()=>import('./product').then(m=>({default:m.Campaign})))
+import {Edit} from './motion'
+import {Turntable,Campaign,viewAt} from './product'
 const Pack=lazy(()=>import('./pack'))
 const Food=lazy(()=>import('./menu'))
 const Collection=lazy(()=>import('./collection'))

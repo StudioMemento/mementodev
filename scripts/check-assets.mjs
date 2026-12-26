@@ -19,6 +19,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
   const extensions = /\.(?:avif|bin|css|gif|glb(?:\.gz)?|gltf|html|ico|jpe?g|js|json|ktx2|mjs|mp[34]|ogg|otf|pdf|png|svg|ttf|txt|wasm|webm|webp|woff2?|xml)$/i;
   const notices = {
     'assets/fonts/InterVariable-61fb6b13d8.woff2': 'assets/fonts/Inter-OFL.txt',
+    'projects/vendor/model-viewer.min.js': 'projects/vendor/model-viewer.LICENSE',
     'studio/v30/engine30-chibi.js': 'studio/v30/THIRD-PARTY-LICENSES.txt',
   };
   // Hashed names (dist/) are looked up by the name they have in public/.
@@ -50,10 +51,29 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
     cssURLs(text, from);
   }
   function interactiveViews(html, from) {
+    if (html.includes('class="mm-scrollbar"')) {
+      for (const [,id] of html.matchAll(/class="mm-scrollbar" [^>]+aria-controls="([^"]+)"/g)) {
+        if(!html.includes('id="'+id+'"'))throw Error('Destinazione della barra di scorrimento assente in '+from+' → '+id);
+      }
+      if(!html.includes('/js/scroll-cue.'))throw Error('Barra di scorrimento senza script in '+from);
+    }
     if (html.includes('class="mm-dock"')) {
       const rail=html.split('class="mm-dock"')[1].split('</nav>')[0];
       if(rail.includes('class="mm-nav-label"') || [...rail.matchAll(/<a class="mm-link" [^>]+aria-label="[^"]+"/g)].length!==slugs.length)
         throw Error('Nomi accessibili del dock mancanti in '+from);
+      const atlas='/navigation/dock-63.png';
+      if(!html.includes('as="image" href="'+atlas+'"'))throw Error('Precaricamento icone mancante in '+from);
+      add(atlas,from);
+      const tiles=rail.match(/<a class="mm-link" [\s\S]*?<\/a>/g)||[];
+      const prefix=/<html[^>]* lang="en"/.test(html)?'/en/':'/';
+      const ids=['memento','services','projects','levelup','start'];
+      for(const [i,slug] of slugs.entries()){
+        const link=tiles[i], id=ids[i];
+        if(!link?.includes('data-page="'+slug+'" href="'+prefix+slug+'/"') ||
+           !link.includes('--plate-x:'+i*25+'%') || !link.includes('class="mm-plate"') ||
+           !link.includes('id="plate-'+id+'" d="M') || !link.includes('id="cut-'+id+'"') ||
+           !link.includes('/navigation/'+id+'-flow-53.png')) throw Error('Icona o link del dock non valido in '+from+' → '+slug);
+      }
       for (const name of (html.includes('id="seta-stage"') ? ['dock'] : ['dock','lang'])) {
         const path='/navigation/'+name+'-flow-53.png';
         if(!html.includes(path))throw Error('Mappa di rifrazione assente in '+from+' → '+path);
@@ -67,14 +87,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
         throw Error('Controlli della home non validi in '+from);
       const names=[...html.matchAll(/<a class="mm-link" [^>]+aria-label="([^"]+)"/g)].map(m=>m[1]);
       if(names.join('|')!==labels.join('|'))throw Error('Nomi della home non allineati in '+from);
-      for(const name of ['memento','services','projects','levelup','start']){
-        for(const map of ['ice-53','tint-57','flow-53']){
-          const src='/navigation/'+name+'-'+map+'.png';
-          if(!html.includes(src))throw Error('Manca il vetro in '+from+' → '+src);
-          add(src,from);
-        }
-      }
-      const prefix = html.includes('<html lang="en"') ? '/en/' : '/';
+      const prefix = /<html[^>]* lang="en"/.test(html) ? '/en/' : '/';
       const links = [...html.matchAll(/<a class="mm-link" data-page="([^"]+)" href="([^"]+)"/g)];
       if (links.length !== slugs.length) throw Error('Numero di destinazioni errato in ' + from);
       slugs.forEach((slug, index) => {
@@ -93,6 +106,14 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
           markup(playerMarkup(project,index), from);
           if (player.embed) add(player.embed,from);
           for (const [,src] of player.previews || []) add(src,from);
+          if (player.type === 'model') {
+            const {directory,frames}=player.turntable;
+            if(!player.model.startsWith('/projects/assets/models/') ||
+               !directory.startsWith('/projects/assets/models/') || !Number.isInteger(frames) || frames<2)
+              throw Error('Modello o sequenza locale assente per '+project.id);
+            add(player.model,from);
+            for(let i=0;i<frames;i++)add(directory+'/'+String(i).padStart(2,'0')+'.webp',from);
+          }
           if (player.type === 'pdf') {
             for (const page of player.pages) {
               add(page.src,from);
@@ -147,7 +168,6 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       for (const [,value] of text.matchAll(/\b(?:new URL|new Worker|fetch|import|importScripts)\(\s*["'`]([^"'`$\n]+)["'`]/g)) add(value,file);
       if (named(file) === 'studio/v30/engine30-chibi.js') {
         add('./seta-idle.webp',file);
-        for (const model of ['studio-room.glb.gz','studio-room-lite62.glb.gz','studio-interior.glb.gz']) add('./'+model,file);
         // Art, video fallbacks and the same five IDs on every language version.
         for(const actor of ['nuru','gian'])add('./'+actor+'-cast.webp',file);
         for(const filePath of [reelAtlas,reelPoster]) add(filePath,file);

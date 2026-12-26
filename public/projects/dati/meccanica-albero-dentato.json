@@ -31,10 +31,10 @@
       "label": "Modello 3D",
       "url": "/projects/viewer/#meccanica-albero-dentato",
       "embed": "/projects/viewer/#meccanica-albero-dentato",
-      "model": "https://mementodev.vercel.app/portfolio/assets/import-r46/models/albero-dentato.glb",
+      "model": "/projects/assets/models/albero-dentato.glb",
       "orbit": "33deg 63deg auto",
       "turntable": {
-        "directory": "https://mementodev.vercel.app/portfolio/assets/import-r46/models/albero-dentato-360",
+        "directory": "/projects/assets/models/albero-dentato-360",
         "frames": 30
       }
     }

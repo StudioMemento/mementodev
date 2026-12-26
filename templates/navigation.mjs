@@ -24,32 +24,37 @@ export function scrollCue(label, target, hidden=false) {
 // brands Studio, Portfolio and LevelUp stay as they are.
 const DOCK_NAMES = {services:'Servizi', start:'START'};
 export function navigationLabel(slug, label) { return DOCK_NAMES[slug] || label; }
-// The critical portfolio glyph is visible even on connections that filter
-// /navigation/projects-*.png. Trace it from the exact same cuts as the glass.
+// The dock remains legible from the first HTML paint, independently of
+// the optional raster finish, mask support and the JavaScript lifecycle.
 const frame=[[-1,1-corner],[-1+corner,1],[1,1],[1,-1+corner],[1-corner,-1],[-1,-1]];
-const folder=[frame,...apertures[2]].map(ring=>'M'+ring.map(([x,y])=>
-  (16+x*15.65).toFixed(2)+' '+(16-y*15.65).toFixed(2)).join('L')+'Z').join('');
-const folderIcon=(clear,highlight)=>`<svg class="mm-folder" data-ice="${clear}" data-amber="${highlight}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-  <defs><linearGradient id="mm-folio-light" x2=".8" y2="1">
-    <stop stop-color="#fff"/><stop offset=".29" stop-color="currentColor" stop-opacity=".46"/>
-    <stop offset=".67" stop-color="currentColor" stop-opacity=".88"/><stop offset=".91" stop-color="currentColor" stop-opacity=".43"/>
-    <stop offset="1" stop-color="#fff"/></linearGradient></defs>
-  <path d="${folder}" fill-rule="evenodd" fill="url(#mm-folio-light)" stroke="currentColor" stroke-width=".58"/></svg>`;
-export function glassSymbol(id,map,revision=53,home=false) {
+const contours=apertures.map(holes=>[frame,...holes].map(ring=>{
+  // Omit subpixel samples on straight segments, preserving all the cuts.
+  const xy=ring.map(([x,y])=>[Math.round(160+156.5*x),Math.round(160-156.5*y)]);
+  const points=xy.filter(([x,y],i)=>!i||x!==xy[i-1][0]||y!==xy[i-1][1]);
+  return 'M'+points.map(pair=>pair.join(' ')).join(' ')+'Z';
+}).join(''));
+function dockVector(id,index){
+  return `<svg class="mm-plate" viewBox="0 0 320 320" width="38" height="38" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="light-${id}" x2=".8" y2="1">
+      <stop stop-color="#fff"/><stop offset=".27" stop-color="currentColor"/>
+      <stop offset=".55" stop-color="currentColor" stop-opacity=".74"/><stop offset=".82" stop-color="currentColor"/>
+      <stop offset="1" stop-color="#fff"/></linearGradient>
+      <clipPath id="cut-${id}" clipPathUnits="objectBoundingBox"><use href="#plate-${id}" transform="scale(.003125)" clip-rule="evenodd"/></clipPath></defs>
+    <path id="plate-${id}" d="${contours[index]}" fill-rule="evenodd" clip-rule="evenodd" fill="url(#light-${id}) currentColor"/></svg>`;
+}
+export function glassSymbol(id,map,revision=53,index) {
   const lens = `<svg width="0" height="0" aria-hidden="true" focusable="false"><defs>
       <filter id="glass-${id}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
         <feImage href="${map}-flow-${revision}.png" width="100%" height="100%" preserveAspectRatio="none" result="normal"/>
         <feDisplacementMap in="SourceGraphic" in2="normal" scale="8" xChannelSelector="R" yChannelSelector="G"/>
       </filter></defs></svg>`;
-  const clear=`${map}-ice-${revision}.png`;
-  const highlight=home?`${map}-tint-57.png`:`${map}-amber-53.png`;
-  const warm=revision===53?`;--glass-warm:${"url('"+highlight+"')"}`:'';
-  const glass =
-      `class="mm-nav-symbol" style="--glass-clear:url('${clear}')${warm};--refract:url(#glass-${id})"`;
-  return `<span ${glass} aria-hidden="true">${lens}${id==='projects'&&revision===53?folderIcon(clear,highlight):''}<i class="mm-bevel"></i><i class="mm-lens"></i></span>`;
+  const dock=Number.isInteger(index);
+  const props=dock ? `--plate-x:${index*100/(PAGES.length-1)}%;--plate-cut:url(#cut-${id})`
+    : `--glass-clear:url('${map}-ice-${revision}.png');--glass-mask:url('${map}-mask-63.png')`;
+  return `<span class="mm-nav-symbol" style="${props};--refract:url(#glass-${id})" aria-hidden="true">${lens}${dock?dockVector(id,index):'<i class="mm-bevel"></i>'}<i class="mm-lens"></i></span>`;
 }
 
-export function navigation(slug) {
+export function navigation(slug, scrollTarget=pageScrollTargets[slug]) {
   const home=slug==='home', missing=slug==='404';
   const links = PAGES.map(({id, slug: destination, label}, index) => {
     label = home ? labels[index] : navigationLabel(destination, label);
@@ -58,14 +63,14 @@ export function navigation(slug) {
     const href = `/${destination}/`;
     // Keep an accessible name even when the global dock is icon-only.
     const map = '/navigation/' + id;
-    return `<a class="mm-link" data-page="${destination}" href="${href}" aria-label="${label}"${tint}${current ? ` aria-current="${current}"` : ''}>${glassSymbol(id,map,53,home)}</a>`;
+    return `<a class="mm-link" data-page="${destination}" href="${href}" aria-label="${label}"${tint}${current ? ` aria-current="${current}"` : ''}>${glassSymbol(id,map,53,index)}</a>`;
   }).join('');
   const surfaces=(home?['dock']:['dock','lang']).map((name,i)=>`<filter id="glass-${name}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
     <feImage href="/navigation/${name}-flow-53.png" width="100%" height="100%" preserveAspectRatio="none" result="normal"/>
     <feDisplacementMap in="SourceGraphic" in2="normal" scale="${i?10:21}" xChannelSelector="R" yChannelSelector="G"/>
     </filter>`).join('');
   const dock = `<svg aria-hidden="true" focusable="false" style="position:absolute" width="0" height="0"><defs>${surfaces}</defs></svg><nav class="mm-dock" aria-label="Navigazione principale">${links}</nav>`;
-  const cue = pageScrollTargets[slug] ? scrollCue('Scorri la pagina', pageScrollTargets[slug]) : '';
+  const cue = scrollTarget ? scrollCue('Scorri la pagina', scrollTarget) : '';
   // The gradual blur under the logotype and over the dock: continuous, cumulative diffusion at both edges.
   const blur = '<i></i>'.repeat(5);
   const bands = home ? '' : `<div class="mm-blur mm-blur-top" aria-hidden="true">${blur}</div><div class="mm-blur mm-blur-bottom" aria-hidden="true">${blur}</div>`;

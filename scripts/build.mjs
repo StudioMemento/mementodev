@@ -5,8 +5,7 @@ import { writeDictionaries } from './i18n.mjs';
 
 const root = new URL('../', import.meta.url);
 const run = (script, lang) => execFileSync(process.execPath, [script], {cwd: root, stdio: 'inherit', env: {...process.env, MEMENTO_LANG: lang}});
-// The DEF61 patch can be extracted over the original project. Retire only
-// the old map plates and sketches that are no longer used on Start.
+// Retire only the superseded Start assets when upgrading an existing tree.
 const retired = [
   'faq/sketch-materiale-512.webp', 'faq/sketch-materiale-1080.webp',
   'atlante/credits.txt','atlante/piazza-45.webp','atlante/terra-43.webp','atlante/via-lattea-43.webp',
@@ -26,4 +25,3 @@ await rm(new URL('public/en/', root), {recursive: true, force: true});
 run('scripts/build-site.mjs', 'it');
 run('scripts/build-site.mjs', 'en');
 run('scripts/finish.mjs', 'it');
-for (const language of ['it','en']) run('scripts/check-funnel.mjs',language);

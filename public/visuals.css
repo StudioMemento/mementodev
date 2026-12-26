@@ -171,7 +171,7 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
   position:absolute;inset:15%;content:"";pointer-events:none;
 }
 .filters .mm-nav-symbol::before,.filters .mm-lens {
-  -webkit-mask:var(--glass-clear) center/contain no-repeat;mask:var(--glass-clear) center/contain no-repeat;
+  -webkit-mask:var(--glass-mask) center/contain no-repeat;mask:var(--glass-mask) center/contain no-repeat;
 }
 @supports (backdrop-filter:url(#glass-services)) {
   .filters .mm-nav-symbol::before {backdrop-filter:var(--refract) saturate(1.4);}
@@ -190,41 +190,40 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
     radial-gradient(ellipse at 50% 118%,#ff8728,transparent 75%),#b33f15c4;
   --mm-active-shine:inset 0 1px 3px #fff8,inset 0 -2px 3px #ffbd82,inset 0 0 9px #ff9044b8;
 }
-/* The foreground layer and the displacement map are both transparent
-   through the apertures, even when the link is highlighted. */
+/* The vector is never hidden or filtered. Only the decorative layers
+   need refraction and pointer highlights. Switching rows needs no new URL. */
 .mm-dock .mm-nav-symbol{
-  --glass-ink:var(--glass-clear);
+  --plate-y:0%;
   position:relative;width:var(--plate-size);height:var(--plate-size);pointer-events:none;
 }
-/* Self-contained open-folder silhouette behind the refractive texture. */
-.mm-dock .mm-folder {inset:1%;width:98%;height:98%;color:#d9e0e9;pointer-events:none}
-.mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-folder{color:#ff9455}
-.mm-dock .mm-link:not([aria-current],[data-arriving]) .mm-folder[data-ice-ready],
-.mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-folder[data-amber-ready]{display:none}
 .mm-dock .mm-nav-symbol svg{position:absolute}
+.mm-dock .mm-plate{display:block;inset:0;width:100%;height:100%;color:#c6cfd9;fill-opacity:.68}
+.mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-nav-symbol{--plate-y:50%}
+.mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-plate{color:#ff732c;fill-opacity:.93}
 .mm-dock .mm-nav-symbol::after,.mm-dock .mm-nav-symbol::before,.mm-dock .mm-lens{
   content:"";position:absolute;inset:0;pointer-events:none;
 }
-.mm-dock .mm-nav-symbol::after{background:var(--glass-ink) center/contain no-repeat;filter:drop-shadow(0 2px 3px #0008)}
-.mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-nav-symbol::after{filter:drop-shadow(0 0 5px #ff501c77)}
-.mm-dock .mm-lens,.mm-dock .mm-nav-symbol::before{
-  -webkit-mask:var(--glass-clear) center/contain no-repeat;mask:var(--glass-clear) center/contain no-repeat;
+.mm-dock .mm-nav-symbol::after{
+  background:url("/navigation/dock-63.png") var(--plate-x) var(--plate-y)/500% 300% no-repeat;
+  filter:drop-shadow(0 2px 3px #0008)
 }
+.mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-nav-symbol::after{filter:drop-shadow(0 0 5px #ff501c77)}
+.mm-dock .mm-lens,.mm-dock .mm-nav-symbol::before{clip-path:var(--plate-cut)}
 .mm-dock .mm-nav-symbol::before{backdrop-filter:var(--refract) saturate(1.35)}
-.mm-dock .mm-lens{
+.mm-dock .mm-lens,.filters .mm-lens{display:none}
+@media (--fine-hover) {
+ .mm-dock .mm-lens,.filters .mm-lens{display:block}
+ .mm-dock .mm-lens{
   z-index:1;background:linear-gradient(120deg,transparent 39%,#fffc 49%,transparent 58%) 108% 0 / 300% 100% no-repeat;
   transition:background-position .45s var(--ease-out)
-}
-.mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-nav-symbol{
-  --glass-ink:var(--glass-warm)
-}
-@media (--fine-hover) {
+ }
  .mm-dock .mm-link:is(:hover,:focus-visible) .mm-lens{background-position:-8% 0}
 }
 @media (--reduced-motion){.mm-dock :is(.mm-lens,.mm-nav-symbol){transition:none!important}}
 @media (--forced-colors){
-  .mm-dock .mm-nav-symbol::after{background:LinkText;mask:var(--glass-clear) center/contain no-repeat;filter:none;forced-color-adjust:none}
-  .mm-dock .mm-lens,.mm-dock .mm-nav-symbol::before{display:none}
+  .mm-dock .mm-nav-symbol::after,.mm-dock .mm-lens,.mm-dock .mm-nav-symbol::before{display:none}
+  .mm-dock .mm-plate path{fill:LinkText;fill-opacity:1;forced-color-adjust:none}
+  .mm-dock [aria-current] .mm-plate path{fill:Highlight}
 }
 
 @media (--reduced-motion){.mm-dock .mm-link::before{transition:none}}

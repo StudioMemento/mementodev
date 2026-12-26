@@ -102,17 +102,33 @@ function png(pixels, width=N, height=N) {
   for(let i=0;i<height;i++)pixels.copy(rows,i*(4*width+1)+1,i*width*4,(i+1)*width*4);
   return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',header),chunk('IDAT',deflateSync(rows,{level:9})),chunk('IEND',Buffer.alloc(0))]);
 }
+// All states share one decoded image, so activating a link just moves to
+// a different cell. Six bits per channel keep the complete 3x5 sheet close
+// to the transfer size of one original row at 128 px per icon.
+const sheetWidth=N*PAGES.length;
+const sheet=Buffer.alloc(4*sheetWidth*3*N);
+const quantize=Uint8Array.from({length:256},(_,c)=>Math.round(Math.round(c*63/255)*255/63));
 for(const [i,{id}] of PAGES.entries()){
-  const maps=bake(i);
-  await writeFile(new URL('../public/navigation/'+id+'-tint-57.png',import.meta.url),png(maps[3]));
-  await Promise.all(['ice','amber','flow'].map((type,i)=>
-    writeFile(new URL('../public/navigation/'+id+'-'+type+'-53.png',import.meta.url),png(maps[i]))));
+  const [ice,amber,flow,tint]=bake(i);
+  for(const [row,pixels] of [ice,amber,tint].entries()){
+    for(let k=0;k<pixels.length;k++)pixels[k]=quantize[pixels[k]];
+    for(let y=0;y<N;y++)pixels.copy(sheet,4*((row*N+y)*sheetWidth+i*N),4*y*N,4*(y+1)*N);
+  }
+  await writeFile(new URL('../public/navigation/'+id+'-flow-53.png',import.meta.url),png(flow));
+  for (const suffix of ['ice-53','amber-53','tint-57'])
+    await rm(new URL('../public/navigation/'+id+'-'+suffix+'.png',import.meta.url),{force:true});
   for(const legacy of [48,51,52,54])for(const slot of ['ice','amber','flow'])await rm(new URL('../public/navigation/'+id+'-'+slot+'-'+legacy+'.png',import.meta.url),{force:true});
 }
+await writeFile(new URL('../public/navigation/dock-63.png',import.meta.url),png(sheet,sheetWidth,3*N));
 
 import { symbols } from './category-glass.mjs';
 for (const [id,field] of Object.entries(symbols)){
   const [ink,,flow]=renderGlass(field);
+  // WebKit can repeatedly refetch a URL used as both mask and background.
+  // Only the alpha channel is needed for these independent highlight masks.
+  const mask=Buffer.alloc(ink.length);
+  for(let k=3;k<mask.length;k+=4)mask[k]=ink[k];
+  await writeFile(new URL('../public/navigation/filter-'+id+'-mask-63.png',import.meta.url),png(mask));
   for (const [type,map] of [['ice',ink],['flow',flow]]) {
     const base='../public/navigation/filter-'+id+'-'+type;
     await writeFile(new URL(base+'-61.png',import.meta.url),png(map));

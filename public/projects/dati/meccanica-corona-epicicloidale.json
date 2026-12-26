@@ -31,10 +31,10 @@
       "label": "Modello 3D",
       "url": "/projects/viewer/#meccanica-corona-epicicloidale",
       "embed": "/projects/viewer/#meccanica-corona-epicicloidale",
-      "model": "https://mementodev.vercel.app/portfolio/assets/import-r46/models/corona-epicicloidale.glb",
+      "model": "/projects/assets/models/corona-epicicloidale.glb",
       "orbit": "33deg 63deg auto",
       "turntable": {
-        "directory": "https://mementodev.vercel.app/portfolio/assets/import-r46/models/corona-epicicloidale-360",
+        "directory": "/projects/assets/models/corona-epicicloidale-360",
         "frames": 30
       }
     }

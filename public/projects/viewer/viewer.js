@@ -3,7 +3,6 @@ import { MEDIA } from '../../js/media.mjs';
 const mount = document.querySelector('#viewer');
 const status = document.querySelector('#status');
 const id = location.hash.slice(1);
-const library = 'https://mementodev.vercel.app/portfolio/vendor/model-viewer.min.js';
 
 async function openModel() {
   if (!/^[a-z0-9-]+$/.test(id)) throw Error('Modello sconosciuto');
@@ -36,10 +35,11 @@ async function openModel() {
       return;
     }
     probe.getExtension('WEBGL_lose_context')?.loseContext();
-    await import(library);
+    await import('../vendor/model-viewer.min.js');
     const viewer = document.createElement('model-viewer');
     viewer.setAttribute('alt',project.title);
     viewer.setAttribute('camera-controls','');
+    viewer.setAttribute('loading','eager');
     viewer.setAttribute('touch-action','pan-y');
     viewer.setAttribute('camera-orbit',data.orbit);
     viewer.setAttribute('shadow-intensity','0.6');

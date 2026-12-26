@@ -1,14 +1,6 @@
 import { mountGlyphField } from './effects/glyph-field.mjs';
 import { playIntro } from './effects/surface-intro.mjs';
 import { MEDIA } from './media.mjs';
-import { observeJourney } from './funnel.mjs';
-observeJourney();
-// sessionStorage has no expiry. Remove only an expired brief on a new visit.
-try {
-  const key='memento.brief.v1';
-  const draft=JSON.parse(sessionStorage.getItem(key));
-  if (draft && draft.expires<=Date.now())sessionStorage.removeItem(key);
-}catch {}
 
 const root=document.documentElement;
 const layer = document.querySelector('.mm-glyph-field');
@@ -16,12 +8,13 @@ const layer = document.querySelector('.mm-glyph-field');
 // viewers and an editor. The navigation and scroll cue stay native.
 const levelupLight=root.dataset.mementoNative==='levelup'&&(matchMedia(MEDIA.coarse+', '+MEDIA.phone).matches||navigator.connection?.saveData)
 export const field = layer && !levelupLight ? mountGlyphField(layer) : null;
-if (field && root.dataset.mementoNative!=='home') import('./effects/neon-depth.mjs').then(({mountNeonDepth}) => mountNeonDepth(field, layer));
+const optionalEffectFailed=error=>console.warn('Memento · effetto opzionale non disponibile',error);
+if (field && root.dataset.mementoNative!=='home') import('./effects/neon-depth.mjs').then(({mountNeonDepth}) => mountNeonDepth(field, layer)).catch(optionalEffectFailed);
 
 // The optional light module never blocks navigation, language selection or the reveal.
 if(levelupLight)root.setAttribute('data-mm-intro','done');
 else if (root.getAttribute('data-mm-intro')==='') playIntro(field);
-if(!levelupLight && root.dataset.mementoNative!=='home')import('./effects/surfaces.mjs').then(({mountSurfaces}) => mountSurfaces(field));
+if(!levelupLight && root.dataset.mementoNative!=='home')import('./effects/surfaces.mjs').then(({mountSurfaces}) => mountSurfaces(field)).catch(optionalEffectFailed);
 const nativeBackdrop=CSS.supports('backdrop-filter','blur(1px)') || CSS.supports('-webkit-backdrop-filter','blur(1px)');
 let foreground=null,lastDialog=null;
 function frostBehind(dialog) {
@@ -78,17 +71,10 @@ for (const name of ['fullscreenchange','webkitfullscreenchange','memento:overlay
 syncModal();
 const dock=document.querySelector('.mm-dock');
 if(dock){
-  // Leave the vector in place until the corresponding plate is actually available.
-  // An unavailable or filtered PNG for one state must not hide the other state.
-  const folder=dock.querySelector('.mm-folder')
-  if(folder) for(const key of ['ice','amber']){
-    const plate=new Image()
-    plate.onload=()=>folder.setAttribute('data-'+key+'-ready','')
-    plate.src=folder.dataset[key]
-  }
   const prepared=new Set()
   let restore=()=>{}
   const hint=event=>{
+    if(event.type==='pointerover'&&event.pointerType==='touch')return
     const link=event.target.closest('a[href]')
     if(root.hasAttribute('data-seta-preview')||!link||link.href===location.href||prepared.has(link.href)||navigator.connection?.saveData)return
     const hint=document.createElement('link')
@@ -114,6 +100,9 @@ if(dock){
       restore=()=>{}
     }
   })
+  // Restore before the page is frozen too: a back swipe may paint the
+  // cached document before pageshow fires.
+  window.addEventListener('pagehide',()=>restore())
   window.addEventListener('pageshow',()=>restore())
 }
 dock?.addEventListener('keydown',event=>{
@@ -145,9 +134,12 @@ if(languageLinks.length&&!root.hasAttribute('data-seta-preview')){
 // The language plate belongs to the top of the page: the first scroll of the page lifts it away.
 const languagePlate=document.querySelector('.mm-lang');
 if (languagePlate) {
+  let lastOffset=-1;
   const place=scroller=>{
-    const y=Math.max(0,scroller.scrollTop);
-    languagePlate.style.setProperty('--lang-shift',-Math.min(y,48)+'px');
+    const y=Math.min(48,Math.max(0,scroller.scrollTop));
+    if(y===lastOffset)return;
+    lastOffset=y;
+    languagePlate.style.setProperty('--lang-shift',-y+'px');
     languagePlate.style.setProperty('--lang-fade',String(Math.max(0,1-y/40)));
     languagePlate.toggleAttribute('data-away',y>40);
   };

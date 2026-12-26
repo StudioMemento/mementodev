@@ -1,6 +1,6 @@
 import { sharedLegal } from '../templates/legal.mjs';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
-import { navigation, scrollCue, pageScrollTargets, glyphField, glyphAtlas, navigationLabel } from '../templates/navigation.mjs';
+import { navigation, scrollCue, glyphField, glyphAtlas, navigationLabel } from '../templates/navigation.mjs';
 import { PAGES } from '../templates/home-config.mjs';
 import { contactEnding } from '../templates/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
@@ -111,8 +111,8 @@ async function output(file,html) {
   if (isEnglish && (!file.endsWith('.html') || file === '404.html')) return;
   const target=new URL(OUT+file,root);
   await mkdir(new URL('./',target),{recursive:true});
-  const slug = file.split('/')[0].replace(/\.html$/, '');
-  if ((file === slug+'/index.html' || file === slug+'.html') && pageScrollTargets[slug]) {
+  // Bind the page rail wherever it was rendered, including direct detail URLs.
+  if (file.endsWith('.html') && html.includes('class="mm-scrollbar"')) {
     html = insert(html, '<html ', 'data-mm-scroll-cue ', file, true);
     html = insert(html, '</head>', '<script type="module" src="/js/scroll-cue.js"></script>', file);
   }
@@ -130,6 +130,10 @@ async function output(file,html) {
       html=localizeLinks(html,file);
     }
     html=languageLinks(html,lang);
+    if(html.includes('class="mm-dock"')){
+      html=html.replace('<link rel="stylesheet" href="/visuals.css">', tag =>
+        tag+'<link rel="preload" as="image" href="/navigation/dock-63.png">');
+    }
   }
   if (file.endsWith('.html')) html=modulePreloads(html,(isEnglish?'en/':'')+file,new URL('public/',root).pathname);
   await writeFile(target,html.trim()+'\n');
@@ -195,22 +199,19 @@ await output('index.html',frame('home',`<main id="hub" aria-label="Esplora Memen
   </a>
   <button type="button" class="seta-arrow seta-down" aria-label="Sezione successiva" aria-controls="open-section" data-step="1">${sharpChevron('down')}</button>
   <p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p>
-</main>
-<p class="home-invitation"><span>Identità visive, siti e 3D</span><a href="/start/#contatti"><span>Parliamone</span>${sharpChevron('diagonal')}</a></p>`,'/home.css','/js/home.mjs'));
+</main>`,'/home.css','/js/home.mjs'));
 const studioAssets = '/studio/v30';
 // A photograph of the studio stands in while the model loads (or until a phone asks for it).
-const studioPoster = campaignPicture('home-studio','class="studio-poster-img" alt="" decoding="async" fetchpriority="high"','','studio-poster');
+const studioPoster = campaignPicture('home-studio','class="studio-poster-img" alt="" decoding="async" fetchpriority="low"','','studio-poster');
 const studioBody = fill(await read('templates/studio.html'),{'studio-poster':studioPoster},'studio.html');
-// Studio starts immediately on touch and desktop. The loader reuses this preload.
-const studioPreload = `<script type="module" src="${studioAssets}/studio-quality.mjs"></script>`;
+// The engine imports the same module. A fetch preload was issuing two
+// complete transfers of the 4.86 MB room in WebKit.
+const studioPreload = `<script type="module" src="${studioAssets}/studio-room.mjs" async fetchpriority="high"></script>`;
 await output('studio/index.html',frame('studio',studioBody,studioAssets+'/studio.css',studioAssets+'/engine30-chibi.js',studioPreload));
 for (const [file,direction] of [['uscita','diagonal'],['giu','down'],['destra','right'],['sinistra','left']]) {
   await output(`start/icons/chevron-${file}.svg`,sharpChevron(direction,'').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
 }
-await output('start/index.html',frame('start',startPage(contact, generalLegal.footer, translatePage, {
-  projects:Object.fromEntries(portfolio.map(p=>[p.id,p.title])),
-  services:Object.fromEntries([...catalogue.services,...catalogue.bundles].map(s=>[s.id,s.title]))
-}),'./styles.css','./start.js'));
+await output('start/index.html',frame('start',startPage(contact, generalLegal.footer, translatePage),'./styles.css','./start.js'));
 await output('legal/index.html',frame('legal',generalLegal.page,'/legal.css','/js/legal-heading.mjs'));
 function populate(html,id,content) {
   const slot = new RegExp('(<(?:div|nav)\\b[^>]*\\bid="'+id+'"[^>]*>)(\\s*</(?:div|nav)>)');
@@ -225,7 +226,7 @@ for(const slug of ['services','projects','levelup']) {
   html=fill(html,{'global-head':sharedHead(slug),'navigation':navigation(slug==='projects'?'portfolio':slug)},slug+'.html');
   if(slug==='services'){
     html=fill(html,{'detail-scroll-cue':scrollCue('Scorri il dettaglio','service-detail',true),
-      'services-ending':contactEnding({section:'finale',id:'start-link',href:catalogue.config.startUrl+'#contatti',footer:generalLegal.footer})},'services.html');
+      'services-ending':contactEnding({section:'finale',id:'start-link',href:catalogue.config.startUrl,footer:generalLegal.footer})},'services.html');
     for(const [id,body] of Object.entries({
       'bundle-boards':boards(catalogue.bundles,'bundle-boards'),
       'bundle-controls':dots(catalogue.bundles.map(item=>item.title)),
@@ -235,14 +236,14 @@ for(const slug of ['services','projects','levelup']) {
   if(slug==='projects'){
     html=populate(html,'filters',filtersMarkup());
     html=populate(html,'project-grid',portfolioMarkup(portfolio));
-    html=fill(html,{'project-scroll-cue':scrollCue('Scorri il progetto','project-view',true),'projects-cta':contactEnding({section:'projects-contact',id:'projects-start',href:'/start/#contatti',footer:generalLegal.footer})},'projects.html');
+    html=fill(html,{'project-scroll-cue':scrollCue('Scorri il progetto','project-view',true),'projects-cta':contactEnding({section:'projects-contact',id:'projects-start',href:'/start/',footer:generalLegal.footer})},'projects.html');
   }
   if(slug==='levelup'){
     const poster=experienceArt(experiences[0].id);
     html=fill(html,{'studio-phone':escape(contact.whatsapp),'studio-email':escape(contact.email),'domain-desktop':photoURL(benefits[0].asset),'domain-mobile':photoURL(benefits[0].asset,'mobile'),
       'rotation-angle':escape(translatePage('a 360!')),'demo-title':escape(experiences[0].title),'demo-photo':poster.source,'demo-srcset':poster.srcset,
       'levelup-steps':stepMarkup(),
-      'levelup-cta':contactEnding({section:'contatto',id:'contact-link',href:'/start/?from=levelup#contatti',footer:generalLegal.footer})},'levelup.html');
+      'levelup-cta':contactEnding({section:'contatto',id:'contact-link',href:'/start/?from=levelup',footer:generalLegal.footer})},'levelup.html');
     html=insert(html,'<div class="carousel-stage"></div>','',slug);
     html=html.replace('<div class="carousel-stage"></div>','<div class="carousel-stage">'+benefitMarkup()+'</div>');
   }
@@ -257,14 +258,14 @@ function historicDestination(path) {
 const serviceItems=[...catalogue.services,...catalogue.bundles];
 for(const item of serviceItems) {
   await output(servicePath(item).slice(1)+'index.html',servicePage(item,{
-    navigation:navigation('services'),
+    navigation:navigation('services','servizio'),
     footer:generalLegal.footer
   }));
 }
 // Every Portfolio project has its own page as well (the popup stays on /portfolio/).
 for(const project of portfolio) {
   await output(projectPath(project).slice(1)+'index.html',projectPage(project,{
-    navigation:navigation('portfolio'),
+    navigation:navigation('portfolio','progetto'),
     footer:generalLegal.footer,
     og:{url:sharingImage('project:'+project.id)},
     head:sharingMeta('project:'+project.id,{title:project.title+' · Memento',description:project.vision?.copy.replace(/\s+/g,' ')||project.title,alt:project.title+' · Memento Design Studio'})
