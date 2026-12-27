@@ -3,11 +3,12 @@ import { readFile, readdir } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { slugs, labels } from '../public/js/seta-forms.mjs';
 import { menu } from '../levelup-lab/food-index.js';
+import { photoURL, levelUpCover } from '../public/js/campaign-images.mjs';
 import { labAssets } from '../levelup-lab/media.js';
 import { detailMarkup, playerMarkup } from '../public/projects/project-layout.js';
 import { detail } from '../public/services/src/render.js';
 import { catalogue } from '../public/services/src/content.js';
-import { experiences, experienceArt } from '../public/levelup/src/content.js';
+import { benefits, experiences, experienceArt } from '../public/levelup/src/content.js';
 
 // Start from the published routes. The two views built after interaction are
 // rendered by the same functions used on the site, including every srcset.
@@ -127,6 +128,12 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       for (const item of [...catalogue.services, ...catalogue.bundles]) markup(detail(item), from);
     }
     if (html.includes('id="lu-mount"')) {
+      if(benefits[0].asset!==levelUpCover)throw Error('Home and LevelUp must preload the same cover');
+      for(const crop of ['desktop','mobile'])for(const item of benefits)add(photoURL(item.asset,crop),from);
+      const photos=[...html.matchAll(/<img [^>]*class="card-art"[^>]*>/g)].map(m=>m[0]);
+      if(photos.length!==benefits.length||photos.some(tag=>!tag.includes(' src="')||tag.includes('data-src='))||
+         !html.includes('data-opening-deck')||!html.includes('--tiny-wide:url(')||!html.includes('--tiny-phone:url('))
+        throw Error('LevelUp first paint check failed in '+from);
       for (const asset of [...labAssets,...menu.map(d=>d.photo)]) add(asset,from);
       add('/levelup/food/catalog.json',from);
       add('/levelup/food/config.json',from);

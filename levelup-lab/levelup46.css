@@ -58,8 +58,7 @@
 
 /* Only a slow first frame needs an indicator. No whole-stage picture,
    overlay or artificial transition between two different UIs. */
-.lu-stage:empty:after,
-.lu-stage :is(.lu-scene,.shoe-pack,.cut-monitors)[aria-busy=true]:after {
+.lu-stage :is(.shoe-pack,.cut-monitors)[aria-busy=true]:after {
  content:'';position:absolute;top:50%;left:50%;width:44px;height:2px;z-index:3;pointer-events:none;
  transform:translateX(-50%);background:linear-gradient(90deg,transparent,#ffb787,transparent);
  animation:lu-wait 1.15s .32s ease-in-out infinite alternate backwards
@@ -67,5 +66,5 @@
 #lu-packaging .shoe-pack[aria-busy=true]:after{top:calc(50% - 72px)}
 @keyframes lu-wait{from{opacity:0;transform:translateX(-50%) scaleX(.24)}to{opacity:.9;transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){
- .lu-stage:empty:after,.lu-stage [aria-busy=true]:after{animation:none}
+ .lu-stage [aria-busy=true]:after{animation:none}
 }

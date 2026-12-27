@@ -143,12 +143,14 @@ html[data-mm-modal]:has(.lead-compose[open]){overflow:hidden}
  border:0;background:transparent;color:#f6f5f2;font:inherit;text-align:left
 }
 .compose-panel{
- width:min(100%,480px);margin:auto;padding:clamp(20px,4vw,36px);
+ width:min(100%,462px);margin:auto;padding:clamp(18px,4vw,30px);
  background:radial-gradient(ellipse at 92% 0%,#4a53764d,transparent 58%),linear-gradient(130deg,#23232a,#121215);
  clip-path:polygon(15px 0,100% 0,100% calc(100% - 15px),calc(100% - 15px) 100%,0 100%,0 15px)
 }
-.compose-panel h3{margin:0;font:inherit;font-weight:470;letter-spacing:-.05em;line-height:1.04;font-size:clamp(29px,5vw,41px);text-wrap:balance}
-.compose-panel p{margin:12px 0 24px;font-size:clamp(15px,2.4vw,18px);line-height:1.35;color:#ced5eb;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.compose-panel h3{
+ margin:0 0 clamp(16px,3vw,24px);font:inherit;font-weight:470;letter-spacing:-.036em;
+ line-height:1.12;font-size:clamp(23px,7vw,37px);text-wrap:balance
+}
 .compose-panel a{
  display:flex;align-items:center;justify-content:space-between;margin-top:8px;
  padding:12px 17px;min-height:54px;background:linear-gradient(130deg,#36363d,#25252a);
@@ -156,8 +158,14 @@ html[data-mm-modal]:has(.lead-compose[open]){overflow:hidden}
  font-size:18px;letter-spacing:-.025em;line-height:1.2;color:inherit;text-decoration:none;transition:filter .25s
 }
 .compose-panel a.compose-app{background:linear-gradient(120deg,#444f79,#303850)}
-.compose-panel a:hover{filter:brightness(1.23)}
+.compose-panel a:hover{filter:brightness(1.17)}
+.compose-panel a:active{filter:brightness(.93)}
+@media(max-height:440px){
+ .lead-compose[open]{padding-block:52px 63px}
+ .compose-panel{padding:14px 18px}
+ .compose-panel h3{margin-bottom:12px;font-size:24px}
+ .compose-panel a{min-height:44px;margin-top:5px;padding-block:8px}
+}
 .compose-panel a:focus-visible{outline:2px solid #ffab83;outline-offset:-5px}
 .compose-panel a:hover .lead-arrow{transform:translateX(3px)}
-.compose-panel .compose-note{margin:21px 0 0;color:#b9b8bf;font-size:15px}
 @media(prefers-reduced-motion:reduce){.compose-panel *{transition:none!important}}

@@ -20,16 +20,12 @@ function mailOptions(mail,addr){
  if(typeof dialog.showModal!=='function')return
  dialog.id='lead-compose'
  const panel=el('div','compose-panel')
- const heading=el('h3','',t('Dove apriamo la bozza?','Where should we open your draft?'))
+ const heading=el('h3','',t('Da dove vuoi inviare?','Choose your email app'))
  heading.id='compose-title'
  dialog.setAttribute('aria-labelledby',heading.id)
- const to=el('p','mm-selectable',addr)
  const native=el('a','compose-app',t('App di posta','Email app'))
  const gmail=el('a','','Gmail')
  const outlook=el('a','','Outlook.com')
- const note=el('p','compose-note',t('Controlla la bozza e premi Invia nella tua app.','Review the draft and press Send in your app.'))
- note.id='compose-note'
- dialog.setAttribute('aria-describedby',note.id)
  for(const a of [native,gmail,outlook]){
   a.insertAdjacentHTML('beforeend',sharpChevron('right','lead-arrow'))
   if(a!==native){a.target='_blank';a.rel='noopener noreferrer'}
@@ -37,7 +33,7 @@ function mailOptions(mail,addr){
  const close=el('button','mm-dismiss','×')
  close.setAttribute('aria-label',t('Chiudi','Close'))
  close.onclick=()=>dialog.close()
- panel.append(heading,to,native,gmail,outlook,note)
+ panel.append(heading,native,gmail,outlook)
  dialog.append(panel,close)
  document.body.append(dialog)
  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}

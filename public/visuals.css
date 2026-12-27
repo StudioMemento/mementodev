@@ -486,6 +486,8 @@ svg.mm-edge,span.mm-edge {
     transition:none;
   }
 }
+/* The slide link keeps its accessible name while artwork is pending. */
+[data-slider-card] img[data-src]:not([src]) {visibility:hidden;color:transparent;font-size:0}
 @property --mm-deck-saturation {syntax:'<number>';inherits:true;initial-value:1;}
 [data-mm-slider] [data-slider-card] :is(.slide-visual,.bundle-visual,.card-art,.caption-diffusion,.gallery-photo,.gallery-fill-img) {
   filter:grayscale(calc(1 - var(--slide-focus,1) * var(--mm-focus-saturation,1) * var(--mm-deck-saturation,1)));

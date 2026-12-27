@@ -68,6 +68,7 @@ export class Slider {
     // A horizontal touch deck is a set of fixed-width layers. The video,
     // picture, text and click target always travel together.
     this.strip = !this.vertical && (linear || this.touch || matchMedia(MEDIA.phone).matches);
+    this.opening = element.hasAttribute('data-opening-deck');
     this.gallery = element.classList.contains('gallery-carousel');
     this.planar = !this.vertical && !this.strip && !paintCard;
     if (this.strip) element.dataset.mmStrip = '';
@@ -213,7 +214,7 @@ export class Slider {
       if (item.loaded < quality && (amount < edge || (!this.saveData && amount <= edge + .5))) {
         // On Home the two folded photographs are visible on first paint.
         // Fetch them at low priority while leaving hidden images for idle time.
-        const firstWing=(this.vertical || warm) && amount<=1 && !this.saveData;
+        const firstWing=!this.saveData && (this.opening ? amount < edge : (this.vertical || warm) && amount<=1);
         if (!front && !firstWing && !pageSettled && !this.pointer) waitingSliders.add(this);
         else {
           if (this.vertical && !front) {

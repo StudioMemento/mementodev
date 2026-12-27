@@ -1,12 +1,19 @@
-# Memento Design Studio · DEF64 + Seta XXI
+# Memento Design Studio · DEF65 + Seta XXI
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-## DEF64 Clean
+## DEF65 Clean
 
-Il pacchetto completo parte da DEF63. Estrai lo ZIP in una cartella vuota e usa la cartella con `package.json` come radice del progetto.
+Questa versione parte da DEF64. L’archivio completo contiene tutti i sorgenti. Se usi la patch, estraila nella radice di DEF64 sovrascrivendo i file omonimi. In entrambi i casi esegui una nuova installazione delle dipendenze di sviluppo e la build. Il pacchetto `sharp` serve soltanto durante la build per generare le miniature dai file originali.
+
+- La Home anticipa la foto di apertura al clic su LevelUP. La prima galleria ha sorgenti responsive già nel documento. Durante il caricamento ogni scheda mostra una versione ridotta della sua foto sotto la didascalia.
+- Le otto sezioni ricevono un’anteprima nel documento da `templates/levelup-arrival.mjs`. La fustella usa la stessa geometria della scatola. Le copertine dei reel e il primo scatto di OFF hanno precedenza nel caricamento in background.
+- Il selettore a 360° indica il modello richiesto con un anello luminoso. La fotocamera e la rotazione si riattivano quando il nuovo fotogramma è disponibile. È possibile scegliere un’altra icona durante l’attesa. Con movimento ridotto l’anello rimane fisso.
+- La finestra «Da dove vuoi inviare?» presenta le tre app e il comando di chiusura. I collegamenti contengono la bozza solo finché la finestra è aperta.
+
+## Funzioni conservate da DEF64
 
 - **Home**. Il titolo appare con il primo fotogramma della scena. Le icone usano un atlante con bordi filtrati e il cubo ha un passaggio antialias dedicato alla sua area.
 - **LevelUP**. Il primo slider ha la precedenza. Durante la lettura il browser prepara moduli, controlli, modelli, rivestimenti, copertine e menù. Sulle connessioni veloci la pagina prepara i video locali uno alla volta. In WebKit prepara direttamente il primo video nel player nativo e le copertine degli altri per evitare un doppio scaricamento. Le esperienze esterne si aprono solo su richiesta.
@@ -63,7 +70,7 @@ Apri `/studio/` oppure `/en/studio/`. Il cursore separa la navbar dai comandi 3D
 - In `public/studio/v30/studio-reels.mjs`, `reelScreens` associa posizione e indice del filmato. `films` indica ID e progetti. Per sostituire i contenuti, aggiorna entrambe le anteprime nello stesso ordine di colonne, da sinistra a destra, Food, Knives, PHONK, Via Roma, Studio. Il file WebP ha otto righe. I controlli di build confrontano tutti gli ID con il portfolio.
 - Il template è in `templates/studio.html` e i file del visore sono in `public/studio/v30/`. Il modulo `studio-stream.mjs` controlla la lunghezza dei modelli GLB sia compressi sia decompressi. Aggiorna entrambe le misure se cambi i modelli.
 
-## LevelUp · DEF64
+## LevelUp · DEF65
 
 Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `templates/levelup.html`. I testi provengono da `public/levelup/src/content.js`, `public/levelup/src/strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
 
@@ -71,7 +78,7 @@ Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `template
 
 - Su touch, Reel, Servizi e Portfolio usano un binario orizzontale a schede di larghezza fissa. Il gesto verticale resta alla pagina. La selezione cambia alla fine dello spostamento. Su desktop resta la prospettiva a ventaglio.
 - Nell’area Reel ogni video mobile rimane nella propria scheda. Solo il video centrale è in riproduzione. Il video precedente conserva l’ultimo fotogramma in pausa per consentire di tornare indietro. Le sorgenti vengono scaricate dalla memoria dopo quattro secondi fuori vista.
-- Le otto sezioni riservano il proprio ingombro nel documento. Dopo la prima slide, `levelup-lab/prepare.js` monta i controlli a piccoli gruppi e precarica le risorse locali a bassa priorità. Le nuove attività attendono la fine dello scroll e la visibilità della pagina. Su reti 2G e con Risparmio dati il caricamento segue lo scorrimento. Su 3G o con una stima inferiore a 2,5 Mbit/s i Reel si scaricano alla riproduzione. Il visore, il montaggio e il packaging attivano il rendering in prossimità dello schermo. Una linea sottile indica le attese più lunghe.
+- Le otto sezioni riservano il proprio ingombro nel documento. Dopo la prima slide, `levelup-lab/prepare.js` monta i controlli a piccoli gruppi e precarica le risorse locali a bassa priorità. Le nuove attività attendono la fine dello scroll e la visibilità della pagina. Su reti 2G e con Risparmio dati il caricamento segue lo scorrimento. Su 3G o con una stima inferiore a 2,5 Mbit/s i Reel si scaricano alla riproduzione. Il visore, il montaggio e il packaging attivano il rendering in prossimità dello schermo. Per il montaggio e il packaging una linea sottile indica le attese più lunghe.
 - I tasti selezionati usano lo stesso bordo e gli stessi riflessi della barra di navigazione. Le variabili condivise sono in `public/visuals.css`. Le dimensioni dell’isola di modifica clip e dei cinque pulsanti sono definite insieme in `levelup-lab/levelup46.css`.
 - I dieci titoli si adattano alla larghezza di “Cosa ti rende speciale?” con lo stesso carattere Inter. Su telefono ogni titolo è diviso in due righe. La prima galleria mostra cinque schede su desktop e tre sui dispositivi touch. Le nuove icone in vetro della barra e la scritta “Ready to start?” sono condivise con il resto del sito.
 - Su touch, `public/levelup/src/focus.js` attiva i riflessi al centro del viewport. Lo scorrimento mantiene il controllo della pagina. Questa luce non sposta il focus della tastiera e non seleziona mai una risposta. La sfocatura progressiva usa cinque maschere per bordo, con campionamento esteso oltre la zona visibile. La diffusione dietro le didascalie varia con la posizione delle schede.
@@ -102,7 +109,7 @@ I pesi escludono codice del visore, elementi comuni e immagini di attesa. I cinq
 
 ### Carico del visore
 
-Il configuratore riusa la richiesta anticipata del prodotto selezionato, se disponibile. Al primo cambio la vista precedente rimane visibile durante il caricamento. I file GLB richiesti restano disponibili come dati compressi per il riuso. Dopo il cambio, il visore mantiene una scena 3D sui telefoni e sui dispositivi che segnalano fino a 4 GB di RAM. Sugli altri dispositivi può conservare anche la scena precedente. Senza WebGL o con risparmio dati sono disponibili 24 viste WebP per variante.
+Il configuratore riusa la richiesta anticipata del prodotto selezionato, se disponibile. Il selettore mantiene visibile la scena corrente finché il nuovo modello è pronto. Le richieste superate non cambiano la selezione. Se il trasferimento del modello supera 30 secondi o WebGL non è disponibile, il visore usa la sequenza di viste WebP. I file GLB richiesti restano disponibili come dati compressi per il riuso. Dopo il cambio, il visore mantiene una scena 3D sui telefoni e sui dispositivi che segnalano fino a 4 GB di RAM. Sugli altri dispositivi può conservare anche la scena precedente. Senza WebGL o con risparmio dati sono disponibili 24 viste WebP per variante.
 
 Le sezioni interattive si attivano quando rallenta lo scorrimento. Se una nuova sezione 3D si attiva, quella uscita dallo schermo libera il contesto grafico. Altrimenti la pausa consente di tornare indietro entro 2,4 secondi su mobile e 5 su desktop. Il montaggio limita la risoluzione delle anteprime e aspetta che la GPU completi un fotogramma prima di accodare il successivo. Il filmato esportato resta 720 × 1280 a 24 fotogrammi al secondo.
 

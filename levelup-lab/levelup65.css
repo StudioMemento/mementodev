@@ -1,0 +1,101 @@
+/* Every photograph has a small, correctly cropped first paint in the HTML. */
+#benefits .campaign-photo:before{
+ content:'';position:absolute;inset:0;pointer-events:none;
+ background:#080808 var(--tiny-wide,none) var(--domain-position) / cover no-repeat;
+ filter:blur(clamp(1.5px,.52cqw,6px)) grayscale(calc(1 - var(--slide-focus,1) * var(--mm-deck-saturation,1)));
+}
+#benefits .campaign-photo:has(.card-art[data-decoded]):before{display:none}
+#benefits .card-art,#levelup [data-slider-card] img{color:transparent;font-size:0}
+#benefits .card-art{transition:opacity .22s ease-out}
+#benefits .card-art[data-waiting],#benefits .card-art:not([src]){opacity:0}
+@media(max-width:767px){#benefits .campaign-photo:before{filter:blur(1.65px);background-image:var(--tiny-phone,none)}}
+#demo-panel .demo-art{background:#101010 var(--demo-wide) center/cover no-repeat}
+@media(max-aspect-ratio:1/1){#demo-panel .demo-art{background-image:var(--demo-tall)}}
+
+/* Decorative, inert first compositions under the controls. React portals append
+   their root in the same fixed-size slot, without recentering the document. */
+.lu-stage>.lu-arrival{
+ position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:1.6%;
+ pointer-events:none;overflow:clip;isolation:isolate;
+ transition:opacity .18s,visibility 0s .18s
+}
+.lu-arrival:not(:only-child){visibility:hidden;opacity:0}
+.lu-arrival + div{animation:lu-mount .23s ease-out}
+@keyframes lu-mount{from{opacity:.42}to{opacity:1}}
+.lu-arrival i{display:grid;place-items:center;flex:none;position:relative;
+ clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.lu-arrival i svg{width:30%;height:auto}
+.lu-arrival:only-child i,.lu-arrival:only-child>svg{animation:lu-inhale 1.65s ease-in-out infinite alternate}
+@keyframes lu-inhale{from{opacity:.64}to{opacity:.98}}
+#lu-shorts .lu-arrival{bottom:auto;height:var(--movie)}
+#lu-shorts .lu-arrival i{height:100%;aspect-ratio:9/16;background:center/cover var(--lu-film-0)}
+#lu-shorts .lu-arrival i:first-child{background-image:var(--lu-film-4)}
+#lu-shorts .lu-arrival i:last-child{background-image:var(--lu-film-1)}
+#lu-shorts .lu-arrival i:not(:nth-child(2)){filter:grayscale(.85) brightness(.6);scale:.94}
+#lu-shorts [data-slide="0"]{--poster:var(--lu-film-0)}
+#lu-shorts [data-slide="1"]{--poster:var(--lu-film-1)}
+#lu-shorts [data-slide="2"]{--poster:var(--lu-film-2)}
+#lu-shorts [data-slide="3"]{--poster:var(--lu-film-3)}
+#lu-shorts [data-slide="4"]{--poster:var(--lu-film-4)}
+#lu-shorts :is(.short-front,.reel-poster){background-image:var(--poster);background-size:cover;background-position:center}
+#lu-modello .lu-arrival{bottom:calc(var(--bar) + var(--separation))}
+#lu-modello .lu-arrival i{width:100%;height:100%;background:var(--lu-off) center/auto 144% no-repeat}
+#lu-campagna .lu-arrival i{width:22%;height:65%;background:var(--lu-off) center/190% auto no-repeat,linear-gradient(145deg,#ede9df,#727375)}
+#lu-campagna .lu-arrival i:nth-child(2){width:53%;height:61%;background-size:95% auto,cover;background-color:#eee}
+#lu-campagna .lu-arrival i:last-child{width:17%;height:62%;border-radius:1.7cqw;clip-path:none}
+#lu-montaggio .lu-arrival i{width:71%;aspect-ratio:16/9}
+#lu-montaggio .lu-arrival i+i{width:22.45%;aspect-ratio:9/16}
+#lu-montaggio .lu-arrival i,.cut-monitors:not([data-painted]) canvas{
+ background:var(--model-preview,var(--lu-off)) center/auto 86% no-repeat,radial-gradient(ellipse at 54% 46%,#c91029,#350108 74%,#21030a)
+}
+#lu-packaging .lu-arrival{bottom:clamp(85px,14cqw,153px)}
+#lu-packaging .lu-arrival>svg{width:96%;height:94%}
+#lu-packaging .lu-stage:has(.shoe-pack:not([data-drawn])):not(:has([data-proof])) .lu-arrival{visibility:visible;opacity:1}
+#lu-merch .lu-arrival i{width:35%;aspect-ratio:4/5;max-height:73%;color:#0e0e0e;background:linear-gradient(140deg,#ffe3c3,#ff7950 69%,#ae421f);rotate:-9deg}
+#lu-merch .lu-arrival i+i{color:#ff945f;background:linear-gradient(145deg,#373636,#141314);rotate:7deg;margin-left:-7%}
+#lu-layout .lu-arrival i{width:94%;aspect-ratio:1.92;max-height:84%;color:#ff7950;background:linear-gradient(100deg,#18171a 54%,#292729 54%);border-top:2.4cqw solid #383636}
+#lu-menu-food .lu-arrival{gap:0}
+#lu-menu-food .lu-arrival i{width:34%;aspect-ratio:3/4;color:#29241c;background:linear-gradient(95deg,#efebda,#fdfcf4 85%,#b4ab96);clip-path:none}
+#lu-menu-food .lu-arrival i+i{background:var(--lu-dish) center/94% auto no-repeat,linear-gradient(85deg,#c8c0ab,#faf9ea 13%,#efebda)}
+@media(max-width:767px){
+ #lu-layout .lu-arrival i{width:60%;aspect-ratio:9/17}
+ #lu-menu-food .lu-arrival{align-items:flex-start}
+ #lu-menu-food .lu-arrival i{width:48%}
+ #lu-montaggio .lu-arrival i:first-child{display:none}
+ #lu-montaggio .lu-arrival i+i{width:66%}
+}
+@media(prefers-reduced-motion:reduce){
+ #benefits .card-art,.lu-stage .lu-arrival{transition:none}
+ .lu-stage .lu-arrival>*,.lu-arrival + div{animation:none}
+}
+
+/* A rotating highlight inside the chosen key. Keep the symbol legible even
+   on the 36 px landscape keys. Visibility is driven by actual frame readiness. */
+#lu-modello .lu-model-select .lu-orbit{
+ display:block;position:absolute;inset:0;width:79%;height:79%;margin:auto;box-sizing:border-box;
+ border-radius:50%;pointer-events:none;z-index:3;box-shadow:0 0 0 1px #70412144,inset 0 0 0 1px #60280d45;
+ border:clamp(2px,.3cqw,2.6px) solid #ffe6c93d;
+ border-top-color:#fff;border-right-color:#fff;border-bottom-color:#ffd29e;
+ animation:lu-orbit .86s linear infinite
+}
+@keyframes lu-orbit{to{transform:rotate(1turn)}}
+#lu-modello .lu-model-select[aria-busy=true] svg{scale:.77}
+#lu-modello .lu-model-select[aria-busy=true],#lu-modello .lu-turn[aria-disabled=true]{cursor:progress}
+#lu-modello .lu-config button:disabled{opacity:.59;cursor:default}
+#lu-modello .lu-scent[aria-busy=true] i{animation:lu-inhale .54s ease-in-out infinite alternate}
+#lu-modello .lu-stand .lu-proof{
+ mask-image:linear-gradient(112deg,#000d 12%,#000 38%,#000c 64%);
+ mask-size:260% 100%;animation:lu-proof 1.68s ease-in-out infinite alternate
+}
+#lu-modello .lu-viewer[data-product=off][data-edition="0"] .lu-stand img:not([data-loaded]){
+ background:var(--lu-off) center/contain no-repeat!important
+}
+#lu-modello .lu-scene[data-webgl=true] .lu-stand canvas{animation:lu-first-frame .21s ease-out}
+@keyframes lu-first-frame{from{opacity:.64}to{opacity:1}}
+@keyframes lu-proof{from{mask-position:100% center}to{mask-position:0 center}}
+.lu-stage.lu-failed .lu-arrival{opacity:.48;visibility:visible}
+.lu-stage.lu-failed .lu-retry{z-index:9;background:#17171b;padding:14px 18px}
+@media(prefers-reduced-motion:reduce){
+ #lu-modello .lu-model-select .lu-orbit,#lu-modello .lu-scent[aria-busy=true] i,
+ #lu-modello .lu-stand img.lu-proof,#lu-modello .lu-scene[data-webgl] .lu-stand canvas{animation:none}
+}

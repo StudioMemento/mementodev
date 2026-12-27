@@ -65,7 +65,7 @@ export function useSwipe(step){
   onClickCapture(e){if(e.detail&&performance.now()<until.current){e.preventDefault();e.stopPropagation()}}
  }
 }
-// Two budgets: mount the light DOM in the next viewport and prepare its
+// Two budgets: mount the light DOM ahead of the viewport and prepare its
 // render surface closer in. Video and animation run only in the viewport.
 export function useVisibility(node){
  const [near,arm]=useState(false),[active,show]=useState(false),[warm,prime]=useState(false)
@@ -77,7 +77,7 @@ export function useVisibility(node){
   let inView=false,close=false,cancel=()=>{}
   const approach=new IntersectionObserver(([e])=>{
    if(e.isIntersecting){approach.disconnect();arm(true)}
-  },{rootMargin:Math.round(innerHeight*(navigator.connection?.saveData ? .25 : .92))+'px 0px'})
+  },{rootMargin:Math.round(innerHeight*(navigator.connection?.saveData ? .45 : 1.65))+'px 0px'})
   const engage=()=>{
    if(document.hidden)return
    arm(true)
@@ -99,7 +99,7 @@ export function useVisibility(node){
    close=e.isIntersecting
    if(close)arm(true)
    update()
-  },{rootMargin:Math.round(Math.min(420,.38*innerHeight))+'px 0px'}):null
+  },{rootMargin:Math.round(Math.min(900,.85*innerHeight))+'px 0px'}):null
   const visible=new IntersectionObserver(([e])=>{
    const height=Math.min(e.boundingClientRect.height,e.rootBounds?.height||innerHeight)
    const hit=e.isIntersecting&&e.intersectionRect.height>=threshold*height

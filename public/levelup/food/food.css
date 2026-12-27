@@ -444,3 +444,12 @@ body:has(.card-open:hover, .category-intro:hover, #wall:hover, .finish:hover, .s
   .hero .hero-enter { bottom:3.5svh }
   .category-enter {min-height:44px}
 }
+
+/* The book already animates the change of course. Inside the small phone,
+   replace the photo and dock selection in place. Keep the ingredient reveal,
+   shop controls and standalone experience independent of the page turn. */
+html[data-embedded-menu] #player .stage-images,
+html[data-embedded-menu] #player #dock .mf-symbol :is(.ink-item,.ink-line,.mf-name) {
+  animation:none;
+  transition:none
+}

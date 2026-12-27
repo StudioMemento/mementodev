@@ -7,6 +7,7 @@ import { startPage } from '../templates/start.mjs';
 import { catalogue } from '../public/services/src/content.js';
 import { boards, dots, categories, grid } from '../public/services/src/render.js';
 import { sharpChevron } from '../public/js/interface-icons.mjs';
+import { openingArt, stageMarkup } from '../templates/levelup-arrival.mjs';
 import { benefitMarkup } from '../public/levelup/src/benefit-markup.js';
 import { benefits, experiences, experienceArt } from '../public/levelup/src/content.js';
 import { stepMarkup } from '../templates/percorso.mjs';
@@ -240,12 +241,15 @@ for(const slug of ['services','projects','levelup']) {
   }
   if(slug==='levelup'){
     const poster=experienceArt(experiences[0].id);
-    html=fill(html,{'studio-phone':escape(contact.whatsapp),'studio-email':escape(contact.email),'domain-desktop':photoURL(benefits[0].asset),'domain-mobile':photoURL(benefits[0].asset,'mobile'),
+    const {thumbs,hero,demo}=await openingArt(benefits,poster);
+    html=fill(html,{'lab-thumbnails':thumbs,'demo-preview':demo,'studio-phone':escape(contact.whatsapp),'studio-email':escape(contact.email),'domain-desktop':photoURL(benefits[0].asset),'domain-mobile':photoURL(benefits[0].asset,'mobile'),
       'rotation-angle':escape(translatePage('a 360!')),'demo-title':escape(experiences[0].title),'demo-photo':poster.source,'demo-srcset':poster.srcset,
       'levelup-steps':stepMarkup(),
       'levelup-cta':contactEnding({section:'contatto',id:'contact-link',href:'/start/?from=levelup',footer:generalLegal.footer})},'levelup.html');
     html=insert(html,'<div class="carousel-stage"></div>','',slug);
-    html=html.replace('<div class="carousel-stage"></div>','<div class="carousel-stage">'+benefitMarkup()+'</div>');
+    html=html.replace('<div class="carousel-stage"></div>','<div class="carousel-stage">'+benefitMarkup(hero)+'</div>');
+    html=html.replace(/(<div class="lu-stage" data-lab="([^"]+)">)<\/div>/g,
+      (_,open,key)=>open+stageMarkup(key)+'</div>');
   }
   await output((slug==='projects'?'portfolio':slug)+'/index.html',html);
 }

@@ -20,6 +20,24 @@ const setExample = init('brief',()=>mountBrief($('#memento-percorso'))) || (()=>
 init('carousel',()=>{
 
 const benefitsRail = $('#benefits');
+// Preserve the server-rendered low-resolution art until the browser has a
+// decoded photo. Leave it intact if a request fails or the viewport changes.
+for(const img of benefitsRail.querySelectorAll('.card-art')){
+  const revealed=()=>img.toggleAttribute('data-decoded',!!img.naturalWidth);
+  img.addEventListener('error',()=>{img.removeAttribute('data-decoded');img.setAttribute('data-waiting','')});
+  const reveal=()=>{
+    if(!img.naturalWidth)return;
+    img.removeAttribute('data-waiting');
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)revealed();
+    else img.addEventListener('transitionend',revealed,{once:true});
+  };
+  if(img.complete&&img.naturalWidth)revealed();
+  else img.setAttribute('data-waiting','');
+  img.addEventListener('load',()=>{
+    if(img.decode)img.decode().then(reveal,reveal);
+    else reveal();
+  });
+}
 const benefitDots = $('#benefit-dots');
 const benefitLabel = item => `${item.domain}. ${item.title.join(' ')}`;
 benefitDots.innerHTML = benefits.map((item, index) =>

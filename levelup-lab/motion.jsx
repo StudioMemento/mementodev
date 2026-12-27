@@ -141,6 +141,7 @@ export function Edit({active,warm,model,angle}){
    const w=Math.round(h*16/9),portraitWidth=Math.round(h*9/16)
    const renderWidth=wide?w:portraitWidth
    if(el.height!==h||v&&(v.renderer.domElement.width!==renderWidth||v.renderer.domElement.height!==h)){
+    delete monitors.dataset.painted
     el.width=w;el.height=h;vertical.current.width=portraitWidth;vertical.current.height=h
     v?.resize(renderWidth,h);draw.current()
    }
@@ -169,6 +170,7 @@ export function Edit({active,warm,model,angle}){
  },[model,loaded,warm,bound])
  useEffect(()=>{
   previews.current.clear()
+  delete vertical.current.parentNode.dataset.painted
   for(const canvas of [surface.current,vertical.current])canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
   report(null)
   return ()=>{job.current?.abort();job.current=null}
@@ -232,9 +234,10 @@ export function Edit({active,warm,model,angle}){
     return
    }
    else{
-    if(!flat)return
     src=first.current
-    const path=viewAt(model,s.deg)
+    // Draw the first shot into both monitors while shaders compile. Playback
+    // and capture still use the real renderer once it has been prepared.
+    const path=flat?viewAt(model,s.deg):model.views[0]
     if(src.getAttribute('src')!==path){
      if(!src.complete)return
      src.src=path
@@ -321,8 +324,8 @@ export function Edit({active,warm,model,angle}){
   [producing?'x':'download',producing?tr('Annulla','Cancel'):tr('Esporta reel','Export reel'),exportFilm]
  ]
  return <div className="cut-editor">
-  <img ref={first} src={flat?model.views[0]:undefined} alt="" onLoad={()=>draw.current()}/>
-  <div className="cut-monitors" aria-busy={!flat&&!rendered}>
+  <img ref={first} src={model.views[0]} alt="" onLoad={()=>draw.current()}/>
+  <div className="cut-monitors" data-preview={model.profile} style={model.profile==='off'&&model.id===0?undefined:{'--model-preview':'url('+model.views[0]+')'}} aria-busy={!flat&&!rendered}>
    <canvas ref={surface} aria-label="16:9"/><canvas ref={vertical} aria-label="9:16"/>
   </div>
 

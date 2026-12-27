@@ -60,7 +60,7 @@ const renamed = await fingerprint(new URL('public/', root), new URL('dist/', roo
       throw Error('LevelUp titles must end in ? or ! in '+file);
     if(!html.includes('Ready to start?')||!html.includes('class="mm-blur mm-blur-top"')||!html.includes('class="mm-blur mm-blur-bottom"'))
       throw Error('Incomplete LevelUp navigation in '+file);
-    const labs=[...html.matchAll(/<div class="lu-stage" data-lab="([^"]+)"><\/div>/g)].map(m=>m[1]);
+    const labs=[...html.matchAll(/<div class="lu-stage" data-lab="([^"]+)"><span class="lu-arrival" aria-hidden="true" inert>/g)].map(m=>m[1]);
     if(labs.join()!==stages.join()||html.includes('/levelup/assets/stills/'))
       throw Error('LevelUp requires eight correctly ordered live stages in '+file);
     // Keep the blocking link in its original cascade position. Its hashed
@@ -86,6 +86,6 @@ const fileCount = await checkAssets(new URL('dist/', root), routes, ORIGIN, port
   if (unknown.size) throw Error('Script inline non ammessi dalla Content-Security-Policy. Aggiungi a script-src in vercel.json:\n' + [...unknown].join('\n'));
 }
 const revision = (await readJSON('package.json')).version.split('.')[0];
-console.log(`Memento DEF64 + Seta XXI · R${revision} · ${pages.length} pagine indicizzabili per lingua (IT + EN) · ${fileCount} file pubblici verificati · ${renamed.size} script e CSS con hash in dist/.`);
+console.log(`Memento DEF65 + Seta XXI · R${revision} · ${pages.length} pagine indicizzabili per lingua (IT + EN) · ${fileCount} file pubblici verificati · ${renamed.size} script e CSS con hash in dist/.`);
 const missing = [...new Set([...en.missing])];
 if (missing.length) console.log(`Testi senza traduzione nelle pagine inglesi (${missing.length}). Aggiungili a i18n/en/pages.json:\n` + missing.slice(0, 40).map(s => '  · ' + s).join('\n') + (missing.length > 40 ? '\n  …' : ''));

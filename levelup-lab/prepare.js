@@ -56,21 +56,21 @@ export function preparePage(nodes){
   if(pending.length)whenRested(controls)
  }
  whenRested(controls)
+ // Fetch the first visible frame of each experience before filling the queue
+ // with secondary finishes. Keep the hero and foreground controls ahead.
+ for(const item of reels)art(item.cover)
+ art(models[0].views[0])
  queue(()=>import('./turntable'))
- for(const {file} of models)queue(async()=> (await import('./loader')).preloadModel(file,'low'))
+ queue(async()=> (await import('./loader')).preloadModel(models[0].file,'low'))
+ for(const src of [studioLight,models[0].map,...offMaps])art(src)
+ for(const mod of [()=>import('./pack'),()=>import('./collection'),()=>import('./menu')])queue(mod)
+ for(const {file} of models.slice(1))queue(async()=> (await import('./loader')).preloadModel(file,'low'))
  // Start the first reel early, in its own sequential lane, after GLBs
  // have been requested. Leave video streaming to the player on slow links.
  if(!slow&&!nativeMedia)queue(()=>{void prepareFilms()})
- for(const item of reels)art(item.cover)
- for(const src of [studioLight,kraft,...offMaps,inlays[0],printPlates[0]])art(src)
- queue(()=>import('./pack'))
+ for(const src of [kraft,inlays[0],printPlates[0],printPlates[8]])art(src)
  queue(()=>import('./board'))
- queue(()=>import('./collection'))
  queue(async()=> (await import('./menu')).menuArt.forEach(art))
- for(const img of document.querySelectorAll('#benefits img[data-src]')){
-  const source=Array.from(img.closest('picture').querySelectorAll('source[data-srcset]')).find(el=>matchMedia(el.media).matches)
-  art(source?.dataset.srcset||img.dataset.src)
- }
  document.addEventListener('levelup:posters',e=>e.detail.forEach(art),{once:true})
  document.dispatchEvent(new Event('levelup:request-posters'))
  queue(()=>{

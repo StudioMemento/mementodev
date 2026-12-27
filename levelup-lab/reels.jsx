@@ -211,8 +211,8 @@ export function Shorts({active}){
    </div>:<div className="short-rail">{reels.map((r,i)=>
     <div key={r.key} className="short-frame mm-tab" data-slide={i} role="group" aria-label={r.title}>
      <div className="short-front mm-slide-face">
-      <img className="short-diffuse" alt="" draggable="false" decoding="async" data-src={r.cover}/>
-      <img className="short-sharp" alt="" draggable="false" decoding="async" data-src={r.cover}/>
+      <img className="short-diffuse" alt="" draggable="false" decoding="async" fetchPriority="low" src={r.cover}/>
+      <img className="short-sharp" alt="" draggable="false" decoding="async" fetchPriority="low" src={r.cover}/>
       <button type="button" className="short-toggle" data-slide-primary="" aria-label={r.title}/>
      </div><span className="lu-halo" aria-hidden="true"/>
     </div>

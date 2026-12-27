@@ -197,6 +197,7 @@ function categoryLines(category) {
 // The embedded product view does not need the 72 cards behind its modal.
 // Build them only when the visitor actually returns to the full shop.
 const requested = window!==parent && new URLSearchParams(location.search).get('dish');
+if (requested) document.documentElement.dataset.embeddedMenu = '';
 let shelfPending = !!requested && byId.has(requested);
 function renderCatalog() {
   if(shelfPending) return;

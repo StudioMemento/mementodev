@@ -1,3 +1,4 @@
+import {photoURL,levelUpCover} from './campaign-images.mjs';
 import {mountSeta} from './seta-scene.mjs';
 import {labels, slugs} from './seta-forms.mjs';
 
@@ -203,6 +204,20 @@ function resurface(){
   marked=-1;
   mark(scene.active);
 }
+// Use the closing wave to request the same image the next page preloads.
+// A detached Image is also cached by browsers without document prefetch.
+let arrival;
+function warmLevelUp(link) {
+  const net=navigator.connection;
+  if(root.hasAttribute('data-seta-preview')||net?.saveData||/^(slow-)?2g$/.test(net?.effectiveType))return;
+  if(link.href!==links[slugs.indexOf('levelup')].href)return;
+  const src=photoURL(levelUpCover,matchMedia('(max-width:767px)').matches?'mobile':'desktop');
+  if(arrival?.getAttribute('src')===src)return;
+  arrival=new Image();
+  arrival.fetchPriority='high';
+  arrival.decoding='async';
+  arrival.src=src;
+}
 function depart(event, link){
   if(!link||event.defaultPrevented||event.button||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
   event.preventDefault();
@@ -213,6 +228,7 @@ function depart(event, link){
   if(hub.classList.contains('is-entering'))return;
   cancelDrag();
   const href=link.href;
+  warmLevelUp(link);
   if(reduce.matches||matchMedia('(forced-colors:active)').matches){location.assign(href);return}
   nextURL=href;
   hub.classList.add('is-entering');

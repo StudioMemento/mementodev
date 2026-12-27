@@ -1,6 +1,6 @@
 {
   "name": "memento-navigation",
-  "version": "98.0.0",
+  "version": "99.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -16,6 +16,7 @@
     "mp4-muxer": "5.2.2",
     "react": "19.2.3",
     "react-dom": "19.2.3",
+    "sharp": "0.34.5",
     "three": "0.180.0",
     "webm-muxer": "5.1.4"
   }
