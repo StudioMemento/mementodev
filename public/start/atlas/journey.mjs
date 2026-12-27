@@ -118,8 +118,10 @@ export function mountJourney(host) {
     width=scale.getBoundingClientRect().width;
     position=-1;
     if (!error) showControls(camera(time));
-    const pixels=visual.getBoundingClientRect().width*clamp(devicePixelRatio||1,1.38,3);
-    scene?.resize(clamp(Math.ceil(pixels/16)*16,512,1536));
+    const {width:w,height:h}=visual.getBoundingClientRect();
+    if (!w || !h) return;
+    const pixels=Math.max(w,h)*clamp(devicePixelRatio||1,1.38,3);
+    scene?.resize(clamp(Math.ceil(pixels/16)*16,512,1536),w,h);
     schedule();
   }
   function visibility() {

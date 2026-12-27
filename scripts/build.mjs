@@ -7,6 +7,7 @@ const root = new URL('../', import.meta.url);
 const run = (script, lang) => execFileSync(process.execPath, [script], {cwd: root, stdio: 'inherit', env: {...process.env, MEMENTO_LANG: lang}});
 // Retire only the superseded Start assets when upgrading an existing tree.
 const retired = [
+  ...['colloquio','idea','tempi'].flatMap(id=>[512,1080].map(width=>`faq/sketch-${id}-${width}.webp`)),
   'faq/sketch-materiale-512.webp', 'faq/sketch-materiale-1080.webp',
   'atlante/credits.txt','atlante/piazza-45.webp','atlante/terra-43.webp','atlante/via-lattea-43.webp',
   ...['maniago','pordenone','friuli','italia','europa'].map(id=>'atlante/'+id+'-42.webp')

@@ -15,81 +15,82 @@
     {
       "id": "studio",
       "title": "Studio",
-      "image": "colloquio",
+      "image": "studio-67",
       "questions": [
         {
-          "id": "who",
-          "q": "Chi siete?",
-          "a": "Siamo Gianluigi e Nuruddin,\ndue designer con studio a Maniago."
+          "id": "portfolio",
+          "q": "Avete lavori simili al mio?",
+          "a": "Sfoglia il portfolio per categoria.\nPer esempi più mirati, dicci di cosa ti occupi.",
+          "href": "/portfolio/"
         },
         {
-          "id": "what",
-          "q": "Che cosa fate?",
-          "a": "Creiamo marchi e siti web,\nfoto, video ed esperienze 3D."
+          "id": "single",
+          "q": "Posso chiedervi solo le foto?",
+          "a": "Sì, anche per un solo prodotto.\nDicci dove le userai, dal sito al catalogo."
         },
         {
           "id": "visit",
-          "q": "Posso passare in studio?",
-          "a": "Sì, dal lunedì al venerdì, 14–18.\nScrivici per fissare l’orario."
+          "q": "Posso venire in studio?",
+          "a": "Sì, dal lunedì al venerdì, dalle 14 alle 18.\nScrivici per fissare un appuntamento a Maniago."
         },
         {
           "id": "remote",
-          "q": "E se abito lontano?",
-          "a": "Ci vediamo in videochiamata.\nCondividiamo le bozze online."
+          "q": "Possiamo fare tutto a distanza?",
+          "a": "Sì, ci vediamo in videochiamata.\nTi inviamo le bozze online per i tuoi commenti."
         }
       ]
     },
     {
       "id": "project",
       "title": "Progetto",
-      "image": "idea",
+      "image": "progetto-67",
       "questions": [
         {
-          "id": "idea",
-          "q": "Basta un’idea?",
-          "a": "Sì, raccontaci la tua idea.\nPuoi partire da uno schizzo."
+          "id": "quote",
+          "q": "Cosa serve per un preventivo?",
+          "a": "Dicci cosa vuoi ottenere, per chi ed entro quando.\nSe hai un esempio, mandaci il link."
+        },
+        {
+          "id": "budget",
+          "q": "E se il budget è limitato?",
+          "a": "Scegli una priorità. Per ricevere prenotazioni\npuò bastare una pagina con un calendario."
         },
         {
           "id": "existing",
-          "q": "Posso tenere il mio logo o sito?",
-          "a": "Mandaci il file o il link.\nVediamo cosa vale la pena tenere."
+          "q": "Devo rifare anche il logo?",
+          "a": "Mandaci il logo e un esempio di come lo usi.\nValutiamo cosa tenere e cosa aggiornare."
         },
         {
-          "id": "single",
-          "q": "Offrite servizi singoli?",
-          "a": "Certo, anche una sola foto\no una pagina per il tuo sito."
-        },
-        {
-          "id": "materials",
-          "q": "Servono già testi e foto?",
-          "a": "Porta pure le tue bozze.\nVediamo insieme cosa manca."
+          "id": "time",
+          "q": "E se ho una data di lancio?",
+          "a": "Dicci cosa serve per il lancio.\nFissiamo insieme le date per bozze e approvazioni."
         }
       ]
     },
     {
-      "id": "timing",
-      "title": "Investimento",
-      "image": "tempi",
+      "id": "collaboration",
+      "title": "Collaborazione",
+      "image": "collaborazione-67",
       "questions": [
         {
-          "id": "budget",
-          "q": "Quanto costa un progetto?",
-          "a": "Dipende da cosa ti serve.\nChiedici un preventivo su misura."
+          "id": "team",
+          "q": "Potete affiancare il mio team?",
+          "a": "Sì. Se il tuo team sviluppa il sito,\nnoi possiamo disegnare le pagine e preparare le immagini."
         },
         {
-          "id": "time",
-          "q": "Quanto tempo ci vuole?",
-          "a": "Dipende da bozze e revisioni.\nConcordiamo le date insieme."
+          "id": "revisions",
+          "q": "Quante revisioni sono incluse?",
+          "a": "Le concordiamo nel preventivo, insieme al costo\ndi eventuali modifiche extra."
         },
         {
-          "id": "quote",
-          "q": "Come chiedo un preventivo?",
-          "a": "Scrivici cosa vuoi realizzare,\nper chi e per quando."
+          "id": "feedback",
+          "q": "Come vi segnalo le modifiche?",
+          "a": "Raccogli i commenti del team in un’unica lista.\nPer i video indica il minuto e il secondo."
         },
         {
-          "id": "commit",
-          "q": "Scrivervi mi impegna?",
-          "a": "No, prima ne parliamo.\nPoi decidi tu se partire."
+          "id": "files",
+          "q": "Quali file devo chiedervi?",
+          "a": "Per un logo, chiedi il vettoriale per la stampa\ne un PNG trasparente per il sito."
         }
       ]
     }

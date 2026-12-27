@@ -68,7 +68,7 @@ main {position:relative;isolation:isolate;overflow:clip;}
 }
 
 .location-section {padding-top:clamp(64px,6vw,110px);}
-.faq-section {margin-top:clamp(64px,6vw,110px);}
+.faq-section {margin-top:clamp(88px,17svh,240px);scroll-margin-bottom:16px;}
 #start .mm-chapter {margin:0 auto clamp(16px,2.2vw,34px);}
 #start .hero-title,#start .explore-words {--fit-tracking:-.055;padding-bottom:0;}
 .location-card {display:block;--panel-pad:clamp(10px,4cqw,52px);touch-action:manipulation;}
@@ -121,7 +121,7 @@ main {position:relative;isolation:isolate;overflow:clip;}
 .faq-panel {
   --faq-pad:clamp(18px,4cqw,62px);--faq-mark:clamp(11px,1.42cqw,20px);--faq-gap:clamp(10px,1.22cqw,18px);
   position:relative;isolation:isolate;color:#fff;padding:var(--faq-pad);
-  display:grid;align-items:center;grid-template-columns:55% minmax(0,1fr);
+  display:grid;align-items:center;grid-template-columns:56% minmax(0,1fr);
   min-height:clamp(312px,41cqw,680px);
 }
 .faq-paper {
@@ -133,18 +133,17 @@ main {position:relative;isolation:isolate;overflow:clip;}
   filter:grayscale(1) contrast(1.7) brightness(.53);mix-blend-mode:overlay;opacity:.65;
 }
 .faq-visual {
-  position:absolute;inset:2% 1.1% 2% auto;width:44%;pointer-events:none;
-  mix-blend-mode:screen;mask-image:linear-gradient(90deg,transparent,#000 11%,#000 92%,transparent);
+  position:absolute;inset:2% 1.6% 2% auto;width:42%;pointer-events:none;
+  mix-blend-mode:screen;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
 }
 .faq-photo {
   position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;
-  filter:grayscale(1) invert(1) brightness(2.42);mix-blend-mode:screen;
   transition:opacity .32s ease,transform .4s var(--ease-out);transform:scale(.975);
 }
 .faq-photo.is-active {opacity:1;transform:none;}
 .faq-content {
   --answer-size:clamp(14px,1.86cqw,28px);--row:clamp(44px,5.25cqw,88px);
-  grid-column:1;min-width:0;min-height:calc(var(--row)*4 + var(--answer-size)*3.65);
+  grid-column:1;min-width:0;min-height:calc(var(--row)*4 + var(--answer-size)*5.1);
 }
 .faq-list[hidden] {display:none;}
 .faq-item summary {
@@ -170,34 +169,44 @@ main {position:relative;isolation:isolate;overflow:clip;}
   .faq-item:not([open]) summary:hover .faq-mark::before {transform:rotate(45deg) scale(1.36);}
 }
 .faq-answer {
-  padding:0 0 .72em calc(var(--faq-mark) + var(--faq-gap));color:white;
-  font-size:var(--answer-size);font-weight:var(--weight-book);line-height:1.42;letter-spacing:-.021em;
+  padding:0 0 .72em calc(var(--faq-mark) + var(--faq-gap));color:#ff7950;
+  font-size:var(--answer-size);font-weight:460;line-height:1.42;letter-spacing:-.018em;text-wrap:pretty;
 }
-.faq-answer span {display:block;text-wrap:pretty;}
+.faq-answer a {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;}
+.faq-answer a:is(:hover,:focus-visible) {color:var(--accent-hover);}
+.faq-answer a+span {display:block;}
 .faq-tabs {
   margin:clamp(14px,2.35cqw,30px) auto 0;
   width:min(100%,clamp(336px,45cqw,518px));display:grid;
-  grid-template-columns:.92fr 1.04fr 1.36fr;gap:clamp(5px,.75cqw,10px);
+  grid-template-columns:.87fr 1fr 1.52fr;gap:clamp(5px,.75cqw,10px);
 }
 .faq-tab {
   font-size:clamp(13.5px,1.78cqw,20px);font-weight:465;letter-spacing:-.029em;
   line-height:1.16;min-height:clamp(44px,5cqw,60px);padding:.32em 0;white-space:nowrap;
 }
-@container (max-width:570px) {
+@container (max-width:600px) {
   .faq-panel {grid-template-columns:minmax(0,1fr);--faq-pad:clamp(13px,5cqw,27px);padding-top:2cqw;row-gap:1.2cqw;}
   .faq-visual {
-    position:relative;inset:auto;grid-column:1;grid-row:1;width:100%;height:clamp(134px,55cqw,238px);
+    position:relative;inset:auto;grid-column:1;grid-row:1;width:100%;height:clamp(134px,min(60cqw,22svh),238px);
     mask-image:linear-gradient(0deg,transparent,#000 9%,#000 92%,transparent);
   }
   .faq-content {--answer-size:clamp(13px,4.35cqw,18px);--row:clamp(44px,12.6cqw,58px);}
   .faq-item summary {font-size:clamp(15px,5.32cqw,23px);}
   .faq-tab {font-size:clamp(12px,4.32cqw,15px);}
   .faq-section .faq-tabs {scroll-margin-bottom:16px;}
+  /* When the heading takes two lines, retain room below the topic keys. */
+  @media (orientation:portrait) {
+    #faq-title:not([data-one-line]) + .faq-panel .faq-visual {
+      height:clamp(124px,100svh - 88cqw - 410px,min(60cqw,22svh,238px));
+    }
+    .faq-photo {inset:-5% 0 auto;height:110%;}
+  }
   @media (max-height:740px) {
     .faq-visual {height:clamp(108px,18svh,148px);}
   }
 }
 @media (--short-landscape) {
+  #faq {scroll-margin-top:-36px;scroll-margin-bottom:10px;}
   #start #faq-title {--fit-limit:.052;font-size:26px;margin-bottom:6px;}
   #faq .faq-panel {
     grid-template-columns:59% minmax(0,1fr);row-gap:0;min-height:0;
@@ -208,7 +217,7 @@ main {position:relative;isolation:isolate;overflow:clip;}
   #faq .faq-content {--answer-size:13px;--row:clamp(29px,7.5svh,42px);}
   #faq .faq-item summary {font-size:clamp(14px,2.85cqw,18px);}
   #faq .faq-tabs {margin-top:7px;}
-  #faq .faq-tab {min-height:36px;font-size:14px;}
+  #faq .faq-tab {min-height:36px;font-size:clamp(12px,3.8cqw,14px);}
 }
 @media (prefers-reduced-motion:no-preference) {
   .faq-list:not([hidden]),.faq-item[open] .faq-answer {animation:faq-in .27s var(--ease-out) both;}
@@ -271,12 +280,15 @@ html[data-memento-native=start] .start-ending .explore-section {
 /* Atlante XIV is a second, independent experience below the Maps link. */
 #atlante {
   --journey-amber:#ff7950;--key:clamp(44px,5.75svh,56px);--track:clamp(42px,5.85svh,62px);
-  width:min(100%,1080px,max(260px,100svh - var(--memento-safe-top) - var(--memento-safe-bottom) - var(--track) - var(--key) - 16px));
-  margin:clamp(22px,4.2cqw,60px) auto 0;isolation:isolate;position:relative;container-type:inline-size;
+  width:100%;
+  margin:var(--memento-safe-top) auto 0;isolation:isolate;position:relative;container-type:inline-size;
   scroll-margin-block:8px;
 }
 .flight-visual {
-  width:100%;aspect-ratio:1;overflow:hidden;background:#08090b;
+  /* The card follows the same column as Maps. Reserve the controls and
+     both site rails before framing the square, centre-registered artwork. */
+  width:100%;height:max(120px,100svh - var(--memento-safe-top) - var(--memento-safe-bottom) - var(--track) - var(--key) - 16px);
+  container-type:size;overflow:hidden;background:#08090b;
   --cut:clamp(7px,2.4cqw,20px);touch-action:pan-y pinch-zoom;cursor:grab;
 }
 .flight-visual:active {cursor:grabbing;}
@@ -285,8 +297,18 @@ html[data-memento-native=start] .start-ending .explore-section {
   position:absolute;display:block;inset:0;width:100%;height:100%;object-fit:contain;
 }
 #atlante [hidden] {display:none!important;}
-.flight-world {isolation:isolate;contain:strict;background:#08090b;z-index:0;overflow:hidden;}
-.flight-cover {z-index:1;}
+.flight-world {
+  isolation:isolate;contain:strict;background:#08090b;z-index:0;overflow:hidden;
+  width:max(100cqw,100cqh);height:max(100cqw,100cqh);inset:50% auto auto 50%;
+  transform:translate(-50%,-50%) scale(var(--arrival-scale,1));
+}
+.flight-cover {z-index:1;object-fit:cover;}
+.flight-ambient {position:absolute;inset:-6%;width:112%;height:112%;filter:blur(20px) brightness(.66);}
+.flight-world[data-edge] {
+  mask-image:linear-gradient(var(--axis),transparent,#000 var(--feather),#000 calc(100% - var(--feather)),transparent);
+}
+.flight-world[data-edge=vertical] {--axis:0deg;}
+.flight-world[data-edge=horizontal] {--axis:90deg;}
 .flight-world .pane {will-change:transform,opacity;transform-origin:center;}
 .flight-world .light {mix-blend-mode:screen;}
 .flight-world .geo {will-change:opacity,transform;z-index:71;background:transparent;}
@@ -307,11 +329,11 @@ html[data-memento-native=start] .start-ending .explore-section {
 .flight-shade {background:linear-gradient(to top,#030305c2,#04040678 32%,#04040617 75%,transparent);}
 .flight-label {
   position:absolute;z-index:3;inset:auto 4% 4.65% 4.7%;color:#f8f7f5;
-  font-size:clamp(16px,7.55cqw,84px);line-height:1.10;font-weight:450;
+  font-size:clamp(16px,min(7.55cqw,11cqh),84px);line-height:1.10;font-weight:450;
   letter-spacing:-.057em;text-align:left;white-space:nowrap;pointer-events:none;
 }
-.flight-label[data-len=long] {font-size:max(12px,5.95cqw);white-space:normal;text-wrap:balance;}
-.flight-label[data-len=wide] {font-size:max(13px,7.03cqw);}
+.flight-label[data-len=long] {font-size:clamp(13px,min(5.95cqw,10cqh),72px);white-space:normal;text-wrap:balance;}
+.flight-label[data-len=wide] {font-size:clamp(14px,min(7.03cqw,11cqh),80px);}
 .flight-track {
   width:100%;position:relative;height:var(--track);cursor:pointer;touch-action:none;
   display:flex;align-items:center;--handle:clamp(9px,1.79cqw,14px);
@@ -343,7 +365,7 @@ html[data-memento-native=start] .start-ending .explore-section {
 @keyframes flight-loading {to {transform:rotate(360deg);}}
 @media (--fine-hover) {.flight-tick.hot {--dot:clamp(5px,1.25cqw,9px);background:white;}}
 @media (--short-landscape) {
-  #atlante {--track:34px;--key:38px;width:min(100%,max(174px,100svh - 200px));}
+  #atlante {--track:34px;--key:38px;}
 }
 @media (--reduced-motion) {
   .flight-tick {transition:none;}

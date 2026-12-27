@@ -22,13 +22,13 @@ const borders=outlines.map((rings,index)=>{
 export function renderer(host,invalidate) {
   const assets=textures(invalidate);
   const world=host.querySelector('.flight-world'), canvas=world.querySelector('canvas.view');
+  const cover=host.querySelector('.flight-cover');
   const base=canvas.getContext('2d',{alpha:false});
   const arrival=studioArrival(world,assets,invalidate);
   const outlines=document.createElement('canvas'), pen=outlines.getContext('2d');
   outlines.hidden=true;outlines.className='geo';world.append(outlines);
   const frost=host.querySelector('.flight-frost'), mist=host.querySelector('.flight-mist'), blur=frost.getContext('2d');
-  const gradient=blur.createLinearGradient(0,0,0,frost.height);
-  for (const [stop,alpha] of [[0,0],[.44,.32],[.77,.81],[1,1]]) gradient.addColorStop(stop,'rgba(0,0,0,'+alpha+')');
+  let gradient,blurWidth,blurHeight,fit=1,axis,ambient,lastFit=1;
   const small=new Map(), live=new Set(), stack=[];
   let size=0,lastTime=-1,lastBorder=-1,lastScale=0,inside=false;
   async function ready() {
@@ -47,7 +47,21 @@ export function renderer(host,invalidate) {
       }
     }
   }
-  function resize(px) {
+  function resize(px,w,h) {
+    // Keep borders, motion and the small frosted strip on the same crop.
+    // The square camera spans the longer side, even on a portrait screen.
+    const side=Math.max(w,h);
+    frost.width=Math.max(16,Math.round(56*w/side));
+    frost.height=Math.max(6,Math.round(18*h/side));
+    blurWidth=frost.width*side/w;
+    blurHeight=frost.height*side/(h*.32);
+    gradient=blur.createLinearGradient(0,0,0,frost.height);
+    for (const [stop,alpha] of [[0,0],[.44,.32],[.77,.81],[1,1]]) gradient.addColorStop(stop,'rgba(0,0,0,'+alpha+')');
+    // The two waving figures occupy the middle 80% horizontally and 55%
+    // vertically. Ease the final shot out just enough to include them both.
+    fit=Math.min(1,1.2*w/side,1.76*h/side);
+    axis=w<h?'vertical':'horizontal';
+    lastFit=-1;
     if (size===px) return;
     size=px;lastBorder=-1;
     canvas.width=canvas.height=outlines.width=outlines.height=size;
@@ -59,15 +73,21 @@ export function renderer(host,invalidate) {
     blur.globalCompositeOperation='source-over';blur.globalAlpha=1;
     blur.clearRect(0,0,width,height);
     for(const {key,scale,opacity,x,y,light} of stack) {
-      const side=scale*width,top=height+width*(y-.5)-side*.5;
-      if(side<.6 || top>=height || top+side<0) continue;
+      const top=height-height/.64+blurHeight*(y-scale*.5);
+      if(scale*blurHeight<.6 || top>=height || top+scale*blurHeight<0) continue;
       blur.globalAlpha=opacity;blur.globalCompositeOperation=light?'lighter':'source-over';
-      blur.drawImage(small.get(key),(.5+x)*width-side*.5,top,side,side);
+      blur.drawImage(small.get(key),width*.5+blurWidth*(x-scale*.5),top,scale*blurWidth,scale*blurHeight);
     }
     blur.globalAlpha=1;blur.globalCompositeOperation='destination-in';blur.fillStyle=gradient;
     blur.fillRect(0,0,width,height);
   }
   function paint(src,scale=1,opacity=1,x=0,y=0,light=false) {
+    // The poster already contains the first camera crop of g0. Keep that
+    // detail on large screens while its full-resolution layer is decoding.
+    if (src===assets.mini('g0') && cover.naturalWidth) {
+      src=cover;
+      scale/=2**(2/3);
+    }
     const side=scale*size, left=(.5+x)*size-side*.5, top=(.5+y)*size-side*.5;
     base.globalAlpha=Math.min(1,opacity);
     base.globalCompositeOperation=light?'lighter':'source-over';
@@ -152,8 +172,33 @@ export function renderer(host,invalidate) {
     drawBorders(camera);
     drawBlur();
   }
+  function frameArrival(time) {
+    const scale=1-(1-fit)*smooth(30.9,32,time);
+    if (scale===lastFit) return;
+    lastFit=scale;
+    if (scale===1) {
+      if (ambient) ambient.hidden=true;
+      delete world.dataset.edge;
+      world.style.removeProperty('--arrival-scale');
+      world.style.removeProperty('--feather');
+      return;
+    }
+    // Fill only the extreme edges with soft light sampled from the studio.
+    // The original video, its fallback and the paused view share the same fit.
+    if (!ambient) {
+      ambient=document.createElement('canvas');
+      ambient.className='flight-ambient';ambient.setAttribute('aria-hidden','true');
+      ambient.width=ambient.height=28;
+      ambient.getContext('2d').drawImage(assets.mini('still'),0,0,28,28);
+      world.before(ambient);
+    }
+    ambient.hidden=false;world.dataset.edge=axis;
+    world.style.setProperty('--arrival-scale',String(scale));
+    world.style.setProperty('--feather',Math.min(12,65*(1-scale))+'%');
+  }
   function draw(camera,phase,mode,dragging) {
     const {time}=camera;
+    frameArrival(time);
     const fast=(dragging || mode==='move') && Math.abs(time-lastTime)>.027;
     lastTime=time;
     if (time>=29.9) {
@@ -169,6 +214,7 @@ export function renderer(host,invalidate) {
     landscape(camera,fast);
   }
   function dispose() {
+    frameArrival(0);ambient?.remove();
     arrival.dispose();assets.dispose();removeUnused();
     outlines.remove();small.clear();canvas.width=canvas.height=0;
     frost.hidden=true;mist.hidden=false;

@@ -1,10 +1,18 @@
-# Memento Design Studio · DEF66 + Seta XXI
+# Memento Design Studio · DEF67 + Seta XXI
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-## DEF66 Clean
+## DEF67 Clean
+
+Estrai la versione completa in una cartella vuota. Se parti da DEF66, puoi usare la sola patch nella sua radice e sovrascrivere i file omonimi. Esegui i comandi riportati sopra. La build rimuove anche le sei varianti dei disegni sostituiti.
+
+- Su Start la scheda della sede mantiene foto, indirizzo, orari e link a Maps. Il viaggio subito sotto ne segue i margini. Il viewport stabilisce lo spazio verticale disponibile per scena e comandi.
+- Le dodici FAQ si trovano in `templates/start.json`. Per modificarle aggiorna anche `i18n/en/pages.json`. Gli stessi testi alimentano i dati strutturati. Le categorie sono Studio, Progetto e Collaborazione.
+- Le immagini dedicate alle tre categorie sono disponibili in due misure WebP nella cartella `public/start/assets/faq/`. La prima risposta rimanda direttamente al portfolio nella lingua della pagina.
+
+## Cronologia · DEF66 Clean
 
 La versione completa si estrae in una cartella vuota. Chi ha già DEF65 può estrarre la sola patch nella radice di DEF65, accettare la sovrascrittura e rifare la build con i comandi indicati sopra.
 

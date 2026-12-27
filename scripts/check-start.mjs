@@ -10,19 +10,20 @@ unique(start.faq.map(group=>group.image),3)
 unique(start.faq.flatMap(group=>group.questions.map(q=>q.id)),12)
 for (const {questions,image} of start.faq) {
  assert.equal(questions.length,4)
- for (const {a} of questions) {
+ for (const {q,a} of questions) {
+  assert.ok(pages[q],`Missing English FAQ: ${q}`)
   for (const answer of [a,pages[a]]) assert.equal(answer.split('\n').filter(Boolean).length,2)
  }
  for(const width of [512,1080]){
-  const bytes=readFileSync(new URL(`../public/start/assets/faq/sketch-${image}-${width}.webp`,import.meta.url))
+  const bytes=readFileSync(new URL(`../public/start/assets/faq/${image}-${width}.webp`,import.meta.url))
   assert.equal(bytes.toString('ascii',8,12),'WEBP')
  }
 }
-console.log('Start · 3 categorie illustrate e 12 risposte di due righe in IT e EN')
+console.log('Start · 3 categorie illustrate e 12 risposte in due parti in IT e EN')
 
 const {atlasFiles,frames,url} = await import('../public/start/atlas/media.mjs');
 const {names,stops,duration,camera} = await import('../public/start/atlas/data.mjs');
-assert.deepEqual(start.faq.map(group=>group.title),['Studio','Progetto','Investimento']);
+assert.deepEqual(start.faq.map(group=>group.title),['Studio','Progetto','Collaborazione']);
 assert.equal(names.length,12);
 assert.equal(stops.length,names.length);
 assert.equal(stops.at(-1),duration);

@@ -43,11 +43,11 @@ function questionsPanel(groups, t) {
   const tabs = groups.map(({id,title}, i) =>
     `<button type="button" class="faq-tab start-key cut-frame" role="tab" id="topic-${id}" aria-selected="${i===0}" aria-controls="answers-${id}" tabindex="${i===0?0:-1}">${escape(title)}</button>`).join('');
   const illustrations = groups.map(({id,image}, i) =>
-    `<img class="faq-photo mm-true-colour${i===0?' is-active':''}" data-topic="${id}" src="${photo('faq/sketch-'+image,512)}" srcset="${srcset('faq/sketch-'+image,[512,1080])}" sizes="${sizes.faq}" width="1080" height="1080" alt="" loading="lazy" decoding="async">`).join('');
+    `<img class="faq-photo mm-true-colour${i===0?' is-active':''}" data-topic="${id}" src="${photo('faq/'+image,512)}" srcset="${srcset('faq/'+image,[512,1080])}" sizes="${sizes.faq}" width="1080" height="1080" alt="" loading="lazy" decoding="async">`).join('');
   const pages = groups.map(({id,questions}, i) => {
     const items = questions.map((q,j) => `<details class="faq-item" name="faq-${id}" id="faq-${escape(q.id)}"${j===0?' open':''}>
         <summary>${disclosure}<span>${escape(q.q)}</span></summary>
-        <p class="faq-answer">${t(q.a).split('\n').map(line=>`<span>${escape(line)}</span>`).join(' ')}</p>
+        <p class="faq-answer">${t(q.a).split('\n').map((line,i)=>i===0 && q.href ? `<a href="${escape(q.href)}">${escape(line)}</a>` : `<span>${escape(line)}</span>`).join(' ')}</p>
       </details>`).join('');
     return `<div class="faq-list" role="tabpanel" id="answers-${id}" aria-labelledby="topic-${id}"${i?' hidden':''}>${items}</div>`;
   }).join('');
