@@ -14,7 +14,7 @@
   "faq": [
     {
       "id": "studio",
-      "title": "Lo studio",
+      "title": "Studio",
       "image": "colloquio",
       "questions": [
         {
@@ -41,7 +41,7 @@
     },
     {
       "id": "project",
-      "title": "Il progetto",
+      "title": "Progetto",
       "image": "idea",
       "questions": [
         {
@@ -68,7 +68,7 @@
     },
     {
       "id": "timing",
-      "title": "Tempi e costi",
+      "title": "Investimento",
       "image": "tempi",
       "questions": [
         {

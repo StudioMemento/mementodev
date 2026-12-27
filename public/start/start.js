@@ -1,3 +1,4 @@
+import { mountJourney } from './atlas/journey.mjs';
 import { t } from '../js/lang.mjs';
 import { mountChapterTitles } from '../js/chapter-titles.mjs';
 import { fitInk, fitOnResize } from '../js/fit-ink.mjs';
@@ -10,7 +11,7 @@ const service = params.get('servizio');
 if (service) contact.href += '?subject=' + encodeURIComponent(t('Informazioni') + ' · ' + service.slice(0,100));
 else if (params.get('from') === 'levelup' && idea) contact.href += '?body=' + encodeURIComponent(idea);
 
-for (const panel of document.querySelectorAll('.faq-panel')) {
+for (const panel of document.querySelectorAll('.faq-section')) {
   const tabs = [...panel.querySelectorAll('[role=tab]')];
   const photos = panel.querySelectorAll('.faq-photo');
   function select(index) {
@@ -42,6 +43,7 @@ for (const panel of document.querySelectorAll('.faq-panel')) {
   }
 }
 
+mountJourney(document.getElementById('atlante'));
 mountChapterTitles();
 fitOnResize(document.querySelectorAll('.hero-title,.explore-words'), (parent, width) => {
   for (const line of parent.querySelectorAll('.hero-line,.explore-line')) fitInk(line,width);

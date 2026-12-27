@@ -1,8 +1,17 @@
-# Memento Design Studio · DEF65 + Seta XXI
+# Memento Design Studio · DEF66 + Seta XXI
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
+
+## DEF66 Clean
+
+La versione completa si estrae in una cartella vuota. Chi ha già DEF65 può estrarre la sola patch nella radice di DEF65, accettare la sovrascrittura e rifare la build con i comandi indicati sopra.
+
+- **Start** conserva la vetrina, gli orari, l’indirizzo e il collegamento a Google Maps. Il viaggio interattivo è un blocco separato tra la scheda della sede e le domande frequenti. Sono disponibili gli indirizzi diretti `/start/#atlante` e `/en/start/#atlante`.
+- **Atlante XIV** usa gli originali del file fornito da Memento. Le dodici tappe e le scale della camera sono in `public/start/atlas/data.mjs`. Le immagini e i video sono in `public/start/assets/atlante-xiv/` insieme ai crediti. Il materiale è locale, compreso il carattere Inter già presente nel sito.
+- **Interazione**. I tasti laterali cambiano tappa. Il tasto centrale riproduce, mette in pausa o ricomincia il viaggio. Si può anche trascinare la scena, toccare i rombi e usare la tastiera quando i controlli hanno il focus. Sul telefono lo swipe verticale scorre la pagina. La riproduzione si sospende quando la scena esce dalla vista. Movimento ridotto e risparmio dati prevedono l’avvio manuale.
+- **FAQ**. Studio, Progetto e Investimento condividono un foglio antracite con disegni bianchi. I tre comandi si trovano sotto il foglio. Le frecce della tastiera passano tra gli argomenti e ciascuno conserva la domanda aperta. Le risposte e i dati strutturati continuano a usare `templates/start.json` e i dizionari inglesi.
 
 ## DEF65 Clean
 

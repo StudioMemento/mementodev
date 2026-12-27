@@ -19,3 +19,22 @@ for (const {questions,image} of start.faq) {
  }
 }
 console.log('Start · 3 categorie illustrate e 12 risposte di due righe in IT e EN')
+
+const {atlasFiles,frames,url} = await import('../public/start/atlas/media.mjs');
+const {names,stops,duration,camera} = await import('../public/start/atlas/data.mjs');
+assert.deepEqual(start.faq.map(group=>group.title),['Studio','Progetto','Investimento']);
+assert.equal(names.length,12);
+assert.equal(stops.length,names.length);
+assert.equal(stops.at(-1),duration);
+stops.forEach((time,i)=>assert.equal(camera(time).q,i));
+assert.equal(Object.keys(frames).length,39);
+for (const [key,[first,len]] of Object.entries(frames)) {
+  const file=readFileSync(new URL('../public'+url(key),import.meta.url));
+  assert.equal(file.readUInt32BE(),0x1a45dfa3);
+  assert(first > 0 && len > 0 && first+len <= file.length);
+}
+for (const name of atlasFiles.filter(asset=>asset.endsWith('.webp'))) {
+  const file=readFileSync(new URL('../public'+name,import.meta.url));
+  assert.equal(file.toString('ascii',8,12),'WEBP');
+}
+console.log('Start · Atlante XIV · 12 tappe e 39 fotogrammi VP9 verificati');

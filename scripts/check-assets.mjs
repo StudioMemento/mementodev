@@ -1,3 +1,4 @@
+import {atlasFiles} from '../public/start/atlas/media.mjs';
 import {reelScreens, reelAtlas, reelPoster, youtubeReel} from '../public/studio/v30/studio-reels.mjs';
 import { readFile, readdir } from 'node:fs/promises';
 import { posix } from 'node:path';
@@ -126,6 +127,14 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
     }
     if (html.includes('id="service-detail"')) {
       for (const item of [...catalogue.services, ...catalogue.bundles]) markup(detail(item), from);
+    }
+    if (/(?:^|\/)start\/index\.html$/.test(from)) {
+      const blocks = ['mm-map-link','atlante','faq','faq-title'].map(id => html.indexOf('id="'+id+'"'));
+      if (blocks.some((offset,i) => offset < 0 || (i && offset <= blocks[i-1])) ||
+          !html.includes('class="location-photo"') || !html.includes('class="location-details"') ||
+          !/<\/article>\s*<div class="faq-tabs"/.test(html))
+        throw Error('Start · posizione della scheda, del viaggio o delle FAQ errata in '+from);
+      for (const name of atlasFiles) add(name,from);
     }
     if (html.includes('id="lu-mount"')) {
       if(benefits[0].asset!==levelUpCover)throw Error('Home and LevelUp must preload the same cover');

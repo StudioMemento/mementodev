@@ -1,8 +1,9 @@
 const escape = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const external = ' target="_blank" rel="noopener noreferrer"';
+import { journey } from './journey.mjs';
 import { chevronGlow } from '../public/js/interface-icons.mjs';
 const corner = chevronGlow('open-chevron') + '<span class="open-chevron mm-ink-mark" aria-hidden="true"></span>';
-const disclosure = '<span class="faq-chevron mm-ink-mark" aria-hidden="true"></span>';
+const disclosure = '<span class="faq-mark" aria-hidden="true"></span>';
 const photos = '/start/assets';
 const sizes = {
   primary: '(max-width:767px) 40vw, (max-width:1279px) 35vw, (min-width:1600px) and (min-aspect-ratio:21/10) 20vw, 30vw',
@@ -40,7 +41,7 @@ function entrance(data) {
 // Keep one paper surface for every topic. Each topic remembers its own open question.
 function questionsPanel(groups, t) {
   const tabs = groups.map(({id,title}, i) =>
-    `<button type="button" class="faq-tab" role="tab" id="topic-${id}" aria-selected="${i===0}" aria-controls="answers-${id}" tabindex="${i===0?0:-1}">${escape(title)}</button>`).join('');
+    `<button type="button" class="faq-tab start-key cut-frame" role="tab" id="topic-${id}" aria-selected="${i===0}" aria-controls="answers-${id}" tabindex="${i===0?0:-1}">${escape(title)}</button>`).join('');
   const illustrations = groups.map(({id,image}, i) =>
     `<img class="faq-photo mm-true-colour${i===0?' is-active':''}" data-topic="${id}" src="${photo('faq/sketch-'+image,512)}" srcset="${srcset('faq/sketch-'+image,[512,1080])}" sizes="${sizes.faq}" width="1080" height="1080" alt="" loading="lazy" decoding="async">`).join('');
   const pages = groups.map(({id,questions}, i) => {
@@ -50,12 +51,12 @@ function questionsPanel(groups, t) {
       </details>`).join('');
     return `<div class="faq-list" role="tabpanel" id="answers-${id}" aria-labelledby="topic-${id}"${i?' hidden':''}>${items}</div>`;
   }).join('');
-  return `<article class="faq-panel mm-tab">
+  return `<article class="faq-panel mm-tab" aria-labelledby="faq-title">
     <span class="faq-paper cut-frame" aria-hidden="true"></span>
-    <div class="faq-tabs" role="tablist" aria-labelledby="faq-title">${tabs}</div>
     <div class="faq-visual" aria-hidden="true">${illustrations}</div>
     <div class="faq-content">${pages}</div>
-  </article>`;
+  </article>
+  <div class="faq-tabs" role="tablist" aria-labelledby="faq-title">${tabs}</div>`;
 }
 
 export function startPage(data, footer, t=x=>x) {
@@ -74,9 +75,11 @@ export function startPage(data, footer, t=x=>x) {
       <section class="contact-section content-width" id="contatti" tabindex="-1" aria-labelledby="contact-title"><h2 class="mm-sr" id="contact-title">Contatti</h2>
         <div class="email-grid">${primary.map(contactCard).join('')}</div><nav class="channels" aria-label="Altri modi per contattarci">${channels.map(contactCard).join('')}</nav>
       </section>
-      <section class="location-section content-width" aria-labelledby="location-title"><h2 class="mm-chapter mm-type" data-fit id="location-title"><span class="chapter-phrase"><span>Siamo qui!</span></span></h2>${entrance(data)}</section>
+      <section class="location-section content-width" aria-labelledby="location-title"><h2 class="mm-chapter mm-type" data-fit id="location-title"><span class="chapter-phrase"><span>Siamo qui!</span></span></h2>${entrance(data)}
+        ${journey()}
+      </section>
       <section class="faq-section content-width" id="faq" aria-labelledby="faq-title">
-        <h2 class="mm-chapter mm-type" data-fit id="faq-title"><span class="chapter-phrase"><span>Domande</span> <span>frequenti</span></span></h2>
+        <h2 class="mm-chapter mm-type" data-fit data-fit-lines="(max-width: 767px) and (min-height: 796px) and (max-aspect-ratio: 47/100)" id="faq-title"><span class="chapter-phrase"><span>Domande</span> <span>frequenti</span></span></h2>
         ${questionsPanel(data.faq, t)}
       </section>
       <div class="start-ending"><nav class="explore-section content-width" aria-label="Esplora Memento"><a class="explore-link mm-type" id="mm-explore" data-mm-ink-block href="${escape(data.hubUrl)}" aria-label="Continua il viaggio"><span class="explore-words"><span class="explore-line">Continua</span> <span class="explore-line">il viaggio</span></span><span class="explore-chevron" aria-hidden="true"></span></a></nav>${footer}</div>
