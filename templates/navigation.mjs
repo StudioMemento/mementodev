@@ -29,12 +29,12 @@ export function navigationLabel(slug, label) { return DOCK_NAMES[slug] || label;
 const frame=[[-1,1-corner],[-1+corner,1],[1,1],[1,-1+corner],[1-corner,-1],[-1,-1]];
 const contours=apertures.map(holes=>[frame,...holes].map(ring=>{
   // Omit subpixel samples on straight segments, preserving all the cuts.
-  const xy=ring.map(([x,y])=>[Math.round(160+156.5*x),Math.round(160-156.5*y)]);
+  const xy=ring.map(([x,y])=>[Math.round(1600+1565*x)/10,Math.round(1600-1565*y)/10]);
   const points=xy.filter(([x,y],i)=>!i||x!==xy[i-1][0]||y!==xy[i-1][1]);
   return 'M'+points.map(pair=>pair.join(' ')).join(' ')+'Z';
 }).join(''));
 function dockVector(id,index){
-  return `<svg class="mm-plate" viewBox="0 0 320 320" width="38" height="38" aria-hidden="true" focusable="false">
+  return `<svg class="mm-plate" shape-rendering="geometricPrecision" viewBox="0 0 320 320" width="38" height="38" aria-hidden="true" focusable="false">
     <defs><linearGradient id="light-${id}" x2=".8" y2="1">
       <stop stop-color="#fff"/><stop offset=".27" stop-color="currentColor"/>
       <stop offset=".55" stop-color="currentColor" stop-opacity=".74"/><stop offset=".82" stop-color="currentColor"/>

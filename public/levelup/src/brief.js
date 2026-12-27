@@ -13,43 +13,6 @@ const el=(tag,cls,label)=>{
  if(tag==='button')n.type='button'
  return n
 }
-// Keep each print on its own transform layer so that pointer input, the
-// idle motion and the selection pulse can all run without moving the label.
-function followInk(card,reduced){
- const art=card.querySelector('.lead-art')
- let frame=0,x=0,y=0
- function paint(){
-  frame=0
-  const box=card.getBoundingClientRect()
-  if(!box.width||!box.height)return
-  const u=Math.max(-1,Math.min(1,2*(x-box.left)/box.width-1))
-  const v=Math.max(-1,Math.min(1,2*(y-box.top)/box.height-1))
-  art.style.setProperty('--shift-x',u*9+'%')
-  art.style.setProperty('--shift-y',v*8+'%')
-  art.style.setProperty('--tilt',(u*12-v*5)+'deg')
-  art.style.setProperty('--light-x',(50+u*41)+'%')
-  art.style.setProperty('--light-y',(50+v*42)+'%')
-  art.classList.add('tracking')
- }
- function move(e){
-  if(reduced.matches||e.isPrimary===false)return
-  x=e.clientX;y=e.clientY
-  if(!frame)frame=requestAnimationFrame(paint)
- }
- function rest(){
-  cancelAnimationFrame(frame);frame=0
-  art.classList.remove('tracking')
- }
- for(const name of ['pointermove','pointerdown'])card.addEventListener(name,move,{passive:true})
- for(const name of ['pointerleave','pointercancel','focusout'])card.addEventListener(name,rest)
- card.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')rest()})
- card.addEventListener('focusin',e=>{
-  if(!e.target.matches(':focus-visible'))return
-  const row=e.target.getBoundingClientRect()
-  move({clientX:row.left+row.width*.67,clientY:row.top+row.height/2})
- })
- reduced.addEventListener('change',rest)
-}
 // Keep the native mailto link for clients without a dialog. Never send or
 // prefetch the draft. The user chooses where to open it and confirms there.
 function mailOptions(mail,addr){
@@ -101,7 +64,7 @@ export function mountBrief(list){
  const draft=el('div','lead-draft'),text=el('textarea','lead-text')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const pad=el('div','lead-pad')
- text.setAttribute('aria-label',t('Bozza del progetto','Project draft'));text.id='lead-message';text.dataset.noKeyCue='';text.rows=3;text.maxLength=1200;text.placeholder=t('Raccontaci la tua idea…','Tell us about your idea…')
+ text.setAttribute('aria-label',t('Bozza del progetto','Project draft'));text.id='lead-message';text.dataset.noKeyCue='';text.rows=1;text.maxLength=1200;text.placeholder=t('Raccontaci la tua idea…','Tell us about your idea…')
  const addr=section.dataset.mail.trim(),digits=section.dataset.wa.replace(/\D/g,'')
  const phone='+'+digits.replace(/^(39)(\d{3})(\d{3})(\d{4})$/,'$1 $2 $3 $4')
  const links=el('div','lead-links'),wa=el('a','lead-whatsapp'),mail=el('a','lead-mail')
@@ -125,21 +88,17 @@ export function mountBrief(list){
  mailOptions(mail,addr)
  const head=el('div','lead-head')
  head.append(copy,reset)
- pad.append(text,notice);links.append(head,mail,wa)
- draft.append(pad,links);list.after(status,draft)
- if('IntersectionObserver' in window){
-  const show=new IntersectionObserver(rows=>{for(const r of rows)r.target.classList.toggle('onstage',r.isIntersecting)})
-  cards.forEach(card=>show.observe(card))
- }else cards.forEach(card=>card.classList.add('onstage'))
+ // A fixed, translated eight-line example wraps in the same font and
+ // column as the textarea. Extra references and free text scroll inside.
+ const labels=t(['Obiettivo','Partenza','Budget indicativo'],['Goal','Start','Approximate budget'])
+ const intro=t('Ciao Memento,\nvorrei parlarvi di un progetto.','Hello Memento,\nI’d like to discuss a project with you.')
+ const outro=t('Quando possiamo sentirci?','Could we discuss a proposal and timeline?')
+ const reserve=el('div','lead-reserve',[intro,steps.map((options,i)=>
+   labels[i]+' · '+options.reduce((a,b)=>a.length>b.length?a:b)).join('\n'),outro].join('\n\n'))
+ reserve.setAttribute('aria-hidden','true')
+ pad.append(reserve,text,notice);links.append(head,mail,wa)
+ draft.append(pad,links);list.parentElement.after(status,draft)
  let picks=[-1,-1,-1],example=null,bag='',previous='',custom=false,subject=''
- function fit(){
-   if(draft.hidden)return
-   text.style.height='auto'
-   text.style.height=(text.scrollHeight+3)+'px'
- }
- let prevWidth=-1
- new ResizeObserver(([e])=>{if(e.contentRect.width!==prevWidth){prevWidth=e.contentRect.width;fit()}}).observe(text)
- document.fonts.ready.then(fit)
  let revert=0,revision=0
  const restoreCopy=()=>{clearTimeout(revert);notice.textContent='';delete copy.dataset.copied}
  copy.onclick=async()=>{
@@ -174,7 +133,6 @@ export function mountBrief(list){
    },reduced.matches?0:245)
  }
  for(const name of ['pointerdown','wheel','keydown'])window.addEventListener(name,()=>clearTimeout(revealTimer),{passive:true})
- cards.forEach(card=>followInk(card,reduced))
  const controls=cards.map((a,i)=>steps[i].map((s,j)=>{
    const b=el('button','');b.append(el('span','',s));b.insertAdjacentHTML('beforeend',sharpChevron('right','lead-chevron'));a.querySelector('.lead-options').append(b)
    b.onclick=e=>{
@@ -183,10 +141,6 @@ export function mountBrief(list){
     if(was===j)picks.fill(-1,i)
     else picks[i]=j
     update()
-    if(picks[i]!==-1&&!reduced.matches){
-     const glow=a.querySelector('.lead-ink')
-     glow.animate([{scale:'1'},{scale:'1.135',offset:.38},{scale:'1'}],{duration:790,easing:'ease-in-out'})
-    }
     if(was===-1&&e.detail)revealNext(i)
    }
    return b
@@ -198,7 +152,6 @@ export function mountBrief(list){
   if(hasBody&&(picks.some(x=>x!==-1)||custom||example||bag))url.searchParams.set('idea',body)
   else url.searchParams.delete('idea')
   ready.href=url.href
-  fit()
   copy.disabled=!hasBody
   for(const link of [wa,mail])link.setAttribute('aria-disabled',String(!hasBody))
   if(!hasBody){for(const link of [wa,mail])link.removeAttribute('href');return}
@@ -231,18 +184,17 @@ export function mountBrief(list){
   }
   if(example)reference(example.title,()=>{example=null})
   if(bag)reference(t('Shop di prova','Demo shop'),()=>{bag=''})
-  const line=t(['Obiettivo','Partenza','Budget indicativo'],['Goal','Start','Approximate budget'])
-  const body=[t('Ciao Memento,\nvorrei parlarvi di un progetto.','Hello Memento,\nI’d like to discuss a project with you.'),
-   values.map((v,i)=>v&&line[i]+' · '+v).filter(Boolean).join('\n'),
+  const body=[intro,
+   values.map((v,i)=>v&&labels[i]+' · '+v).filter(Boolean).join('\n'),
    example&&t('Mi è piaciuta l’esperienza ','I liked the ')+example.title+t('.',' experience.'),
    bag&&t('Mi interessa uno shop come quello provato con ','I’m interested in a store like the one I tried with ')+bag+'.',
-   t('Quando possiamo sentirci?','Could we discuss a proposal and timeline?')].filter(Boolean).join('\n\n')
+   outro].filter(Boolean).join('\n\n')
   if(!custom||text.value===previous)text.value=body
   else{
    // Merge only the generated lines. Private notes and edited wording survive
    // option changes, deselections, and clearing the choices.
    const rows=text.value.split('\n'),incoming=body.split('\n'),was=previous.split('\n')
-   const keys=[...line.map(label=>label+' · '),t('Mi è piaciuta l’esperienza ','I liked the '),t('Mi interessa uno shop ','I’m interested in a store ')]
+   const keys=[...labels.map(label=>label+' · '),t('Mi è piaciuta l’esperienza ','I liked the '),t('Mi interessa uno shop ','I’m interested in a store ')]
    for(const key of keys){
     const old=was.find(r=>r.startsWith(key)),next=incoming.find(r=>r.startsWith(key))
     const pos=old?rows.indexOf(old):-1
@@ -270,7 +222,7 @@ export function mountBrief(list){
   e.preventDefault();bag=e.detail
   if(picks[0]===-1)picks[0]=0
   update()
-  const target=list.offsetHeight>innerHeight*.9?cards[0]:list.parentElement
+  const target=list.offsetHeight>innerHeight*.9?cards[0]:list.closest('.steps-sticky')
   target.scrollIntoView({block:target===cards[0]?'start':'center',behavior:reduced.matches?'instant':'smooth'})
  })
  update()

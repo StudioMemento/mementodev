@@ -1,4 +1,4 @@
-// SETA XX · Memento Design Studio. The layout and the two renderers
+// SETA XXI · Memento Design Studio. The layout and the two renderers
 // consume the same interpolated paths, with no external texture requests.
 import {apertures, labels, slugs, corner, palettes} from './seta-forms.mjs';
 import {typeface} from './seta-glyphs.mjs';
@@ -479,7 +479,7 @@ function cubeBounds(m) {
   return {low,high,left,right};
 }
 function layout(frame) {
-  const {w,h,t,mx,my,hover,entry,a,b,u,travel,twist,dive,geometry:g}=frame;
+  const {w,h,t,mx,my,hover,entry,a,b,u,travel,twist,collapse,geometry:g}=frame;
   const {ink,portrait,half,cell,centerY,cap,floor,arrowWidth,arrowY}=g;
   frame.palette=moods[a].map((v,i)=>v.map((q,j)=>mix(q,moods[b][i][j],u)));
   frame.direct=mix(a===2||a===3?0:1,b===2||b===3?0:1,u);
@@ -491,39 +491,39 @@ function layout(frame) {
   const rx=.139-.038*sin(t*.62)+my*(.115+.22*hover)-.32*travel+.17*frame.torque;
   const ry=-.147+.045*sin(t*.53+.21)+yaw+.482*travel;
   const rz=.025+.016*sin(t*.63+.51)-.039*mx-.148*travel-.056*frame.torque;
-  frame.angles=[rx*(1-dive),ry*(1-dive),rz*(1-dive)];
+  frame.angles=[rx,ry,rz];
   frame.spin=rotation(frame.angles);
   const cube=cubeBounds(frame.spin);
   const compensate=1.055-.154*abs(sin(2*ry))-.084*abs(sin(2*rx));
   const ideal=half*(.857+.143*entry)*(1+.036*hover+.023*travel+.006*sin(t*.76))*compensate;
   const scale=min(ideal,(centerY-g.headroom)/(cube.high-cube.low));
   frame.bounds=cube;
-  frame.size=scale*(1+5.2*dive**2.4);
-  frame.cx=w*.5+scale*(-.5*(cube.left+cube.right)+.032*mx+.064*frame.torque)*(1-dive);
-  frame.cy=mix(h-centerY-cap*.06-scale*cube.low,h*.5,dive);
+  frame.size=scale;
+  frame.cx=w*.5+scale*(-.5*(cube.left+cube.right)+.032*mx+.064*frame.torque);
+  frame.cy=h-centerY-cap*.06-scale*cube.low;
 
   const A=g.fits[a],B=g.fits[b];
   frame.fits=[A,B];frame.cell=cell;frame.half=half;
-  frame.spread=(1+.035*travel+.07*(1-frame.open)**2)*(1+1.1*dive*dive);
+  frame.spread=(1+.035*travel+.07*(1-frame.open)**2);
   frame.wordWidth=mix(A.width,B.width,u);
   frame.textX=w/2-mx*ink*.006;
   frame.textY=floor-cap*frame.spread*.5;
   const reach=frame.wordWidth/cell/2;
   frame.lamp=[mix(.3*sin(t*.31),mx*reach*1.15,frame.grip),mix(.95,-my*.9,frame.grip),1,.5+.5*hover];
   const px=(1+frame.rx)*w*.5,py=(1+frame.ry)*h*.5;
-  const strength=frame.grip*(1-travel)*(1-dive);
+  const strength=frame.grip*(1-travel)*(1-collapse);
   frame.poke=[(px-frame.textX)/(cell*frame.spread),(frame.textY-py)/(cell*frame.spread),strength];
   frame.arrowY=arrowY;frame.arrowWidth=arrowWidth;
   frame.arrowPoke=[(px-w*.5)*2/arrowWidth,(arrowY-py)*2/arrowWidth,strength];
   const speed=min(1,abs(frame.velocity||0)*.62),open=frame.open;
-  frame.lens=1+.03*sin(t*.13)+.17*travel+.22*(1-open)**2+.9*dive;
+  frame.lens=1+.03*sin(t*.13)+.17*travel+.22*(1-open)**2;
   frame.exposure=step(0,.62,open)*(1-.1*travel);
   frame.focus=.85*(1-step(.12,.86,open));
-  frame.whip=frame.still?0:min(1.6,speed+1.6*step(.04,.5,dive));
-  frame.bars=.115*step(.02,.55,dive);
+  frame.whip=frame.still?0:speed*(1-collapse);
+  frame.glass=1-step(.015,.54,collapse);
   frame.floor=floor;
-  frame.gloss=.46*(1-step(.02,.4,dive));
-  frame.voice=1-step(.05,.62,dive);
+  frame.gloss=.46*(1-step(.02,.4,collapse));
+  frame.voice=1-step(.0,.48,collapse);
   frame.enter=.74+.26*entry;
   return frame;
 }
@@ -561,7 +561,7 @@ function optics(gl, host) {
     }
     return { p, loc };
   }
-  let air = shader("quad", "air"), silk = shader("filament", "thread"), specks = shader("specks", "dust"), blur = shader("quad", "glow"), haze = shader("quad", "haze"), copy = shader("quad", "copy"), edge = shader("patch", "edge"), type = shader("quad", "type", "field"), bokeh = shader("bokeh", "disc"), streak = shader("quad", "streak"), grade = shader("quad", "grade"), cube = shader("quad", "cube", "field"), TEX = gl.TEXTURE_2D, FB = gl.FRAMEBUFFER;
+  let air = shader("quad", "air"), silk = shader("filament", "thread"), specks = shader("specks", "dust"), blur = shader("quad", "glow"), haze = shader("quad", "haze"), copy = shader("quad", "copy"), edge = shader("patch", "edge"), type = shader("quad", "type", "field"), bokeh = shader("bokeh", "disc"), streak = shader("quad", "streak"), grade = shader("quad", "grade"), cube = shader("glassPatch", "cube", "field"), resolveGlass = shader("quad","resolveGlass"), TEX = gl.TEXTURE_2D, FB = gl.FRAMEBUFFER;
   function bind(unit, tex) {
     gl.activeTexture(gl.TEXTURE0 + unit), gl.bindTexture(TEX, tex);
   }
@@ -578,7 +578,7 @@ function optics(gl, host) {
     let fb = gl.createFramebuffer();
     return buffers.push(fb), { fb, tex: texture(), w: 0, h: 0, float };
   }
-  const arrowField=target(true);
+  const arrowField=target(true), glassBuffer=target();
   let base = target(!0), mid = target(!0), near = target(!0), halo = target(!0), wide = target(!0), stage2 = target(), film = target(), soft1 = target(!0), soft2 = target(!0), soft3 = target(!0), flare = target(!0), flare2 = target(!0), letters = Object.assign(target(!0), { key: "" }), glyph = Object.assign(target(!0), { key: "" });
   function to(out, w, h) {
     if (gl.bindFramebuffer(FB, out ? out.fb : null), out && (w !== out.w || h !== out.h) && (out.w = w, out.h = h, out.key = "", bind(0, out.tex), out.float ? gl.texImage2D(TEX, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null) : gl.texImage2D(TEX, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null), gl.framebufferTexture2D(FB, gl.COLOR_ATTACHMENT0, TEX, out.tex, 0), gl.checkFramebufferStatus(FB) !== gl.FRAMEBUFFER_COMPLETE))
@@ -587,7 +587,7 @@ function optics(gl, host) {
   }
   let f, u, tw, th, px;
   function use(program, input) {
-    u = program.loc, gl.useProgram(program.p), gl.uniform2f(u.res, tw, th), gl.uniform2f(u.pointer, f.mx, f.my), gl.uniform1f(u.time, f.t), gl.uniform1f(u.lens, f.lens), gl.uniform1f(u.progress, f.f), gl.uniform1f(u.torque, f.torque), gl.uniform1f(u.travel, f.travel), gl.uniform1f(u.enter, f.enter), gl.uniform1f(u.unit, f.unit * px), gl.uniform1f(u.span, f.wordWidth * px), gl.uniform1f(u.portrait, f.portrait), gl.uniform1f(u.amplitude, f.amplitude), gl.uniform3fv(u.tint1, f.palette[0]), gl.uniform3fv(u.tint2, f.palette[1]), gl.uniform3fv(u.tint3, f.palette[2]), gl.uniform4fv(u.flow, f.palette[3]), input && (bind(0, input.tex), gl.uniform1i(u.background, 0));
+    u = program.loc, gl.useProgram(program.p), gl.uniform2f(u.res, tw, th), gl.uniform2f(u.pointer, f.mx, f.my), gl.uniform1f(u.time, f.t), gl.uniform1f(u.lens, f.lens), gl.uniform1f(u.progress, f.f), gl.uniform1f(u.torque, f.torque), gl.uniform1f(u.travel, f.travel), gl.uniform1f(u.enter, f.enter), gl.uniform1f(u.unit, f.unit * px), gl.uniform1f(u.span, f.wordWidth * px), gl.uniform1f(u.portrait, f.portrait), gl.uniform1f(u.amplitude, f.amplitude), gl.uniform1f(u.collapse,f.collapse), gl.uniform3fv(u.tint1, f.palette[0]), gl.uniform3fv(u.tint2, f.palette[1]), gl.uniform3fv(u.tint3, f.palette[2]), gl.uniform4fv(u.flow, f.palette[3]), input && (bind(0, input.tex), gl.uniform1i(u.background, 0));
   }
   function quad(x = 0, y = 0, w = tw, h = th) {
     let x0 = max(0, floor(x)), y0 = max(0, floor(y));
@@ -617,7 +617,7 @@ function optics(gl, host) {
     f = frame;
     let W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, ratio = W / f.w, step2 = f.f.toFixed(5), same = f.f <= 0 || f.a === f.b, b = same ? f.a : f.b, cell = f.cell * ratio, density = same || f.f === 1 ? min(cell * 0.9, 640) : min(cell * 0.6, f.lite ? 170 : 240), fits = f.fits.map((k2) => k2.unit);
     shape(arrowField,"down",arrowPlan,"type",ARROW_BOX,116,WORD);
-    shape(letters, [f.a, b, step2, fits.join()].join(), planWord(labels[f.a], labels[b]), "type", TYPE_BOX, density, WORD, fits), shape(glyph, [f.a, b, step2].join(), planSymbol(f.a, b), "symbol", ICON_BOX, min(210, max(110, f.half * ratio)), SYMBOL);
+    shape(letters, [f.a, b, step2, fits.join()].join(), planWord(labels[f.a], labels[b]), "type", TYPE_BOX, density, WORD, fits), shape(glyph, [f.a, b, step2].join(), planSymbol(f.a, b), "symbol", ICON_BOX, min(same?412:240, max(150, f.half * ratio * (same?1.55:1.12))), SYMBOL);
     let k = min(1, sqrt((f.lite ? 52e4 : 115e4) / (W * H))), bw = round(W * k), bh = round(H * k);
     [tw, th, px] = [bw, bh, bw / f.w], to(base, bw, bh), use(air), quad(), gl.enable(gl.BLEND), gl.blendFunc(gl.ONE, gl.ONE), use(silk), gl.uniform1f(u.front, 0);
     let count = f.compact ? 64 : 96, steps = f.compact ? 140 : 200;
@@ -646,16 +646,36 @@ function optics(gl, host) {
     use(copy, mid);quad();
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    use(cube, mid);
-    useField(glyph, ICON_BOX, SYMBOL);
-    let z = f.size * px, X = f.cx * px, Y = f.cy * px;
-    gl.uniform2f(u.center,X,Y);
-    gl.uniform1f(u.zoom,z);
-    gl.uniformMatrix3fv(u.spin,false,f.spin);
-    gl.uniform1f(u.cutCorner,CORNER);
-    // Bound the glass pass to its projection plus two anti-aliasing pixels.
-    const {left,right,low,high}=f.bounds;
-    quad(X+left*z-2,Y+low*z-2,(right-left)*z+4,(high-low)*z+4);
+    if(f.glass>0){
+      const z=f.size*px, X=f.cx*px, Y=f.cy*px;
+      const {left,right,low,high}=f.bounds;
+      const x0=max(0,floor(X+left*z)-3), y0=max(0,floor(Y+low*z)-3);
+      const width=min(W,Math.ceil(X+right*z)+3)-x0;
+      const height=min(H,Math.ceil(Y+high*z)+3)-y0;
+      // Oversample the glass only, never the entire screen or the silk.
+      // Keep the allocation across rotations instead of resizing per frame.
+      const factor=!f.lite && ratio<1.56 && width*height<540000 ? 2 : 1;
+      const side=Math.ceil(max(width,height)*factor/128)*128;
+      const size=max(glassBuffer.w,side);
+      gl.disable(gl.BLEND);
+      to(glassBuffer,size,size);
+      gl.viewport(0,0,width*factor,height*factor);
+      use(cube,mid);
+      useField(glyph,ICON_BOX,SYMBOL);
+      gl.uniform4f(u.rect,x0,y0,width,height);
+      gl.uniform1f(u.sampleScale,factor);
+      gl.uniform2f(u.center,X,Y);
+      gl.uniform1f(u.zoom,z);
+      gl.uniform1f(u.glass,f.glass);
+      gl.uniformMatrix3fv(u.spin,false,f.spin);
+      gl.uniform1f(u.cutCorner,CORNER);
+      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      to(stage2,W,H);
+      gl.enable(gl.BLEND);
+      use(resolveGlass,glassBuffer);
+      gl.uniform3f(u.patchScale,x0,y0,factor);
+      quad(x0,y0,width,height);
+    }
 
     // Composite the lettering last. A separate target lets its bevels
     // sample the glass underneath without a read/write feedback loop.
@@ -688,7 +708,7 @@ function optics(gl, host) {
       const aw=f.arrowWidth*px;
       glassType(W*.5,(f.h-f.arrowY)*px,aw*.5,ARROW_BOX,-.5,1,1.1,1.2,f.arrowPoke,aw,f.direct);
     }
-    gl.blendFunc(gl.ONE, gl.ONE), use(silk), gl.uniform1f(u.front, 1 - f.dive), gl.uniform1f(u.count, 9), gl.uniform1f(u.steps, 90), gl.uniform1f(u.group, 0), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 182, 9), use(bokeh), gl.uniform1f(u.ratio, ratio), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.compact ? 14 : 26), gl.disable(gl.BLEND), spill(soft1, film, W / 4, H / 4, 1), spill(soft2, soft1, W / 10, H / 10, 1.7), spill(soft3, soft2, W / 28, H / 28, 2);
+    gl.blendFunc(gl.ONE, gl.ONE), use(silk), gl.uniform1f(u.front, 1), gl.uniform1f(u.count, 9), gl.uniform1f(u.steps, 90), gl.uniform1f(u.group, 0), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 182, 9), use(bokeh), gl.uniform1f(u.ratio, ratio), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.compact ? 14 : 26), gl.disable(gl.BLEND), spill(soft1, film, W / 4, H / 4, 1), spill(soft2, soft1, W / 10, H / 10, 1.7), spill(soft3, soft2, W / 28, H / 28, 2);
     for (let [out, src, reach, cut2] of [[flare, soft1, 0.11, 0.62], [flare2, flare, 0.24, 0]])
       [tw, th] = [max(16, round(W / 24)), max(16, round(H / 5))], to(out, tw, th), use(streak, src), gl.uniform1f(u.reach, reach), gl.uniform1f(u.cut, cut2), quad();
     [tw, th, px] = [W, H, ratio], to(null, W, H), use(grade, film), [soft1, soft2, soft3, flare2].forEach((t, i) => {
@@ -698,7 +718,7 @@ function optics(gl, host) {
     gl.uniform4f(u.shot, f.exposure, f.whip, f.focus, (f.t * 24 | 0) % 97 * 1.37);
     gl.uniform4f(u.stagefloor, 1-mirrorY/f.h, f.gloss, fadeHeight/f.h, max(1,ratio*.8));
     gl.uniform2f(u.eye, f.cx / f.w, f.cy / f.h);
-    gl.uniform1f(u.bars, f.bars);
+
     quad();
   }
   function* warm(i) {
@@ -750,10 +770,15 @@ function flatEdition(canvas) {
     };
     g.setTransform(k,0,0,k,0,0);
     g.clearRect(0,0,f.w,f.h);
+    g.globalAlpha=f.glass;
     const glow=g.createRadialGradient(f.cx,cy,0,f.cx,cy,f.unit*.47);
     glow.addColorStop(0,css(c2,.23));glow.addColorStop(1,css(c2,0));
     g.fillStyle=glow;g.fillRect(0,0,f.w,f.h);
     g.save();
+    g.globalAlpha=1-.78*f.collapse;
+    g.translate(0,f.h*.5);
+    g.scale(1,1-.99*f.collapse);
+    g.translate(0,-f.h*.5);
     // Two faint bundles of silk when the fragment shaders are unavailable.
     g.lineWidth=.85;
     for(const dir of [-1,1]){
@@ -834,12 +859,13 @@ function flatEdition(canvas) {
       g.shadowBlur=size*.19*k;g.fill(shape,'evenodd');g.shadowBlur=0;g.stroke(shape);
     }
     g.restore();
+    g.globalAlpha=f.voice;
     drawTitle(true);
     drawTitle(false);
     g.save();
     g.translate(f.w*.5,f.arrowY);g.scale(f.arrowWidth*.5,-f.arrowWidth*.5);
     print([path(chevron)],1,f.arrowWidth*.5);
-    g.restore();
+    g.restore();g.globalAlpha=1;
   }
   return { paint, *warm() {
   }, dispose() {
@@ -882,7 +908,7 @@ export function mountSeta(host, options = {}) {
   }
   let original = canvas;
   accelerated && original.addEventListener("webglcontextlost", onLoss);
-  let w, h, dpr, geometry, lastTop, lastDock, ready = !1, alive = !0, visible = !0, dirty = !0, raf = 0, stamp = 0, age = 0, time = options.time ?? 0.38, paused = !!options.paused, p = pageNumber(options.initial ?? 0), lastP = p, velocity = 0, transition = null, pending = null, twist = 0, aim = 0, held = !1, mx = 0, my = 0, tx = 0, ty = 0, want = 0, hover = 0, grip = 0, hold = 0, preloadId = 0, rx = 0, ry = 0, px = 0, py = 0, dive = 0, plunge = null, tier = 0, beat = 0, beats = 0, follow = null, rate = 0, slow = 0, lowPower = navigator.connection?.saveData === !0;
+  let w, h, dpr, geometry, lastTop, lastDock, ready = !1, alive = !0, visible = !0, dirty = !0, raf = 0, stamp = 0, age = 0, time = options.time ?? 0.38, paused = !!options.paused, p = pageNumber(options.initial ?? 0), lastP = p, velocity = 0, transition = null, pending = null, twist = 0, aim = 0, held = !1, mx = 0, my = 0, tx = 0, ty = 0, want = 0, hover = 0, grip = 0, hold = 0, preloadId = 0, rx = 0, ry = 0, px = 0, py = 0, collapse = 0, leaving = null, tier = 0, beat = 0, beats = 0, follow = null, rate = 0, slow = 0, lowPower = navigator.connection?.saveData === !0;
   function request() {
     !raf && ready && visible && alive && !document.hidden && w > 0 && h > 0 && (raf = requestAnimationFrame(loop));
   }
@@ -947,7 +973,7 @@ export function mountSeta(host, options = {}) {
   }
   function loop(ms) {
     if (raf = 0, !alive || !visible || document.hidden || !ready || !w || !h) return;
-    let delta = stamp ? max(0, ms - stamp) : 16.67, running = held || !!plunge || abs(aim - twist) > 1e-3 || !!transition || follow !== null || lastP !== p, still = reduced.matches || paused;
+    let delta = stamp ? max(0, ms - stamp) : 16.67, running = held || !!leaving || abs(aim - twist) > 1e-3 || !!transition || follow !== null || lastP !== p, still = reduced.matches || paused;
     if (!dirty && !running && delta < (age < 1.2 || abs(velocity) > 0.015 || abs(tx - mx) + abs(ty - my) + abs(hover - want) > 0.01 ? 12 : 29)) {
       request();
       return;
@@ -967,12 +993,14 @@ export function mountSeta(host, options = {}) {
       let f = clamp2(transition.clock / duration), q = ease(f), before = p;
       p = mix(from, to, q) + initial * f * (1 - f) ** 4, rate = (p - before) / dt, jump && f < 1 && (pairs = to > from ? between(from, to, q) : between(to, from, 1 - q)), f >= 1 && (p = to, rate = 0, transition = null, done = !0);
     }
-    if (plunge) {
-      plunge.clock += delta;
-      let k = clamp2(plunge.clock / plunge.duration);
-      if (dive = k * k * (3 - 2 * k), canvas.style.opacity = (1 - step(0.72, 1, dive)).toFixed(3), k >= 1) {
-        let go = plunge.done;
-        plunge = null, go();
+    if (leaving) {
+      leaving.clock += still ? leaving.duration : delta;
+      let k = clamp2(leaving.clock / leaving.duration);
+      collapse = k*k*(3-2*k);
+      canvas.style.opacity = (1-step(.76,1,collapse)).toFixed(3);
+      if (k >= 1) {
+        let go = leaving.done;
+        leaving=null;go();return;
       }
     }
     velocity = still ? 0 : mix(velocity, clamp2((p - lastP) / dt, -2, 2), 1 - exp(-dt * 8)), lastP = p, mx = mix(mx, tx, 1 - exp(-dt * 5)), my = mix(my, ty, 1 - exp(-dt * 5)), hover = mix(hover, want, 1 - exp(-dt * 4)), grip = mix(grip, hold, 1 - exp(-dt * 4)), rx = mix(rx, px, 1 - exp(-dt * 14)), ry = mix(ry, py, 1 - exp(-dt * 14)), twist = still ? aim : mix(twist, aim, 1 - exp(-dt * (held ? 22 : 4.85)));
@@ -982,7 +1010,7 @@ export function mountSeta(host, options = {}) {
       ink:geometry.ink,
       geometry,
       dpr,
-      dive,
+      collapse,
       grip,
       rx,
       ry,
@@ -1031,15 +1059,16 @@ export function mountSeta(host, options = {}) {
   function setPaused(v) {
     paused = !!v, paused && transition && travelTo(transition.to, 0), paused && (age = max(age, 1), follow = null, rate = 0), repaint();
   }
-  function plungeInto(done, duration = 560) {
-    if (reduced.matches || paused || !accelerated || plunge) {
-      plunge || done();
+  function compress(done, duration = 510) {
+    if (reduced.matches || paused || leaving) {
+      leaving || done();
       return;
     }
-    plunge = { clock: 0, duration, done }, stamp = performance.now(), repaint();
+    clearPointer();
+    leaving = { clock: 0, duration, done }, stamp = performance.now(), repaint();
   }
   function surface() {
-    plunge = null, dive = 0, canvas.style.opacity = "", repaint();
+    leaving = null, collapse = 0, canvas.style.opacity = "", repaint();
   }
   function onShow() {
     document.hidden || (stamp = performance.now(), transition && (transition.last = stamp), repaint());
@@ -1095,7 +1124,7 @@ export function mountSeta(host, options = {}) {
     setTwist,
     releaseTwist,
     setPaused,
-    plungeInto,
+    compress,
     surface,
     get canvas() {
       return canvas;

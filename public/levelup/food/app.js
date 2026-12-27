@@ -345,7 +345,12 @@ function openPlayer(id, push = true) {
     returnScroll = scrollY;
     returnHash = location.hash;
     player.append($('#hearth'), $('#heat-trail'), header, dock);
-    player.showModal();
+    // WebKit can scroll the parent page down to an offscreen iframe when
+    // showModal focuses the first button. Open the embedded preview without
+    // taking focus, then make it interactive immediately.
+    if (window !== parent) player.inert = true;
+    try { player.showModal(); }
+    finally { if (window !== parent) player.inert = false; }
   }
   active = item;
   if(parent!==window)parent.postMessage({type:'food:dish',id,title:name(item),price:item.priceCents,ingredients:item.ingredients[lang]},location.origin==='null'?'*':location.origin);

@@ -4,9 +4,11 @@ import {grip,whenRested} from './mobile'
 import {fold,boardFrame,assembly,openPose,projectPanels} from './carton'
 import {layIn} from './inlay-flat'
 
-import {design} from './print'
+import {design,base} from './print'
 import {press,projectSheet} from './print-sheet'
 import {kraft,inlays} from './media'
+// Open on the light printed side, without changing OFF's 360° artwork.
+const firstPrint={...base,paper:base.ink,ink:base.paper,accent:'#a44d30'}
 const stock={},touchSurface=matchMedia('(any-pointer:coarse)')
 async function loadStock(){
  if(stock.kraft)return
@@ -56,9 +58,9 @@ function hitShape(target,canvas,panels){
  target.style.clipPath='polygon('+polygon.join(',')+')'
 }
 // Project the real hinges onto the ink layer. No perimeter strokes.
-function dieline(el,faces,progress){
+function dieline(el,faces,progress,overSheet=false){
  const ctx=el.getContext('2d'),d=el.width/Math.max(el.clientWidth,1)
- ctx.clearRect(0,0,el.width,el.height)
+ if(!overSheet)ctx.clearRect(0,0,el.width,el.height)
  if(!faces)return
  ctx.save();ctx.globalAlpha=clamp((.19-progress)/.14)
  const score=new Path2D()
@@ -73,7 +75,7 @@ function dieline(el,faces,progress){
 export default function Pack({active,warm,selected}){
  const watch=useStageResize(warm)
  const tone=selected[0]
- const look=useRef(),sequence=useRef(0)
+ const look=useRef(firstPrint),sequence=useRef(0)
  const [edition,setEdition]=useState(0)
  function remix(){
   if(!sequence.current)sequence.current=1+Math.floor(Math.random()*1000000)
@@ -83,11 +85,32 @@ export default function Pack({active,warm,selected}){
   paint.current()
  }
  const [board,attach]=useState(null),[loaded,mark]=useState(false)
- const goal=useRef(null),side=useRef(),applied=useRef(-1),first=useRef(true)
- const hit=useRef(),plane=useRef(),pitch=useRef(0),ref=useRef(),hand=useRef(),value=useRef(still.matches||navigator.connection?.saveData?openPose:.416),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{}),[progress,set]=useState(value.current)
+ const goal=useRef(null),side=useRef(),applied=useRef(-1)
+ const hit=useRef(),plane=useRef(),pitch=useRef(0),ref=useRef(),hand=useRef(),value=useRef(0),yaw=useRef(0),frame=useRef(),paint=useRef(()=>{}),[progress,set]=useState(value.current)
  const [fallback,switchTo2D]=useState(()=>!!navigator.connection?.saveData)
  const [resident,keep]=useState(warm)
  useEffect(()=>{if(warm)keep(true)},[warm])
+ // A single, static print proof covers the very first approach, even if the
+ // visitor scrolls straight through the section before WebGL can initialise.
+ // Use the crease overlay itself, then retire it on the first live frame.
+ useEffect(()=>{
+  if(board||progress!==0)return
+  const el=plane.current
+  let cancel=()=>{}
+  const observer=new ResizeObserver(()=>{
+   cancel()
+   cancel=whenRested(()=>{
+    if(!el.isConnected||value.current||ref.current?.dataset.engine||!el.clientWidth||!el.clientHeight)return
+    const ratio=Math.min(devicePixelRatio||1,1.5,1450/Math.max(el.clientWidth,el.clientHeight))
+    el.width=Math.round(el.clientWidth*ratio);el.height=Math.round(el.clientHeight*ratio)
+    const faces=draw(el,0,press(960,stock.kraft),yaw.current,pitch.current,null,look.current)
+    dieline(el,faces,0,true)
+    el.dataset.proof=''
+   })
+  })
+  observer.observe(el)
+  return ()=>{observer.disconnect();cancel()}
+ },[board,progress===0,edition])
  useRendererLifetime(warm,()=>{attach(null);mark(false);keep(false)})
  useEffect(()=>{
   if(!resident)return
@@ -115,11 +138,15 @@ export default function Pack({active,warm,selected}){
    const resize=()=>{
     const r=Math.min(devicePixelRatio,el.clientWidth<600?1.6:1.75,Math.min(2304,Math.max(1320,el.clientWidth/Math.max(1,el.parentElement.clientWidth)*1200))/el.clientWidth)
     const w=Math.max(1,Math.round(el.clientWidth*r)),h=Math.max(1,Math.round(el.clientHeight*r))
+    delete plane.current.dataset.proof
     plane.current.width=w;plane.current.height=h
     if(view)view.resize(w,h);else {el.width=w;el.height=h}
     drawNow()
    }
    ro=watch(resize);ro.observe(el);resize()
+   // The flat sheet needs no shoes or insert. Reveal its first painted
+   // frame immediately while the shared OFF model is still being decoded.
+   if(value.current===0)mark(true)
   }
   const cancelStart=whenRested(()=>Promise.allSettled([loadStock(),document.fonts?.load("720 52px Inter")]).then(async()=>{
     if(dead)return
@@ -148,15 +175,9 @@ export default function Pack({active,warm,selected}){
    load().catch(()=>{if(!stale){if(board.view)switchTo2D(true);else mark(true)}})
    return()=>{stale=true}
  },[board,warm,tone])
- useEffect(()=>{
-   if(!loaded||!active||!first.current)return
-   first.current=false
-   if(!still.matches&&!navigator.connection?.saveData)animate(openPose)
-   else update(openPose)
- },[loaded,active])
  function cancel(){goal.current=null;cancelAnimationFrame(frame.current)}
  useEffect(()=>{
-   // An interrupted automatic move should never leave the product floating
+   // An interrupted preset animation should never leave the product floating
    // over the box on return. A position chosen manually is kept as-is.
    if(!active&&goal.current!==null){
      const end=goal.current
@@ -168,7 +189,6 @@ export default function Pack({active,warm,selected}){
  },[active])
  function update(p){value.current=p;set(p);paint.current()}
  function animate(to){
-   first.current=false
    cancel();goal.current=to
    const origin=value.current,a=Math.atan2(Math.sin(yaw.current),Math.cos(yaw.current)),b=Math.atan2(Math.sin(pitch.current),Math.cos(pitch.current)),start=performance.now(),duration=still.matches?0:Math.abs(to-origin)*3030+520
    function tick(now){
@@ -197,7 +217,7 @@ export default function Pack({active,warm,selected}){
    if(!h.orbit){
     if(Math.hypot(x,y)<(e.pointerType==='touch'?6:3))return
     if(e.pointerType==='touch'&&e.currentTarget===ref.current&&Math.abs(y)>Math.abs(x))return
-    first.current=false;cancel();h.orbit=true;h.a=yaw.current;h.b=pitch.current
+    cancel();h.orbit=true;h.a=yaw.current;h.b=pitch.current
    }
    // Elevation and azimuth share the same starting pose. Neither is
    // derived from the other or from the previous pointer sample.
@@ -225,7 +245,7 @@ export default function Pack({active,warm,selected}){
   <canvas ref={plane} className="die-ink" aria-hidden="true"/>
   <div className="pack-dock">
    <div className="pack-tools">
-    <Scrub min={0} max={1} step={.001} value={progress} style={{'--pos':progress*100+'%'}} aria-label={tr('Monta la scatola','Assemble box')} aria-valuetext={status+' · '+Math.round(progress*100)+'%'} onValue={p=>{first.current=false;cancel();update(p)}}/>
+    <Scrub min={0} max={1} step={.001} value={progress} style={{'--pos':progress*100+'%'}} aria-label={tr('Monta la scatola','Assemble box')} aria-valuetext={status+' · '+Math.round(progress*100)+'%'} onValue={p=>{cancel();update(p)}}/>
     <div className="pack-presets">
      <Button id="flat" label={tr('Fustella stampata','Printed dieline')} active={progress<.03} on={()=>animate(0)}/>
      <Button id="openbox" label={tr('Confezione aperta con le due scarpe','Open box with both shoes')} active={latched} on={()=>animate(openPose)}/>

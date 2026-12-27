@@ -1,6 +1,9 @@
 (() => {
   'use strict';
   const root = document.documentElement;
+  window.addEventListener('pageswap', event => {
+    if (!document.querySelector('#hub.is-entering')) event.viewTransition?.skipTransition();
+  });
   // The intro flag (first page of a visit) is set by a small inline script in <head>;
   // this file loads with defer and only handles input.
   // Readable copy, links and fields keep the browser's own menu and selection.

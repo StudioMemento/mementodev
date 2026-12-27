@@ -108,11 +108,17 @@ export function useVisibility(node){
    if(hit)arm(true)
    update()
   },{threshold:[0,.015,.03,.06,.12,.25,.32,.4,.49,.7,1]})
-  approach.observe(node);visible.observe(node);prep?.observe(node)
+  // The idle queue may mount the controls before the viewport approaches.
+  // Never create a render surface or start playback from this event.
+  function prepare(){approach.disconnect();arm(true)}
+  node.addEventListener('levelup:prepare',prepare)
+  if(node.dataset.prepared)prepare()
+  else approach.observe(node)
+  visible.observe(node);prep?.observe(node)
   function interact(){if(!scrolling()){inView=true;engage()}}
   document.addEventListener('visibilitychange',update)
   node.addEventListener('pointerdown',interact,{passive:true})
-  return ()=>{cancel();approach.disconnect();visible.disconnect();prep?.disconnect()
+  return ()=>{cancel();node.removeEventListener('levelup:prepare',prepare);approach.disconnect();visible.disconnect();prep?.disconnect()
     document.removeEventListener('visibilitychange',update);node.removeEventListener('pointerdown',interact)}
  },[node])
  return {near,active,warm:active||warm}

@@ -61,7 +61,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       const rail=html.split('class="mm-dock"')[1].split('</nav>')[0];
       if(rail.includes('class="mm-nav-label"') || [...rail.matchAll(/<a class="mm-link" [^>]+aria-label="[^"]+"/g)].length!==slugs.length)
         throw Error('Nomi accessibili del dock mancanti in '+from);
-      const atlas='/navigation/dock-63.png';
+      const atlas='/navigation/dock-64.png';
       if(!html.includes('as="image" href="'+atlas+'"'))throw Error('Precaricamento icone mancante in '+from);
       add(atlas,from);
       const tiles=rail.match(/<a class="mm-link" [\s\S]*?<\/a>/g)||[];
@@ -128,6 +128,8 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
     }
     if (html.includes('id="lu-mount"')) {
       for (const asset of [...labAssets,...menu.map(d=>d.photo)]) add(asset,from);
+      add('/levelup/food/catalog.json',from);
+      add('/levelup/food/config.json',from);
       add('/levelup/food/fx/LICENSE.md',from);
     }
     if (html.includes('id="demo-panel"')) {

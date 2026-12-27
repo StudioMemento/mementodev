@@ -180,7 +180,7 @@ SOFTWARE.
 
 
 
-LevelUp • Project brief • Art rendered from React Bits by David Haz.
+LevelUp • Project brief • Live GLSL effects adapted from React Bits by David Haz. Static artwork retained for reduced motion and unavailable WebGL.
 https://reactbits.dev/backgrounds/orb
 https://reactbits.dev/backgrounds/threads
 https://reactbits.dev/backgrounds/silk

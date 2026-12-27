@@ -132,7 +132,7 @@ async function output(file,html) {
     html=languageLinks(html,lang);
     if(html.includes('class="mm-dock"')){
       html=html.replace('<link rel="stylesheet" href="/visuals.css">', tag =>
-        tag+'<link rel="preload" as="image" href="/navigation/dock-63.png">');
+        tag+'<link rel="preload" as="image" href="/navigation/dock-64.png">');
     }
   }
   if (file.endsWith('.html')) html=modulePreloads(html,(isEnglish?'en/':'')+file,new URL('public/',root).pathname);
@@ -195,7 +195,7 @@ await output('index.html',frame('home',`<main id="hub" aria-label="Esplora Memen
   <h1 class="mm-sr">${escape(site.home.heading)}</h1>
   <div id="seta-stage" aria-hidden="true"></div>
   <a id="open-section" href="/studio/" draggable="false" aria-label="Apri Studio">
-    <h2 class="home-fallback">Studio</h2>
+    <h2 class="home-fallback"></h2><noscript><span class="home-fallback">Studio</span></noscript>
   </a>
   <button type="button" class="seta-arrow seta-down" aria-label="Sezione successiva" aria-controls="open-section" data-step="1">${sharpChevron('down')}</button>
   <p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p>

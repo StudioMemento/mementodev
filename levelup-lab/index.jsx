@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client'
 import {createPortal} from 'react-dom'
 import {useVisibility,tr} from './ui'
 import icons from './icons.svg'
+import {preparePage} from './prepare'
 import {models,lines} from './media'
 import {Shorts} from './reels'
 import {Edit} from './motion'
@@ -48,7 +49,19 @@ function Lab({nodes,retry}){
  return <><svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}><defs dangerouslySetInnerHTML={{__html:icons}}/></svg>
  {nodes.map(node=>createPortal(<SafeSection node={node} retry={retry}><Island node={node} captures={captures} selected={selected} model={model} tone={tone} editions={lines[product]} variant={variant} pickModel={pick} angle={shot.angle} shot={shot.url} setShot={setShot} options={options} change={change}/></SafeSection>,node,node.dataset.lab))}</>
 }
-export function mount(retry){
+export function mount(retry,prepare){
  const nodes=[...document.querySelectorAll('[data-lab]')]
  createRoot(document.getElementById('lu-mount')).render(<Lab nodes={nodes} retry={retry}/>)
+ if(prepare)preparePage(nodes)
+ const root=document.querySelector('.lead-visuals')
+ if(root&&'IntersectionObserver' in window){
+  const effects=()=>import('./brief-fx')
+  if(prepare&&!matchMedia('(prefers-reduced-motion:reduce)').matches)effects().catch(()=>{})
+  const approach=new IntersectionObserver(([e])=>{
+   if(!e.isIntersecting)return
+   approach.disconnect()
+   effects().then(mod=>mod.mountBriefEffects(root)).catch(()=>{})
+  },{rootMargin:'640px 0px'})
+  approach.observe(root)
+ }
 }

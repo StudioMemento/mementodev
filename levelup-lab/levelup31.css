@@ -99,5 +99,5 @@
 #lu-packaging .pack-tools .lu-btn[data-clasp] svg{width:21px;height:21px}
 #lu-packaging .pack-status{font:380 clamp(11px,1.3cqw,14px)/1.35 var(--font-sans);letter-spacing:-.012em;color:#d4d0ca}
 #lu-packaging .pack-status span{color:#ffa37f}
-#lu-packaging .shoe-pack:not([data-drawn]) canvas{opacity:0;pointer-events:none}
+#lu-packaging .shoe-pack:not([data-drawn]) canvas:not([data-proof]){opacity:0;pointer-events:none}
 #lu-packaging .shoe-pack .pack-tools{position:relative;bottom:auto}

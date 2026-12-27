@@ -292,10 +292,10 @@ html[data-memento-native] main .mm-ending > .mm-ready-section {
 .mm-ending .mm-ready-face {
   min-height:40cqw;justify-content:center;align-items:flex-start;padding:3cqw 5cqw;gap:0;background:#000;
 }
-.mm-ready-label {display:block;width:40.8cqw;--fit-tracking:-.054;position:relative;}
+.mm-ready-label {display:block;width:40.8cqw;--fit-tracking:-.008;position:relative;}
 .mm-ready-line {
   display:block;width:100%;font-size:10.45cqw;line-height:1.09;font-weight:var(--weight-book);
-  letter-spacing:-.054em;white-space:nowrap;font-optical-sizing:none;
+  letter-spacing:-.008em;white-space:nowrap;font-optical-sizing:none;
 }
 .mm-ready-line:first-child {padding-bottom:.08em;margin-bottom:-.08em;}
 .mm-ready-line+.mm-ready-line {font-size:14.5cqw;line-height:1.05;}

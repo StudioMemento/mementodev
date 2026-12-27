@@ -11,10 +11,18 @@ function retry(node){
  button.onclick=()=>location.reload()
  fallback.append(button)
 }
+// Let the current slide and the first paint win on cold visits. A jump to a
+// chapter can always bypass the idle schedule, including on constrained links.
+const net=navigator.connection
+const prepare=!(net?.saveData||/^(2g|slow-2g)$/.test(net?.effectiveType))
+let started=false,boot
 async function start(){
+ if(started)return
+ started=true
+ boot?.disconnect()
  try{
   const {mount}=await import('./lab/index.js')
-  mount(retry)
+  mount(retry,prepare)
  }catch(error){
   console.warn('LevelUp',error)
   stages.forEach(retry)
@@ -22,8 +30,17 @@ async function start(){
 }
 if(!('IntersectionObserver' in window))start()
 else{
- const boot=new IntersectionObserver(rows=>{
+ boot=new IntersectionObserver(rows=>{
   if(rows.some(row=>row.isIntersecting)){boot.disconnect();start()}
  },{rootMargin:Math.max(740,innerHeight)+'px 0px'})
  stages.forEach(el=>boot.observe(el))
+}
+
+if(prepare){
+ const hero=document.querySelector('#benefits .card-art[fetchpriority="high"]')
+ const slide=hero?.decode?.().catch(()=>{})
+ Promise.race([slide,new Promise(r=>setTimeout(r,1400))]).then(()=>requestAnimationFrame(()=>{
+  if(window.requestIdleCallback)requestIdleCallback(start,{timeout:460})
+  else setTimeout(start,35)
+ }))
 }

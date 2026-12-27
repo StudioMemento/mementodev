@@ -204,7 +204,7 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
   content:"";position:absolute;inset:0;pointer-events:none;
 }
 .mm-dock .mm-nav-symbol::after{
-  background:url("/navigation/dock-63.png") var(--plate-x) var(--plate-y)/500% 300% no-repeat;
+  background:url("/navigation/dock-64.png") var(--plate-x) var(--plate-y)/500% 300% no-repeat;
   filter:drop-shadow(0 2px 3px #0008)
 }
 .mm-dock .mm-link:is([aria-current],[data-arriving]) .mm-nav-symbol::after{filter:drop-shadow(0 0 5px #ff501c77)}
@@ -670,3 +670,13 @@ html[data-memento-native] .mm-chevron-glow {
   opacity:var(--mm-depth-alpha,0);background:rgb(9 9 9 / .56);transition:none;
 }
 [data-mm-strip][data-mm-near] [data-slide-visible] {will-change:transform}
+
+/* Only the home exit opts in to a cross-document dissolve (see document-input).
+   The old frame is already down to the glyphs. Do not pan or zoom it. */
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  @view-transition {navigation:auto}
+  ::view-transition-group(root){animation:none}
+  ::view-transition-old(root){animation:none;mix-blend-mode:normal}
+  ::view-transition-new(root){animation:mm-arrival .29s ease-out both;mix-blend-mode:normal}
+}
+@keyframes mm-arrival {from{opacity:0}to{opacity:1}}

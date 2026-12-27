@@ -59,11 +59,11 @@ const scene=mountSeta(stage,{
   onSettle:sync,
   onDraw(frame){
     // Multi-section shortcuts interpolate the two chosen profiles directly.
-    mark(frame.f<.5?frame.a:frame.b);
+    if(!hub.classList.contains("is-entering"))mark(frame.f<.5?frame.a:frame.b);
     const width=Math.ceil(frame.wordWidth)+'px';
     if(open.style.width!==width)open.style.width=width;
     // Track the actual glass rather than making the entire upper band a link.
-    if(!frame.dive){
+    if(!frame.collapse && !hub.classList.contains("is-entering")){
       const {left,right,high,low}=frame.bounds;
       const side=frame.half*2.27;
       const dx=frame.cx+(left+right)*frame.size*.5-frame.textX;
@@ -104,7 +104,7 @@ function playOnce(){
 // A new stroke advances exactly one section. Keep inertial samples attached
 // to their stroke; small reversals at the end of a trackpad swipe are ignored.
 window.addEventListener('wheel',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||drag||abs(e.deltaY)<abs(e.deltaX) ||
+  if(hub.classList.contains('is-entering')||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||drag||abs(e.deltaY)<abs(e.deltaX) ||
      (window.visualViewport?.scale||1)>1.01)return;
   const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?hub.clientHeight:1);
   if(!dy)return;
@@ -136,7 +136,7 @@ function cancelDrag(){
 }
 hub.addEventListener('pointerdown',e=>{
   if(!e.isPrimary){cancelDrag();return}
-  if(e.button||drag)return;
+  if(e.button||drag||hub.classList.contains('is-entering'))return;
   cancelReel();burst=null;locked=false;
   if(scene.jumping || (window.visualViewport?.scale||1)>1.01){locked=true;return}
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moving:false,peak:0,dx:0,dy:0};
@@ -192,38 +192,51 @@ window.addEventListener('pointercancel',up);
 hub.addEventListener('lostpointercapture',e=>{if(e.target===hub)up(e)});
 hub.addEventListener('pointerleave',()=>{if(!drag)scene.clearPointer()});
 window.addEventListener('blur',()=>{cancelDrag();scene.clearPointer();burst=null});
-// Only a plain activation of the centre dives into the glass. Read the
-// resolved destination before the dive, in the current site's language.
-let returnTimer;
+// Fold the silk alone. The glyph field, logo and rail stay in place.
+let returnTimer, nextURL, guard;
 function resurface(){
   clearTimeout(returnTimer);
+  clearTimeout(guard);
+  nextURL=null;
   hub.classList.remove('is-entering');
   scene.surface();
+  marked=-1;
+  mark(scene.active);
 }
-open.addEventListener('click',e=>{
+function depart(event, link){
+  if(!link||event.defaultPrevented||event.button||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+  event.preventDefault();
   cancelReel();
-  if((e.detail&&locked)||scene.moving||hub.classList.contains('is-entering')){
-    e.preventDefault();locked=false;return;
+  if(link===open&&((event.detail&&locked)||scene.moving)){
+    locked=false;return;
   }
-  if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
-  e.preventDefault();
-  const href=open.href;
+  if(hub.classList.contains('is-entering'))return;
+  cancelDrag();
+  const href=link.href;
+  if(reduce.matches||matchMedia('(forced-colors:active)').matches){location.assign(href);return}
+  nextURL=href;
   hub.classList.add('is-entering');
-  scene.plungeInto(()=>{
-    location.href=href;
-    returnTimer=setTimeout(resurface,1800);
-  });
-});
-
-// Preserve localized section URLs and modifier keys on every dock item.
-dock.addEventListener('click',cancelReel);
+  function navigate(){
+    if(nextURL!==href)return;
+    nextURL=null;
+    clearTimeout(guard);
+    location.assign(href);
+    returnTimer=setTimeout(resurface,6000);
+  }
+  // An overloaded renderer or a lost context must never trap the link.
+  guard=setTimeout(navigate,830);
+  scene.compress(navigate);
+}
+open.addEventListener('click',e=>depart(e,open));
+dock.addEventListener('click',e=>depart(e,e.target.closest('a[href]')));
 root.querySelector('.mm-brand').addEventListener('click',e=>{
   if(e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  if(hub.classList.contains('is-entering')){e.preventDefault();return}
   e.preventDefault();cancelReel();select(0);
 });
 window.addEventListener('keydown',e=>{
   if((e.key===' '||e.key==='Enter')&&e.target.closest?.('[data-step]'))return;
-  if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.repeat||drag)return;
+  if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.repeat||drag||hub.classList.contains('is-entering'))return;
   const k=e.key;
   if(k.toLowerCase()==='r'){playOnce();return}
   cancelReel();burst=null;
@@ -235,5 +248,5 @@ window.addEventListener('keydown',e=>{
   else advance(k==='ArrowUp'||k==='PageUp'||k===' '&&e.shiftKey?-1:1);
 });
 window.addEventListener('hashchange',()=>{cancelReel();cancelDrag();select(hashIndex())});
-window.addEventListener('pagehide',e=>{clearTimeout(returnTimer);cancelReel();if(!e.persisted)scene.destroy()});
+window.addEventListener('pagehide',e=>{clearTimeout(returnTimer);clearTimeout(guard);cancelReel();if(!e.persisted)scene.destroy()});
 window.addEventListener('pageshow',e=>{if(e.persisted){resurface();scene.clearPointer();sync(scene.active,false)}});

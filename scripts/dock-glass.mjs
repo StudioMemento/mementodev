@@ -59,10 +59,10 @@ function renderGlass(field,plate=null) {
       // backdrops and the little caustic use the same punched silhouette.
       const diagonal=strip(u-.37,.21)+.76*strip(u-1.11,.26);
       const side=sat(.5+.43*(sx+sy));
-      const spec=sat(.52*rim+.50*reflection+.45*fresnel+.13*beam+.15*strip(u-.70,.028));
+      const spec=sat(.28*rim+.40*reflection+.32*fresnel+.13*beam+.12*strip(u-.70,.028));
       const warmth=sat(.22+.39*x/32+.48*y/32);
       for(const slot of [0,1]){
-        const shade=sat(.51+.17*diagonal+.125*side+.12*beam+.13*(1-y/32)-.18*edge);
+        const shade=sat(.51+.17*diagonal+.125*side+.12*beam+.13*(1-y/32)-.112*edge);
         const base=slot?[255,52+97*warmth,22+18*(1-warmth)]:[226,233,245];
         const high=slot?[255,241,213]:[255,255,255];
         const rgb=base.map((c,m)=>Math.round(c*(slot?.78+.22*shade:shade)*(1-spec)+high[m]*spec));
@@ -72,7 +72,7 @@ function renderGlass(field,plate=null) {
       // refracted rim and specular light. The cut-outs stay transparent.
       const t=sat((.57*x+.43*y)/32+.08*(rx+ry));
       const dye=t<.5?0:1, blend=t*2-dye;
-      const light=sat(.66+.19*diagonal+.125*side+.15*beam+.11*(1-y/32)-.22*edge);
+      const light=sat(.66+.19*diagonal+.125*side+.15*beam+.11*(1-y/32)-.124*edge);
       const rgb=plate[dye].map((c,m)=>{
         const pigment=c+(plate[dye+1][m]-c)*blend;
         return Math.round(255*sat(pigment*light*(1-spec*.83)+spec*.87));
@@ -102,6 +102,32 @@ function png(pixels, width=N, height=N) {
   for(let i=0;i<height;i++)pixels.copy(rows,i*(4*width+1)+1,i*width*4,(i+1)*width*4);
   return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',header),chunk('IDAT',deflateSync(rows,{level:9})),chunk('IEND',Buffer.alloc(0))]);
 }
+// Soften the glass finish in premultiplied space before the browser
+// scales 128 texels to 32–38 CSS pixels. The inline SVG supplies the
+// continuous outer contour, including at non-integer desktop zoom.
+function finishPlate(rgba) {
+  const kernel=[1,4,6,4,1];
+  const tmp=new Float32Array(rgba.length);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const i=4*(y*N+x);
+    for(let k=-2;k<=2;k++){
+      if(x+k<0||x+k>=N)continue;
+      const j=i+k*4, weight=kernel[k+2]*rgba[j+3]/16;
+      tmp[i+3]+=weight;
+      for(let c=0;c<3;c++)tmp[i+c]+=weight*rgba[j+c];
+    }
+  }
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const i=4*(y*N+x), sum=[0,0,0,0];
+    for(let k=-2;k<=2;k++){
+      if(y+k<0||y+k>=N)continue;
+      for(let c=0;c<4;c++)sum[c]+=kernel[k+2]*tmp[i+k*4*N+c]/16;
+    }
+    const a=sum[3];
+    for(let c=0;c<3;c++)rgba[i+c]=a?Math.round(sum[c]/a):0;
+    rgba[i+3]=Math.round(a*sat((a-24)/176));
+  }
+}
 // All states share one decoded image, so activating a link just moves to
 // a different cell. Six bits per channel keep the complete 3x5 sheet close
 // to the transfer size of one original row at 128 px per icon.
@@ -111,6 +137,7 @@ const quantize=Uint8Array.from({length:256},(_,c)=>Math.round(Math.round(c*63/25
 for(const [i,{id}] of PAGES.entries()){
   const [ice,amber,flow,tint]=bake(i);
   for(const [row,pixels] of [ice,amber,tint].entries()){
+    finishPlate(pixels);
     for(let k=0;k<pixels.length;k++)pixels[k]=quantize[pixels[k]];
     for(let y=0;y<N;y++)pixels.copy(sheet,4*((row*N+y)*sheetWidth+i*N),4*y*N,4*(y+1)*N);
   }
@@ -119,7 +146,8 @@ for(const [i,{id}] of PAGES.entries()){
     await rm(new URL('../public/navigation/'+id+'-'+suffix+'.png',import.meta.url),{force:true});
   for(const legacy of [48,51,52,54])for(const slot of ['ice','amber','flow'])await rm(new URL('../public/navigation/'+id+'-'+slot+'-'+legacy+'.png',import.meta.url),{force:true});
 }
-await writeFile(new URL('../public/navigation/dock-63.png',import.meta.url),png(sheet,sheetWidth,3*N));
+await rm(new URL('../public/navigation/dock-63.png',import.meta.url),{force:true});
+await writeFile(new URL('../public/navigation/dock-64.png',import.meta.url),png(sheet,sheetWidth,3*N));
 
 import { symbols } from './category-glass.mjs';
 for (const [id,field] of Object.entries(symbols)){

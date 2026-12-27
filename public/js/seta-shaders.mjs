@@ -1,10 +1,11 @@
-// SETA XX · Passes for silk, type, glass, reflection and cinematic grading.
+// SETA XXI · Passes for silk, type, glass, reflection and cinematic grading.
 export const shaders = {
     common: `precision highp float;
 precision highp int;
 uniform vec2 res, pointer;
 uniform vec3 tint1, tint2, tint3;
 uniform vec4 flow;
+uniform float collapse;
 uniform float lens;        // focale: quanto la camera è vicina alla seta
 uniform float torque, progress, time, travel, enter, unit, span, portrait, drift, amplitude;
 uniform sampler2D background;
@@ -58,7 +59,7 @@ void main(){
  glow+=dye*beam*(.15+.15*travel)*(.45+.95*fog);
  glow+=dye*.011*fog*fog*exp(-r*1.3);
  float alpha=clamp(.7*center+.15*warm+beam*.4,0.,1.);
- color=vec4(vec3(.022)*alpha+glow*enter,alpha);
+ color=vec4(vec3(.022)*alpha+glow*enter,alpha)*(1.-smoothstep(.0,.72,collapse));
 }
 `,
     curves: `// Silk filaments use independent curves. The glyph field has its own phase.
@@ -108,6 +109,10 @@ void main(){
  vec2 pos=thread(t,sheet,group,time);
  vec2 dp=thread(t+.002,sheet,group,time)-pos;
  if(front>0.){pos=pos*2.25+vec2(-.16,.05)+vec2(pointer.x,-pointer.y)*.055;dp*=2.25;}
+ // Flatten both bundles into a single horizontal filament at the horizon.
+ float height=1.-.997*collapse;
+ pos.y*=height;
+ dp.y*=height;
  vec2 perp=normalize(vec2(-dp.y,dp.x)+.00000001);
  float lit=pow(.5+.5*sin(v*4.4-t*3.2+time*.134+group),4.);
  float glow=pow(.5+.5*cos(v*12.7+t*4.+time*.22),8.);
@@ -122,6 +127,8 @@ void main(){
  strength*=1.+pulse*1.97+.19*abs(torque);
  strength*=mix(1.55,.72,smoothstep(.04,.46,length(pos)));
  if(front>0.){strength=.020*front*(.45+.55*lit)*(.6+.4*sin(t*3.+time*.2))*enter*(1.-smoothstep(.62,1.02,abs(pos.x*unit/res.x)*2.));fiber=unit*(.018+.016*jitter+.010*sin(t*2.));}
+ strength*=sqrt(height);
+ if(front>0.){strength*=1.-collapse;fiber*=height;}
  across=float(gl_VertexID&1)*2.-1.;
  ink=mix(silkColor(t,v,group),vec3(.97,.90,1.),.43*pulse)*strength*mix(1.,1.62,portrait);
  gl_Position=vec4((pos*unit+perp*across*fiber)*2./res,0.,1.);
@@ -157,7 +164,7 @@ void main(){
  float mask=smoothstep(.082,.20,length(p*res/unit))*edge;
  // La parola resta libera, anche nei vuoti e negli spazi fra le lettere.
  mask*=smoothstep(.115,.205,-F((p*res+.5*res-place.xy)/place.z));
- float energy=(.13+.21*a)*mask*enter*(1.+.83*energyWave+.27*abs(torque));
+ float energy=(1.-collapse)*(.13+.21*a)*mask*enter*(1.+.83*energyWave+.27*abs(torque));
  vec3 tint=mix(mix(tint1,tint2,smoothstep(-.39,.10,x)),tint3,smoothstep(.04,.40,x));
  ink=mix(tint,vec3(1.,.88,.8),.44)*energy;
  gl_Position=vec4((p*res+coord*size*.5)*2./res,0.,1.);
@@ -232,7 +239,7 @@ uniform sampler2D soft1,soft2,soft3,streaks;
 uniform vec4 shot;          // esposizione, mosso, fuoco, seme della grana
 uniform vec4 stagefloor;    // quota, forza, altezza della sfumatura, passo della grana
 uniform vec2 eye;           // centro ottico
-uniform float bars;
+
 vec3 still(vec2 p){return texture(background,p).rgb;}
 vec3 mirrorSample(vec2 p){
  vec4 hit=texture(background,p);
@@ -288,11 +295,10 @@ void main(){
  img+=vec3(-.0015,.0005,.0032)*(1.-smoothstep(0.,.25,lum));
  float g=random(floor(gl_FragCoord.xy/stagefloor.w)+shot.w)+random(floor(gl_FragCoord.xy/stagefloor.w)+shot.w+31.7)-1.;
  img+=g*(.013+.026*sqrt(clamp(lum,0.,1.))*(1.-.65*lum));
- float edge=min(uv.y,1.-uv.y);
- img*=smoothstep(bars-.0012,bars+.0012,edge+.0013*step(bars,.0001));
+
  // Premultiplied glass and light over the original monochrome glyph wall.
  float alpha=max(texture(background,uv).a,smoothstep(.03,.16,max(img.r,max(img.g,img.b))));
- alpha=max(alpha,smoothstep(.0,.06,bars));
+
  color=vec4(max(img,vec3(9./255.))*alpha,alpha);
 }
 `,
@@ -488,11 +494,40 @@ void main(){
  color=vec4(mix(aura,c,cover),cover)*voice*shown;
 }
 `,
+    glassPatch: `uniform vec4 rect;
+out vec2 uv;
+void main(){
+ vec2 s=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1));
+ uv=(rect.xy+s*rect.zw)/res;
+ gl_Position=vec4(s*2.-1.,0.,1.);
+}
+`,
+    resolveGlass: `in vec2 uv;
+uniform vec3 patchScale;
+out vec4 color;
+void main(){
+ // Bilinear sampling at the intersection of 2x2 premultiplied samples
+ // resolves all four rays together, including the edge of the alpha plane.
+ vec2 texel=1./vec2(textureSize(background,0));
+ vec2 p=(gl_FragCoord.xy-patchScale.xy)*patchScale.z*texel;
+ vec4 v=texture(background,p);
+ if(patchScale.z==1.){
+   // On a device using its native pixels, soften only high-contrast seams.
+   vec2 d=.68*texel;
+   vec4 h=texture(background,p+vec2(d.x,0.))+texture(background,p-vec2(d.x,0.));
+   vec4 k=texture(background,p+vec2(0.,d.y))+texture(background,p-vec2(0.,d.y));
+   vec4 avg=.25*(h+k);
+   float contrast=length(v-avg);
+   v=mix(v,avg,.54*smoothstep(.02,.23,contrast));
+ }
+ color=v;
+}
+`,
     cube: `in vec2 uv;
 out vec4 color;
 uniform mat3 spin;
 uniform vec2 center;
-uniform float zoom, cutCorner;
+uniform float zoom, cutCorner, glass, sampleScale;
 const float focal=11.5;
 
 // Il simbolo arriva dal campo esatto: stesso rilievo, contorni che combaciano.
@@ -586,7 +621,7 @@ vec4 inclusion(vec3 pos,vec3 dir,float maxT,vec3 dye,vec3 through,float px){
    t+=max(px*.16,d)*.965/speed;
    if(t>end)break;
  }
- if(least>px)return vec4(0.);
+ if(least>1.1*px)return vec4(0.);
  vec3 hit=pos+best*dir;
  vec2 p=hit.xy;
  vec2 e=vec2(max(.0055,px*.62),0.);
@@ -623,7 +658,7 @@ vec4 inclusion(vec3 pos,vec3 dir,float maxT,vec3 dye,vec3 through,float px){
  float soft=smoothstep(.15,.55,min(pigment.r,min(pigment.g,pigment.b)));
  float energy=(1.00+.20*pane+.12*thickness+.14*travel)*(1.-.52*wall)*(1.-.38*soft);
  col=col*mix(.72,.53,soft)+pigment*energy+mix(pigment,ice,.62)*(.19+.15*bevel)*(1.-.69*soft);
- return vec4(col,1.-smoothstep(.05*px,1.04*px,least));
+ return vec4(col,1.-smoothstep(.08*px,1.1*px,least));
 }
 void main(){
  float zoomed=zoom*(focal-1.)/focal;
@@ -634,12 +669,12 @@ void main(){
  vec3 local=inv*ray;
  vec3 n0,nRear,side;
  vec2 spanT=clipCube(eye,local,n0,nRear);
- // Profilo del cubo con bordo antialias (nella V9 era a scalini).
+ // Continuous coverage at grazing angles, even during rotation.
  float chord=spanT.y-spanT.x;
  float slope=fwidth(chord);
- float body=slope<1.1?sat(chord/max(slope,1e-5)+.5):step(0.,chord);
+ float body=sat(chord/max(min(slope,1.1),1e-5)+.5);
  if(body<=0.){color=vec4(0.);return;}
- float px=1./zoomed;
+ float px=1./(sampleScale*zoomed);
  vec3 v=eye+min(spanT.x,spanT.y)*local;
  float dst=lip(v,n0,side);
  float roll=bell(dst*94.);
@@ -721,7 +756,7 @@ void main(){
  c+=white*(.39*lobe+.11*roll+.1*glint)+.058*dye;
  c+=max(base-.82,0.)*mix(.29,.17,icon.a);
  c+=(random(floor(gl_FragCoord.xy))-.5)*.021;
- color=vec4(clamp(c,0.,1.)*body,body);
+ color=vec4(clamp(c,0.,1.)*body,body)*glass;
 }
 `,
     copy: `in vec2 uv;

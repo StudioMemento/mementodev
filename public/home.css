@@ -37,7 +37,7 @@ html[data-memento-native=home] .mm-glyph-field {filter:grayscale(1);opacity:.86}
   touch-action:pinch-zoom;
 }
 .seta-arrow svg{width:var(--arrow-width,56px);height:auto}
-#seta-stage[data-drawn] ~ .seta-arrow svg {visibility:hidden}
+.seta-arrow svg {visibility:hidden}
 .seta-arrow:focus-visible {outline:1px solid currentColor;outline-offset:1px}
 /* The active plate carries the section gradient. All plates stay sharp. */
 @media (forced-colors:none) {
@@ -64,7 +64,8 @@ html[data-memento-native=home] .mm-glyph-field {filter:grayscale(1);opacity:.86}
 /* Clickable area follows the word and central sculpture, leaving all
    header and dock targets clear. No selectable rectangle around the canvas. */
 .home-fallback {margin:0;line-height:1;font-size:min(10vw,21vh);font-weight:620;letter-spacing:-.05em}
-#seta-stage[data-drawn] + #open-section .home-fallback {
+/* The accessible label is available even before the first frame. */
+#open-section h2.home-fallback {
   position:absolute;clip-path:inset(50%);white-space:nowrap;overflow:hidden;width:1px;height:1px;
 }
 #hub.is-dragging, #hub.is-dragging #open-section {cursor:grabbing}
@@ -80,8 +81,8 @@ html[data-memento-native=home] #open-section:focus-visible::after {
 }
 @media (--forced-colors) {
   #seta-stage {visibility:hidden}
-  #seta-stage[data-drawn] ~ .seta-arrow svg {visibility:visible}
-  #seta-stage[data-drawn] + #open-section .home-fallback {position:static;width:auto;height:auto;clip-path:none;overflow:visible}
+  .seta-arrow svg {visibility:visible}
+  #open-section h2.home-fallback {position:static;width:auto;height:auto;clip-path:none;overflow:visible}
   html[data-memento-native=home] #open-section:focus-visible {outline:2px solid LinkText}
 }
 @media (--reduced-motion) {

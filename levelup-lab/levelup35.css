@@ -151,6 +151,7 @@
 .food-nav .food-tab[aria-pressed=true]{color:var(--gold);filter:none}
 .food-nav .paper-arrow svg{width:31%;height:auto}
 .folio-live{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+.tasting-selection{display:none}
 .tasting-pocket{width:21.45%;right:2.05%;top:3.3%;transform:rotate(3deg)}
 .tasting-link{
  display:block;position:absolute;z-index:4;width:7.55%;aspect-ratio:1;right:27.4%;bottom:2.2%;
@@ -164,28 +165,30 @@
  .tasting-dish:hover b,.food-nav button:hover{color:var(--gold)}
 }
 @media(max-width:767px),(max-width:1023px) and (pointer:coarse){
+ /* A single spread on every device. Dish names and prices remain
+    touch targets. The selected recipe is set in full beside the phone. */
  #lu-menu-food .lu-stage{
-  --paper-w:min(98cqw,416px);--page-h:calc(var(--paper-w) * 1.22);--phone-w:min(54cqw,268px);
+  --paper-w:min(100cqw,572px);--page-h:clamp(258px,calc(var(--paper-w) * .79),390px);--phone-w:min(54cqw,268px);
   height:calc(var(--page-h) + 77px + var(--phone-w) * 2.2);scroll-margin-block-end:68px
  }
  .tasting-book{top:5px;width:var(--paper-w);height:var(--page-h);left:50%;transform:translateX(-50%) rotate(-1.2deg);perspective:220cqw}
- .tasting-book .folio{width:100%}
- .paper-layout{padding:5.5% 6.2% 5.8%;font-size:3.63cqw;grid-template-rows:12% minmax(0,1fr)}
- .paper-layout[data-shared=true]{grid-template-rows:12% minmax(0,1fr) 6.5%}
- .tasting-dish b{font-size:1.28em}
- .tasting-dish b[data-long=true]{font-size:1.05em}
- .tasting-dish small{width:73%;font-size:.79em}
- .tasting-dish small[data-density="1"]{width:78%;font-size:.745em}
- .tasting-dish small[data-density="2"]{width:83%;font-size:.713em}
- .food-sides{font-size:.79em}
- .tasting-book .folio{aspect-ratio:auto}
- .tasting-book .tasting-sign{width:61%}
- .tasting-book .folio:after{opacity:.42}
- .paper-turn{left:0}
+ .tasting-book .folio{flex:none;aspect-ratio:auto}
+ .paper-layout,.paper-layout[data-shared=true]{padding:6% 6.5% 5%;font-size:clamp(10px,6.7cqw,15px);grid-template-rows:14% minmax(0,1fr)}
+ .tasting-book .folio-top{align-items:center}
+ .tasting-book .folio-top strong{font-size:1.55em}
+ .tasting-book .tasting-sign{width:72%}
+ .tasting-book .tasting-course{display:grid;grid-template-rows:repeat(6,1fr)}
+ .tasting .tasting-dish{height:100%;align-items:center;gap:.48em;border-bottom:1px solid #ffffff0f}
+ .tasting .tasting-dish:last-child{border-bottom:0}
+ .tasting-dish b,.tasting-dish b[data-long=true]{display:block;white-space:normal;font-size:1em;line-height:1.08;overflow-wrap:anywhere}
+ .tasting-dish b:after,.tasting-dish small,.tasting .food-sides{display:none}
+ .tasting-dish em{font-size:.87em}
+ .tasting-selection{position:absolute;display:grid;gap:6px;left:calc(50% - min(47cqw,233px));width:min(35cqw,174px);top:calc(var(--page-h) + 75px + var(--phone-w) * .87);font-size:clamp(11px,3.8cqw,15px);line-height:1.32;color:#d4d3d1;letter-spacing:-.014em;overflow-wrap:anywhere}
+ .tasting-selection strong{color:var(--gold);font-size:1.15em;line-height:1.1;font-weight:520}
  .tasting .food-nav{width:min(102%,478px);top:calc(var(--page-h) + 14px);height:44px;left:50%;transform:translateX(-50%)}
  .food-nav .food-tab svg{width:80%}
  .food-nav .paper-arrow svg{width:53%}
  .tasting-pocket{width:var(--phone-w);right:calc(50% - min(45cqw,216px));top:calc(var(--page-h) + 72px)}
- .tasting-link{width:min(26%,119px);left:calc(50% - min(41cqw,195px));right:auto;top:calc(var(--page-h) + 68px + var(--phone-w) * .66);bottom:auto;padding:.85%}
+ .tasting-link{width:min(26%,119px);left:calc(50% - min(41cqw,195px));right:auto;top:calc(var(--page-h) + 68px + var(--phone-w) * .16);bottom:auto;padding:.85%}
 }
 @media(prefers-reduced-motion:reduce){.tasting-link{transition:none}}

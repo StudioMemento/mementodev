@@ -71,20 +71,32 @@ export function mountExperiencePlayer(root, items, onChoose) {
   let requested='', generation=0, outgoing=null
   const picture=poster.closest('picture'), media=picture.querySelector('source')
   const reduced=matchMedia('(prefers-reduced-motion:reduce)')
-  function fitCover() {
-    const rect = find('demo-viewport').getBoundingClientRect();
-    const art = experienceArt(selected.id);
-    if (!rect.width || !rect.height) return;
-    const ratio = rect.width / rect.height;
+  function cover(id,ratio) {
+    const art = experienceArt(id);
     // Compare proportional differences, not fixed media-query breakpoints.
     // These are the pixel dimensions of the five real website captures.
     const options=[[art.phone,512/982],[art.srcset,564/843],[art.mid,722/672],[art.desk,950/708],[art.source,1060/640]]
     const distance=item=>Math.abs(Math.log(ratio/item[1]))
     const best=options.reduce((a,b)=>distance(a)<=distance(b)?a:b)[0]
+    return {best,variant:['phone','tall','mid','desk','wide'][options.findIndex(x=>x[0]===best)]}
+  }
+  // Match each poster to the current player aspect. External sites remain
+  // unloaded until play. The scheduler and this bundle start independently.
+  const offer=()=>{
+    const {width,height}=find('demo-viewport').getBoundingClientRect()
+    if(width&&height)document.dispatchEvent(new CustomEvent('levelup:posters',{
+      detail:items.map(item=>cover(item.id,width/height).best)
+    }))
+  }
+  document.addEventListener('levelup:request-posters',offer,{once:true})
+  offer()
+  function fitCover() {
+    const {width,height}=find('demo-viewport').getBoundingClientRect()
+    if(!width||!height)return
+    const {best,variant}=cover(selected.id,width/height)
     if(best===requested)return
     requested=best
     const token=++generation
-    const variant=['phone','tall','mid','desk','wide'][options.findIndex(x=>x[0]===best)]
     // Decode offscreen. A second swipe can invalidate an outstanding decode.
     const next=new Image()
     next.decoding='async'

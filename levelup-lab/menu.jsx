@@ -10,8 +10,8 @@ const items=d=>tr(d.ingredients,d.english)
 const source=foodBase+'?lang='+(en?'en':'it')+'&dish='+menu[0].key
 const site='https://mementofood.vercel.app/'
 const icons=courses.map((_,i)=>Ink.icon(i))
-const narrow=matchMedia('(max-width:767px),(max-width:1023px) and (pointer:coarse)')
 const plate=c=>foodBase+'assets/categories/'+c.id+'.webp'
+export const menuArt=[...courses.map(plate),...sections.map(items=>items[0].photo)]
 // Print the shared accompaniment once per burger page. Retain every
 // ingredient in the catalogue, in the phone and in each accessible name.
 const sides=tr(['Pane artigianale','Patate fritte'],['Artisan bun','French fries'])
@@ -49,32 +49,30 @@ function Page({index,dish,choose,ghost=false}){
 
 // A physical leaf has two printed faces. Keep the two stationary pages
 // underneath until the leaf lands, even on a direct jump to another group.
-function Book({page,compact,dish,choose,swipe}){
+function Book({page,dish,choose,swipe}){
  const [open,settle]=useState(page)
  const moving=open!==page,forward=page>open,leaf=useRef()
  useLayoutEffect(()=>{
   if(!moving)return
   const el=leaf.current
   if(!el?.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){settle(page);return}
-  const keys=compact?[
-   {transform:'rotateY(0)'},{transform:'rotateY(-61deg) skewY(-2deg)',offset:.6},{transform:'rotateY(-103deg)',opacity:0}
-  ]:[
+  const keys=[
    {transform:'rotateY(0deg)'},{transform:'rotateY(-46deg) skewY(-2deg)',offset:.33},
    {transform:'rotateY(-132deg) skewY(1.7deg)',offset:.69},{transform:'rotateY(-180deg)'}
   ]
-  const turn=el.animate(keys,{duration:compact?410:595,direction:forward?'normal':'reverse',fill:'both',easing:'cubic-bezier(.36,.03,.24,1)'})
+  const turn=el.animate(keys,{duration:520,direction:forward?'normal':'reverse',fill:'both',easing:'cubic-bezier(.36,.03,.24,1)'})
   turn.onfinish=()=>settle(page)
   return ()=>{turn.onfinish=null;turn.cancel()}
- },[page,open,compact])
+ },[page,open])
  function print(idx,ghost=false){
   return <Page key={idx} index={idx} dish={dish} choose={choose} ghost={ghost}/>
  }
  const a=forward?open:page,b=forward?page:open
  return <div className="tasting-book" {...swipe}>
-  {compact?print(b):[print(a),print(b+1)]}
+  {[print(a),print(b+1)]}
   {moving&&<div className="paper-turn" ref={leaf} aria-hidden="true">
-   {print(compact?a:a+1,true)}
-   {!compact&&print(b,true)}
+   {print(a+1,true)}
+   {print(b,true)}
   </div>}
  </div>
 }
@@ -83,11 +81,9 @@ function arrow(next){
 }
 export default function Food({active,warm}){
  const [dish,pick]=useState(menu[0]),frame=useRef(),pending=useRef(menu[0].key)
- const [ready,show]=useState(false),[compact,small]=useState(narrow.matches)
+ const [ready,show]=useState(false)
  const course=courses.findIndex(c=>c.id===dish.course)
- const list=sections[course]
- const [plateIndex,turn]=useState(-1)
- const page=course*2+(compact&&(list.indexOf(dish)>=6||plateIndex===course)?1:0)
+ const page=course*2
  function send(){
   const target=frame.current
   if(pending.current&&target?.hasAttribute('src'))
@@ -95,23 +91,13 @@ export default function Food({active,warm}){
  }
  function choose(d){
   if(!d)return
-  turn(-1);pending.current=d.key;pick(d);send()
+  pending.current=d.key;pick(d);send()
  }
  function flip(direction){
-  const n=courses.length*2
-  const target=(page+direction*(compact?1:2)+n)%n
-  const items=sections[Math.floor(target/2)]
-  if(target%2&&items.length===6){
-   if(list!==items)choose(items[0])
-   turn(Math.floor(target/2))
-  }else choose(items[target%2?6:0])
+  const next=(course+direction+courses.length)%courses.length
+  choose(sections[next][0])
  }
  const swipe=useSwipe(flip)
- useEffect(()=>{
-  const fit=()=>small(narrow.matches)
-  narrow.addEventListener('change',fit)
-  return ()=>narrow.removeEventListener('change',fit)
- },[])
  useLayoutEffect(()=>{
   const el=frame.current
   if(!el)return
@@ -136,7 +122,7 @@ export default function Food({active,warm}){
    }
    if(e.data?.type!=='food:dish'||(pending.current&&pending.current!==e.data.id))return
    const other=dishes.get(e.data.id)
-   if(other){pending.current=null;turn(-1);pick(other)}
+   if(other){pending.current=null;pick(other)}
   }
   window.addEventListener('message',receive)
   return ()=>{stopped=true;ro.disconnect();cancelAnimationFrame(paint);window.removeEventListener('message',receive)}
@@ -145,7 +131,7 @@ export default function Food({active,warm}){
  // small embedded player at idle. A selection made meanwhile takes priority.
  useEffect(()=>{
   const el=frame.current
-  if(!warm||!el||el.hasAttribute('src'))return
+  if(!el||el.hasAttribute('src')||(!warm&&!el.closest('[data-prepared]')))return
   let idle,timer
   const cancel=whenRested(()=>{
    const start=()=>{if(!el.hasAttribute('src'))el.src=source}
@@ -155,7 +141,7 @@ export default function Food({active,warm}){
   return ()=>{cancel();clearTimeout(timer);if(idle)cancelIdleCallback(idle)}
  },[warm])
  return <div className="tasting" style={{'--grain':'url('+kraft+')'}}>
-  <Book key={compact?'single':'spread'} page={page} compact={compact} swipe={swipe} dish={dish} choose={choose}/>
+  <Book page={page} swipe={swipe} dish={dish} choose={choose}/>
   <nav className="food-nav" aria-label={tr('Categorie del menù','Menu categories')} onKeyDown={e=>{
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();flip(e.key==='ArrowRight'?1:-1)}
   }}>
@@ -164,12 +150,16 @@ export default function Food({active,warm}){
     aria-label={title(c)} title={title(c)} aria-pressed={i===course} onClick={()=>choose(sections[i][0])}
     dangerouslySetInnerHTML={{__html:icons[i]}}/>)}
    <button type="button" className="paper-arrow" aria-label={tr('Pagina successiva','Next page')} onClick={()=>flip(1)}>{arrow(true)}</button>
-   <span className="folio-live" aria-live="polite">{title(courses[course])+' · '+(page+1)+(compact?'':' – '+(page+2))}</span>
+   <span className="folio-live" aria-live="polite">{title(courses[course])+' · '+(page+1)+' – '+(page+2)}</span>
   </nav>
   <a className="tasting-link" href={site} target="_blank" rel="noopener noreferrer"
    aria-label={tr('Apri il menù di Memento Food','Open the Memento Food menu')}>
     <img draggable="false" alt="" src={foodQR+'?v=36'}/>
   </a>
+  <div className="tasting-selection" aria-live="polite" aria-atomic="true">
+   <strong>{title(dish)}</strong>
+   <span>{ingredients(dish,false)}</span>
+  </div>
   <div className="tasting-pocket" data-ready={ready}>
    <Phone className="menu-device">
     <img className="tasting-mark" src={signature} alt=""/>

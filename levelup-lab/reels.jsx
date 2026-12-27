@@ -1,15 +1,17 @@
 import {useEffect,useRef,useState,useLayoutEffect} from 'react'
 import {createPortal} from 'react-dom'
 import {tr,Icon} from './ui'
+import {playbackURL,forgetReel,nativeMedia,mediaBudget} from './reel-cache'
 import {reels} from './media'
 import {Slider} from '../public/js/slider.mjs'
-import {handheld} from './mobile'
+import {handheld,whenRested} from './mobile'
 
 // Only an explicit choice changes this preference. New cards, responsive
 // remounts and autoplay denials must not reset it during this visit.
 let quiet=false
 export function Shorts({active}){
  const [touch,setTouch]=useState(handheld.matches)
+ const [prewarm,finishPrime]=useState(()=>nativeMedia&&mediaBudget()&&!active)
  useEffect(()=>{
   const update=()=>setTouch(handheld.matches)
   handheld.addEventListener('change',update)
@@ -41,6 +43,18 @@ export function Shorts({active}){
    }
    pause(true)
   })
+ }
+ function playbackError(e){
+  const video=e.currentTarget
+  if(video!==player.current||!video.hasAttribute('src'))return
+  // Some embedded browsers only decode from the original media URL.
+  if(video.getAttribute('src').startsWith('blob:')){
+   forgetReel(item.src)
+   video.src=item.src
+   play(video)
+   return
+  }
+  fail(true);pause(true)
  }
  function resumeSound(e){
   if(e.target.closest('.short-sound')||quiet||!player.current?.muted)return
@@ -86,6 +100,19 @@ export function Shorts({active}){
    center(slider.active)
    return ()=>{slider.destroy();deck.current=null}
  },[touch])
+ // Before the first visit only, reuse the initial inline player. Browser
+ // policy determines how much to buffer. No play, focus or audible output.
+ useEffect(()=>{
+  if(!prewarm)return
+  if(active){finishPrime(false);return}
+  const el=touch?rail.current.querySelector('[data-slide="0"] video'):player.current
+  if(!el)return
+  return whenRested(()=>{
+   if(!mediaBudget()||el.hasAttribute('src'))return
+   el.preload='auto'
+   el.src=reels[0].src
+  })
+ },[active,screen,touch,prewarm])
  useLayoutEffect(()=>{
   if(!active)return
   // The decoder belongs to its own card. Keep the last paused frame on
@@ -119,7 +146,8 @@ export function Shorts({active}){
   }
   el.addEventListener('loadeddata',decoded,{once:true})
   el.addEventListener('playing',decoded,{once:true})
-  if(el.getAttribute('src')!==item.src)el.src=item.src
+  const src=playbackURL(item.src)
+  if(el.getAttribute('src')!==src)el.src=src
   else decoded()
   play(el)
   return ()=>{
@@ -134,7 +162,7 @@ export function Shorts({active}){
   }
  },[active,screen,item,touch])
  useEffect(()=>{
-  if(!touch||active)return
+  if(!touch||active||prewarm)return
   const root=rail.current
   const timer=setTimeout(()=>{
    for(const el of root.querySelectorAll('video[src]')){
@@ -143,7 +171,7 @@ export function Shorts({active}){
    recent.current=null
   },4000)
   return ()=>clearTimeout(timer)
- },[touch,active])
+ },[touch,active,prewarm])
  const action=error?tr('Riprova','Retry'):paused?tr('Riproduci','Play'):tr('Pausa','Pause')
  useEffect(()=>{
   if(!screen)return
@@ -172,7 +200,7 @@ export function Shorts({active}){
        <video className="short-player" playsInline loop preload="none" disablePictureInPicture aria-hidden="true"
         onTimeUpdate={tick} onPlaying={e=>{if(player.current===e.currentTarget){pause(false);fail(false)}}}
         onPause={e=>{if(player.current===e.currentTarget&&e.currentTarget.paused)pause(true)}}
-        onError={e=>{if(e.currentTarget===player.current&&e.currentTarget.hasAttribute('src')){fail(true);pause(true)}}}/>
+        onError={playbackError}/>
        {i===index&&<>
         {paused&&<span className="short-play" aria-hidden="true">
          {error?<b>{tr('Tocca per riprovare','Tap to retry')}</b>:<svg viewBox="0 0 32 32"><path fill="currentColor" d="M10 6 26 16 10 26Z"/></svg>}
@@ -190,12 +218,12 @@ export function Shorts({active}){
     </div>
    )}</div>}
   </div>
-  {!touch&&screen&&active&&createPortal(<>
+  {!touch&&screen&&(active||prewarm)&&createPortal(<>
     <video ref={player} key={item.key} className="short-player" poster={item.cover} playsInline loop
      preload="auto" disablePictureInPicture aria-label={item.title}
      onTimeUpdate={tick} onPlay={()=>pause(false)} onPlaying={()=>{pause(false);fail(false)}}
      onPause={e=>{if(e.currentTarget===player.current&&e.currentTarget.paused)pause(true)}}
-     onError={e=>{if(e.currentTarget===player.current&&e.currentTarget.hasAttribute('src')){fail(true);pause(true)}}}/>
+     onError={playbackError}/>
     {paused&&<span className="short-play" aria-hidden="true">
      {error?<b>{tr('Tocca per riprovare','Tap to retry')}</b>:<svg viewBox="0 0 32 32"><path fill="currentColor" d="M10 6 26 16 10 26Z"/></svg>}
     </span>}
