@@ -18,25 +18,25 @@
       "image": "studio-67",
       "questions": [
         {
-          "id": "portfolio",
-          "q": "Avete lavori simili al mio?",
-          "a": "Sfoglia il portfolio per categoria.\nPer esempi più mirati, dicci di cosa ti occupi.",
-          "href": "/portfolio/"
+          "id": "people",
+          "q": "Chi c’è dietro Memento?",
+          "a": "Siamo Gianluigi e Nuruddin.\nCuriamo ogni lavoro di persona."
         },
         {
-          "id": "single",
-          "q": "Posso chiedervi solo le foto?",
-          "a": "Sì, anche per un solo prodotto.\nDicci dove le userai, dal sito al catalogo."
+          "id": "work",
+          "q": "Di cosa vi occupate?",
+          "a": "Progettiamo loghi e siti web.\nCreiamo anche foto, video e 3D."
         },
         {
           "id": "visit",
           "q": "Posso venire in studio?",
-          "a": "Sì, dal lunedì al venerdì, dalle 14 alle 18.\nScrivici per fissare un appuntamento a Maniago."
+          "a": "Sì, in Piazza Trento 12 a Maniago.\nCi trovi lun–ven dalle 14 alle 18."
         },
         {
-          "id": "remote",
-          "q": "Possiamo fare tutto a distanza?",
-          "a": "Sì, ci vediamo in videochiamata.\nTi inviamo le bozze online per i tuoi commenti."
+          "id": "portfolio",
+          "q": "Dove vedo i vostri lavori?",
+          "a": "Esplora il nostro portfolio.\nFiltra i lavori per categoria.",
+          "href": "/portfolio/"
         }
       ]
     },
@@ -46,24 +46,24 @@
       "image": "progetto-67",
       "questions": [
         {
+          "id": "idea",
+          "q": "Basta un’idea per iniziare?",
+          "a": "Sì, raccontaci cosa hai in mente.\nDecidiamo insieme il primo passo."
+        },
+        {
           "id": "quote",
-          "q": "Cosa serve per un preventivo?",
-          "a": "Dicci cosa vuoi ottenere, per chi ed entro quando.\nSe hai un esempio, mandaci il link."
+          "q": "Come chiedo un preventivo?",
+          "a": "Scrivici cosa ti serve.\nTi proponiamo tempi e costi."
+        },
+        {
+          "id": "material",
+          "q": "Cosa porto al primo incontro?",
+          "a": "Porta il materiale che hai già.\nAnche un solo esempio ci aiuta."
         },
         {
           "id": "budget",
-          "q": "E se il budget è limitato?",
-          "a": "Scegli una priorità. Per ricevere prenotazioni\npuò bastare una pagina con un calendario."
-        },
-        {
-          "id": "existing",
-          "q": "Devo rifare anche il logo?",
-          "a": "Mandaci il logo e un esempio di come lo usi.\nValutiamo cosa tenere e cosa aggiornare."
-        },
-        {
-          "id": "time",
-          "q": "E se ho una data di lancio?",
-          "a": "Dicci cosa serve per il lancio.\nFissiamo insieme le date per bozze e approvazioni."
+          "q": "Posso partire dal budget?",
+          "a": "Indicaci quanto vuoi investire.\nDefiniamo insieme le priorità."
         }
       ]
     },
@@ -73,24 +73,24 @@
       "image": "collaborazione-67",
       "questions": [
         {
-          "id": "team",
-          "q": "Potete affiancare il mio team?",
-          "a": "Sì. Se il tuo team sviluppa il sito,\nnoi possiamo disegnare le pagine e preparare le immagini."
-        },
-        {
-          "id": "revisions",
-          "q": "Quante revisioni sono incluse?",
-          "a": "Le concordiamo nel preventivo, insieme al costo\ndi eventuali modifiche extra."
+          "id": "draft",
+          "q": "Quando vedo le prime bozze?",
+          "a": "Fissiamo la data al primo incontro.\nPoi rivediamo insieme le bozze."
         },
         {
           "id": "feedback",
           "q": "Come vi segnalo le modifiche?",
-          "a": "Raccogli i commenti del team in un’unica lista.\nPer i video indica il minuto e il secondo."
+          "a": "Mandaci un elenco di modifiche.\nPer i video indica il minutaggio."
         },
         {
-          "id": "files",
-          "q": "Quali file devo chiedervi?",
-          "a": "Per un logo, chiedi il vettoriale per la stampa\ne un PNG trasparente per il sito."
+          "id": "revisions",
+          "q": "Quante revisioni sono incluse?",
+          "a": "Le indichiamo nel preventivo.\nConcordiamo gli extra con te."
+        },
+        {
+          "id": "team",
+          "q": "Come lavorate con il mio team?",
+          "a": "Dividiamo subito i compiti.\nScegliamo chi approva le bozze."
         }
       ]
     }

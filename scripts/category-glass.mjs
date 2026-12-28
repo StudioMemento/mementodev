@@ -19,19 +19,30 @@ const disk=(u,v,r)=>(x,y)=>r-Math.hypot(x-u,y-v)
 const cut=(x,y,w,h,d=2)=>shape([x+d,y],[x+w,y],[x+w,y+h-d],[x+w-d,y+h],[x,y+h],[x,y+d])
 const union=(...fields)=>(x,y)=>Math.max(...fields.map(f=>f(x,y)))
 const punch=(base,...holes)=>(x,y)=>Math.min(base(x,y),...holes.map(f=>-f(x,y)))
-const pointer=shape([13,12],[30,18],[23,20.5],[28.8,27],[25,30],[19.4,23.2],[15.2,29])
-const slash=x=>shape([x,3],[x+3.1,3],[x-1,10],[x-4.1,10])
+// Each mark has the same optical weight on a 32-unit square. Leave
+// open channels for the backdrop and keep the counters visible at 22px.
+const bar=(x,y,w,h)=>cut(x,y,w,h,.03)
+const oval=(rx,ry)=>(x,y)=>(1-Math.hypot((x-16)/rx,(y-16)/ry))*Math.min(rx,ry)
+const turn=(field,i,n)=>(x,y)=>{
+  const t=-i*2*Math.PI/n,c=Math.cos(t),s=Math.sin(t)
+  return field(16+c*(x-16)-s*(y-16),16+s*(x-16)+c*(y-16))
+}
+const repeat=(field,n)=>union(...Array.from({length:n},(_,i)=>turn(field,i,n)))
+const ring=(u,v,r,t)=>punch(disk(u,v,r),disk(u,v,r-t))
+const tile=(x,y)=>punch(cut(x,y,12.25,12.25,2.65),cut(x+2.8,y+2.8,6.65,6.65,.98))
+const hex=shape([16,1],[29.5,8.5],[29.5,23.5],[16,31],[2.5,23.5],[2.5,8.5])
+const prism=shape([16,4.35],[25.2,9.42],[16,14.55],[6.8,9.42])
+const left=shape([5.35,11.86],[14.57,17.05],[14.57,26.84],[5.35,21.77])
+const right=(x,y)=>left(32-x,y)
+const petal=shape([16,1],[20.6,9.8],[16,13.2],[11.4,9.8])
+const nib=shape([1.25,30.75],[6.1,13.4],[18.8,7.15],[24.85,13.2],[18.6,25.9])
+const slit=shape([1,29],[12.9,17.1],[14.9,19.1],[3,31])
 export const symbols={
-  all:union(cut(2,2,11,16),cut(16,2,14,9),cut(2,21,11,9),cut(16,14,14,16)),
-  web:union(shape([4,3],[30,3],[30,15],[26.5,13.8],[26.5,9.5],[5,9.5],[5,22],[12,22],[12.5,25.5],[1.5,25.5],[1.5,5.5]),pointer),
-  '3d':union(shape([16,1],[29,8],[16,15],[3,8]),shape([2.5,10.8],[14.5,17.4],[14.5,31],[2.5,24.3]),
-    shape([17.5,17.4],[29.5,10.8],[29.5,24.3],[17.5,31])),
-  video:union(punch(cut(2,3,28,6,1.8),slash(11),slash(20),slash(29)),
-    punch(cut(2,11.3,28,18,2),shape([12,14.4],[23,20.3],[12,26.2]))),
-  visual:union(punch(cut(2,3,28,26,3),shape([5,6],[27,6],[27,21],[21,15],[17.7,18.3],[12.2,12.8],[5,20])),disk(21.3,10.5,2.7)),
-  design:union(shape([2,22],[18.5,5.5],[24,11],[7.5,27.5],[1,29]),
-    shape([20.4,3.6],[23,1],[28.5,6.5],[25.9,9.1]),
-    punch(shape([11,30],[30,11],[30,30]),shape([20,26.5],[26.5,20],[26.5,26.5]))),
-  branding:punch(shape([2,4.5],[4.5,2],[16.8,2],[31,16.2],[16.2,31],[2,16.8]),
-    disk(8.1,8.1,2.45),shape([17,9],[19.4,14.6],[25,17],[19.4,19.4],[17,25],[14.6,19.4],[9,17],[14.6,14.6]))
+  all:union(cut(2.1,2.1,12.25,12.25,2.65),tile(17.65,2.1),tile(2.1,17.65),tile(17.65,17.65)),
+  web:union(ring(16,16,14.4,2.75),punch(oval(7.5,13.5),oval(4.85,11.95)),bar(2.7,14.6,26.6,2.8)),
+  '3d':punch(hex,prism,left,right),
+  video:union(punch(cut(1.15,4.5,29.7,23,4.5),cut(4.15,7.5,23.7,17,2.5)),shape([12,10],[22.4,16],[12,22])),
+  visual:union(ring(16,16,14.5,2.7),repeat(shape([10.8,3.8],[13.7,3.4],[21.5,17.5],[19.1,18.9]),6)),
+  design:union(punch(nib,disk(14,18,3.4),slit),shape([18.95,3.7],[22.1,.55],[31.45,9.9],[28.3,13.05])),
+  branding:union(repeat(petal,4),repeat(shape([3,3],[11.3,5.7],[8.95,10.05],[5.7,11.3]),4))
 }

@@ -50,7 +50,7 @@ export function glassSymbol(id,map,revision=53,index) {
       </filter></defs></svg>`;
   const dock=Number.isInteger(index);
   const props=dock ? `--plate-x:${index*100/(PAGES.length-1)}%;--plate-cut:url(#cut-${id})`
-    : `--glass-clear:url('${map}-ice-${revision}.png');--glass-mask:url('${map}-mask-63.png')`;
+    : `--glass-clear:url('${map}-ice-${revision}.png');--glass-mask:url('${map}-mask-${revision}.png');--glass-selected:url('${map}-amber-${revision}.png')`;
   return `<span class="mm-nav-symbol" style="${props};--refract:url(#glass-${id})" aria-hidden="true">${lens}${dock?dockVector(id,index):'<i class="mm-bevel"></i>'}<i class="mm-lens"></i></span>`;
 }
 

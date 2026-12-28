@@ -27,36 +27,14 @@ export function renderer(host,invalidate) {
   const arrival=studioArrival(world,assets,invalidate);
   const outlines=document.createElement('canvas'), pen=outlines.getContext('2d');
   outlines.hidden=true;outlines.className='geo';world.append(outlines);
-  const frost=host.querySelector('.flight-frost'), mist=host.querySelector('.flight-mist'), blur=frost.getContext('2d');
-  let gradient,blurWidth,blurHeight,fit=1,axis,ambient,lastFit=1;
-  const small=new Map(), live=new Set(), stack=[];
+  let fit=1,axis,ambient,lastFit=1;
+  const live=new Set(),stack=[];
   let size=0,lastTime=-1,lastBorder=-1,lastScale=0,inside=false;
   async function ready() {
     await assets.ready();
-    // A tiny second composite supplies the gradient blur behind the label.
-    for (const [prefix,count] of [['g',23],['e',16],['p',9],['flare',1]]) {
-      for (let i=0;i<count;i++) {
-        const name=count===1?prefix:prefix+i, src=assets.mini(name);
-        const tile=document.createElement('canvas');
-        tile.width=tile.height=112;
-        const ctx=tile.getContext('2d');
-        ctx.imageSmoothingQuality='medium';
-        if (src.texture) ctx.drawImage(src.texture,src.x,src.y,src.width,src.width,0,0,112,112);
-        else ctx.drawImage(src,0,0,112,112);
-        small.set(name,tile);
-      }
-    }
   }
   function resize(px,w,h) {
-    // Keep borders, motion and the small frosted strip on the same crop.
-    // The square camera spans the longer side, even on a portrait screen.
     const side=Math.max(w,h);
-    frost.width=Math.max(16,Math.round(56*w/side));
-    frost.height=Math.max(6,Math.round(18*h/side));
-    blurWidth=frost.width*side/w;
-    blurHeight=frost.height*side/(h*.32);
-    gradient=blur.createLinearGradient(0,0,0,frost.height);
-    for (const [stop,alpha] of [[0,0],[.44,.32],[.77,.81],[1,1]]) gradient.addColorStop(stop,'rgba(0,0,0,'+alpha+')');
     // The two waving figures occupy the middle 80% horizontally and 55%
     // vertically. Ease the final shot out just enough to include them both.
     fit=Math.min(1,1.2*w/side,1.76*h/side);
@@ -66,20 +44,6 @@ export function renderer(host,invalidate) {
     size=px;lastBorder=-1;
     canvas.width=canvas.height=outlines.width=outlines.height=size;
     base.imageSmoothingEnabled=true;
-  }
-  function drawBlur() {
-    frost.hidden=false;mist.hidden=true;
-    const {width,height}=frost;
-    blur.globalCompositeOperation='source-over';blur.globalAlpha=1;
-    blur.clearRect(0,0,width,height);
-    for(const {key,scale,opacity,x,y,light} of stack) {
-      const top=height-height/.64+blurHeight*(y-scale*.5);
-      if(scale*blurHeight<.6 || top>=height || top+scale*blurHeight<0) continue;
-      blur.globalAlpha=opacity;blur.globalCompositeOperation=light?'lighter':'source-over';
-      blur.drawImage(small.get(key),width*.5+blurWidth*(x-scale*.5),top,scale*blurWidth,scale*blurHeight);
-    }
-    blur.globalAlpha=1;blur.globalCompositeOperation='destination-in';blur.fillStyle=gradient;
-    blur.fillRect(0,0,width,height);
   }
   function paint(src,scale=1,opacity=1,x=0,y=0,light=false) {
     // The poster already contains the first camera crop of g0. Keep that
@@ -170,7 +134,6 @@ export function renderer(host,invalidate) {
     assets.watch([...new Set(needed.concat(next))],fast);
     composite(useCanvas);
     drawBorders(camera);
-    drawBlur();
   }
   function frameArrival(time) {
     const scale=1-(1-fit)*smooth(30.9,32,time);
@@ -203,7 +166,7 @@ export function renderer(host,invalidate) {
     lastTime=time;
     if (time>=29.9) {
       if(!inside) {
-        inside=true;frost.hidden=true;mist.hidden=false;outlines.hidden=true;
+        inside=true;outlines.hidden=true;
         removeUnused();assets.watch([],false);
       }
       canvas.hidden=arrival.update(time,mode,dragging,phase,paint);
@@ -216,8 +179,7 @@ export function renderer(host,invalidate) {
   function dispose() {
     frameArrival(0);ambient?.remove();
     arrival.dispose();assets.dispose();removeUnused();
-    outlines.remove();small.clear();canvas.width=canvas.height=0;
-    frost.hidden=true;mist.hidden=false;
+    outlines.remove();canvas.width=canvas.height=0;
   }
   return {draw,resize,ready,dispose,sleep:arrival.sleep,wake:arrival.wake,get looping(){return arrival.looping;}};
 }

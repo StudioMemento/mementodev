@@ -1,10 +1,19 @@
-# Memento Design Studio · DEF67 + Seta XXI
+# Memento Design Studio · DEF68 + Seta XXI
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-## DEF67 Clean
+## DEF68 Clean
+
+Usa `DEF68-Clean.zip` da solo, in una cartella vuota. Se hai già DEF67, puoi invece estrarre `DEF68-Patch-per-DEF67.zip` nella sua radice, sovrascrivere i file omonimi e rifare la build. La build rimuove le vecchie miniature, le anteprime social e le icone sostituite.
+
+- **Start** usa una sfocatura progressiva senza tinta sulla scena del viaggio. Lo slider continuo riprende la barra e il cursore a rombo di LevelUP. I pulsanti e le frecce della tastiera passano tra le dodici tappe.
+- **FAQ** presenta quattro domande per ciascuna delle tre categorie. Ogni risposta usa due frasi separate da `\n`. Aggiorna insieme `templates/start.json` e `i18n/en/pages.json` per mantenere coerenti le pagine e i dati strutturati.
+- **Portfolio** usa sette icone con un indicatore mobile. Le nuove copertine hanno un taglio quadrato e uno panoramico. HyperWatch e HyperKnife Concept riprendono le tavole originali. Memento Brochure e Cardoheaven usano gli asset dei progetti. Studio 3D mostra la scena senza avatar e Memento Fashion mostra il dettaglio della felpa.
+- **LevelUP** rende disponibili il link al sito e lo schermo intero sopra l’anteprima. La X appare all’avvio e chiude l’esperienza. Uscire dallo schermo intero permette di continuare nella pagina.
+
+## Cronologia · DEF67 Clean
 
 Estrai la versione completa in una cartella vuota. Se parti da DEF66, puoi usare la sola patch nella sua radice e sovrascrivere i file omonimi. Esegui i comandi riportati sopra. La build rimuove anche le sei varianti dei disegni sostituiti.
 

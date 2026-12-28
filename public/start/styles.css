@@ -121,6 +121,7 @@ main {position:relative;isolation:isolate;overflow:clip;}
 .faq-panel {
   --faq-pad:clamp(18px,4cqw,62px);--faq-mark:clamp(11px,1.42cqw,20px);--faq-gap:clamp(10px,1.22cqw,18px);
   position:relative;isolation:isolate;color:#fff;padding:var(--faq-pad);
+  overflow:hidden;clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
   display:grid;align-items:center;grid-template-columns:56% minmax(0,1fr);
   min-height:clamp(312px,41cqw,680px);
 }
@@ -133,8 +134,11 @@ main {position:relative;isolation:isolate;overflow:clip;}
   filter:grayscale(1) contrast(1.7) brightness(.53);mix-blend-mode:overlay;opacity:.65;
 }
 .faq-visual {
-  position:absolute;inset:2% 1.6% 2% auto;width:42%;pointer-events:none;
-  mix-blend-mode:screen;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  position:absolute;inset:3% 2% 3% auto;width:41%;pointer-events:none;overflow:hidden;contain:paint;
+  mix-blend-mode:screen;
+  --fade-edges:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(0deg,transparent 1%,#000 14%,#000 91%,transparent);
+  -webkit-mask-image:var(--fade-edges);mask-image:var(--fade-edges);
+  -webkit-mask-composite:source-in;mask-composite:intersect;
 }
 .faq-photo {
   position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;
@@ -150,7 +154,14 @@ main {position:relative;isolation:isolate;overflow:clip;}
   display:grid;grid-template-columns:var(--faq-mark) minmax(0,1fr);align-items:center;
   gap:var(--faq-gap);width:100%;min-height:var(--row);padding:5px 0;list-style:none;
   font-size:clamp(16px,2.52cqw,40px);font-weight:420;letter-spacing:-.04em;line-height:1.18;
-  color:#fff;cursor:pointer;text-wrap:pretty;touch-action:manipulation;
+  color:#aaa9ae;cursor:pointer;text-wrap:pretty;touch-action:manipulation;transition:color .22s ease;
+}
+.faq-item[open] summary {color:#fff;}
+.faq-item summary:focus-visible {outline:1px solid var(--accent-focus);outline-offset:3px;}
+.faq-item summary:focus-visible .faq-mark,.faq-item[open] .faq-mark {color:#ffb48e;}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) {
+  .faq-item summary>span:last-child {transition:transform .28s var(--ease-out);}
+  .faq-item:not([open]) summary:hover>span:last-child {transform:translateX(.14em);}
 }
 .faq-item summary::-webkit-details-marker {display:none;}
 .faq-item summary::marker {content:'';}
@@ -166,15 +177,30 @@ main {position:relative;isolation:isolate;overflow:clip;}
 .faq-item[open] .faq-mark::before {opacity:0;transform:rotate(45deg) scale(.3);}
 .faq-item[open] .faq-mark::after {opacity:1;transform:none;}
 @media (--fine-hover) {
-  .faq-item:not([open]) summary:hover .faq-mark::before {transform:rotate(45deg) scale(1.36);}
+  .faq-item:not([open]) summary:hover {color:#f4efe9;}
+  .faq-item:not([open]) summary:hover .faq-mark::before {color:#ff996d;transform:rotate(135deg) scale(1.25);}
 }
 .faq-answer {
-  padding:0 0 .72em calc(var(--faq-mark) + var(--faq-gap));color:#ff7950;
-  font-size:var(--answer-size);font-weight:460;line-height:1.42;letter-spacing:-.018em;text-wrap:pretty;
+  padding:0 0 .72em calc(var(--faq-mark) + var(--faq-gap));color:#ffd2af;
+  font-size:var(--answer-size);font-weight:470;line-height:1.45;letter-spacing:-.012em;text-wrap:pretty;
 }
-.faq-answer a {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;}
-.faq-answer a:is(:hover,:focus-visible) {color:var(--accent-hover);}
-.faq-answer a+span {display:block;}
+.faq-answer>.mm-type {display:block;width:fit-content;max-width:100%;}
+/* The active title material is painted separately on each sentence. */
+@supports ((background-clip:text) or (-webkit-background-clip:text)) {
+  html[data-memento-native=start] .faq-answer>.mm-type {
+    background-image:radial-gradient(ellipse 4em 1.4em at var(--ink-x,38%) var(--ink-y,48%),#fff1d978,transparent),var(--mm-facets),var(--mm-title-lit);
+    background-size:100% 100%,var(--ink-tile,18px) var(--ink-tile,18px),100% 100%;
+    background-repeat:no-repeat,repeat,no-repeat;
+    background-clip:text;-webkit-background-clip:text;
+    filter:drop-shadow(0 0 .05em #ff821028);
+  }
+}
+.faq-answer a {text-decoration:underline;text-decoration-color:#ffb78288;text-decoration-thickness:1px;text-underline-offset:.18em;}
+.faq-answer a:is(:hover,:focus-visible) {text-decoration-color:#fff1df;}
+@media (--forced-colors) {
+  html[data-memento-native=start] .faq-answer>.mm-type {background:none;filter:none;}
+  .faq-item[open] summary {text-decoration:underline;}
+}
 .faq-tabs {
   margin:clamp(14px,2.35cqw,30px) auto 0;
   width:min(100%,clamp(336px,45cqw,518px));display:grid;
@@ -188,7 +214,7 @@ main {position:relative;isolation:isolate;overflow:clip;}
   .faq-panel {grid-template-columns:minmax(0,1fr);--faq-pad:clamp(13px,5cqw,27px);padding-top:2cqw;row-gap:1.2cqw;}
   .faq-visual {
     position:relative;inset:auto;grid-column:1;grid-row:1;width:100%;height:clamp(134px,min(60cqw,22svh),238px);
-    mask-image:linear-gradient(0deg,transparent,#000 9%,#000 92%,transparent);
+    --fade-edges:linear-gradient(0deg,transparent,#000 13%,#000 90%,transparent);
   }
   .faq-content {--answer-size:clamp(13px,4.35cqw,18px);--row:clamp(44px,12.6cqw,58px);}
   .faq-item summary {font-size:clamp(15px,5.32cqw,23px);}
@@ -199,7 +225,6 @@ main {position:relative;isolation:isolate;overflow:clip;}
     #faq-title:not([data-one-line]) + .faq-panel .faq-visual {
       height:clamp(124px,100svh - 88cqw - 410px,min(60cqw,22svh,238px));
     }
-    .faq-photo {inset:-5% 0 auto;height:110%;}
   }
   @media (max-height:740px) {
     .faq-visual {height:clamp(108px,18svh,148px);}
@@ -279,7 +304,7 @@ html[data-memento-native=start] .start-ending .explore-section {
 
 /* Atlante XIV is a second, independent experience below the Maps link. */
 #atlante {
-  --journey-amber:#ff7950;--key:clamp(44px,5.75svh,56px);--track:clamp(42px,5.85svh,62px);
+  --journey-amber:#ff7950;--key:clamp(44px,5.75svh,56px);--track:40px;
   width:100%;
   margin:var(--memento-safe-top) auto 0;isolation:isolate;position:relative;container-type:inline-size;
   scroll-margin-block:8px;
@@ -288,7 +313,7 @@ html[data-memento-native=start] .start-ending .explore-section {
   /* The card follows the same column as Maps. Reserve the controls and
      both site rails before framing the square, centre-registered artwork. */
   width:100%;height:max(120px,100svh - var(--memento-safe-top) - var(--memento-safe-bottom) - var(--track) - var(--key) - 16px);
-  container-type:size;overflow:hidden;background:#08090b;
+  container-type:size;overflow:hidden;background:#08090b;clip-path:none;
   --cut:clamp(7px,2.4cqw,20px);touch-action:pan-y pinch-zoom;cursor:grab;
 }
 .flight-visual:active {cursor:grabbing;}
@@ -320,38 +345,46 @@ html[data-memento-native=start] .start-ending .explore-section {
   aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);
   box-shadow:0 1px 5px #10101977,0 0 16px #f76d4180;
 }
-.flight-mist,.flight-shade,.flight-frost {position:absolute;inset:auto 0 0;height:32%;width:100%;z-index:2;pointer-events:none;}
+/* Sample the scene itself. No independently moving thumbnail, tint or
+   hand-off between two effects when the studio video replaces the map. */
 .flight-mist {
-  -webkit-backdrop-filter:blur(clamp(6px,1.3cqw,14px));backdrop-filter:blur(clamp(6px,1.3cqw,14px));
-  --fade:linear-gradient(to top,#000 0%,rgba(0,0,0,.81) 23%,rgba(0,0,0,.32) 56%,transparent 100%);
-  -webkit-mask-image:var(--fade);mask-image:var(--fade);
+  position:absolute;inset:auto 0 0;height:36%;pointer-events:none;z-index:2;
 }
-.flight-shade {background:linear-gradient(to top,#030305c2,#04040678 32%,#04040617 75%,transparent);}
+.flight-mist i {
+  position:absolute;inset:auto 0 0;height:100%;
+  -webkit-backdrop-filter:blur(var(--sigma));backdrop-filter:blur(var(--sigma));
+  -webkit-mask-image:linear-gradient(transparent,#000 var(--end));
+  mask-image:linear-gradient(transparent,#000 var(--end));
+}
+.flight-mist i:first-child {--sigma:clamp(2px,.34cqw,5px);--end:45%;}
+.flight-mist i:nth-child(2) {height:80%;--sigma:clamp(5px,.92cqw,13px);--end:59%;}
+.flight-mist i:last-child {height:60%;--sigma:clamp(13px,2.1cqw,30px);--end:76%;}
 .flight-label {
-  position:absolute;z-index:3;inset:auto 4% 4.65% 4.7%;color:#f8f7f5;
-  font-size:clamp(16px,min(7.55cqw,11cqh),84px);line-height:1.10;font-weight:450;
-  letter-spacing:-.057em;text-align:left;white-space:nowrap;pointer-events:none;
+  position:absolute;z-index:3;inset:auto 4% 4.65% 4.7%;color:#fff;
+  font-size:clamp(16px,min(7.55cqw,11cqh),84px);line-height:1.13;font-weight:450;
+  letter-spacing:.017em;text-align:left;white-space:nowrap;pointer-events:none;
+  text-shadow:0 .02em .08em #0007,0 .04em .31em #0006;
 }
-.flight-label[data-len=long] {font-size:clamp(13px,min(5.95cqw,10cqh),72px);white-space:normal;text-wrap:balance;}
+.flight-label[data-len=long] {font-size:clamp(13px,min(6.75cqw,10cqh),72px);white-space:normal;text-wrap:balance;}
 .flight-label[data-len=wide] {font-size:clamp(14px,min(7.03cqw,11cqh),80px);}
 .flight-track {
-  width:100%;position:relative;height:var(--track);cursor:pointer;touch-action:none;
-  display:flex;align-items:center;--handle:clamp(9px,1.79cqw,14px);
+  width:100%;position:relative;height:var(--track);cursor:ew-resize;touch-action:pan-y pinch-zoom;
+  display:flex;align-items:center;
 }
-.flight-scale {position:absolute;inset-inline:calc(.707107 * var(--handle));height:0;pointer-events:none;}
-.flight-line,.flight-line span {position:absolute;inset:0;display:block;}
-.flight-line {height:1px;top:-.5px;overflow:hidden;background:#ffffff42;}
-.flight-line span {background:var(--journey-amber);transform:scaleX(0);transform-origin:0 50%;will-change:transform;}
-.flight-tick,.flight-diamond {
-  position:absolute;top:0;width:var(--dot);height:var(--dot);background:#f8f7f5;
-  transform:translate(-50%,-50%) rotate(45deg);
+.flight-track input {
+  width:100%;height:100%;display:block;min-width:0;margin:0;padding:0;cursor:inherit;
+  appearance:none;-webkit-appearance:none;border:0;border-radius:0;touch-action:pan-y pinch-zoom;
+  background:linear-gradient(to right,#a94322,#ff8055 calc(var(--pos,0%) * .7),#ffd3ac var(--pos,0%),#fce5d732 var(--pos,0%),#fff1) center/calc(100% - 11px) 2px no-repeat;
 }
-.flight-tick {--dot:clamp(3.35px,.82cqw,6.6px);transition:background .1s;}
-.flight-tick:first-of-type,.flight-tick:last-of-type {--dot:clamp(5.5px,1.16cqw,8px);}
-.flight-tick.done,.flight-diamond {background:var(--journey-amber);}
-.flight-diamond {--dot:var(--handle);left:0;box-shadow:0 0 9px #ff795025;will-change:transform;}
-.flight-track input {position:absolute;inset:0;margin:0;padding:0;width:100%;height:100%;cursor:inherit;opacity:0;touch-action:none;appearance:none;border:0;}
-.flight-track:has(input:focus-visible) .flight-diamond {box-shadow:0 0 0 2px #090909,0 0 0 3px #fff;}
+.flight-track input::-webkit-slider-thumb {
+  appearance:none;-webkit-appearance:none;width:11px;height:11px;border:0;border-radius:0;transform:rotate(45deg);
+  background:#ff9975;box-shadow:0 0 10px #ff795066;
+}
+.flight-track input::-moz-range-thumb {
+  width:11px;height:11px;border:0;border-radius:0;transform:rotate(45deg);background:#ff9975;box-shadow:0 0 10px #ff795066;
+}
+.flight-track input:focus-visible {outline:1px solid var(--accent-focus);outline-offset:-1px;}
+@media (pointer:coarse),(max-width:767px) {.flight-track input {pointer-events:none;}}
 .flight-keys {display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.47cqw,11px);}
 .flight-keys button {width:var(--key);height:var(--key);--cut:calc(var(--key)*.17);}
 .flight-keys svg {width:50%;height:auto;overflow:visible;filter:drop-shadow(0 0 2px #ffffff57);pointer-events:none;}
@@ -363,15 +396,22 @@ html[data-memento-native=start] .start-ending .explore-section {
   animation:flight-loading .9s linear infinite;
 }
 @keyframes flight-loading {to {transform:rotate(360deg);}}
-@media (--fine-hover) {.flight-tick.hot {--dot:clamp(5px,1.25cqw,9px);background:white;}}
 @media (--short-landscape) {
   #atlante {--track:34px;--key:38px;}
 }
 @media (--reduced-motion) {
-  .flight-tick {transition:none;}
   #atlante[aria-busy=true] .flight-transport::after {animation:none;}
 }
 @media (--forced-colors) {
-  .flight-tick,.flight-diamond,.flight-here {forced-color-adjust:none;background:CanvasText;}
-  .flight-diamond,.flight-line span {background:Highlight;}
+  .flight-here {forced-color-adjust:none;background:CanvasText;}
+  .flight-track input {appearance:auto;}
+  .flight-label {color:CanvasText;background:Canvas;}
+}
+/* A clip on a backdrop ancestor can flatten the alpha ramps in Chromium.
+   Paint only the two exterior corners above the glass, under its outline. */
+.flight-visual::after {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+  --tip:calc(.707107 * var(--cut));
+  background:linear-gradient(135deg,var(--ground) var(--tip),transparent calc(var(--tip) + .5px)) top left / var(--cut) var(--cut) no-repeat,
+    linear-gradient(-45deg,var(--ground) var(--tip),transparent calc(var(--tip) + .5px)) bottom right / var(--cut) var(--cut) no-repeat;
 }

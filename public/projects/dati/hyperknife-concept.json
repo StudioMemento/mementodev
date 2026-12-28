@@ -9,11 +9,18 @@
   "format": "Disegno di prodotto",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/hyperknife-concept/cover.webp?v=50",
-    "width": 452,
-    "height": 452,
-    "small": "/projects/assets/hyperknife-concept/cover-small.webp?v=50",
-    "smallWidth": 308
+    "src": "/projects/assets/hyperknife-concept/cover.webp?v=68",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/hyperknife-concept/cover-small.webp?v=68",
+    "smallWidth": 352,
+    "wide": {
+      "src": "/projects/assets/hyperknife-concept/cover-wide.webp?v=68",
+      "width": 1280,
+      "height": 640,
+      "small": "/projects/assets/hyperknife-concept/cover-wide-small.webp?v=68",
+      "smallWidth": 640
+    }
   },
   "gallery": [
     {
@@ -70,11 +77,11 @@
     "copy": "Quante linee servono per disegnare una lama?\nSegui la matita dal profilo al meccanismo.",
     "index": 0,
     "image": {
-      "src": "/projects/assets/hyperknife-concept/vision-50.webp",
-      "width": 1120,
-      "height": 452,
-      "small": "/projects/assets/hyperknife-concept/vision-50-small.webp",
-      "smallWidth": 660
+      "src": "/projects/assets/hyperknife-concept/cover-wide.webp?v=68",
+      "width": 1280,
+      "height": 640,
+      "small": "/projects/assets/hyperknife-concept/cover-wide-small.webp?v=68",
+      "smallWidth": 640
     }
   },
   "sharingIndex": 0,

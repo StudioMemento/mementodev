@@ -10,11 +10,18 @@
   "format": "Identità visiva",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/cardoheaven/cover.webp?v=30",
-    "width": 640,
-    "height": 640,
-    "small": "/projects/assets/cardoheaven/cover-small.webp?v=30",
-    "smallWidth": 320
+    "src": "/projects/assets/cardoheaven/cover.webp?v=68",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/cardoheaven/cover-small.webp?v=68",
+    "smallWidth": 352,
+    "wide": {
+      "src": "/projects/assets/cardoheaven/cover-wide.webp?v=68",
+      "width": 1280,
+      "height": 640,
+      "small": "/projects/assets/cardoheaven/cover-wide-small.webp?v=68",
+      "smallWidth": 640
+    }
   },
   "gallery": [
     {
@@ -266,11 +273,12 @@
     "copy": "Dalla scatola al banco della fiera,\nriconosci Cardoheaven a colpo d’occhio.",
     "index": 0,
     "image": {
-      "src": "/projects/assets/cardoheaven/cover.webp?v=30",
-      "width": 640,
+      "src": "/projects/assets/cardoheaven/cover-wide.webp?v=68",
+      "width": 1280,
       "height": 640,
-      "small": "/projects/assets/cardoheaven/cover-small.webp?v=30",
-      "smallWidth": 320
+      "small": "/projects/assets/cardoheaven/cover-wide-small.webp?v=68",
+      "smallWidth": 640
     }
-  }
+  },
+  "shareArt": true
 }

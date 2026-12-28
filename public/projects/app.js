@@ -4,6 +4,7 @@ const {localize} = translator(isEnglish ? (await import('./strings-en.js')).dict
 import {detailMarkup, fitGallery} from './project-layout.js';
 import {Slider} from '../js/slider.mjs';
 import {catalogueLayout} from './grid.js';
+import {wideMedia} from './media.js';
 import {fitProjectTitle} from './title-fit.js';
 import {ExperiencePlayer} from './experience.js';
 
@@ -34,7 +35,12 @@ function updateCatalogue(next) {
     mobileWide:tile.classList.contains('mobile-wide'),pairNext:tile.dataset.pair,
     panorama:tile.hasAttribute('data-panorama')
   })));
-  matches.forEach((tile,i)=>layout[i].forEach((span,j)=>tile.style.setProperty('--s'+(j+2),span)));
+  matches.forEach((tile,i)=>{
+    const spans=layout[i];
+    spans.forEach((span,j)=>tile.style.setProperty('--s'+(j+2),span));
+    const source=tile.querySelector('picture source');
+    if(source && source.media!==wideMedia(spans)) source.media=wideMedia(spans);
+  });
   document.querySelector('#empty-state').hidden = visible !== 0;
   announce(visible + (visible === 1 ? t(' progetto') : t(' progetti')));
   document.dispatchEvent(new Event('memento:view-change'));

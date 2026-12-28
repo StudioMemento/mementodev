@@ -47,7 +47,7 @@ function questionsPanel(groups, t) {
   const pages = groups.map(({id,questions}, i) => {
     const items = questions.map((q,j) => `<details class="faq-item" name="faq-${id}" id="faq-${escape(q.id)}"${j===0?' open':''}>
         <summary>${disclosure}<span>${escape(q.q)}</span></summary>
-        <p class="faq-answer">${t(q.a).split('\n').map((line,i)=>i===0 && q.href ? `<a href="${escape(q.href)}">${escape(line)}</a>` : `<span>${escape(line)}</span>`).join(' ')}</p>
+        <p class="faq-answer">${t(q.a).split('\n').map((line,i)=>i===0 && q.href ? `<a class="mm-type" href="${escape(q.href)}">${escape(line)}</a>` : `<span class="mm-type">${escape(line)}</span>`).join(' ')}</p>
       </details>`).join('');
     return `<div class="faq-list" role="tabpanel" id="answers-${id}" aria-labelledby="topic-${id}"${i?' hidden':''}>${items}</div>`;
   }).join('');

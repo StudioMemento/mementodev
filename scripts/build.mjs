@@ -13,6 +13,26 @@ const retired = [
   ...['maniago','pordenone','friuli','italia','europa'].map(id=>'atlante/'+id+'-42.webp')
 ];
 for (const path of retired) await rm(new URL('public/start/assets/'+path,root), {force:true});
+// Remove only retired DEF67 derivatives when applying the incremental archive.
+const superseded = [
+  'public/assets/og/project-memento-fashion-09046afbee.jpg',
+  'public/projects/assets/memento-fashion/vision-50.webp',
+  'public/projects/assets/memento-fashion/vision-50-small.webp',
+  'public/assets/og/project-studio-velo-4951600252.jpg',
+  'public/projects/assets/studio-velo/vision-50.webp',
+  'public/projects/assets/studio-velo/vision-50-small.webp',
+  'public/assets/og/project-hyperwatch-755346def5.jpg',
+  'public/projects/assets/hyperwatch/vision-50.webp',
+  'public/projects/assets/hyperwatch/vision-50-small.webp',
+  'public/assets/og/project-hyperknife-concept-250c92853d.jpg',
+  'public/projects/assets/hyperknife-concept/vision-50.webp',
+  'public/projects/assets/hyperknife-concept/vision-50-small.webp',
+  'public/assets/og/project-memento-brochure-180f519d6f.jpg',
+  'public/projects/assets/memento-brochure/vision-50.webp',
+  'public/projects/assets/memento-brochure/vision-50-small.webp',
+  'public/assets/og/project-cardoheaven-c05b48046e.jpg',
+];
+for (const path of superseded) await rm(new URL(path,root), {force:true});
 await import('./check-home.mjs');
 await import('./check-start.mjs');
 await import('./check-levelup.mjs');

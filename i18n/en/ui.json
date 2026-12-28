@@ -66,5 +66,9 @@
  "precedente": "previous",
  "servizi": "services",
  "successivo": "next",
- "Studio pronto da esplorare": "Studio ready to explore"
+ "Studio pronto da esplorare": "Studio ready to explore",
+ "Chiudi esperienza": "Close experience",
+ "Schermo intero": "Full screen",
+ "Esci da schermo intero": "Exit full screen",
+ "Apri il sito": "Open website"
 }

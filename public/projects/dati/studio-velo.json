@@ -10,11 +10,18 @@
   "format": "Tour virtuale dello studio",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/studio-velo/cover.webp?v=50",
-    "width": 452,
-    "height": 452,
-    "small": "/projects/assets/studio-velo/cover-small.webp?v=50",
-    "smallWidth": 308
+    "src": "/projects/assets/studio-velo/cover.webp?v=68",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/studio-velo/cover-small.webp?v=68",
+    "smallWidth": 352,
+    "wide": {
+      "src": "/projects/assets/studio-velo/cover-wide.webp?v=68",
+      "width": 1280,
+      "height": 640,
+      "small": "/projects/assets/studio-velo/cover-wide-small.webp?v=68",
+      "smallWidth": 640
+    }
   },
   "gallery": [
     {
@@ -91,11 +98,11 @@
     "copy": "Guarda lo studio dall’alto, poi entra.\nQuale scrivania scegli?",
     "index": 0,
     "image": {
-      "src": "/projects/assets/studio-velo/vision-50.webp",
-      "width": 1120,
-      "height": 452,
-      "small": "/projects/assets/studio-velo/vision-50-small.webp",
-      "smallWidth": 660
+      "src": "/projects/assets/studio-velo/cover-wide.webp?v=68",
+      "width": 1280,
+      "height": 640,
+      "small": "/projects/assets/studio-velo/cover-wide-small.webp?v=68",
+      "smallWidth": 640
     }
   },
   "experienceProject": true,

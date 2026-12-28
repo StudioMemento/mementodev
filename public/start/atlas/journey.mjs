@@ -4,16 +4,15 @@ import {isEnglish} from '../../js/lang.mjs';
 export function mountJourney(host) {
   const find=s=>host.querySelector(s), visual=find('.flight-visual');
   const cover=find('.flight-cover'), label=find('.flight-label'), marker=find('.flight-here');
-  const track=find('.flight-track'), scale=find('.flight-scale'), input=find('input');
-  const line=find('.flight-line span'), thumb=find('.flight-diamond'), ticks=[...host.querySelectorAll('.flight-tick')];
+  const track=find('.flight-track'), input=track.querySelector('input');
   const prev=find('.flight-prev'), transport=find('.flight-transport'), next=find('.flight-next');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const saveData=navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '');
   const local=(it,en)=>isEnglish?en:it;
-  const last=stops.length-1, closest=t=>clamp(Math.round(camera(t).q),0,last);
+  const last=stops.length-1;
   let scene, loading=false, ready=false, error=false, visible=false, near=false;
-  let mode='pause', move, drag, time=0, start=0, from=0, frame=0, width=0, wasVisible=false;
-  let auto=true, autoTimer=0, releaseTimer=0, current=-1, position=-1, step=-1;
+  let mode='pause', move, drag, time=0, start=0, from=0, frame=0, wasVisible=false;
+  let auto=true, autoTimer=0, releaseTimer=0, current=-1, position=-1;
   let pendingPlay=false;
   const active=()=>visible && !document.hidden;
   function refreshButtons() {
@@ -30,14 +29,9 @@ export function mountJourney(host) {
   function showControls(cam) {
     if (time===position) return;
     position=time;
-    const fraction=time/duration, index=Math.round(cam.q), passed=Math.floor(cam.q+.000001);
+    const index=Math.round(cam.q);
     input.value=String(Math.round(time*1000));
-    thumb.style.transform='translate3d('+width*fraction+'px,0,0) translate(-50%,-50%) rotate(45deg)';
-    line.style.transform='scaleX('+fraction+')';
-    if (step!==passed) {
-      step=passed;
-      ticks.forEach((el,i)=>el.classList.toggle('done',i<=passed));
-    }
+    input.style.setProperty('--pos',(100*time/duration).toFixed(4)+'%');
     marker.style.opacity=1-smooth(28,29.52,time);
     if (current!==index) {
       const animate=current!==-1 && !drag && !reduce.matches;
@@ -115,7 +109,6 @@ export function mountJourney(host) {
     } else play();
   }
   function resize() {
-    width=scale.getBoundingClientRect().width;
     position=-1;
     if (!error) showControls(camera(time));
     const {width:w,height:h}=visual.getBoundingClientRect();
@@ -168,53 +161,54 @@ export function mountJourney(host) {
   prev.onclick=()=>advance(-1);
   next.onclick=()=>advance(1);
   transport.onclick=toggle;
-  const at=(evt,rect)=>duration*clamp((evt.clientX-rect.left)/rect.width);
-  let hot=-1;
-  function hover(index) {
-    if (index===hot) return;
-    ticks[hot]?.classList.remove('hot');hot=index;ticks[hot]?.classList.add('hot');
-  }
+  // Match the LevelUP range. The 11px thumb travels continuously, with
+  // a half-thumb inset at each end. Only the arrows step between stops.
+  const at=(evt,rect)=>duration*clamp((evt.clientX-rect.left-5.5)/Math.max(1,rect.width-11));
   function bindPointer(area,onTrack) {
     area.addEventListener('pointerdown',evt=>{
       if (drag || evt.button!==0 || !evt.isPrimary || error) return;
       manual();
       drag={id:evt.pointerId,area,x:evt.clientX,y:evt.clientY,origin:time,mode,moved:false,
-        rect:scale.getBoundingClientRect(),width:Math.max(180,area.clientWidth)};
+        rect:track.getBoundingClientRect(),width:Math.max(180,area.clientWidth)};
       pendingPlay=false;setMode('pause');
       area.setPointerCapture?.(evt.pointerId);
       if (onTrack) {
         evt.preventDefault();
-        if (evt.pointerType==='mouse') input.focus({preventScroll:true});
+        if (evt.pointerType==='mouse') {
+          input.focus({preventScroll:true});
+          time=at(evt,drag.rect);
+          showControls(camera(time));schedule();
+        }
       }
     });
     area.addEventListener('pointermove',evt=>{
       if (!drag || drag.area!==area || drag.id!==evt.pointerId) {
-        if (onTrack && evt.pointerType==='mouse') hover(closest(at(evt,scale.getBoundingClientRect())));
         return;
       }
       const dx=evt.clientX-drag.x, dy=evt.clientY-drag.y;
       if (!drag.moved && Math.hypot(dx,dy)<(onTrack?2:6)) return;
       if (!drag.moved) {
         // A finger can always scroll the page vertically over the photograph.
-        if (!onTrack && evt.pointerType==='touch' && Math.abs(dy)>Math.abs(dx)) return;
+        if (evt.pointerType==='touch' && Math.abs(dy)>Math.abs(dx)) {
+          drag.scrolling=true;return;
+        }
+        if (drag.scrolling) return;
         drag.vertical=Math.abs(dy)>Math.abs(dx);
       }
-      drag.moved=true;hover(-1);
+      drag.moved=true;
       const delta=drag.vertical?dy:dx;
       time=onTrack?at(evt,drag.rect):clamp(drag.origin+delta*9.4/drag.width,0,duration);
       if (!ready) showControls(camera(time));
       schedule();
     });
-    area.addEventListener('pointerleave',()=>hover(-1));
     function end(evt) {
       if (!drag || drag.area!==area || drag.id!==evt.pointerId) return;
-      const last=drag;drag=null;hover(-1);
+      const last=drag;drag=null;
       if (area.hasPointerCapture?.(evt.pointerId)) area.releasePointerCapture(evt.pointerId);
-      if (evt.type!=='pointerup') {
+      if (evt.type!=='pointerup' || last.scrolling) {
         if (!last.moved && last.mode==='play') setMode('play');else settle(time);
       } else if (onTrack) {
-        const raw=at(evt,last.rect), mark=stops[closest(raw)];
-        seek(!last.moved || Math.abs(raw-mark)*width/duration<3.8?mark:raw,true);
+        seek(at(evt,last.rect),true);
       } else if (last.moved) settle(time);
       else if (last.mode!=='play' && last.mode!=='move') play();
     }

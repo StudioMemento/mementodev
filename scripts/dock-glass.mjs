@@ -151,15 +151,17 @@ await writeFile(new URL('../public/navigation/dock-64.png',import.meta.url),png(
 
 import { symbols } from './category-glass.mjs';
 for (const [id,field] of Object.entries(symbols)){
-  const [ink,,flow]=renderGlass(field);
+  const [ink,amber,flow]=renderGlass(field);
+  finishPlate(ink);finishPlate(amber);
   // WebKit can repeatedly refetch a URL used as both mask and background.
   // Only the alpha channel is needed for these independent highlight masks.
   const mask=Buffer.alloc(ink.length);
   for(let k=3;k<mask.length;k+=4)mask[k]=ink[k];
-  await writeFile(new URL('../public/navigation/filter-'+id+'-mask-63.png',import.meta.url),png(mask));
-  for (const [type,map] of [['ice',ink],['flow',flow]]) {
+  const legacy='../public/navigation/filter-'+id+'-';
+  for(const name of ['ice-61','flow-61','mask-63']) await rm(new URL(legacy+name+'.png',import.meta.url),{force:true});
+  for (const [type,map] of [['ice',ink],['amber',amber],['flow',flow],['mask',mask]]) {
     const base='../public/navigation/filter-'+id+'-'+type;
-    await writeFile(new URL(base+'-61.png',import.meta.url),png(map));
+    await writeFile(new URL(base+'-68.png',import.meta.url),png(map));
     await rm(new URL(base+'-50.png',import.meta.url),{force:true});
   }
 }

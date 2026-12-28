@@ -243,7 +243,7 @@ for(const slug of ['services','projects','levelup']) {
     const poster=experienceArt(experiences[0].id);
     const {thumbs,hero,demo}=await openingArt(benefits,poster);
     html=fill(html,{'lab-thumbnails':thumbs,'demo-preview':demo,'studio-phone':escape(contact.whatsapp),'studio-email':escape(contact.email),'domain-desktop':photoURL(benefits[0].asset),'domain-mobile':photoURL(benefits[0].asset,'mobile'),
-      'rotation-angle':escape(translatePage('a 360!')),'demo-title':escape(experiences[0].title),'demo-photo':poster.source,'demo-srcset':poster.srcset,
+      'rotation-angle':escape(translatePage('a 360!')),'demo-url':escape(experiences[0].url),'demo-title':escape(experiences[0].title),'demo-photo':poster.source,'demo-srcset':poster.srcset,
       'levelup-steps':stepMarkup(),
       'levelup-cta':contactEnding({section:'contatto',id:'contact-link',href:'/start/?from=levelup',footer:generalLegal.footer})},'levelup.html');
     html=insert(html,'<div class="carousel-stage"></div>','',slug);

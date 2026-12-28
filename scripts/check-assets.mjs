@@ -149,6 +149,10 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       add('/levelup/food/fx/LICENSE.md',from);
     }
     if (html.includes('id="demo-panel"')) {
+      for (const id of ['stop-demo','link-demo','expand-demo']) {
+        if (!html.includes('id="'+id+'"')) throw Error('Comando del player assente in '+from+' → '+id);
+      }
+      if (!html.includes('id="link-demo" href="'+experiences[0].url+'"')) throw Error('Link iniziale errato in '+from);
       for (const {id} of experiences) {
         const art = experienceArt(id);
         add(art.icon, from);

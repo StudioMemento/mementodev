@@ -12,7 +12,11 @@ for (const {questions,image} of start.faq) {
  assert.equal(questions.length,4)
  for (const {q,a} of questions) {
   assert.ok(pages[q],`Missing English FAQ: ${q}`)
-  for (const answer of [a,pages[a]]) assert.equal(answer.split('\n').filter(Boolean).length,2)
+  for (const answer of [a,pages[a]]) {
+    const lines=answer.split('\n')
+    assert.equal(lines.length,2)
+    for (const line of lines) assert.match(line,/^[^.!?]+\.$/u)
+  }
  }
  for(const width of [512,1080]){
   const bytes=readFileSync(new URL(`../public/start/assets/faq/${image}-${width}.webp`,import.meta.url))

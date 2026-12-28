@@ -8,10 +8,72 @@ export function mountExperiencePlayer(root, items, onChoose) {
   const slot = find('demo-slot'), panel = find('demo-panel');
   const mount = find('frame-mount'), poster = find('demo-poster'), title = find('demo-title');
   const play = find('play-demo'), stop = find('stop-demo');
+  const dialog = find('demo-dialog'), expand = find('expand-demo'), link = find('link-demo');
   const loading = find('demo-loading'), fallback = find('demo-fallback');
   const retry = find('retry-demo'), reveal = find('show-demo');
   let selected = items[0], frame = null, loadTimer = 0, releaseTimer = 0;
 
+
+  // The dialog already owns the iframe. Never reparent the browsing
+  // context on expand/collapse, even on WebKit without element fullscreen.
+  let expanded=false, native=false, change=0;
+  const fullElement=()=>document.fullscreenElement || document.webkitFullscreenElement;
+  function setLink() {
+    link.href=selected.url;
+    link.title=t('Apri in una nuova scheda')+' · '+selected.title;
+    link.setAttribute('aria-label',t('Apri il sito')+' · '+selected.title);
+  }
+  function displayMode(value) {
+    expanded=value;
+    if (value) document.documentElement.dataset.demoExpanded='true';
+    else delete document.documentElement.dataset.demoExpanded;
+    panel.toggleAttribute('data-expanded',value);
+    expand.innerHTML=icon(value ? 'collapse' : 'expand');
+    expand.title=t(value ? 'Esci da schermo intero' : 'Schermo intero');
+    expand.setAttribute('aria-label',expand.title);
+    expand.setAttribute('aria-expanded',String(value));
+  }
+  function exitNative() {
+    if(fullElement()!==panel) return;
+    const exit=document.exitFullscreen || document.webkitExitFullscreen;
+    try { exit?.call(document)?.catch?.(()=>{}); } catch { /* Already leaving fullscreen. */ }
+  }
+  function collapse(restore=true) {
+    if (!expanded) return;
+    change++;
+    native=false;
+    displayMode(false);
+    exitNative();
+    if (dialog.open) dialog.close();
+    dialog.setAttribute('role','group');
+    if (restore) expand.focus({preventScroll:true});
+  }
+  async function enlarge() {
+    if (!frame) {onChoose(selected);start();}
+    clearTimeout(releaseTimer);
+    const token=++change;
+    displayMode(true);
+    const request=panel.requestFullscreen || panel.webkitRequestFullscreen;
+    if (request && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
+      try { await request.call(panel); } catch { /* Fall back to the same dialog. */ }
+    }
+    if (token!==change) {if(!expanded) exitNative();return;}
+    native=fullElement()===panel;
+    if (!native) {
+      dialog.setAttribute('role','dialog');
+      dialog.showModal();
+    }
+    expand.focus({preventScroll:true});
+  }
+  for(const name of ['fullscreenchange','webkitfullscreenchange']){
+    document.addEventListener(name,()=>{
+      if (expanded && native && !fullElement()) collapse();
+    });
+  }
+  dialog.addEventListener('cancel',e=>{e.preventDefault();collapse();});
+  expand.addEventListener('click',()=>expanded ? collapse() : enlarge());
+  displayMode(false);
+  setLink();
 
   function setMode(mode) {
     panel.dataset.mode = mode;
@@ -129,6 +191,7 @@ export function mountExperiencePlayer(root, items, onChoose) {
     const wasPlaying = !!frame;
     showPoster();
     selected = item;
+    setLink();
     title.textContent = item.title;
     play.setAttribute('aria-label',t('Avvia') + ' ' + item.title);
     fitCover();
@@ -143,10 +206,22 @@ export function mountExperiencePlayer(root, items, onChoose) {
   });
   play.firstElementChild.innerHTML = icon('play');
   stop.innerHTML = icon('close');
+  link.innerHTML = icon('link');
 
 
   play.addEventListener('click',event => { onChoose(selected); start(event.detail === 0); });
-  stop.addEventListener('click',() => { showPoster(); play.focus({preventScroll:true}); });
+  function closeExperience() {
+    collapse(false);
+    showPoster();
+    play.focus({preventScroll:true});
+  }
+  stop.addEventListener('click',closeExperience);
+  panel.addEventListener('keydown',event=>{
+    if(event.key!=='Escape' || event.defaultPrevented) return;
+    event.preventDefault();
+    if(expanded) collapse();
+    else if(frame) closeExperience();
+  });
   reveal.addEventListener('click',() => {
     // A cross-origin app can already be interactive while its remaining media load.
     setMode('live');
@@ -158,13 +233,14 @@ export function mountExperiencePlayer(root, items, onChoose) {
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       clearTimeout(releaseTimer);
-      if (!entry.isIntersecting && frame) {
-        releaseTimer = setTimeout(() => { showPoster(); },750);
+      if (!entry.isIntersecting && frame && !expanded) {
+        releaseTimer = setTimeout(() => { if (!expanded) showPoster(); },750);
       }
     },{rootMargin:'100% 0px'}).observe(slot);
   }
   window.addEventListener('pagehide',() => {
     clearTimeout(releaseTimer);
+    collapse(false);
     showPoster();
   });
 }

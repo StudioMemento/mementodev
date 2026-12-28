@@ -20,8 +20,15 @@ export function photo(image, {gallery = false, eager = false, alt = '', classNam
     width="${image.width}" height="${image.height}" alt="${escapeHTML(alt)}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" draggable="false"${preview}>`;
 }
 
-export function coverPicture(project, eager) {
+// A category can move a project between a square and a two-column
+// slot. Let <picture> handle viewport changes without a resize listener.
+const layouts=['(max-width:767px)','(min-width:768px) and (max-width:1100px)','(min-width:1101px)'];
+export function wideMedia(spans) {
+  return layouts.filter((_,i)=>spans[i]===2).join(', ') || 'not all';
+}
+export function coverPicture(project, eager, spans) {
   const {cover} = project;
-  const wide = cover.wide ? `<source media="${project.mobileWide ? 'all' : '(min-width:768px)'}" srcset="${srcset(cover.wide)}" sizes="${project.mobileWide ? '(max-width:767px) 80vw, ' : ''}${wideSizes}">` : '';
+  const media=spans?wideMedia(spans):project.mobileWide?'all':'(min-width:768px)';
+  const wide=cover.wide ? `<source media="${media}" srcset="${srcset(cover.wide)}" sizes="(max-width:767px) 80vw, ${wideSizes}">` : '';
   return `<picture>${wide}${photo(cover, {eager, sizes:tileSizes,className:'mm-true-colour'})}</picture>`;
 }

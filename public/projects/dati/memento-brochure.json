@@ -10,11 +10,18 @@
   "format": "Brochure di studio",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/memento-brochure/cover.webp?v=50",
-    "width": 452,
-    "height": 452,
-    "small": "/projects/assets/memento-brochure/cover-small.webp?v=50",
-    "smallWidth": 308
+    "src": "/projects/assets/memento-brochure/cover.webp?v=68",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/memento-brochure/cover-small.webp?v=68",
+    "smallWidth": 352,
+    "wide": {
+      "src": "/projects/assets/memento-brochure/cover-wide.webp?v=68",
+      "width": 1280,
+      "height": 640,
+      "small": "/projects/assets/memento-brochure/cover-wide-small.webp?v=68",
+      "smallWidth": 640
+    }
   },
   "gallery": [
     {
@@ -63,11 +70,11 @@
     "copy": "Apri una piega alla volta.\nScopri cosa possiamo creare insieme.",
     "index": 0,
     "image": {
-      "src": "/projects/assets/memento-brochure/vision-50.webp",
-      "width": 1120,
-      "height": 452,
-      "small": "/projects/assets/memento-brochure/vision-50-small.webp",
-      "smallWidth": 660
+      "src": "/projects/assets/memento-brochure/cover-wide.webp?v=68",
+      "width": 1280,
+      "height": 640,
+      "small": "/projects/assets/memento-brochure/cover-wide-small.webp?v=68",
+      "smallWidth": 640
     }
   },
   "shareArt": true
