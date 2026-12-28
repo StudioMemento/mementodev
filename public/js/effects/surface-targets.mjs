@@ -54,7 +54,7 @@ export function* surfaceGroups(cards,scope,primary=null,proximity=false) {
   }
 }
 
-const faceSelector = ':scope > :is(.mm-slide-face,.flow-face,.tile-frame,.answer-face,.mm-ready-face,.faq-paper)';
+const faceSelector = ':scope > :is(.mm-slide-face,.flow-face,.tile-frame,.answer-face,.mm-ready-face,.faq-paper,.flight-outline)';
 export const faceOf = card => card.querySelector(faceSelector) || card;
 
 // Resolve the polygons already used by the stylesheets, in the face's own CSS pixels.

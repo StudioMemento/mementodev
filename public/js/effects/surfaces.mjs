@@ -11,9 +11,9 @@ export function mountSurfaces(field) {
   const {cards,titles} = surfaceIndex(changed);
   const edges = edgeLight(cards), ink = typeLight(titles);
   const glyphs = field && glyphSurfaces(field,{cards,feed:edges.feed});
-  let frame = 0, pointer = null, keyboard = null, press = null, trail = null;
+  let frame = 0, pointer = null, press = null, trail = null;
   let hovered = new Set(), tinted = new Set();
-  let contact=null,contactTimer=0,usingKeys=false,touchInput=touch.matches;
+  let contact=null,contactTimer=0,touchInput=touch.matches;
   function forgetContact() {clearTimeout(contactTimer);contact=null;}
 
   function hover(next) {
@@ -67,10 +67,10 @@ export function mountSurfaces(field) {
     const modal = document.documentElement.hasAttribute('data-mm-modal');
     const scope = modal ? (document.fullscreenElement || document.webkitFullscreenElement || [...document.querySelectorAll('dialog[open]')].at(-1)) : null;
     if (modal && !scope) {clear();return;}
-    if (touchInput && !keyboard) {phoneFocus(scope);return;}
+    if (touchInput) {phoneFocus(scope);return;}
     if(tinted.size)releaseTint();
     const held = press?.drag && press.deck?.classList.contains('is-moving') ? press.deck : null;
-    const target = keyboard || held || (pointer && document.elementFromPoint(pointer.x,pointer.y));
+    const target = held || (pointer && document.elementFromPoint(pointer.x,pointer.y));
     if (!target || (press?.drag && !held) || target.closest('.mm-header,.mm-lang,.mm-dock,.mm-scrollbar') || (scope && !scope.contains(target))) {
       hover(new Set()); edges.target(null); ink.target(null); trail = null;
       return;
@@ -79,15 +79,9 @@ export function mountSurfaces(field) {
     const card = moving?.querySelector('[data-active=true]') || target.closest('.mm-tab');
     const primary = card && acceptsLight(card) ? card : null;
     hover(new Set(primary ? [primary] : []));
-    let point = held ? press : pointer;
-    if (keyboard) {
-      const box = target.getBoundingClientRect();
-      point = {x:box.left+box.width*.4,y:box.bottom-1};
-    }
-    edges.target(point,{primary,hints:!keyboard && !held,scope});
-    const focus = keyboard && (target.closest('.mm-ink-mark,.mm-type') || target.querySelector('.mm-ink-mark,.mm-type') || primary?.querySelector('.mm-type'));
-    ink.target(keyboard ? null : pointer,{focus,scope});
-    if (!moving && glyphs && pointer && !keyboard && !scope && !reduced.matches && trail) {
+    edges.target(held ? press : pointer,{primary,hints:!held,scope});
+    ink.target(pointer,{scope});
+    if (!moving && glyphs && pointer && !scope && !reduced.matches && trail) {
       glyphs.move(primary,pointer.x,pointer.y,trail.distance);
     }
     trail = null;
@@ -104,7 +98,7 @@ export function mountSurfaces(field) {
   }
   function reset() {
     cancelAnimationFrame(frame); frame = 0;
-    pointer = keyboard = press = trail = null;usingKeys=false;forgetContact();
+    pointer = press = trail = null;forgetContact();
     clear();
   }
   function move(event) {
@@ -115,7 +109,7 @@ export function mountSurfaces(field) {
     touchInput=false;
     const distance = pointer ? Math.hypot(x-pointer.x,y-pointer.y) : 0;
     if (distance) trail = {distance:Math.min(240,(trail?.distance || 0)+distance)};
-    pointer = {x,y}; keyboard = null;
+    pointer = {x,y};
     schedule();
   }
   document.addEventListener('pointermove',move,{passive:true});
@@ -125,7 +119,7 @@ export function mountSurfaces(field) {
       return;
     }
     if (event.button !== 0) return;
-    keyboard = null;usingKeys=false;forgetContact();
+    forgetContact();
     press = {id:event.pointerId,x:event.clientX,y:event.clientY,target:event.target,deck:event.target.closest('[data-mm-slider]'),drag:false};
     touchInput=event.pointerType==='touch' || (event.pointerType==='pen' && touch.matches);
     if (touchInput) {
@@ -154,15 +148,14 @@ export function mountSurfaces(field) {
   document.addEventListener('pointerout',event => {
     if (!event.relatedTarget) {pointer = trail = null;glyphs?.move(null);schedule();}
   },{passive:true});
+  // Keys change the selected item without synthesising a hover position.
   document.addEventListener('keydown',event => {
-    if (['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) {
-      pointer = trail = null;usingKeys=true;keyboard = document.activeElement; schedule();
+    if (['Tab','Alt','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) {
+      pointer = trail = null;
+      glyphs?.move(null);
+      schedule();
     }
   },true);
-  document.addEventListener('focusin',event => {
-    if (!pointer && (!touchInput || usingKeys) && event.target.matches(':focus-visible')) {keyboard = event.target; schedule();}
-  });
-  document.addEventListener('focusout',() => {keyboard = null;schedule();});
   document.addEventListener('memento:slide-active',schedule);
   document.addEventListener('memento:deck-motion',event => {
     if (event.detail.moving) {glyphs?.release();trail = null;}
@@ -181,7 +174,6 @@ export function mountSurfaces(field) {
   },{capture:true,passive:true});
   document.addEventListener('memento:view-change',()=>{
     clear();forgetContact();
-    if(!usingKeys) keyboard=null;
     changed();
   });
   document.addEventListener('toggle',changed,true);

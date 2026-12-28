@@ -7,7 +7,7 @@ export const names = [
   ["Europa", "Europe"],
   ["Italia", "Italy"],
   ["Friuli Venezia Giulia", "Friuli Venezia Giulia"],
-  ["Provincia di Pordenone", "Province of Pordenone"],
+  ["Pordenone", "Pordenone"],
   ["Maniago", "Maniago"],
   ["Piazza Trento", "Piazza Trento"],
   ["Piazza Trento 12", "Piazza Trento 12"],

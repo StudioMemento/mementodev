@@ -121,7 +121,6 @@ function mountSweep(card) {
     if (visible!==show) {visible=show;sync();}
   },{threshold:[0,.18]}).observe(card);
   card.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch') play(true);});
-  card.addEventListener('focusin',()=>play(true));
   document.addEventListener('visibilitychange',sync);
   still.addEventListener('change',sync);
 }

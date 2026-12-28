@@ -1,10 +1,19 @@
-# Memento Design Studio · DEF68 + Seta XXI
+# Memento Design Studio · DEF69 + Seta XXI
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-## DEF68 Clean
+## DEF69 Clean
+
+Per una nuova installazione estrai `DEF69-Clean.zip` in una cartella vuota. Se hai già DEF68, puoi estrarre solo `DEF69-Patch-per-DEF68.zip` nella radice di DEF68, sovrascrivere i file omonimi e ripetere la build.
+
+- **Start** mostra di nuovo le dodici tappe sulla linea di LevelUP. Un clic o un tocco seleziona la tappa più vicina. Trascina il rombo per esplorare il percorso senza interruzioni. La scheda occupa 5 svh in meno e mantiene la sfocatura progressiva. La tappa di Pordenone ha lo stesso nome in entrambe le lingue.
+- **FAQ** usa l’arancione per la domanda aperta e al passaggio del mouse. Solo la domanda aperta è in semibold. Le dodici risposte sono in bianco, in due frasi e senza collegamenti. Modifica insieme `templates/start.json` e `i18n/en/pages.json` per aggiornare testi e dati strutturati.
+- **Navigazione** mantiene il cursore personalizzato durante il trascinamento. Sugli elementi interattivi cambia inclinazione e colore, con un contorno bianco a dimensione costante. La tastiera continua a funzionare anche senza gli indicatori decorativi.
+- **Slider** mantiene il bordo luminoso della scheda centrale davanti alle schede laterali. Il bordo del player di Start segue anche il taglio diagonale.
+
+## Cronologia · DEF68 Clean
 
 Usa `DEF68-Clean.zip` da solo, in una cartella vuota. Se hai già DEF67, puoi invece estrarre `DEF68-Patch-per-DEF67.zip` nella sua radice, sovrascrivere i file omonimi e rifare la build. La build rimuove le vecchie miniature, le anteprime social e le icone sostituite.
 

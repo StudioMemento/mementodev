@@ -10,7 +10,8 @@ unique(start.faq.map(group=>group.image),3)
 unique(start.faq.flatMap(group=>group.questions.map(q=>q.id)),12)
 for (const {questions,image} of start.faq) {
  assert.equal(questions.length,4)
- for (const {q,a} of questions) {
+ for (const {q,a,href} of questions) {
+  assert.equal(href,undefined,'FAQ answers must remain plain text')
   assert.ok(pages[q],`Missing English FAQ: ${q}`)
   for (const answer of [a,pages[a]]) {
     const lines=answer.split('\n')
@@ -29,6 +30,11 @@ const {atlasFiles,frames,url} = await import('../public/start/atlas/media.mjs');
 const {names,stops,duration,camera} = await import('../public/start/atlas/data.mjs');
 assert.deepEqual(start.faq.map(group=>group.title),['Studio','Progetto','Collaborazione']);
 assert.equal(names.length,12);
+assert.deepEqual(names[7],['Pordenone','Pordenone']);
+const {journey}=await import('../templates/journey.mjs');
+const markup=journey();
+assert.equal((markup.match(/class="flight-tick/g)||[]).length,stops.length);
+assert.equal((markup.match(/type="range"/g)||[]).length,1);
 assert.equal(stops.length,names.length);
 assert.equal(stops.at(-1),duration);
 stops.forEach((time,i)=>assert.equal(camera(time).q,i));

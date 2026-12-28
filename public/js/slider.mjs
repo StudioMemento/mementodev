@@ -69,7 +69,6 @@ export class Slider {
     // picture, text and click target always travel together.
     this.strip = !this.vertical && (linear || this.touch || matchMedia(MEDIA.phone).matches);
     this.opening = element.hasAttribute('data-opening-deck');
-    this.gallery = element.classList.contains('gallery-carousel');
     this.planar = !this.vertical && !this.strip && !paintCard;
     if (this.strip) element.dataset.mmStrip = '';
     this.threeVisible = threeVisible;
@@ -234,11 +233,12 @@ export class Slider {
         item.card.setAttribute('data-slide-visible', '');
       }
       if (!holding && item.active !== front) this.mark(item, front);
-      // A projected gallery lies on a single plane. Sort the *whole* card
-      // (including the rim outside its photo) by distance, even at the seam.
-      if (this.gallery) {
-        const layer = front ? 5 : amount < 1.5 ? 4 : amount < 2.5 ? 3 : 2;
-        if (layer !== item.layer) { item.layer=layer; item.card.style.zIndex=String(layer); }
+      // The face and its outer light share one stacking context. Paint the
+      // nearest face last, regardless of DOM order, including at the loop seam.
+      const layer = 5 - Math.min(3, Math.abs(slot - nearest));
+      if (layer !== item.layer) {
+        item.layer = layer;
+        item.card.style.zIndex = String(layer);
       }
       if (this.strip) {
         const style = item.card.style;
@@ -264,7 +264,6 @@ export class Slider {
       const t = clamp((fadeEnd - amount) * 2, 0, 1);
       const alpha = t * t * (3 - 2 * t);
       if (alpha !== item.alpha) { item.alpha=alpha; style.opacity=String(alpha); }
-      if (!this.touch && !this.planar) style.zIndex = String(front ? 4 : amount < 1.5 ? 3 : 2);
       const side = pose.sign < 0 ? 'before' : 'after';
       if (item.card.dataset.depthSide !== side) item.card.dataset.depthSide = side;
       // The photograph, contact shadow and illuminated path use this exact pose.

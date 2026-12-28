@@ -5,6 +5,16 @@ export function mountJourney(host) {
   const find=s=>host.querySelector(s), visual=find('.flight-visual');
   const cover=find('.flight-cover'), label=find('.flight-label'), marker=find('.flight-here');
   const track=find('.flight-track'), input=track.querySelector('input');
+  const ticks=[...track.querySelectorAll('.flight-tick')];
+  const nearest=t=>stops.reduce((best,value,i)=>Math.abs(t-value)<Math.abs(t-stops[best])?i:best,0);
+  let passed=-1,hot=-1;
+  function highlight(index) {
+    if(hot===index)return;
+    ticks[hot]?.classList.remove('hot');
+    hot=index;
+    ticks[hot]?.classList.add('hot');
+  }
+  track.addEventListener('pointerleave',()=>highlight(-1));
   const prev=find('.flight-prev'), transport=find('.flight-transport'), next=find('.flight-next');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const saveData=navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '');
@@ -31,7 +41,12 @@ export function mountJourney(host) {
     position=time;
     const index=Math.round(cam.q);
     input.value=String(Math.round(time*1000));
-    input.style.setProperty('--pos',(100*time/duration).toFixed(4)+'%');
+    const step=Math.floor(cam.q+.000001);
+    if(step!==passed) {
+      passed=step;
+      ticks.forEach((tick,i)=>tick.classList.toggle('done',i<=step));
+    }
+    track.style.setProperty('--pos',(100*time/duration).toFixed(4)+'%');
     marker.style.opacity=1-smooth(28,29.52,time);
     if (current!==index) {
       const animate=current!==-1 && !drag && !reduce.matches;
@@ -162,7 +177,7 @@ export function mountJourney(host) {
   next.onclick=()=>advance(1);
   transport.onclick=toggle;
   // Match the LevelUP range. The 11px thumb travels continuously, with
-  // a half-thumb inset at each end. Only the arrows step between stops.
+  // a half-thumb inset. Taps select a stop and drags scrub the whole path.
   const at=(evt,rect)=>duration*clamp((evt.clientX-rect.left-5.5)/Math.max(1,rect.width-11));
   function bindPointer(area,onTrack) {
     area.addEventListener('pointerdown',evt=>{
@@ -174,15 +189,13 @@ export function mountJourney(host) {
       area.setPointerCapture?.(evt.pointerId);
       if (onTrack) {
         evt.preventDefault();
-        if (evt.pointerType==='mouse') {
-          input.focus({preventScroll:true});
-          time=at(evt,drag.rect);
-          showControls(camera(time));schedule();
-        }
+        if (evt.pointerType==='mouse') input.focus({preventScroll:true});
+        highlight(-1);
       }
     });
     area.addEventListener('pointermove',evt=>{
       if (!drag || drag.area!==area || drag.id!==evt.pointerId) {
+        if (onTrack && !drag && evt.pointerType==='mouse') highlight(nearest(at(evt,track.getBoundingClientRect())));
         return;
       }
       const dx=evt.clientX-drag.x, dy=evt.clientY-drag.y;
@@ -208,7 +221,9 @@ export function mountJourney(host) {
       if (evt.type!=='pointerup' || last.scrolling) {
         if (!last.moved && last.mode==='play') setMode('play');else settle(time);
       } else if (onTrack) {
-        seek(at(evt,last.rect),true);
+        const raw=at(evt,last.rect), mark=stops[nearest(raw)];
+        const close=Math.abs(raw-mark)*Math.max(1,last.rect.width-11)/duration < 3.8;
+        seek(!last.moved || close ? mark : raw,true);
       } else if (last.moved) settle(time);
       else if (last.mode!=='play' && last.mode!=='move') play();
     }

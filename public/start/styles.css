@@ -153,12 +153,14 @@ main {position:relative;isolation:isolate;overflow:clip;}
 .faq-item summary {
   display:grid;grid-template-columns:var(--faq-mark) minmax(0,1fr);align-items:center;
   gap:var(--faq-gap);width:100%;min-height:var(--row);padding:5px 0;list-style:none;
-  font-size:clamp(16px,2.52cqw,40px);font-weight:420;letter-spacing:-.04em;line-height:1.18;
+  font-size:clamp(16px,2.52cqw,40px);font-weight:350;letter-spacing:-.034em;line-height:1.18;
   color:#aaa9ae;cursor:pointer;text-wrap:pretty;touch-action:manipulation;transition:color .22s ease;
 }
-.faq-item[open] summary {color:#fff;}
-.faq-item summary:focus-visible {outline:1px solid var(--accent-focus);outline-offset:3px;}
-.faq-item summary:focus-visible .faq-mark,.faq-item[open] .faq-mark {color:#ffb48e;}
+.faq-item[open] summary {font-weight:600;color:#ffad7c;}
+.faq-item[open] .faq-mark {color:#ffb48e;}
+html[data-memento-native=start] #faq .faq-question {
+  width:fit-content;max-width:100%;background:none;color:inherit;-webkit-text-fill-color:currentColor;filter:none;
+}
 @media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) {
   .faq-item summary>span:last-child {transition:transform .28s var(--ease-out);}
   .faq-item:not([open]) summary:hover>span:last-child {transform:translateX(.14em);}
@@ -177,29 +179,33 @@ main {position:relative;isolation:isolate;overflow:clip;}
 .faq-item[open] .faq-mark::before {opacity:0;transform:rotate(45deg) scale(.3);}
 .faq-item[open] .faq-mark::after {opacity:1;transform:none;}
 @media (--fine-hover) {
-  .faq-item:not([open]) summary:hover {color:#f4efe9;}
+  .faq-item:not([open]) summary:hover {color:#ffb280;}
   .faq-item:not([open]) summary:hover .faq-mark::before {color:#ff996d;transform:rotate(135deg) scale(1.25);}
 }
 .faq-answer {
-  padding:0 0 .72em calc(var(--faq-mark) + var(--faq-gap));color:#ffd2af;
-  font-size:var(--answer-size);font-weight:470;line-height:1.45;letter-spacing:-.012em;text-wrap:pretty;
+  padding:0 0 .72em calc(var(--faq-mark) + var(--faq-gap));color:#fff;
+  font-size:var(--answer-size);font-weight:350;line-height:1.48;letter-spacing:-.014em;text-wrap:pretty;
 }
-.faq-answer>.mm-type {display:block;width:fit-content;max-width:100%;}
-/* The active title material is painted separately on each sentence. */
+.faq-panel.mm-tab[data-mm-hover] .faq-answer {text-shadow:none;}
+.faq-answer>span {display:block;}
+/* The same faceted amber as the page headings, only on the current question
+   and the row under a fine pointer. Answers never take part in the light pass. */
 @supports ((background-clip:text) or (-webkit-background-clip:text)) {
-  html[data-memento-native=start] .faq-answer>.mm-type {
-    background-image:radial-gradient(ellipse 4em 1.4em at var(--ink-x,38%) var(--ink-y,48%),#fff1d978,transparent),var(--mm-facets),var(--mm-title-lit);
-    background-size:100% 100%,var(--ink-tile,18px) var(--ink-tile,18px),100% 100%;
-    background-repeat:no-repeat,repeat,no-repeat;
-    background-clip:text;-webkit-background-clip:text;
-    filter:drop-shadow(0 0 .05em #ff821028);
+  @media (forced-colors:none) {
+    html[data-memento-native=start] #faq .faq-item[open] .faq-question,
+    html[data-memento-native=start] #faq .faq-item:not([open]) summary:hover .faq-question {
+      background-image:radial-gradient(ellipse 2.4em 1.15em at var(--ink-x,42%) var(--ink-y,45%),#fff1d959,transparent),var(--mm-facets),var(--mm-title-lit);
+      background-size:100% 100%,var(--ink-tile,18px) var(--ink-tile,18px),100% 100%;
+      background-repeat:no-repeat,repeat,no-repeat;
+      -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+      filter:drop-shadow(0 0 .044em #ff821028);
+    }
   }
 }
-.faq-answer a {text-decoration:underline;text-decoration-color:#ffb78288;text-decoration-thickness:1px;text-underline-offset:.18em;}
-.faq-answer a:is(:hover,:focus-visible) {text-decoration-color:#fff1df;}
-@media (--forced-colors) {
-  html[data-memento-native=start] .faq-answer>.mm-type {background:none;filter:none;}
-  .faq-item[open] summary {text-decoration:underline;}
+@media (--touch) {
+  html[data-memento-native=start] #faq .faq-item:not([open]) summary:hover .faq-question {
+    color:inherit;background:none;-webkit-text-fill-color:currentColor;filter:none;
+  }
 }
 .faq-tabs {
   margin:clamp(14px,2.35cqw,30px) auto 0;
@@ -309,12 +315,17 @@ html[data-memento-native=start] .start-ending .explore-section {
   margin:var(--memento-safe-top) auto 0;isolation:isolate;position:relative;container-type:inline-size;
   scroll-margin-block:8px;
 }
+/* The cut outline is a sibling of the scene so the backdrop masks stay
+   continuous. The surface engine reads that same polygon for the halo. */
+.flight-shell {position:relative;isolation:isolate;--cut:clamp(7px,2.4cqw,20px);}
+.flight-shell > .flight-outline {position:absolute;inset:0;pointer-events:none;background:transparent;z-index:5;}
 .flight-visual {
+  position:relative;isolation:isolate;
   /* The card follows the same column as Maps. Reserve the controls and
      both site rails before framing the square, centre-registered artwork. */
-  width:100%;height:max(120px,100svh - var(--memento-safe-top) - var(--memento-safe-bottom) - var(--track) - var(--key) - 16px);
+  width:100%;height:max(120px,95svh - var(--memento-safe-top) - var(--memento-safe-bottom) - var(--track) - var(--key) - 16px);
   container-type:size;overflow:hidden;background:#08090b;clip-path:none;
-  --cut:clamp(7px,2.4cqw,20px);touch-action:pan-y pinch-zoom;cursor:grab;
+  touch-action:pan-y pinch-zoom;cursor:grab;
 }
 .flight-visual:active {cursor:grabbing;}
 .flight-visual>* {pointer-events:none;}
@@ -369,12 +380,24 @@ html[data-memento-native=start] .start-ending .explore-section {
 .flight-label[data-len=wide] {font-size:clamp(14px,min(7.03cqw,11cqh),80px);}
 .flight-track {
   width:100%;position:relative;height:var(--track);cursor:ew-resize;touch-action:pan-y pinch-zoom;
-  display:flex;align-items:center;
+  display:flex;align-items:center;--pos:0%;
+  background:linear-gradient(to right,#a94322,#ff8055 calc(var(--pos) * .7),#ffd3ac var(--pos),#fce5d732 var(--pos),#fff1) center/calc(100% - 11px) 2px no-repeat;
+}
+.flight-stops {position:absolute;left:5.5px;right:5.5px;top:50%;height:0;pointer-events:none;}
+.flight-tick {
+  --dot:clamp(3.35px,.82cqw,6.6px);position:absolute;top:0;width:var(--dot);aspect-ratio:1;
+  background:#f7f5f2;transform:translate(-50%,-50%) rotate(45deg);transition:background .1s,box-shadow .16s;
+}
+.flight-tick:is(:first-child,:last-child) {--dot:clamp(5.5px,1.16cqw,8px);}
+.flight-tick.done {background:var(--journey-amber);}
+@media (--fine-hover) {
+  .flight-tick.hot {--dot:clamp(5px,1.25cqw,9px);background:#fff;box-shadow:0 0 7px #ffae7a9c;}
 }
 .flight-track input {
+  position:relative;z-index:1;
   width:100%;height:100%;display:block;min-width:0;margin:0;padding:0;cursor:inherit;
   appearance:none;-webkit-appearance:none;border:0;border-radius:0;touch-action:pan-y pinch-zoom;
-  background:linear-gradient(to right,#a94322,#ff8055 calc(var(--pos,0%) * .7),#ffd3ac var(--pos,0%),#fce5d732 var(--pos,0%),#fff1) center/calc(100% - 11px) 2px no-repeat;
+  background:transparent;
 }
 .flight-track input::-webkit-slider-thumb {
   appearance:none;-webkit-appearance:none;width:11px;height:11px;border:0;border-radius:0;transform:rotate(45deg);
@@ -383,7 +406,6 @@ html[data-memento-native=start] .start-ending .explore-section {
 .flight-track input::-moz-range-thumb {
   width:11px;height:11px;border:0;border-radius:0;transform:rotate(45deg);background:#ff9975;box-shadow:0 0 10px #ff795066;
 }
-.flight-track input:focus-visible {outline:1px solid var(--accent-focus);outline-offset:-1px;}
 @media (pointer:coarse),(max-width:767px) {.flight-track input {pointer-events:none;}}
 .flight-keys {display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.47cqw,11px);}
 .flight-keys button {width:var(--key);height:var(--key);--cut:calc(var(--key)*.17);}
@@ -401,9 +423,10 @@ html[data-memento-native=start] .start-ending .explore-section {
 }
 @media (--reduced-motion) {
   #atlante[aria-busy=true] .flight-transport::after {animation:none;}
+  .flight-tick {transition:none;}
 }
 @media (--forced-colors) {
-  .flight-here {forced-color-adjust:none;background:CanvasText;}
+  .flight-here,.flight-tick {forced-color-adjust:none;background:CanvasText;}
   .flight-track input {appearance:auto;}
   .flight-label {color:CanvasText;background:Canvas;}
 }

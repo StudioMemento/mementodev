@@ -148,7 +148,9 @@ const canonical=slug=>site.origin+(slug==='home'?'/':'/'+slug+'/');
 const favicon='<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
 // The intro flag must be set before the first paint; the rest of document-input.js can wait.
 const introFlag='<script>try{var r=document.documentElement;if(r.hasAttribute("data-mm-intro")){if(sessionStorage.getItem("mm-intro-seen"))r.setAttribute("data-mm-intro","done");else sessionStorage.setItem("mm-intro-seen","1")}}catch(e){}</script>';
-const documentInput=introFlag+'<script src="/js/document-input.js" defer></script>';
+const cursors=['cursor.svg','cursor-link.svg?v=69'].map(icon =>
+  '<link rel="preload" as="image" type="image/svg+xml" media="(any-hover:hover) and (any-pointer:fine)" href="/navigation/'+icon+'">').join('');
+const documentInput=introFlag+cursors+'<script src="/js/document-input.js" defer></script>';
 const fontPreload='<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable-61fb6b13d8.woff2">';
 // Shared by every page: icon, font, input script, global styles and the site module.
 const commonHead=`${favicon}${fontPreload}${documentInput}`;

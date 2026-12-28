@@ -494,7 +494,7 @@ svg.mm-edge,span.mm-edge {
 }
 @media (--fine-hover) {
   .carousel[data-mm-slider=x] {--mm-deck-saturation:0;transition:--mm-deck-saturation 160ms ease-out;}
-  .carousel[data-mm-slider=x]:is(:has([data-mm-hover]),:focus-within,.is-moving) {--mm-deck-saturation:1;}
+  .carousel[data-mm-slider=x]:is(:has([data-mm-hover]),.is-moving) {--mm-deck-saturation:1;}
 }
 /* The copy of a hovered surface takes a little of its warmth, as light, never as ink. */
 .mm-tab :is(p,li,dd,dt,address,small,time):not(.mm-type,.mm-type *) {transition:text-shadow var(--dur-slow) ease-out;}
@@ -545,10 +545,22 @@ svg.mm-edge,span.mm-edge {
 }
 @media print {.mm-glyph-field,.mm-blur,.mm-dock,.mm-header,.mm-glyph-surface,.mm-edge,.mm-static-edge,.mm-scrollbar {display:none;}}
 
+/* Inherit the same two pointers through nested artwork and captured drags.
+   Both SVGs have the same viewport, path and tip at (3,3). */
 @media (any-hover:hover) and (any-pointer:fine) {
-  html[data-memento-native],html[data-memento-native] :is(a,button,summary,label,[role=button],[role=scrollbar],[tabindex],.carousel,.carousel-card,.showcase-card,.domain-link,.comparison input,.experience-media,canvas) {cursor:url('/navigation/cursor.svg') 3 3,auto;}
-  html[data-memento-native] :is(a[href],button:enabled,summary,label[for],label:has(input:enabled),[role=button],.gallery-slide,.showcase-card,input[type=checkbox]):not([aria-disabled=true]) {cursor:url('/navigation/cursor-link.svg') 3 3,pointer;}
-  html[data-memento-native] :is(input:not([type=range]):not([type=checkbox]),textarea,[contenteditable=true]) {cursor:text;}
+  html[data-memento-native] {
+    --mm-cursor:url('/navigation/cursor.svg') 3 3,auto;
+    --mm-action:url('/navigation/cursor-link.svg?v=69') 3 3,pointer;
+    cursor:var(--mm-cursor)!important;
+  }
+  html[data-memento-native] *,html[data-memento-native] *::before,html[data-memento-native] *::after {cursor:inherit!important;}
+  html[data-memento-native] :is(a[href],button:enabled,summary,select,input[type=range],input[type=checkbox],input[type=radio],label[for],label:has(input:enabled),[role=button],[role=scrollbar],[role=slider],[data-slider-card],.experience-media,.flight-visual,.flight-track,.lu-turn,.lu-tabletop,.lu-wheel,.cut-edge,.cut-main,.shoe-pack canvas,.demo-app-slider,.mm-scrollbar,.is-dragging,#studio[data-screen],#walk-stick,#studio[data-dragging]):not([aria-disabled=true]) {
+    cursor:var(--mm-action)!important;
+  }
+  html[data-memento-native] :is(:disabled,[aria-disabled=true],input:not([type=checkbox],[type=radio],[type=range]),textarea,[contenteditable=true]) {cursor:var(--mm-cursor)!important;}
+  html[data-memento-native] input[type=range]::-webkit-slider-thumb {cursor:inherit!important;}
+  html[data-memento-native] input[type=range]::-moz-range-thumb {cursor:inherit!important;}
+  html[data-memento-native] dialog::backdrop {cursor:url('/navigation/cursor.svg') 3 3,auto;}
 }
 /* Each plate keeps an opaque free edge; its recessed hinge supplies the black relief. */
 [data-slider-card]>.mm-slide-face {isolation:isolate;}
@@ -556,18 +568,13 @@ html[data-memento-native] [data-slider-card] .mm-slide-blur::before {filter:gray
 html[data-memento-native] [data-slider-card] .mm-slide-blur::after {filter:grayscale(.96) brightness(.62) blur(var(--blur-soft,2px));}
 @media (--reduced-motion) {.home-projection {display:none;}}
 
-/* Input modality is tracked before sliders or dialogs move DOM focus.
-   A single keyboard cue follows the focused control, including in the top layer. */
-html[data-memento-native] :focus {outline:none!important;}
-html[data-memento-native] :focus:not(.cut-frame) {outline-offset:0;}
-.mm-key-cue {
-  position:fixed;inset:0 auto auto 0;z-index:var(--z-top);
-  width:9px;height:9px;pointer-events:none;
-  background:var(--accent-hover);clip-path:polygon(0 0,100% 50%,0 100%);
+/* Keep the semantic focus order without a separate cursor or keyboard badge. */
+@media (forced-colors:none) {
+  html[data-memento-native] :focus {outline:none!important;}
 }
-.mm-key-cue[hidden] {display:none!important;}
-@media (--forced-colors) {.mm-key-cue {forced-color-adjust:none;background:Highlight;}}
-@media print {.mm-key-cue {display:none;}}
+@media (--forced-colors) {
+  html[data-memento-native] :focus-visible {outline:2px solid Highlight!important;outline-offset:-2px;}
+}
 
 /* Keep the small masked silhouettes on one paint layer during touch scrolling. */
 @media (forced-colors:none) and (hover:none), (forced-colors:none) and (pointer:coarse) {
