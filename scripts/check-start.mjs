@@ -16,7 +16,8 @@ for (const {questions,image} of start.faq) {
   for (const answer of [a,pages[a]]) {
     const lines=answer.split('\n')
     assert.equal(lines.length,2)
-    for (const line of lines) assert.match(line,/^[^.!?]+\.$/u)
+    for (const line of lines) assert.match(line,/^\S.*[.!?]$/u)
+    assert.ok(lines.every(line=>line===line.trim() && !/[<>]/.test(line)))
   }
  }
  for(const width of [512,1080]){

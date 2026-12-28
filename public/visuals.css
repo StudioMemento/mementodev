@@ -31,6 +31,13 @@ html[data-memento-native] {
 html:where([data-memento-native]),html[data-memento-native] body {overflow-x:clip;}
 html[data-memento-native] body { isolation:isolate; position:relative; min-height:100vh; }
 
+/* Backdrop Root for all viewport bands. isolation:isolate alone only
+   affects blending. will-change:opacity confines backdrop-filter samples,
+   without a transform, fake translucency, clipping or a new scroll root.
+   Viewport-fixed children therefore stay fixed as the document scrolls. */
+html:not([data-memento-native=home]) .mm-glyph-field + .mm-page {will-change:opacity;}
+html:is([data-memento-native=home],[data-memento-native=studio]) .mm-page {height:100%;}
+
 /* The one printed layer never yields to the canvas. Only moving glyphs,
    the decoded word and reflections live above it. */
 .mm-glyph-field {
@@ -583,7 +590,7 @@ svg.mm-edge,span.mm-edge {
 /* Also paints a restored document position while the input module is loading. */
 @supports (animation-timeline:scroll(root block)) {
   @keyframes mm-document-progress {from {transform:scaleY(0)} to {transform:scaleY(1)}}
-  body>.mm-scrollbar .mm-scrollbar-thumb {
+  .mm-page>.mm-scrollbar .mm-scrollbar-thumb {
     animation:mm-document-progress 1s linear both;
     animation-timeline:scroll(root block);
   }
@@ -606,11 +613,11 @@ svg.mm-edge,span.mm-edge {
 @media print {.mm-glyph-field,.mm-blur,.mm-dock,.mm-header,.mm-glyph-surface,.mm-edge,.mm-static-edge,.mm-scrollbar {display:none;}}
 
 /* Inherit the same two pointers through nested artwork and captured drags.
-   Both SVGs have the same viewport, path and tip at (3,3). */
+   Both SVGs have the same viewport, angular cut and tip at (4,4). */
 @media (any-hover:hover) and (any-pointer:fine) {
   html[data-memento-native] {
-    --mm-cursor:url('/navigation/cursor.svg?v=70') 3 3,auto;
-    --mm-action:url('/navigation/cursor-link.svg?v=70') 3 3,pointer;
+    --mm-cursor:url('/navigation/cursor.svg?v=71') 4 4,auto;
+    --mm-action:url('/navigation/cursor-link.svg?v=71') 4 4,pointer;
     cursor:var(--mm-cursor)!important;
   }
   html[data-memento-native] *,html[data-memento-native] *::before,html[data-memento-native] *::after {cursor:inherit!important;}
@@ -620,7 +627,7 @@ svg.mm-edge,span.mm-edge {
   html[data-memento-native] :is(:disabled,[aria-disabled=true],input:not([type=checkbox],[type=radio],[type=range]),textarea,[contenteditable=true]) {cursor:var(--mm-cursor)!important;}
   html[data-memento-native] input[type=range]::-webkit-slider-thumb {cursor:inherit!important;}
   html[data-memento-native] input[type=range]::-moz-range-thumb {cursor:inherit!important;}
-  html[data-memento-native] dialog::backdrop {cursor:url('/navigation/cursor.svg?v=70') 3 3,auto;}
+  html[data-memento-native] dialog::backdrop {cursor:url('/navigation/cursor.svg?v=71') 4 4,auto;}
 }
 /* Each plate keeps an opaque free edge; its recessed hinge supplies the black relief. */
 [data-slider-card]>.mm-slide-face {isolation:isolate;}
@@ -740,33 +747,31 @@ html[data-memento-native] .mm-chevron-glow {
 }
 [data-mm-strip][data-mm-near] [data-slide-visible] {will-change:transform}
 
-/* Native links keep their addresses, scroll restoration and document lifetimes.
-   Hold the last complete print. Only the two content snapshots dissolve.
-   On engines without a shared transition the same preloaded print is visible
-   from the first paint, including when motion or storage is disabled. */
+/* One opaque root remains at full intensity. Even a cross-fade between
+   identical dark pixels can round to a different shade. Only moving sparks
+   get their own short tail. Pages retain their separate scroll offsets. */
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  html[data-memento-native] body {background-color:transparent;view-transition-name:mm-incoming;}
-  html[data-mm-outgoing] body {view-transition-name:mm-outgoing;}
-  .mm-glyph-field .mm-wall {view-transition-name:mm-wall;}
+  .mm-page {view-transition-name:mm-incoming;}
+  .mm-glyph-field[data-live] > canvas:first-of-type {view-transition-name:mm-sparks;}
+  html[data-mm-outgoing] .mm-page {view-transition-name:mm-outgoing;}
   .mm-site-chrome > .mm-header {view-transition-name:mm-signature;}
   .mm-site-chrome .mm-dock {view-transition-name:mm-dock;}
-  ::view-transition {background:#090909;pointer-events:none;}
+  ::view-transition {background:var(--ground);pointer-events:none;}
   ::view-transition-group(*) {animation:none;}
   ::view-transition-group(root) {z-index:0;}
-  ::view-transition-group(mm-wall) {z-index:1;}
+  ::view-transition-group(mm-sparks) {z-index:1;}
   ::view-transition-group(mm-outgoing) {z-index:2;}
   ::view-transition-group(mm-incoming) {z-index:3;}
   ::view-transition-group(mm-signature),::view-transition-group(mm-dock) {z-index:4;}
   ::view-transition-old(*),::view-transition-new(*) {animation:none;mix-blend-mode:normal;}
   ::view-transition-old(root),::view-transition-old(mm-signature),::view-transition-old(mm-dock) {opacity:0;}
-  ::view-transition-new(mm-wall) {opacity:0;}
-  ::view-transition-new(mm-wall):only-child {opacity:1;}
-  ::view-transition-old(mm-outgoing),::view-transition-old(mm-wall):only-child {
-    animation:mm-content-out 175ms cubic-bezier(.38,.04,.32,1) both;
-  }
-  ::view-transition-new(mm-incoming) {
-    animation:mm-content-in 245ms cubic-bezier(.26,.64,.34,1) 28ms both;
-  }
+  ::view-transition-new(root) {opacity:1;}
+  /* The 3D scene completely covers the old print when it arrives. */
+  html[data-memento-native=studio]::view-transition-old(root) {opacity:1;}
+  html[data-memento-native=studio]::view-transition-new(root) {opacity:0;}
+  ::view-transition-old(mm-sparks) {animation:mm-content-out 265ms ease-in-out both;}
+  ::view-transition-old(mm-outgoing) {animation:mm-content-out 175ms cubic-bezier(.38,.04,.32,1) both;}
+  ::view-transition-new(mm-incoming) {animation:mm-content-in 245ms cubic-bezier(.26,.64,.34,1) 28ms both;}
 }
 @keyframes mm-content-out {from {opacity:1}to {opacity:0}}
 @keyframes mm-content-in {from {opacity:0}to {opacity:1}}

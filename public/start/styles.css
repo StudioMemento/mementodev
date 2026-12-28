@@ -167,20 +167,15 @@ html[data-memento-native=start] #faq .faq-question {
 }
 .faq-item summary::-webkit-details-marker {display:none;}
 .faq-item summary::marker {content:'';}
-.faq-mark {display:grid;place-items:center;position:relative;width:var(--faq-mark);aspect-ratio:1/1.53;pointer-events:none;}
-.faq-mark::before,.faq-mark::after {
-  content:"";grid-area:1/1;background:currentColor;transition:opacity .18s,transform .26s var(--ease-out);
+.faq-mark {display:grid;place-items:center;width:var(--faq-mark);aspect-ratio:1;pointer-events:none;}
+.faq-mark::before {
+  content:"";width:52%;aspect-ratio:1;background:currentColor;transform:rotate(45deg);
+  transition:transform .24s var(--ease-out),color .2s;
 }
-.faq-mark::before {width:52%;aspect-ratio:1;transform:rotate(45deg);}
-.faq-mark::after {
-  width:82%;aspect-ratio:1/2;mask:url('icons/chevron-destra.svg') center/contain no-repeat;
-  -webkit-mask:url('icons/chevron-destra.svg') center/contain no-repeat;opacity:0;transform:translateX(-2px) scale(.5);
-}
-.faq-item[open] .faq-mark::before {opacity:0;transform:rotate(45deg) scale(.3);}
-.faq-item[open] .faq-mark::after {opacity:1;transform:none;}
+.faq-item[open] .faq-mark::before {transform:rotate(45deg) scale(1.28);}
 @media (--fine-hover) {
   .faq-item:not([open]) summary:hover {color:#ffb280;}
-  .faq-item:not([open]) summary:hover .faq-mark::before {color:#ff996d;transform:rotate(135deg) scale(1.25);}
+  .faq-item:not([open]) summary:hover .faq-mark::before {color:#ff996d;transform:rotate(45deg) scale(1.1);}
 }
 .faq-answer {
   padding:0 0 .72em calc(var(--faq-mark) + var(--faq-gap));color:#fff;
@@ -291,7 +286,7 @@ html[data-memento-native=start] .start-ending .explore-section {
 @media (max-height:460px) and (orientation:landscape) {:root {--memento-content-edge-space:120px;}}
 @media (--reduced-motion) {
   html {scroll-behavior:auto;}
-  .contact-photo,.start-key,.faq-photo,.faq-mark::before,.faq-mark::after,.open-chevron,.faq-item summary {transition:none;}
+  .contact-photo,.start-key,.faq-photo,.faq-mark::before,.open-chevron,.faq-item summary {transition:none;}
 }
 @media (--forced-colors) {
   .faq-panel {background:Canvas;color:CanvasText;}
@@ -310,7 +305,8 @@ html[data-memento-native=start] .start-ending .explore-section {
 
 /* Atlante XIV is a second, independent experience below the Maps link. */
 #atlante {
-  --journey-amber:#ff7950;--key:clamp(44px,5.75svh,56px);--track:40px;
+  --journey-amber:#ff7950;--key:calc(var(--dock-height) - 8px);--track:44px;
+  --track-gap:clamp(7px,1.1svh,13px);
   width:100%;
   margin:var(--memento-safe-top) auto 0;isolation:isolate;position:relative;container-type:inline-size;
   scroll-margin-block:8px;
@@ -323,7 +319,7 @@ html[data-memento-native=start] .start-ending .explore-section {
   position:relative;isolation:isolate;
   /* The card follows the same column as Maps. Reserve the controls and
      both site rails before framing the square, centre-registered artwork. */
-  width:100%;height:max(120px,95svh - var(--memento-safe-top) - var(--memento-safe-bottom) - var(--track) - var(--key) - 16px);
+  width:100%;height:max(120px,95svh - var(--memento-safe-top) - var(--memento-safe-bottom) - var(--track-gap) - var(--track) - var(--key) - 16px);
   container-type:size;overflow:hidden;background:#08090b;clip-path:none;
   touch-action:pan-y pinch-zoom;cursor:grab;
 }
@@ -379,7 +375,7 @@ html[data-memento-native=start] .start-ending .explore-section {
 .flight-label[data-len=long] {font-size:clamp(13px,min(6.75cqw,10cqh),72px);white-space:normal;text-wrap:balance;}
 .flight-label[data-len=wide] {font-size:clamp(14px,min(7.03cqw,11cqh),80px);}
 .flight-track {
-  width:100%;position:relative;height:var(--track);cursor:ew-resize;touch-action:pan-y pinch-zoom;
+  width:100%;margin-top:var(--track-gap);position:relative;height:var(--track);cursor:ew-resize;touch-action:pan-y pinch-zoom;
   display:flex;align-items:center;--pos:0%;
   background:linear-gradient(to right,#a94322,#ff8055 calc(var(--pos) * .7),#ffd3ac var(--pos),#fce5d732 var(--pos),#fff1) center/calc(100% - 11px) 2px no-repeat;
 }
@@ -407,19 +403,31 @@ html[data-memento-native=start] .start-ending .explore-section {
   width:11px;height:11px;border:0;border-radius:0;transform:rotate(45deg);background:#ff9975;box-shadow:0 0 10px #ff795066;
 }
 @media (pointer:coarse),(max-width:767px) {.flight-track input {pointer-events:none;}}
-.flight-keys {display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.47cqw,11px);}
-.flight-keys button {width:var(--key);height:var(--key);--cut:calc(var(--key)*.17);}
-.flight-keys svg {width:50%;height:auto;overflow:visible;filter:drop-shadow(0 0 2px #ffffff57);pointer-events:none;}
-.flight-transport svg {width:47%;}
+/* Three wide targets share the masthead/dock rail. The glyph is sized
+   from the dock plate, independent of the width of the glass key. */
+.flight-keys {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,var(--mm-rail));
+  margin-inline:auto;gap:clamp(5px,.9cqw,8px);
+}
+.flight-keys button {width:100%;height:var(--key);--cut:calc(var(--key)*.18);}
+.flight-keys svg {
+  width:calc((var(--dock-height) - 8px)*.54);height:auto;overflow:visible;
+  filter:drop-shadow(0 0 1.5px #ffffff42);pointer-events:none;
+}
+.flight-transport svg {width:calc((var(--dock-height) - 8px)*.49);}
 .flight-transport .pause,.flight-transport[data-playing] .play {display:none;}
 .flight-transport[data-playing] .pause {display:inline;}
 #atlante[aria-busy=true] .flight-transport::after {
-  content:"";position:absolute;inset:11%;border-radius:50%;border:1.5px solid #ffab694d;border-top-color:white;
+  content:"";position:absolute;inset:0;margin:auto;width:calc(var(--key)*.72);height:calc(var(--key)*.72);
+  border-radius:50%;border:1.5px solid #ffab694d;border-top-color:white;
   animation:flight-loading .9s linear infinite;
 }
 @keyframes flight-loading {to {transform:rotate(360deg);}}
 @media (--short-landscape) {
-  #atlante {--track:34px;--key:38px;}
+  #atlante {--track:36px;--track-gap:6px;}
+}
+@media (any-pointer:coarse),(max-width:767px) {
+  #atlante {--key:44px;--track:44px;}
 }
 @media (--reduced-motion) {
   #atlante[aria-busy=true] .flight-transport::after {animation:none;}

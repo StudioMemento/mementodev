@@ -1,10 +1,19 @@
-# Memento Design Studio · DEF70 + Seta XXI
+# Memento Design Studio · DEF71 + Seta XXI
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-## DEF70 Clean
+## DEF71 Clean
+
+Per una nuova installazione estrai `DEF71-Clean.zip` in una cartella vuota. Se parti dai sorgenti di DEF70 puoi usare solo `DEF71-Patch-per-DEF70.zip`. Estrai la patch nella radice di DEF70, sovrascrivi i file omonimi e ripeti la build.
+
+- **Navigazione**. La build incorpora la trama dei glifi nel CSS condiviso. Il contenitore `.mm-page` separa i contenuti da questa trama e dal canvas, così il blur progressivo agisce solo sul primo piano. Nei browser che supportano le transizioni tra documenti, i contenuti sfumano mentre logo, dock e trama rimangono fermi. La navigazione standard usa la stessa trama anche con movimento ridotto. Studio conserva la sua scena 3D.
+- **Cursore**. La freccia ha un rientro angolare e un contorno a contrasto. Il punto di clic rimane a 4 × 4 pixel anche quando la freccia si inclina sui link.
+- **Start**. La barra del viaggio ha più spazio sotto il player. I tre comandi seguono la larghezza della navbar, con icone più piccole e un’area di tocco alta 44 pixel. Le dodici FAQ hanno nuovi testi in italiano e inglese. Il rombo della domanda aperta cresce del 28%.
+- **Portfolio**. Una linea ambra segue la categoria attiva sotto l’etichetta. Si centra anche sulle voci più larghe e rispetta la preferenza di movimento ridotto.
+
+## Cronologia · DEF70 Clean
 
 Per una nuova installazione estrai `DEF70-Clean.zip` in una cartella vuota. Se usi già DEF69, puoi applicare `DEF70-Patch-per-DEF69.zip` nella radice di DEF69, sovrascrivere i file omonimi e ripetere la build. La build rimuove le dodici mappe delle tre icone sostituite.
 

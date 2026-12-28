@@ -1,6 +1,6 @@
 import { sharedLegal } from '../templates/legal.mjs';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
-import { navigation, scrollCue, glyphField, glyphAtlas, navigationLabel } from '../templates/navigation.mjs';
+import { navigation, scrollCue, glyphLayer, glyphField, glyphAtlas, navigationLabel } from '../templates/navigation.mjs';
 import { PAGES } from '../templates/home-config.mjs';
 import { contactEnding } from '../templates/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
@@ -135,12 +135,13 @@ async function output(file,html) {
     if(html.includes('data-memento-native=')){
       html=html.replace('<head>', '<head><style>@media(prefers-reduced-motion:no-preference) and (forced-colors:none){@view-transition{navigation:auto}}</style>');
     }
-    // Start the tiny shared print before the route styles or the live atlas.
-    if(html.includes('class="mm-wall"')){
-      html=html.replace('<link rel="stylesheet" href="/site.css">',
-        '<link rel="preload" as="image" type="image/svg+xml" href="/navigation/glyph-field.svg"><link rel="stylesheet" href="/site.css">');
-    }
     if(html.includes('class="mm-dock"')){
+      // Fixed backdrop and page content are siblings. Group the bands with
+      // the content they filter, without introducing a second scrollport.
+      const backdrop=html.includes('data-memento-native="studio"') ? '' : glyphLayer;
+      html=insert(html,'<body>',backdrop+'<div class="mm-page">',file,true);
+      html=insert(html,'</body>','</div>',file);
+      html=insert(html,'<script src="/js/document-input.js"',cursors,file);
       html=html.replace('<link rel="stylesheet" href="/visuals.css">', tag =>
         tag+'<link rel="preload" as="image" href="/navigation/dock-64.png">');
     }
@@ -157,9 +158,9 @@ const canonical=slug=>site.origin+(slug==='home'?'/':'/'+slug+'/');
 const favicon='<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
 // The intro flag must be set before the first paint; the rest of document-input.js can wait.
 const introFlag='<script>try{var r=document.documentElement;if(r.hasAttribute("data-mm-intro")){if(sessionStorage.getItem("mm-intro-seen"))r.setAttribute("data-mm-intro","done");else sessionStorage.setItem("mm-intro-seen","1")}}catch(e){}</script>';
-const cursors=['cursor.svg?v=70','cursor-link.svg?v=70'].map(icon =>
+const cursors=['cursor.svg?v=71','cursor-link.svg?v=71'].map(icon =>
   '<link rel="preload" as="image" type="image/svg+xml" media="(any-hover:hover) and (any-pointer:fine)" href="/navigation/'+icon+'">').join('');
-const documentInput=introFlag+cursors+'<script src="/js/document-input.js" defer></script>';
+const documentInput=introFlag+'<script src="/js/document-input.js" defer></script>';
 const fontPreload='<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable-61fb6b13d8.woff2">';
 // Shared by every page: icon, font, input script, global styles and the site module.
 const commonHead=`${favicon}${fontPreload}${documentInput}`;

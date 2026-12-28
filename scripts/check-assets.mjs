@@ -16,6 +16,10 @@ import { benefits, experiences, experienceArt } from '../public/levelup/src/cont
 export async function checkAssets(root, routes, origin, portfolio, renamed = new Map()) {
   const original = new Map([...renamed].map(([from, to]) => [to, from]));
   const files = new Set(await listFiles(root));
+  const visuals=await readFile(new URL(renamed.get('visuals.css'),root),'utf8');
+  const embedded=visuals.match(/data:image\/svg\+xml;base64,([A-Za-z0-9+/=]+)/g)||[];
+  if(!embedded.some(uri=>Buffer.from(uri.split(',')[1],'base64').toString().includes('id="letter-M"')) || visuals.includes('/navigation/glyph-field.svg'))
+    throw Error('Trama dei glifi assente dal foglio di stile condiviso');
   const required = new Set(routes);
   const missing = new Set();
   const extensions = /\.(?:avif|bin|css|gif|glb(?:\.gz)?|gltf|html|ico|jpe?g|js|json|ktx2|mjs|mp[34]|ogg|otf|pdf|png|svg|ttf|txt|wasm|webm|webp|woff2?|xml)$/i;
@@ -59,12 +63,16 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       }
       if(!html.includes('/js/scroll-cue.'))throw Error('Barra di scorrimento senza script in '+from);
     }
-    if (html.includes('class="mm-glyph-field"')) {
-      if(!html.includes('class="mm-wall"') || !html.includes('type="image/svg+xml" href="/navigation/glyph-field.svg"'))
-        throw Error('Trama condivisa mancante in '+from);
-      add('/navigation/glyph-field.svg',from);
-    }
     if (html.includes('class="mm-dock"')) {
+      const studio=html.includes('data-memento-native="studio"');
+      const wall='<div class="mm-glyph-field" aria-hidden="true"><i class="mm-wall"></i><canvas></canvas></div>';
+      if(!html.includes('<body>'+(studio?'':wall)+'<div class="mm-page">') ||
+         !html.includes('href="/'+renamed.get('visuals.css')+'"') ||
+         (html.match(/class="mm-glyph-field"/g)||[]).length!==(studio?0:1))
+        throw Error('Separazione sfondo e contenuto assente in '+from);
+      for(const icon of ['cursor','cursor-link']){
+        if(!html.includes('href="/navigation/'+icon+'.svg?v=71"'))throw Error('Cursore non precaricato in '+from);
+      }
       if(!html.includes('@view-transition{navigation:auto}'))throw Error('Transizione assente in '+from);
       const rail=html.split('class="mm-dock"')[1].split('</nav>')[0];
       if(rail.includes('class="mm-nav-label"') || [...rail.matchAll(/<a class="mm-link" [^>]+aria-label="[^"]+"/g)].length!==slugs.length)

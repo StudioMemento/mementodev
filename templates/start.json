@@ -20,22 +20,22 @@
         {
           "id": "people",
           "q": "Chi c’è dietro Memento?",
-          "a": "Siamo Gianluigi e Nuruddin.\nLavori direttamente con noi."
+          "a": "Gianluigi e Nuruddin, piacere!\nLavori con noi dall’inizio alla fine."
         },
         {
           "id": "work",
-          "q": "Di cosa vi occupate?",
-          "a": "Siamo uno studio di design.\nCuriamo ogni fase del progetto."
+          "q": "Come lavorate?",
+          "a": "Ci racconti cosa hai in mente.\nPoi diamo forma all’idea insieme."
         },
         {
           "id": "examples",
-          "q": "Cosa realizzate in concreto?",
-          "a": "Progettiamo identità visive e siti.\nCuriamo stampa, foto, video e 3D."
+          "q": "Cosa potete creare per me?",
+          "a": "Loghi, siti, packaging e stampa.\nE anche foto, video e 3D!"
         },
         {
           "id": "visit",
           "q": "Posso venire in studio?",
-          "a": "Sì, in Piazza Trento 12 a Maniago.\nCi trovi lun–ven dalle 14 alle 18."
+          "a": "Certo! Fissiamo un incontro.\nTi aspettiamo in studio!"
         }
       ]
     },
@@ -46,23 +46,23 @@
       "questions": [
         {
           "id": "idea",
-          "q": "Serve un’idea già definita?",
-          "a": "Basta dirci cosa vuoi ottenere.\nScegliamo insieme come farlo."
+          "q": "Ho solo un’idea. Va bene?",
+          "a": "È un ottimo inizio!\nRaccontacela, partiamo da lì."
         },
         {
           "id": "quote",
-          "q": "Come chiedo un preventivo?",
-          "a": "Indicaci obiettivo e scadenza.\nTi proponiamo tempi e costi."
+          "q": "Come vi chiedo un preventivo?",
+          "a": "Dicci cosa ti serve e per quando.\nTi rispondiamo con tempi e costi."
         },
         {
           "id": "material",
           "q": "Cosa porto al primo incontro?",
-          "a": "Porta foto, testi o bozze, se li hai.\nAnche un solo esempio ci aiuta."
+          "a": "Hai testi o schizzi? Portali!\nVa bene anche una foto."
         },
         {
           "id": "budget",
-          "q": "Posso partire dal budget?",
-          "a": "Sì, indicaci quanto vuoi investire.\nDecidiamo insieme le priorità."
+          "q": "Partiamo dal mio budget?",
+          "a": "Certo! Che cifra hai in mente?\nScegliamo le priorità insieme."
         }
       ]
     },
@@ -73,23 +73,23 @@
       "questions": [
         {
           "id": "draft",
-          "q": "Quando vedo le prime bozze?",
-          "a": "Fissiamo la data al primo incontro.\nPoi rivediamo le bozze insieme."
+          "q": "Quando vedrò le prime bozze?",
+          "a": "Lo decidiamo al primo incontro.\nPoi le guardiamo insieme!"
         },
         {
           "id": "feedback",
-          "q": "Come vi segnalo le modifiche?",
-          "a": "Raccoglile in un unico elenco.\nPer i video indica il minutaggio."
+          "q": "Come vi mando le modifiche?",
+          "a": "Scrivici tutto in un messaggio.\nPer i video, indica il minuto."
         },
         {
           "id": "revisions",
-          "q": "Quante revisioni sono incluse?",
-          "a": "Trovi il numero nel preventivo.\nConcordiamo gli extra con te."
+          "q": "Quante revisioni ho?",
+          "a": "Lo scriviamo nel preventivo.\nGli extra li decidiamo insieme."
         },
         {
           "id": "team",
-          "q": "Come coinvolgete il team?",
-          "a": "Dividiamo subito i compiti.\nScegliamo chi approva le bozze."
+          "q": "Posso coinvolgere il mio team?",
+          "a": "Volentieri! Dividiamoci i compiti.\nScegliamo chi approva le bozze."
         }
       ]
     }

@@ -101,7 +101,8 @@ export function glyphSurfaces(field, {cards, feed}) {
   layer.className = 'mm-glyph-surface';
   layer.setAttribute('aria-hidden', 'true');
   layer.append(canvas);
-  document.body.append(layer);
+  // Card reflections belong below the foreground blur and the fixed dock.
+  (document.querySelector('.mm-page') || document.body).append(layer);
   const ctx = canvas.getContext('2d');
   let gain = new Float32Array(0), owner = new Int16Array(0), rim = new Uint8Array(0), shown = new Float32Array(0), letters = new Int8Array(0);
   let tabs = [], members = new Map(), hidden = false;

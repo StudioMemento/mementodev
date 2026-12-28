@@ -47,11 +47,19 @@ export async function fingerprint(publicDir, distDir) {
   await cp(publicDir, distDir, {recursive: true});
   // The unbundled LevelUp modules remain in the project for editing.
   await rm(new URL('levelup/src/',distDir),{recursive:true,force:true});
+  // Embed the deterministic tile in the cached, render-blocking stylesheet.
+  // No SVG revalidation (or second paint) on document changes. The unbundled
+  // public/ stylesheet keeps its working relative asset for local tooling.
+  const tileURL=new URL('navigation/glyph-field.svg',distDir);
+  const tile=(await readFile(tileURL)).toString('base64');
+  await rm(tileURL);
   const all = await listFiles(distDir);
   const code = all.filter(file => CODE.test(file));
   const files = new Set(code);
   const source = new Map();
   for (const file of code) source.set(file, await readFile(new URL(file, distDir), 'utf8'));
+
+  source.set('visuals.css',source.get('visuals.css').replace('/navigation/glyph-field.svg','data:image/svg+xml;base64,'+tile));
 
   // @custom-media (site.css) is not understood by browsers yet: expand it.
   const customMedia = new Map();

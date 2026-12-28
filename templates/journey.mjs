@@ -6,12 +6,12 @@ import {url} from '../public/start/atlas/media.mjs';
 export function journey() {
   const ticks=stops.map((t,i)=>`<i class="flight-tick${i===0?' done':''}" style="left:${(t*100/duration).toFixed(6)}%"></i>`).join('');
   const key = (action,title,paths) => `<button type="button" class="start-key cut-frame flight-${action}" aria-label="${title}" aria-controls="journey-scene"${action==='prev'?' disabled':''}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.72" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>
     </button>`;
   return `<div id="atlante" role="group" aria-label="Dalla Via Lattea a Studio Memento">
     <div class="flight-shell mm-tab" id="journey-scene">
       <div class="flight-visual">
-        <img class="flight-cover mm-true-colour" src="${url('cover')}" width="760" height="760" alt="" loading="lazy" decoding="async" fetchpriority="low" draggable="false">
+        <img class="flight-cover mm-true-colour" src="${url('cover')}" width="760" height="760" alt="" loading="eager" decoding="async" fetchpriority="low" draggable="false">
         <div class="flight-world" aria-hidden="true"><canvas class="view"></canvas></div>
         <span class="flight-here" aria-hidden="true"></span>
         <div class="flight-mist" aria-hidden="true"><i></i><i></i><i></i></div>

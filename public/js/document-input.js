@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   // Two content groups keep native scroll offsets and never interpolate the
-  // heights of different pages. The shared print stays in its own group.
+  // heights of different pages. The fixed print stays in the opaque root.
   const ROOT = document.documentElement;
   function resetPage() { ROOT.removeAttribute('data-mm-outgoing'); }
   window.addEventListener('pageswap', event => {
