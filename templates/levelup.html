@@ -54,8 +54,9 @@
               <div class="demo-screen cut-frame mm-tab" id="demo-viewport">
                 <div id="frame-mount" inert></div>
                 <div class="demo-cover" style="<!--demo-preview-->">
-                  <span class="demo-art" aria-hidden="true">
-                    <picture><source media="(max-aspect-ratio: 1/1)" srcset="<!--demo-srcset-->"><img id="demo-poster" src="<!--demo-photo-->" alt="" loading="lazy" decoding="async"></picture>
+                  <span class="demo-art mm-preview" aria-hidden="true">
+                    <span class="mm-preview-photo"><picture><source media="(max-aspect-ratio: 1/1)" srcset="<!--demo-srcset-->"><img id="demo-poster" src="<!--demo-photo-->" alt="" loading="lazy" decoding="async"></picture></span>
+                    <span class="mm-preview-focus"></span>
                   </span>
                   <button type="button" id="play-demo" aria-label="Avvia <!--demo-title-->"><span aria-hidden="true"></span></button>
                   <p class="demo-status" id="demo-loading" role="status" hidden>Caricamento esperienza…</p>

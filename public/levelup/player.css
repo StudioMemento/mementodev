@@ -81,7 +81,10 @@
   overflow:hidden;pointer-events:none;background:var(--poster-gray);
 }
  .demo-art picture,.demo-previous,#demo-poster {display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;pointer-events:none}
-.demo-cover,.demo-art {background:#080808}
+#demo-viewport.demo-screen {--poster-cut:var(--face-clip);clip-path:none;background:transparent;}
+#demo-panel[data-expanded] #demo-viewport {--poster-cut:none;}
+#demo-viewport #frame-mount {clip-path:var(--poster-cut);}
+.demo-cover,.demo-art {background:transparent;}
 .demo-panel[data-mode=loading] .demo-art {opacity:.85}
 .demo-panel[data-mode="live"] .demo-cover {
   opacity:0;
@@ -102,25 +105,9 @@
 .demo-recovery > div {display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
 #play-demo {
   position:absolute;z-index:2;inset:50% auto auto 50%;transform:translate(-50%,-50%);display:grid;place-items:center;
-  width:clamp(73px,12vmin,132px);aspect-ratio:1;padding:0;border:0;outline:0;isolation:isolate;color:var(--color-ink-warm);background:transparent;
+  width:clamp(56px,10.5vmin,114px);aspect-ratio:1;padding:0;border:0;outline:0;isolation:isolate;color:var(--color-ink-warm);background:transparent;
 }
-#play-demo::before,#play-demo::after {
-  content:"";position:absolute;border-radius:50%;pointer-events:none;
-  -webkit-mask-image:var(--diffusion);mask-image:var(--diffusion);
-  -webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));
-}
-#play-demo::before {
-  inset:-33%;--blur:2px;background:color-mix(in srgb,var(--color-surface) 33%,transparent);
-  --diffusion:radial-gradient(closest-side,#000 5%,#000d 28%,#0009 52%,#0003 76%,transparent 100%);
-}
-#play-demo::after {
-  inset:1%;--blur:6px;background:color-mix(in srgb,var(--color-surface) 38%,transparent);
-  --diffusion:radial-gradient(closest-side,#000 6%,#000e 25%,#0009 52%,#0003 78%,transparent 100%);
-}
-#play-demo > span {position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;transition:transform var(--dur-base) ease,color var(--dur-base) ease;}
-#play-demo svg {display:block;width:100%;height:100%;fill:currentColor;filter:drop-shadow(0 2px 6px #0005);transform:translateX(-4%);}
-#play-demo:is(:hover,:focus-visible) > span {color:var(--accent-hover);transform:scale(1.055);}
-#play-demo:focus-visible svg {filter:drop-shadow(0 0 7px #ff8210);}
+#play-demo > span {position:relative;display:block;width:100%;height:100%;pointer-events:none;}
 .demo-actions :is(a,button) {color:#dedddb;transition:color .18s ease;}
 .demo-actions svg {width:20px;height:20px;stroke-width:1.4;}
 .demo-actions #stop-demo svg {width:23px;height:23px;}
@@ -204,7 +191,6 @@ html[data-demo-expanded="true"] {overflow:hidden;overscroll-behavior:none;}
 }
 @media (--forced-colors) {
   .experience-app[data-selected] .app-symbol {outline:2px solid Highlight;outline-offset:-3px;}
-  #play-demo:focus-visible svg {fill:Highlight;}
 }
 /* The page's fixed blur stays behind a live WebGL surface and above the rest of the page. */
 .experience-player #demo-slot[data-running] {z-index:var(--z-player);}
@@ -214,7 +200,7 @@ html[data-demo-expanded="true"] {overflow:hidden;overscroll-behavior:none;}
 @media(prefers-reduced-motion:reduce){.demo-panel[data-mode=live] .demo-cover{transition:none}}
 .experiences-section .section-heading{margin-bottom:clamp(10px,1.1vw,18px)}
 #demo-panel #demo-poster{object-fit:cover;min-width:100%;min-height:100%}
-#demo-panel .demo-art{inset:-1px;overflow:hidden}
+#demo-panel .demo-art{inset:0;overflow:hidden}
 
 #demo-viewport{grid-area:1/1}
 #demo-panel .demo-picker{grid-row:2;width:min(100%,745px);--tile-size:clamp(50px,4.35vw,66px);margin-top:8px}
@@ -268,8 +254,3 @@ html[data-demo-expanded="true"] {overflow:hidden;overscroll-behavior:none;}
  #demo-panel .experience-app :is(.app-symbol,.lens){transition:none!important}
 }
 
-/* Only the static cover is softened. Play, picker and live iframe stay sharp. */
-#demo-panel .demo-art :is(#demo-poster,.demo-previous){
- filter:blur(clamp(4px,.54vw,10px)) brightness(.86);transform:scale(1.055)
-}
-#demo-panel .demo-art:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,#0001 34%,#0004)}

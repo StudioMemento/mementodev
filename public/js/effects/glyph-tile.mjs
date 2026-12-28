@@ -1,4 +1,4 @@
-// Static texture for reduced motion and the interval before the live canvas is ready.
+// One print for every page, also used to align the live overlay with the wall.
 export const TILE_COLS = 43, TILE_ROWS = 39, TILE_PITCH = 9;
 const LETTERS = [...'MEMENTO'];
 // Index of each letter of MEMENTO in the atlas (M, E, N, T, O).

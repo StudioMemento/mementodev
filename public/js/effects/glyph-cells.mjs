@@ -1,4 +1,4 @@
-import { TILE_PITCH as PITCH } from './glyph-tile.mjs';
+import { TILE_PITCH as PITCH, wallLetter } from './glyph-tile.mjs';
 
 // All renderers share a fixed, viewport-aligned grid.
 export { PITCH };
@@ -98,8 +98,7 @@ export class CellField {
       const field = .68 * noise(col / 33, row / 20, 13) + .32 * noise(col / 12, row / 15, 43);
       const density = clamp((field - .18) / .65);
       this.density[id] = density;
-      if (hash(col + 89, row) < .022 + .73 * density ** 1.7)
-        this.base[id] = Math.floor(hash(col, row + 101) * 5);
+      this.base[id] = wallLetter(col,row);
     }
     this.depth = new Uint8Array(this.count);
     for (let id = 0; id < this.count; id++)

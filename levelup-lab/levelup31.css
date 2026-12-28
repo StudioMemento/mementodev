@@ -14,7 +14,6 @@
  html[data-memento-native=levelup] #levelup .mm-type[data-lit]{filter:none}
  #levelup [data-scroll-focus] .mm-chevron-glow{opacity:.9}
  #levelup [data-scroll-focus] .mm-chevron{--mm-warm:1}
- #demo-panel[data-scroll-focus] #play-demo span{filter:drop-shadow(0 0 12px #ff8c56bb)}
  #demo-panel[data-scroll-focus] .experience-app[data-selected] .app-symbol{filter:drop-shadow(0 2px 8px rgb(var(--gel) / .64))}
  .lu-stage[data-scroll-focus] .lu-shop-main .lu-order{color:#ffc795}
  .lead-card[data-scroll-focus] .lead-chevron{opacity:.94;transform:translateX(2px)}

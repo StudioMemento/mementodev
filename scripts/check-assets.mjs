@@ -59,7 +59,13 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       }
       if(!html.includes('/js/scroll-cue.'))throw Error('Barra di scorrimento senza script in '+from);
     }
+    if (html.includes('class="mm-glyph-field"')) {
+      if(!html.includes('class="mm-wall"') || !html.includes('type="image/svg+xml" href="/navigation/glyph-field.svg"'))
+        throw Error('Trama condivisa mancante in '+from);
+      add('/navigation/glyph-field.svg',from);
+    }
     if (html.includes('class="mm-dock"')) {
+      if(!html.includes('@view-transition{navigation:auto}'))throw Error('Transizione assente in '+from);
       const rail=html.split('class="mm-dock"')[1].split('</nav>')[0];
       if(rail.includes('class="mm-nav-label"') || [...rail.matchAll(/<a class="mm-link" [^>]+aria-label="[^"]+"/g)].length!==slugs.length)
         throw Error('Nomi accessibili del dock mancanti in '+from);

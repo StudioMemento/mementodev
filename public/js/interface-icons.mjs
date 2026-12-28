@@ -15,6 +15,13 @@ const icons = {
 };
 export const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
 
+// Same glass contours as the Portfolio rail. The text light is masked
+// independently so it follows the pointer without colouring the cover.
+export function playerMark(mark) {
+  if (mark === 'book') return icon('book');
+  return `<span aria-hidden="true" class="mm-player-mark" data-mark="${mark}"><i class="mm-ink-mark"></i></span>`;
+}
+
 // The same silhouette is used for static SVG masks and every lit navigation mark.
 export function sharpChevron(direction, className = '') {
   const orientations = {

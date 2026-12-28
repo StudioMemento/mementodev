@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {gridSpans} from '../public/projects/grid.js';
 import {domains} from '../public/projects/catalogue.js';
 import {coverPicture} from '../public/projects/media.js';
-import {detailMarkup,coverFits,fitGallery} from '../public/projects/project-layout.js';
+import {detailMarkup,playerMarkup,coverFits,fitGallery} from '../public/projects/project-layout.js';
 import {spreadsFor} from '../public/projects/paper.js';
 
 const root=new URL('../public/projects/dati/',import.meta.url);
@@ -29,7 +29,13 @@ for (const item of items) {
   const html=detailMarkup(item);
   assert(!html.includes('experience-label')&&!html.includes('experience-start-label'));
   assert.equal((html.match(/class="experience-board /g)||[]).length,item.players.length);
-  for (const m of item.players) {
+  for (const [index,m] of item.players.entries()) {
+    if (m.type!=='pdf') {
+      const expected={web:'web',video:'video',reel:'video',sketchfab:'3d',model:'3d'}[m.type];
+      const markup=playerMarkup(item,index);
+      assert(expected && markup.includes('data-mark="'+expected+'"'), item.id+' · icona del player');
+      assert(markup.includes('mm-preview-focus') && markup.includes('mm-preview-photo'), item.id+' · diffusione anteprima');
+    }
     if (m.type==='pdf') {
       assert(m.pages.length>0);
       for (const single of [false,true]) assert.deepEqual(spreadsFor(m.pages.length,single).flat().filter(Boolean),m.pages.map((_,i)=>i+1));

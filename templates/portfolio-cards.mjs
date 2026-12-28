@@ -3,11 +3,12 @@ import {escapeHTML, coverPicture} from '../public/projects/media.js';
 import {chevronMark} from '../public/js/interface-icons.mjs';
 
 import { glassSymbol } from './navigation.mjs';
+import { filterRevision } from '../scripts/category-glass.mjs';
 import { catalogueLayout } from '../public/projects/grid.js';
 
 export function filtersMarkup() {
   const caption = label => label === '3D' ? label : label[0] + label.slice(1).toLowerCase();
-  return [['all','Tutti'], ...Object.entries(domains)].map(([id,label]) => `<button type="button" class="filter-chip" data-domain="${id}" aria-controls="project-grid" aria-pressed="${id === 'all'}">${glassSymbol('filter-'+id,'/navigation/filter-'+id,68)}<span class="mm-nav-label">${caption(label)}</span></button>`).join('');
+  return [['all','Tutti'], ...Object.entries(domains)].map(([id,label]) => `<button type="button" class="filter-chip" data-domain="${id}" aria-controls="project-grid" aria-pressed="${id === 'all'}">${glassSymbol('filter-'+id,'/navigation/filter-'+id,filterRevision(id))}<span class="mm-nav-label">${caption(label)}</span></button>`).join('');
 }
 
 export function tileMarkup(project, eager, spans) {

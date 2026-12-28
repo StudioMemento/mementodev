@@ -1,8 +1,17 @@
 (() => {
   'use strict';
+  // Two content groups keep native scroll offsets and never interpolate the
+  // heights of different pages. The shared print stays in its own group.
+  const ROOT = document.documentElement;
+  function resetPage() { ROOT.removeAttribute('data-mm-outgoing'); }
   window.addEventListener('pageswap', event => {
-    if (!document.querySelector('#hub.is-entering')) event.viewTransition?.skipTransition();
+    if (!event.viewTransition) return;
+    ROOT.setAttribute('data-mm-outgoing', '');
+    event.viewTransition.finished.then(resetPage, resetPage);
   });
+  // Back/forward cache restores a live document, sometimes before pageshow.
+  window.addEventListener('pagereveal', resetPage);
+  window.addEventListener('pageshow', resetPage);
   // The intro flag (first page of a visit) is set by a small inline script in <head>;
   // this file loads with defer and only handles input.
   // Readable copy, links and fields keep the browser's own menu and selection.

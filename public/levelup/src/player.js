@@ -1,6 +1,6 @@
 import { t, isEnglish } from '../../js/lang.mjs';
 import { experienceArt } from './content.js';
-import { icon } from '../../js/interface-icons.mjs';
+import { icon, playerMark } from '../../js/interface-icons.mjs';
 import { mountExperienceStrip } from './experience-strip.js';
 
 export function mountExperiencePlayer(root, items, onChoose) {
@@ -204,7 +204,7 @@ export function mountExperiencePlayer(root, items, onChoose) {
     onChoose(selected);
     start(fromKeyboard);
   });
-  play.firstElementChild.innerHTML = icon('play');
+  play.firstElementChild.innerHTML = playerMark('video');
   stop.innerHTML = icon('close');
   link.innerHTML = icon('link');
 

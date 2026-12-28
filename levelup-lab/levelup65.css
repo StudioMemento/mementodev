@@ -9,8 +9,8 @@
 #benefits .card-art{transition:opacity .22s ease-out}
 #benefits .card-art[data-waiting],#benefits .card-art:not([src]){opacity:0}
 @media(max-width:767px){#benefits .campaign-photo:before{filter:blur(1.65px);background-image:var(--tiny-phone,none)}}
-#demo-panel .demo-art{background:#101010 var(--demo-wide) center/cover no-repeat}
-@media(max-aspect-ratio:1/1){#demo-panel .demo-art{background-image:var(--demo-tall)}}
+#demo-panel .demo-art picture{background:#101010 var(--demo-wide) center/cover no-repeat}
+@media(max-aspect-ratio:1/1){#demo-panel .demo-art picture{background-image:var(--demo-tall)}}
 
 /* Decorative, inert first compositions under the controls. React portals append
    their root in the same fixed-size slot, without recentering the document. */

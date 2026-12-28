@@ -1,10 +1,19 @@
-# Memento Design Studio · DEF69 + Seta XXI
+# Memento Design Studio · DEF70 + Seta XXI
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-## DEF69 Clean
+## DEF70 Clean
+
+Per una nuova installazione estrai `DEF70-Clean.zip` in una cartella vuota. Se usi già DEF69, puoi applicare `DEF70-Patch-per-DEF69.zip` nella radice di DEF69, sovrascrivere i file omonimi e ripetere la build. La build rimuove le dodici mappe delle tre icone sostituite.
+
+- **Portfolio** usa nuovi simboli per Visual, Design e Branding. Una cornice in vetro si sposta con la selezione. Il filtro mantiene i comandi da tastiera e lo stato accessibile in entrambe le lingue.
+- **Player** usa il globo per i siti, il cubo per i modelli e il simbolo di riproduzione per i video e le esperienze di LevelUP. Le anteprime hanno una sfocatura di base e due passaggi radiali senza tinta. La luce delle icone segue il puntatore. Il contenuto avviato resta nitido.
+- **Cursore** usa un triangolo di 21 × 24 pixel. Il bordo bianco e il riempimento nero si invertono sugli elementi interattivi. La punta resta ancorata alla stessa posizione.
+- **Navigazione** mantiene la trama di glifi su un livello separato e riserva il canvas ai movimenti. Nei browser che supportano le transizioni tra documenti lo sfondo rimane fermo durante la dissolvenza delle pagine. Gli altri browser caricano subito la stessa trama. La preferenza di movimento ridotto disabilita la transizione. Studio conserva la sua scena 3D.
+
+## Cronologia · DEF69 Clean
 
 Per una nuova installazione estrai `DEF69-Clean.zip` in una cartella vuota. Se hai già DEF68, puoi estrarre solo `DEF69-Patch-per-DEF68.zip` nella radice di DEF68, sovrascrivere i file omonimi e ripetere la build.
 

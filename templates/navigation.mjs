@@ -74,7 +74,7 @@ export function navigation(slug, scrollTarget=pageScrollTargets[slug]) {
   // The gradual blur under the logotype and over the dock: continuous, cumulative diffusion at both edges.
   const blur = '<i></i>'.repeat(5);
   const bands = home ? '' : `<div class="mm-blur mm-blur-top" aria-hidden="true">${blur}</div><div class="mm-blur mm-blur-bottom" aria-hidden="true">${blur}</div>`;
-  const field = slug === 'studio' ? '' : '<div class="mm-glyph-field" aria-hidden="true"><canvas></canvas></div>';
+  const field = slug === 'studio' ? '' : '<div class="mm-glyph-field" aria-hidden="true"><i class="mm-wall"></i><canvas></canvas></div>';
   return `${field}<div class="mm-site-chrome">${bands}<header class="mm-header"><a class="mm-brand" href="${home||missing||slug==='legal'?'/':'/#'+slug}" aria-label="Memento — torna alla home"><span class="mm-letter-row">${mark}</span></a></header>
   ${dock}</div>${cue}`;
 }

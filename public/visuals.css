@@ -31,7 +31,8 @@ html[data-memento-native] {
 html:where([data-memento-native]),html[data-memento-native] body {overflow-x:clip;}
 html[data-memento-native] body { isolation:isolate; position:relative; min-height:100vh; }
 
-/* The static tile also serves reduced motion. The two live canvases separate the wall from travelling light. */
+/* The one printed layer never yields to the canvas. Only moving glyphs,
+   the decoded word and reflections live above it. */
 .mm-glyph-field {
   --gutter:calc((100vw - var(--content-width)) / 2);
   --full:calc(var(--gutter) * .4);
@@ -43,14 +44,11 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 .mm-glyph-field .mm-word-light {position:absolute;pointer-events:none;width:auto;}
 .mm-glyph-field .mm-word-light[hidden] {display:none;}
 .mm-glyph-field:not([data-live]) canvas {visibility:hidden;}
-.mm-glyph-field::before {
-  content:"";position:absolute;top:0;right:0;bottom:0;left:0;
+.mm-glyph-field .mm-wall {
+  position:absolute;inset:0;
   background:url("/navigation/glyph-field.svg") 0 0 repeat;
   -webkit-mask-image:var(--fade-mask);mask-image:var(--fade-mask);
 }
-.mm-glyph-field[data-live]::before {opacity:0;animation:none;}
-@keyframes mm-wall-in {from {opacity:0;}}
-@media (prefers-reduced-motion:no-preference) { .mm-glyph-field::before {animation:mm-wall-in .9s ease-out both;} }
 @media (--reduced-motion) { .mm-glyph-field canvas {visibility:hidden;} }
 
 /* The logotype and the dock share one rail, centred. */
@@ -344,6 +342,68 @@ html[data-memento-native] .mm-type {
   }
 }
 
+/* Diffuse only the artwork. Both extra passes are masked blur, with no
+   coloured veil. They leave the play control and live document untouched. */
+.mm-preview {container-type:size;}
+/* The photo is a clipped sibling of the diffusion passes. A clip-path on
+   their parent would flatten the alpha masks into boxes on some GPUs. */
+.mm-preview-photo {
+  display:block;position:absolute;inset:0;overflow:hidden;
+  clip-path:var(--poster-cut);background:var(--poster-gray,#090909);
+}
+.mm-preview-photo > :is(img,picture) {
+  filter:blur(clamp(4.5px,1.35cqmin,13px));
+  transform:scale(1.075);
+}
+.mm-preview-focus {position:absolute;inset:0;display:block;pointer-events:none;}
+.mm-preview-focus::before,.mm-preview-focus::after {
+  content:"";inset:0;margin:auto;
+  position:absolute;display:block;pointer-events:none;
+  -webkit-mask-image:radial-gradient(closest-side,#000 10%,#000e 30%,#0008 58%,#0002 80%,transparent);
+  mask-image:radial-gradient(closest-side,#000 10%,#000e 30%,#0008 58%,#0002 80%,transparent);
+  -webkit-backdrop-filter:blur(var(--diffuse));backdrop-filter:blur(var(--diffuse));
+}
+.mm-preview-focus::before {
+  --diffuse:clamp(9px,2.4cqmin,25px);
+  width:min(94cqmin,740px);height:min(94cqmin,740px);
+}
+.mm-preview-focus::after {width:min(60cqmin,455px);height:min(60cqmin,455px);--diffuse:clamp(15px,4.2cqmin,40px);}
+
+.mm-player-mark {
+  display:block;position:absolute;inset:0;pointer-events:none;
+  filter:drop-shadow(0 1px 1.5px #08080ad4) drop-shadow(0 4px 11px #08080a8c);
+}
+.mm-player-mark[data-mark=web] {--shape:url('/navigation/filter-web-mask-68.png');--glass:url('/navigation/filter-web-ice-68.png');}
+.mm-player-mark[data-mark="3d"] {--shape:url('/navigation/filter-3d-mask-68.png');--glass:url('/navigation/filter-3d-ice-68.png');}
+.mm-player-mark[data-mark=video] {--shape:url('/navigation/filter-video-mask-68.png');--glass:url('/navigation/filter-video-ice-68.png');}
+.mm-player-mark::before,.mm-player-mark .mm-ink-mark {
+  display:block;position:absolute;inset:0;
+}
+.mm-player-mark::before {content:"";background:var(--glass) center/contain no-repeat;filter:brightness(1.18);}
+.mm-player-mark .mm-ink-mark {
+  --ink-tile:44px;--ink-x:50%;--ink-y:50%;font-size:clamp(44px,6.6vw,99px);
+  background:var(--mm-title-ink);
+  -webkit-mask:var(--shape) center/contain no-repeat;mask:var(--shape) center/contain no-repeat;
+  opacity:.22;
+}
+html[data-memento-native] .mm-player-mark .mm-ink-mark {
+  transition:--mm-warm 95ms ease-out,opacity .22s ease-out;
+}
+@media (--fine-hover) {
+  html[data-memento-native] :is(.experience-start,#play-demo):hover .mm-player-mark .mm-ink-mark {
+    --mm-warm:1;opacity:.88;
+  }
+}
+html[data-memento-native] :is(.experience-start,#play-demo):active .mm-player-mark .mm-ink-mark {
+  --mm-warm:1;opacity:.92;
+}
+@media (--reduced-motion) {
+  html[data-memento-native] .mm-player-mark .mm-ink-mark {transition:none;}
+}
+@media (--forced-colors) {
+  html[data-memento-native] .mm-player-mark .mm-ink-mark {forced-color-adjust:none;background:ButtonText;opacity:1;}
+}
+
 /* Faces and their lights travel together through the fixed rail mask. */
 .mm-slide-face {position:absolute;inset:0;display:block;overflow:hidden;background:var(--ground);}
 /* The fade belongs to the stage. Its padding encloses the *entire* halo.
@@ -549,8 +609,8 @@ svg.mm-edge,span.mm-edge {
    Both SVGs have the same viewport, path and tip at (3,3). */
 @media (any-hover:hover) and (any-pointer:fine) {
   html[data-memento-native] {
-    --mm-cursor:url('/navigation/cursor.svg') 3 3,auto;
-    --mm-action:url('/navigation/cursor-link.svg?v=69') 3 3,pointer;
+    --mm-cursor:url('/navigation/cursor.svg?v=70') 3 3,auto;
+    --mm-action:url('/navigation/cursor-link.svg?v=70') 3 3,pointer;
     cursor:var(--mm-cursor)!important;
   }
   html[data-memento-native] *,html[data-memento-native] *::before,html[data-memento-native] *::after {cursor:inherit!important;}
@@ -560,7 +620,7 @@ svg.mm-edge,span.mm-edge {
   html[data-memento-native] :is(:disabled,[aria-disabled=true],input:not([type=checkbox],[type=radio],[type=range]),textarea,[contenteditable=true]) {cursor:var(--mm-cursor)!important;}
   html[data-memento-native] input[type=range]::-webkit-slider-thumb {cursor:inherit!important;}
   html[data-memento-native] input[type=range]::-moz-range-thumb {cursor:inherit!important;}
-  html[data-memento-native] dialog::backdrop {cursor:url('/navigation/cursor.svg') 3 3,auto;}
+  html[data-memento-native] dialog::backdrop {cursor:url('/navigation/cursor.svg?v=70') 3 3,auto;}
 }
 /* Each plate keeps an opaque free edge; its recessed hinge supplies the black relief. */
 [data-slider-card]>.mm-slide-face {isolation:isolate;}
@@ -680,12 +740,33 @@ html[data-memento-native] .mm-chevron-glow {
 }
 [data-mm-strip][data-mm-near] [data-slide-visible] {will-change:transform}
 
-/* Only the home exit opts in to a cross-document dissolve (see document-input).
-   The old frame is already down to the glyphs. Do not pan or zoom it. */
+/* Native links keep their addresses, scroll restoration and document lifetimes.
+   Hold the last complete print. Only the two content snapshots dissolve.
+   On engines without a shared transition the same preloaded print is visible
+   from the first paint, including when motion or storage is disabled. */
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  @view-transition {navigation:auto}
-  ::view-transition-group(root){animation:none}
-  ::view-transition-old(root){animation:none;mix-blend-mode:normal}
-  ::view-transition-new(root){animation:mm-arrival .29s ease-out both;mix-blend-mode:normal}
+  html[data-memento-native] body {background-color:transparent;view-transition-name:mm-incoming;}
+  html[data-mm-outgoing] body {view-transition-name:mm-outgoing;}
+  .mm-glyph-field .mm-wall {view-transition-name:mm-wall;}
+  .mm-site-chrome > .mm-header {view-transition-name:mm-signature;}
+  .mm-site-chrome .mm-dock {view-transition-name:mm-dock;}
+  ::view-transition {background:#090909;pointer-events:none;}
+  ::view-transition-group(*) {animation:none;}
+  ::view-transition-group(root) {z-index:0;}
+  ::view-transition-group(mm-wall) {z-index:1;}
+  ::view-transition-group(mm-outgoing) {z-index:2;}
+  ::view-transition-group(mm-incoming) {z-index:3;}
+  ::view-transition-group(mm-signature),::view-transition-group(mm-dock) {z-index:4;}
+  ::view-transition-old(*),::view-transition-new(*) {animation:none;mix-blend-mode:normal;}
+  ::view-transition-old(root),::view-transition-old(mm-signature),::view-transition-old(mm-dock) {opacity:0;}
+  ::view-transition-new(mm-wall) {opacity:0;}
+  ::view-transition-new(mm-wall):only-child {opacity:1;}
+  ::view-transition-old(mm-outgoing),::view-transition-old(mm-wall):only-child {
+    animation:mm-content-out 175ms cubic-bezier(.38,.04,.32,1) both;
+  }
+  ::view-transition-new(mm-incoming) {
+    animation:mm-content-in 245ms cubic-bezier(.26,.64,.34,1) 28ms both;
+  }
 }
-@keyframes mm-arrival {from{opacity:0}to{opacity:1}}
+@keyframes mm-content-out {from {opacity:1}to {opacity:0}}
+@keyframes mm-content-in {from {opacity:0}to {opacity:1}}

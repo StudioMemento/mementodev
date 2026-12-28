@@ -22,11 +22,11 @@ class Backdrop {
     this.layer = layer;
     this.onWord = onWord;
     this.distortion = null;
-    this.baseCanvas = document.createElement('canvas');
-    this.baseCanvas.className = 'mm-wall-base';
-    layer.insertBefore(this.baseCanvas, canvas);
-    this.baseCtx = this.baseCanvas.getContext('2d');
-    this.wordAt = range(7, 13);
+    // Continue the beat across documents without saving a frame, accessing
+    // storage, or doing a synchronous canvas readback in the click handler.
+    this.phase = (Date.now() % 86400000) / 1000;
+    this.wordAt = field.time + 25 - (this.phase % 25);
+    this.nextSwell = field.time + 4.6 - (this.phase % 4.6);
     this.wordLight = document.createElement('canvas');
     this.wordLight.className = 'mm-word-light';
     this.wordLight.hidden = true;
@@ -40,11 +40,9 @@ class Backdrop {
     this.word = null;
     this.wordWave = null;
     this.wordLight.hidden = true;
-    this.wordAt = Math.max(field.time + 2, this.wordAt);
     this.canvas.width = Math.max(1, Math.round(width * dpr));
     this.canvas.height = Math.max(1, Math.round(height * dpr));
     this.canvas.style.height = height + 'px';
-    this.nextSwell = field.time + range(.8, 1.8);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.mask = field.mask = new Float32Array(cols);
     this.marginCols = [];
@@ -54,52 +52,28 @@ class Backdrop {
       if (this.mask[col] > .12) this.marginCols.push(col);
     }
     this.rate = Math.max(AMBIENT.rate[0], Math.min(AMBIENT.rate[1], this.marginCols.length * (view / PITCH) * AMBIENT.density));
-    this.baseCanvas.width = this.canvas.width;
-    this.baseCanvas.height = this.canvas.height;
-    this.baseCanvas.style.height = this.canvas.style.height;
-    this.baseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.drift = Array.from({length:26}, () => []);
-    this.nextLetter = new Float32Array(count);
-    this.period = new Float32Array(count);
-    this.ink = new Float32Array(count);
-    this.turning = new Map();
-    this.lastDrift = Math.floor(field.time * 10);
-    for (let id = 0; id < count; id++) {
-      if (field.base[id] < 0) continue;
-      this.drift[id % this.drift.length].push(id);
-      this.period[id] = 2.5 + 6 * hash(id, 17);
-      this.nextLetter[id] = field.time + this.period[id] * hash(id, 77);
-      this.ink[id] = (.035 + .13 * field.density[id]) * (.15 + .85 * this.mask[id % cols]) * (.52 + .48 * hash(id, 5));
-      field.stamp(this.baseCtx, id, field.base[id], this.ink[id], TONE.grey);
+    // Only the sparse moving letters are painted. The print never gets
+    // duplicated as a second screen-sized canvas.
+    this.drift = Array.from({length:53}, () => []);
+    this.lastDrift = Math.floor((field.time + this.phase) * 10);
+    for (let id=0;id<count;id++) {
+      if (field.base[id]>=0 && this.mask[id%cols]>.1) this.drift[id%53].push(id);
     }
     this.shownLetter = new Int8Array(count).fill(-1);
     this.shownAlpha = new Float32Array(count);
   }
   driftLetters() {
-    const f = this.field, tick = Math.floor(f.time * 10);
-    if (tick === this.lastDrift) return;
-    this.lastDrift = tick;
-    const lanes = 2;
-    for (let lane = 0; lane < lanes; lane++) {
-      for (const id of this.drift[(tick * lanes + lane) % this.drift.length]) {
-        const col = id % f.cols, row = Math.floor(id / f.cols);
-        const tide = noise(col/24 + f.time*.038,row/18 - f.time*.027,13);
-        const light = clamp((tide-.26)/.45);
-        this.ink[id] = (.016+.21*light*light) * (.13+.87*this.mask[col]) * (.64+.36*hash(id,5));
-        if (f.time < this.nextLetter[id]) {
-          if (!this.turning.has(id)) f.stamp(this.baseCtx,id,f.base[id],this.ink[id],TONE.grey);
-          continue;
-        }
-        this.turning.set(id, {start:f.time, previous:f.base[id]});
-        f.base[id] = (f.base[id] + 1 + Math.floor(4 * hash(id, tick))) % 5;
-        this.nextLetter[id] = f.time + this.period[id] * (.8 + .4 * hash(tick, id));
+    const f=this.field, time=f.time + this.phase, tick=Math.floor(time*10);
+    if (tick===this.lastDrift) return;
+    this.lastDrift=tick;
+    for (const id of this.drift[tick % this.drift.length]) {
+      if (f.active.has(id)) continue;
+      const col=id%f.cols, row=Math.floor(id/f.cols);
+      const tide=noise(col/24+time*.038,row/18-time*.027,13);
+      const strength=clamp((tide-.26)/.45);
+      if (hash(id,tick) < strength*.32) {
+        f.ignite(id,.048+.135*strength*strength,{life:'ambient',quiet:true,echo:false});
       }
-    }
-    for (const [id, change] of this.turning) {
-      const progress = clamp((f.time - change.start) / .65), alpha = this.ink[id];
-      const letter = progress < .5 ? change.previous : f.base[id];
-      f.stamp(this.baseCtx, id, letter, alpha * (.28 + .72 * Math.abs(2 * progress - 1)), TONE.grey);
-      if (progress === 1) this.turning.delete(id);
     }
   }
   paint(id, cell) {
@@ -258,10 +232,10 @@ class Backdrop {
     if (field.time >= this.nextSwell) {
       // The same travelling folds on every page, Home included.
       this.swell();
-      this.nextSwell = field.time + range(3.2,5.4);
+      this.nextSwell = field.time + 4.6 - ((field.time + this.phase) % 4.6);
     }
     for (let n = (this.rate || AMBIENT.rate[0]) * dt; n > 0; n--) if (Math.random() < n) this.glitch();
-    if (field.time >= this.wordAt) {this.decrypt(); this.wordAt = field.time + range(16, 30) + 3;}
+    if (field.time >= this.wordAt) {this.decrypt(); this.wordAt = field.time + 25 - ((field.time + this.phase) % 25);}
   }
 }
 

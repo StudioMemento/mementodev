@@ -149,8 +149,9 @@ for(const [i,{id}] of PAGES.entries()){
 await rm(new URL('../public/navigation/dock-63.png',import.meta.url),{force:true});
 await writeFile(new URL('../public/navigation/dock-64.png',import.meta.url),png(sheet,sheetWidth,3*N));
 
-import { symbols } from './category-glass.mjs';
+import { symbols, filterRevision } from './category-glass.mjs';
 for (const [id,field] of Object.entries(symbols)){
+  const revision=filterRevision(id);
   const [ink,amber,flow]=renderGlass(field);
   finishPlate(ink);finishPlate(amber);
   // WebKit can repeatedly refetch a URL used as both mask and background.
@@ -161,7 +162,8 @@ for (const [id,field] of Object.entries(symbols)){
   for(const name of ['ice-61','flow-61','mask-63']) await rm(new URL(legacy+name+'.png',import.meta.url),{force:true});
   for (const [type,map] of [['ice',ink],['amber',amber],['flow',flow],['mask',mask]]) {
     const base='../public/navigation/filter-'+id+'-'+type;
-    await writeFile(new URL(base+'-68.png',import.meta.url),png(map));
+    await writeFile(new URL(base+'-'+revision+'.png',import.meta.url),png(map));
+    if(revision===70) await rm(new URL(base+'-68.png',import.meta.url),{force:true});
     await rm(new URL(base+'-50.png',import.meta.url),{force:true});
   }
 }
