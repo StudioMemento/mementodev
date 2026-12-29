@@ -81,8 +81,10 @@
   overflow:hidden;pointer-events:none;background:var(--poster-gray);
 }
  .demo-art picture,.demo-previous,#demo-poster {display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;pointer-events:none}
-#demo-viewport.demo-screen {--poster-cut:var(--face-clip);clip-path:none;background:transparent;}
-#demo-panel[data-expanded] #demo-viewport {--poster-cut:none;}
+/* Clip the media itself, never the light outside its diagonal rim. */
+#demo-viewport.demo-screen {--poster-cut:var(--face-clip);clip-path:none;background:transparent;overflow:visible;}
+#demo-panel[data-expanded] #demo-viewport {--poster-cut:none;overflow:hidden;}
+#demo-panel[data-expanded] #demo-viewport > .mm-edge {display:none;}
 #demo-viewport #frame-mount {clip-path:var(--poster-cut);}
 .demo-cover,.demo-art {background:transparent;}
 .demo-panel[data-mode=loading] .demo-art {opacity:.85}

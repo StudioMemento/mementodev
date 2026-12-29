@@ -171,9 +171,13 @@ html .experience-board[data-document=single] {height:calc(min(72svh,var(--conten
 @container (width < 540px) {
   html .experience-board[data-document=spread] {height:calc(min(68svh,100cqw) + 52px);}
 }
-.experience-board.cut-frame {--poster-cut:var(--clip);clip-path:none;background:transparent;}
+/* The poster, stage and button own the cut. Leave the SVG's outer
+   diffusion visible beyond the two diagonal corners. */
+.experience-board.cut-frame {--poster-cut:var(--clip);clip-path:none;background:transparent;overflow:visible;}
 .experience-board :is(.experience-stage,.experience-start) {clip-path:var(--poster-cut);}
-.experience-board:fullscreen,.experience-dialog[open] .experience-board {--poster-cut:none;}
+.experience-board:fullscreen,.experience-dialog[open] .experience-board {--poster-cut:none;overflow:hidden;}
+:is(.experience-board:fullscreen,.experience-dialog[open] .experience-board)::before,
+:is(.experience-board:fullscreen,.experience-dialog[open] .experience-board) > .mm-edge {display:none;}
 .experience-board[data-type=pdf] .experience-stage {background:var(--color-surface);}
 .experience-poster,.experience-stage {position:absolute;inset:0;}
 .experience-poster {overflow:hidden;pointer-events:none;transition:opacity .5s ease;}

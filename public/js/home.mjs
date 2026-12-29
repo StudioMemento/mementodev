@@ -240,8 +240,10 @@ function depart(event, link){
     returnTimer=setTimeout(resurface,6000);
   }
   // An overloaded renderer or a lost context must never trap the link.
-  guard=setTimeout(navigate,830);
-  scene.compress(navigate);
+  const section=link===open ? active : links.indexOf(link);
+  const duration=760;
+  guard=setTimeout(navigate,duration+310);
+  scene.compress(navigate,duration,section<0?active:section);
 }
 open.addEventListener('click',e=>depart(e,open));
 dock.addEventListener('click',e=>depart(e,e.target.closest('a[href]')));

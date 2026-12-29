@@ -16,16 +16,6 @@ const source = freeze({
     {
       "id": "web",
       "label": "WEB DESIGN",
-      "titleUnits": 6.65,
-      "featured": [
-        "sito",
-        "landing",
-        "ecommerce",
-        "menu-digitale",
-        "app-dedicata",
-        "catalogo",
-        "vetrina"
-      ],
       "services": [
         "sito",
         "landing",
@@ -39,15 +29,6 @@ const source = freeze({
     {
       "id": "3d",
       "label": "3D DESIGN",
-      "titleUnits": 5.7,
-      "featured": [
-        "esperienza-digitale",
-        "configuratore",
-        "render-animazione",
-        "showroom",
-        "realta-aumentata",
-        "modello-3d"
-      ],
       "services": [
         "esperienza-digitale",
         "configuratore",
@@ -60,17 +41,6 @@ const source = freeze({
     {
       "id": "video",
       "label": "VIDEO",
-      "titleUnits": 3.1,
-      "featured": [
-        "video-lancio",
-        "video-aziendali",
-        "video-esplicativi",
-        "motion",
-        "logo-animato",
-        "video-social",
-        "teaser",
-        "trailer"
-      ],
       "services": [
         "video-lancio",
         "video-aziendali",
@@ -85,13 +55,6 @@ const source = freeze({
     {
       "id": "visual",
       "label": "VISUAL",
-      "titleUnits": 3.57,
-      "featured": [
-        "foto-prodotti",
-        "foto-spazi",
-        "foto-food",
-        "foto-emozionali"
-      ],
       "services": [
         "foto-prodotti",
         "foto-spazi",
@@ -102,15 +65,6 @@ const source = freeze({
     {
       "id": "design",
       "label": "DESIGN",
-      "titleUnits": 4.1,
-      "featured": [
-        "grafiche-pubblicitarie",
-        "template-social",
-        "presentazione",
-        "brochure",
-        "menu-listini",
-        "espositori"
-      ],
       "services": [
         "grafiche-pubblicitarie",
         "template-social",
@@ -124,15 +78,6 @@ const source = freeze({
     {
       "id": "branding",
       "label": "BRANDING",
-      "titleUnits": 5.3,
-      "featured": [
-        "branding",
-        "guida-brand",
-        "scatole",
-        "merchandising",
-        "insegne",
-        "grafica-spazi"
-      ],
       "services": [
         "branding",
         "guida-brand",

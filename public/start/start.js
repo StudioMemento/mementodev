@@ -1,3 +1,4 @@
+import { mountBrief } from '../js/brief.mjs';
 import { mountJourney } from './atlas/journey.mjs';
 import { t } from '../js/lang.mjs';
 import { mountChapterTitles } from '../js/chapter-titles.mjs';
@@ -41,6 +42,26 @@ for (const panel of document.querySelectorAll('.faq-section')) {
       for (const item of list.querySelectorAll('details[open]')) if (item !== target) item.open = false;
     }, true);
   }
+}
+
+// The native controls work immediately. Only activate the same three
+// backgrounds as LevelUP when the user approaches them.
+const list = document.getElementById('memento-percorso');
+mountBrief(list, {
+  initialText: params.get('from') === 'levelup' ? idea : '',
+  service: (service || '').trim().slice(0,100)
+});
+if ('IntersectionObserver' in window && !navigator.connection?.saveData) {
+  const surface = list.parentElement;
+  const approach = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    approach.disconnect();
+    if (matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches) return;
+    import('../levelup/lab/brief-fx.js').then(mod => mod.mountBriefEffects(surface)).catch(() => {
+      // The three local illustrations are the non-WebGL version.
+    });
+  }, {rootMargin:'540px 0px'});
+  approach.observe(surface);
 }
 
 mountJourney(document.getElementById('atlante'));

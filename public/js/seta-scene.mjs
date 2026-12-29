@@ -1,4 +1,4 @@
-// SETA XXI · Memento Design Studio. The layout and the two renderers
+// SETA XXII · Memento Design Studio. The layout and the two renderers
 // consume the same interpolated paths, with no external texture requests.
 import {apertures, labels, slugs, corner, palettes} from './seta-forms.mjs';
 import {typeface} from './seta-glyphs.mjs';
@@ -482,25 +482,32 @@ function layout(frame) {
   const {w,h,t,mx,my,hover,entry,a,b,u,travel,twist,collapse,geometry:g}=frame;
   const {ink,portrait,half,cell,centerY,cap,floor,arrowWidth,arrowY}=g;
   frame.palette=moods[a].map((v,i)=>v.map((q,j)=>mix(q,moods[b][i][j],u)));
+  // The target may be a different plate in the dock. Change the dye, leaving
+  // the outgoing section's actual symbol, word and silk phase intact.
+  if (collapse && frame.destination != null) {
+    const dye=step(.02,.61,collapse);
+    for(let i=0;i<3;i++)frame.palette[i]=frame.palette[i].map((c,j)=>mix(c,moods[frame.destination][i][j],dye));
+  }
+  const pull=step(.04,.71,collapse), squeeze=step(.18,.73,collapse);
   frame.direct=mix(a===2||a===3?0:1,b===2||b===3?0:1,u);
   frame.unit=min(w,1.93*h);
   frame.portrait=portrait;
   frame.torque=tanh(twist*1.08+mx*(.21+.17*hover));
   frame.amplitude=mix(.28,.69,portrait)*min(1.08,h/(.6*frame.unit));
-  const yaw=1.48*twist+mx*(.26+.257*hover);
-  const rx=.139-.038*sin(t*.62)+my*(.115+.22*hover)-.32*travel+.17*frame.torque;
+  const yaw=1.48*twist+mx*(.26+.257*hover)+.83*pull;
+  const rx=.139-.038*sin(t*.62)+my*(.115+.22*hover)-.32*travel+.17*frame.torque-.26*pull;
   const ry=-.147+.045*sin(t*.53+.21)+yaw+.482*travel;
-  const rz=.025+.016*sin(t*.63+.51)-.039*mx-.148*travel-.056*frame.torque;
+  const rz=.025+.016*sin(t*.63+.51)-.039*mx-.148*travel-.056*frame.torque-.14*pull;
   frame.angles=[rx,ry,rz];
   frame.spin=rotation(frame.angles);
   const cube=cubeBounds(frame.spin);
   const compensate=1.055-.154*abs(sin(2*ry))-.084*abs(sin(2*rx));
   const ideal=half*(.857+.143*entry)*(1+.036*hover+.023*travel+.006*sin(t*.76))*compensate;
-  const scale=min(ideal,(centerY-g.headroom)/(cube.high-cube.low));
+  const scale=min(ideal,(centerY-g.headroom)/(cube.high-cube.low))*(1-.48*squeeze);
   frame.bounds=cube;
   frame.size=scale;
   frame.cx=w*.5+scale*(-.5*(cube.left+cube.right)+.032*mx+.064*frame.torque);
-  frame.cy=h-centerY-cap*.06-scale*cube.low;
+  frame.cy=mix(h-centerY-cap*.06-scale*cube.low,h*.5,squeeze);
 
   const A=g.fits[a],B=g.fits[b];
   frame.fits=[A,B];frame.cell=cell;frame.half=half;
@@ -520,10 +527,10 @@ function layout(frame) {
   frame.exposure=step(0,.62,open)*(1-.1*travel);
   frame.focus=.85*(1-step(.12,.86,open));
   frame.whip=frame.still?0:speed*(1-collapse);
-  frame.glass=1-step(.015,.54,collapse);
+  frame.glass=1-step(.24,.675,collapse);
   frame.floor=floor;
-  frame.gloss=.46*(1-step(.02,.4,collapse));
-  frame.voice=1-step(.0,.48,collapse);
+  frame.gloss=.46*(1-step(.045,.41,collapse));
+  frame.voice=1-step(.28,.65,collapse);
   frame.enter=.74+.26*entry;
   return frame;
 }
@@ -708,7 +715,14 @@ function optics(gl, host) {
       const aw=f.arrowWidth*px;
       glassType(W*.5,(f.h-f.arrowY)*px,aw*.5,ARROW_BOX,-.5,1,1.1,1.2,f.arrowPoke,aw,f.direct);
     }
-    gl.blendFunc(gl.ONE, gl.ONE), use(silk), gl.uniform1f(u.front, 1), gl.uniform1f(u.count, 9), gl.uniform1f(u.steps, 90), gl.uniform1f(u.group, 0), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 182, 9), use(bokeh), gl.uniform1f(u.ratio, ratio), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.compact ? 14 : 26), gl.disable(gl.BLEND), spill(soft1, film, W / 4, H / 4, 1), spill(soft2, soft1, W / 10, H / 10, 1.7), spill(soft3, soft2, W / 28, H / 28, 2);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    if(f.collapse<.24){
+      use(silk);
+      gl.uniform1f(u.front,1);gl.uniform1f(u.count,9);
+      gl.uniform1f(u.steps,90);gl.uniform1f(u.group,0);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,182,9);
+    }
+    use(bokeh), gl.uniform1f(u.ratio, ratio), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.compact ? 14 : 26), gl.disable(gl.BLEND), spill(soft1, film, W / 4, H / 4, 1), spill(soft2, soft1, W / 10, H / 10, 1.7), spill(soft3, soft2, W / 28, H / 28, 2);
     for (let [out, src, reach, cut2] of [[flare, soft1, 0.11, 0.62], [flare2, flare, 0.24, 0]])
       [tw, th] = [max(16, round(W / 24)), max(16, round(H / 5))], to(out, tw, th), use(streak, src), gl.uniform1f(u.reach, reach), gl.uniform1f(u.cut, cut2), quad();
     [tw, th, px] = [W, H, ratio], to(null, W, H), use(grade, film), [soft1, soft2, soft3, flare2].forEach((t, i) => {
@@ -775,26 +789,62 @@ function flatEdition(canvas) {
     glow.addColorStop(0,css(c2,.23));glow.addColorStop(1,css(c2,0));
     g.fillStyle=glow;g.fillRect(0,0,f.w,f.h);
     g.save();
-    g.globalAlpha=1-.78*f.collapse;
-    g.translate(0,f.h*.5);
-    g.scale(1,1-.99*f.collapse);
-    g.translate(0,-f.h*.5);
-    // Two faint bundles of silk when the fragment shaders are unavailable.
-    g.lineWidth=.85;
+    // Retain the two native Béziers at rest. Only sample the threads during
+    // departure, using the wavefront and convergence times of the GL pass.
+    const q=f.collapse,mid=f.h*.5,amplitude=f.unit*f.amplitude;
+    const gather=step(.59,1.02,q),fold=step(0,.24,q);
+    const lift=min(.94*amplitude,.31*f.h);
+    const phaseAt=x=>(q-.648+1.08*sqrt(x*x+.00045)-.072*x)/.216;
+    const cubic=(a,b,c,d,s)=>{
+      const r=1-s;
+      return r*r*r*a+3*r*s*(r*b+s*c)+s*s*s*d;
+    };
+    g.globalAlpha=1;
+    g.lineWidth=.85+.32*fold;
+    let silkPaint=gradient(0,0,f.w,0,.068);
+    if(q>0){
+      const half=.5*f.w*(1-.95*gather);
+      silkPaint=g.createLinearGradient(f.w*.5-half,0,f.w*.5+half,0);
+      for(let i=0;i<=32;i++){
+        const s=i/32,x=s-.5,phase=phaseAt(x),peak=fold*exp(-2.1*phase*phase);
+        const hue=s<.5?c1.map((v,j)=>mix(v,c2[j],2*s)):c2.map((v,j)=>mix(v,c3[j],2*s-1));
+        const trail=1-.91*fold*step(0,1.56,phase);
+        const alpha=(.068*trail+.34*peak)*(1-.84*gather)*(1-step(.74,1,q+.28*abs(x)));
+        silkPaint.addColorStop(s,css(hue,alpha));
+      }
+    }
     for(const dir of [-1,1]){
-      const silk=new Path2D();
+      const silk=new Path2D(),dy=amplitude*dir;
       const sway=sin(f.t*.27+dir+f.torque*1.35);
       for(let j=0;j<=28;j++){
-        const t=j/28-.5, y=f.h*.5, dy=f.unit*f.amplitude*dir;
-        silk.moveTo(-.06*f.w,y+dy*(.44+t*.17));
-        silk.bezierCurveTo(f.w*.19,y+dy*(-1.78+.48*sway+t*1.2),
-          f.w*.29,y+dy*(1.12-.45*sway-.84*t),f.w*.56,y+dy*(.09+.25*sway+t*.22));
-        silk.bezierCurveTo(f.w*.84,y+dy*(-1.24+.95*t),f.w*.7,y+dy*(1.37-.88*t),f.w*1.13,y+dy*(.13+.14*sway));
+        const t=j/28-.5,v=t*2;
+        const a=.44+t*.17,b=-1.78+.48*sway+t*1.2,c=1.12-.45*sway-.84*t;
+        const d=.09+.25*sway+t*.22,e=-1.24+.95*t,h=1.37-.88*t,l=.13+.14*sway;
+        if(!q){
+          silk.moveTo(-.06*f.w,mid+dy*a);
+          silk.bezierCurveTo(f.w*.19,mid+dy*b,f.w*.29,mid+dy*c,f.w*.56,mid+dy*d);
+          silk.bezierCurveTo(f.w*.84,mid+dy*e,f.w*.7,mid+dy*h,f.w*1.13,mid+dy*l);
+          continue;
+        }
+        for(let i=0;i<=96;i++){
+          const s=i<=48?i/48:i/48-1;
+          const x=(i<=48?cubic(-.06,.19,.29,.56,s):cubic(.56,.84,.7,1.13,s))-.5;
+          const y=dy*(i<=48?cubic(a,b,c,d,s):cubic(d,e,h,l,s));
+          const phase=phaseAt(x)+.05*dir+.055*v,weight=fold*step(-1.32,.44,phase);
+          const peak=exp(-1.24*phase*phase),angle=9*x+dir*(2.45*peak+2.35*gather)+sway;
+          const curl=sin(phase*3.13+.73+.155*dir+1.8*x),waist=.22+.78*peak;
+          const fx=x+.047*v*cos(angle)*waist+.024*dir*peak;
+          const fy=lift*((dir*.63*curl+.25*sin(14*x+2.5*q-.8))*peak+.22*v*waist*sin(angle));
+          const u=f.w*(.5+mix(x,fx,weight)*(1-.95*gather));
+          const z=mid+mix(y,fy,weight)*(1-.94*gather);
+          if(i)silk.lineTo(u,z);else silk.moveTo(u,z);
+        }
       }
-      g.strokeStyle=gradient(0,0,f.w,0,.068);
+      g.strokeStyle=silkPaint;
       g.stroke(silk);
     }
     g.restore();
+    if(!f.glass && !f.voice){g.globalAlpha=1;return}
     // Real projected vertices keep the lowermost corner on the text midline.
     const m=f.spin, project=([x,y],z)=>{
       const q=(FOCAL-1)*f.size/(FOCAL-(m[2]*x+m[5]*y+m[8]*z));
@@ -996,8 +1046,9 @@ export function mountSeta(host, options = {}) {
     if (leaving) {
       leaving.clock += still ? leaving.duration : delta;
       let k = clamp2(leaving.clock / leaving.duration);
-      collapse = k*k*(3-2*k);
-      canvas.style.opacity = (1-step(.76,1,collapse)).toFixed(3);
+      // Individual vertices, letters and the lens have their own easing.
+      collapse = k;
+      if(k>.87)canvas.style.opacity = (1-step(.87,1,k)).toFixed(3);
       if (k >= 1) {
         let go = leaving.done;
         leaving=null;go();return;
@@ -1011,6 +1062,7 @@ export function mountSeta(host, options = {}) {
       geometry,
       dpr,
       collapse,
+      destination:leaving?.target,
       grip,
       rx,
       ry,
@@ -1059,13 +1111,13 @@ export function mountSeta(host, options = {}) {
   function setPaused(v) {
     paused = !!v, paused && transition && travelTo(transition.to, 0), paused && (age = max(age, 1), follow = null, rate = 0), repaint();
   }
-  function compress(done, duration = 510) {
+  function compress(done, duration = 760, target = null) {
     if (reduced.matches || paused || leaving) {
       leaving || done();
       return;
     }
     clearPointer();
-    leaving = { clock: 0, duration, done }, stamp = performance.now(), repaint();
+    leaving = { clock: 0, duration, done, target }, stamp = performance.now(), repaint();
   }
   function surface() {
     leaving = null, collapse = 0, canvas.style.opacity = "", repaint();
@@ -1085,7 +1137,7 @@ export function mountSeta(host, options = {}) {
   }
   function warmup() {
     if (alive) {
-      if (!transition && follow === null) {
+      if (!leaving && !transition && follow === null) {
         queue ||= everything();
         let start = performance.now();
         for (; performance.now() - start < 7; ) if (queue.next().done) return;

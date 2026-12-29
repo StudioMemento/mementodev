@@ -5,12 +5,12 @@ import { PAGES } from '../templates/home-config.mjs';
 import { contactEnding } from '../templates/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
 import { catalogue } from '../public/services/src/content.js';
-import { boards, dots, categories, grid } from '../public/services/src/render.js';
+import { boards, dots, grid } from '../public/services/src/render.js';
 import { sharpChevron } from '../public/js/interface-icons.mjs';
 import { openingArt, stageMarkup } from '../templates/levelup-arrival.mjs';
 import { benefitMarkup } from '../public/levelup/src/benefit-markup.js';
 import { benefits, experiences, experienceArt } from '../public/levelup/src/content.js';
-import { stepMarkup } from '../templates/percorso.mjs';
+import { projectBrief } from '../templates/percorso.mjs';
 import { sharingMeta, sharingImage } from '../templates/sharing.mjs';
 import { projectPage, projectPath } from '../templates/project-page.mjs';
 import { campaignPicture, photoURL } from '../public/js/campaign-images.mjs';
@@ -224,7 +224,8 @@ await output('studio/index.html',frame('studio',studioBody,studioAssets+'/studio
 for (const [file,direction] of [['uscita','diagonal'],['giu','down'],['destra','right'],['sinistra','left']]) {
   await output(`start/icons/chevron-${file}.svg`,sharpChevron(direction,'').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
 }
-await output('start/index.html',frame('start',startPage(contact, generalLegal.footer, translatePage),'./styles.css','./start.js'));
+await output('start/index.html',frame('start',startPage(contact, generalLegal.footer, translatePage),'./styles.css','./start.js',
+  '<link rel="stylesheet" href="/levelup/percorso.css">'));
 await output('legal/index.html',frame('legal',generalLegal.page,'/legal.css','/js/legal-heading.mjs'));
 function populate(html,id,content) {
   const slot = new RegExp('(<(?:div|nav)\\b[^>]*\\bid="'+id+'"[^>]*>)(\\s*</(?:div|nav)>)');
@@ -243,7 +244,7 @@ for(const slug of ['services','projects','levelup']) {
     for(const [id,body] of Object.entries({
       'bundle-boards':boards(catalogue.bundles,'bundle-boards'),
       'bundle-controls':dots(catalogue.bundles.map(item=>item.title)),
-      'category-sections':categories(), 'catalogue-groups':grid('digital').html+grid('physical').html
+      'catalogue-groups':grid('digital').html+grid('physical').html
     }))html=populate(html,id,body);
   }
   if(slug==='projects'){
@@ -254,9 +255,9 @@ for(const slug of ['services','projects','levelup']) {
   if(slug==='levelup'){
     const poster=experienceArt(experiences[0].id);
     const {thumbs,hero,demo}=await openingArt(benefits,poster);
-    html=fill(html,{'lab-thumbnails':thumbs,'demo-preview':demo,'studio-phone':escape(contact.whatsapp),'studio-email':escape(contact.email),'domain-desktop':photoURL(benefits[0].asset),'domain-mobile':photoURL(benefits[0].asset,'mobile'),
+    html=fill(html,{'lab-thumbnails':thumbs,'demo-preview':demo,'domain-desktop':photoURL(benefits[0].asset),'domain-mobile':photoURL(benefits[0].asset,'mobile'),
       'rotation-angle':escape(translatePage('a 360!')),'demo-url':escape(experiences[0].url),'demo-title':escape(experiences[0].title),'demo-photo':poster.source,'demo-srcset':poster.srcset,
-      'levelup-steps':stepMarkup(),
+      'levelup-steps':projectBrief(contact),
       'levelup-cta':contactEnding({section:'contatto',id:'contact-link',href:'/start/?from=levelup',footer:generalLegal.footer})},'levelup.html');
     html=insert(html,'<div class="carousel-stage"></div>','',slug);
     html=html.replace('<div class="carousel-stage"></div>','<div class="carousel-stage">'+benefitMarkup(hero)+'</div>');

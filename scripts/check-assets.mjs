@@ -140,15 +140,27 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       }
     }
     if (html.includes('id="service-detail"')) {
+      if (/category-sections|service-carousel|class="category-section"/.test(html)
+        || (html.match(/class="carousel /g)||[]).length!==1
+        || !html.includes('id="bundle-boards"') || !html.includes('id="group-digital"') || !html.includes('id="group-physical"')
+        || catalogue.categories.some(c=>!html.includes('id="'+c.id+'"'))
+        || catalogue.services.some(s=>!html.includes('data-service="'+s.id+'"')))
+        throw Error('Servizi · verifica bundle e cataloghi in '+from);
       for (const item of [...catalogue.services, ...catalogue.bundles]) markup(detail(item), from);
     }
     if (/(?:^|\/)start\/index\.html$/.test(from)) {
-      const blocks = ['mm-map-link','atlante','faq','faq-title'].map(id => html.indexOf('id="'+id+'"'));
+      const blocks = ['mm-map-link','atlante','progetto','memento-percorso','faq','faq-title'].map(id => html.indexOf('id="'+id+'"'));
       if (blocks.some((offset,i) => offset < 0 || (i && offset <= blocks[i-1])) ||
           !html.includes('class="location-photo"') || !html.includes('class="location-details"') ||
           !/<\/article>\s*<div class="faq-tabs"/.test(html))
         throw Error('Start · posizione della scheda, del viaggio o delle FAQ errata in '+from);
       for (const name of atlasFiles) add(name,from);
+    }
+    if (/(?:^|\/)(?:start|levelup)\/index\.html$/.test(from)) {
+      if ((html.match(/id="memento-percorso"/g)||[]).length!==1 || (html.match(/class="lead-slot"/g)||[]).length!==3
+        || !/id="progetto" data-wa="\d+" data-mail="[^"]+@[^"]+"/.test(html))
+        throw Error('Percorso di contatto incompleto in '+from);
+      for(const image of ['orb','threads','silk'])add('/levelup/assets/brief/'+image+'.webp',from);
     }
     if (html.includes('id="lu-mount"')) {
       if(benefits[0].asset!==levelUpCover)throw Error('Home and LevelUp must preload the same cover');

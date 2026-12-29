@@ -1,5 +1,6 @@
 const escape = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const external = ' target="_blank" rel="noopener noreferrer"';
+import { projectBrief } from './percorso.mjs';
 import { journey } from './journey.mjs';
 import { chevronGlow } from '../public/js/interface-icons.mjs';
 const corner = chevronGlow('open-chevron') + '<span class="open-chevron mm-ink-mark" aria-hidden="true"></span>';
@@ -78,6 +79,7 @@ export function startPage(data, footer, t=x=>x) {
       <section class="location-section content-width" aria-labelledby="location-title"><h2 class="mm-chapter mm-type" data-fit id="location-title"><span class="chapter-phrase"><span>Siamo qui!</span></span></h2>${entrance(data)}
         ${journey()}
       </section>
+      ${projectBrief(data, true)}
       <section class="faq-section content-width" id="faq" aria-labelledby="faq-title">
         <h2 class="mm-chapter mm-type" data-fit data-fit-lines="(max-width: 767px) and (min-height: 796px) and (max-aspect-ratio: 47/100)" id="faq-title"><span class="chapter-phrase"><span>Domande</span> <span>frequenti</span></span></h2>
         ${questionsPanel(data.faq, t)}

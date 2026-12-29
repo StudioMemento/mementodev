@@ -30,22 +30,18 @@ const copyLines = (lines, className) =>
 export function dots(labels, attribute = 'data-dot') {
   return `<div class="carousel-dots">${labels.map((label, i) => `<button class="carousel-dot" ${attribute}="${i}" aria-label="${escape(label)}" aria-pressed="${i === 0}"><span></span></button>`).join('')}</div>`;
 }
-export function cover(item, index) {
-  const bundle = item.kind === 'bundle';
+function cover(item, index) {
   const photo = image(media(item.cover), 'slide', {
-    deferred: !bundle || index !== 0,
-    eager: bundle && index === 0,
-    className: bundle ? 'bundle-visual' : 'slide-visual',
+    deferred: index !== 0, eager: index === 0, className: 'bundle-visual',
   });
-  const titleTag = bundle ? 'h3' : 'span';
-  const content = `<div class="slide-caption"><${titleTag} class="slide-title mm-type">${escape(item.title)}</${titleTag}>
+  const content = `<div class="slide-caption"><h3 class="slide-title mm-type">${escape(item.title)}</h3>
     ${copyLines(item.caption,'slide-description')}</div>${cardChevron}`;
-  const base = `/services/assets/${bundle ? 'bundles' : 'details'}/${item.id}/slider`;
-  return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="${prefix}/services/${bundle ? 'bundle' : 'servizio'}/${item.id}/" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}" data-slide="${index}" data-item="${item.id}" aria-label="${bundle ? t('Scopri il bundle') : t('Scopri')} ${escape(item.title)}" aria-haspopup="dialog" aria-controls="service-detail" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face" style="--wide-light:url('${base}-wide.webp');--square-light:url('${base}-square.webp')">
+  const base = `/services/assets/bundles/${item.id}/slider`;
+  return `<a id="percorso-${item.id}" href="${prefix}/services/bundle/${item.id}/" draggable="false" class="carousel-card showcase-card mm-tab bundle-board" data-slide="${index}" data-item="${item.id}" aria-label="${t('Scopri il bundle')} ${escape(item.title)}" aria-haspopup="dialog" aria-controls="service-detail" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face" style="--wide-light:url('${base}-wide.webp');--square-light:url('${base}-square.webp')">
     ${photo}<span class="caption-diffusion" aria-hidden="true"></span>${content}</div></a>`;
 }
 export function boards(items, id) {
-  const type = items[0]?.kind === 'bundle' ? 'Bundle' : t('Servizio');
+  const type = 'Bundle';
   const arrow = (step, side, label) => `<button class="rail-arrow" type="button" data-step="${step}" data-no-swipe aria-controls="${id}" aria-label="${type} ${label}" hidden>${chevronMark(side, 'rail-chevron')}</button>`;
   return `<div class="carousel-stage">${items.map(cover).join('')}</div>` +
     arrow(-1, 'left', t('precedente')) + arrow(1, 'right', t('successivo'));
@@ -54,21 +50,13 @@ function chapter(id, lines) {
   const title=lines.map(line=>`<span>${escape(line)}</span>`).join(' ');
   return `<div class="category-heading"><h2 id="${id}" class="mm-chapter mm-type" data-fit><span class="chapter-phrase">${title}</span></h2></div>`;
 }
-const domainNames={ web:'Web design', '3d':'3D design', video:'Video', visual:'Visual', design:'Design', branding:'Branding' };
-export function categories() {
-  return catalogue.categories
-    .map(
-      (section) => {
-        const id = 'carousel-' + section.id;
-        const items = section.featured.map(getItem);
-        return `<section id="${section.id}" class="category-section" aria-labelledby="heading-${section.id}">${chapter('heading-' + section.id, [domainNames[section.id] || section.label])}<div class="carousel service-carousel" id="${id}" role="region" aria-roledescription="${t('carosello')}" aria-label="${t('Servizi')} ${section.label}">${boards(items, id)}</div><div class="carousel-controls" id="controls-${section.id}" role="group" aria-label="${t('Servizi')} ${section.label}">${dots(items.map(item => item.title))}</div></section>`;
-      },
-    )
-    .join('');
-}
+// Keep the six public LevelUP fragments and older links valid on the
+// existing tiles. This also lets native fragment navigation work before JS.
+const domainStarts = new Map(catalogue.categories.map(({id, services}) => [services[0],id]));
 function serviceTile(item, wide = false) {
+  const domain = domainStarts.get(item.id);
   const photo = wide ? media(item.cover) : serviceThumbnail(item.thumbnail || item.id);
-  return `<a href="${prefix}/services/servizio/${item.id}/" class="service-card mm-tab${wide ? ' service-card-wide' : ''}" data-service="${item.id}" aria-label="${t('Scopri')} ${escape(item.title)}" aria-haspopup="dialog" aria-controls="service-detail">
+  return `<a${domain ? ' id="'+domain+'"' : ''} href="${prefix}/services/servizio/${item.id}/" class="service-card mm-tab${wide ? ' service-card-wide' : ''}" data-service="${item.id}" aria-label="${t('Scopri')} ${escape(item.title)}" aria-haspopup="dialog" aria-controls="service-detail">
     ${image(photo, wide ? 'wide' : 'grid', { deferred: false, className: 'service-visual' })}
     <span class="service-copy"><span class="service-title mm-type">${escape(item.title)}</span></span>
     ${cardChevron}</a>`;

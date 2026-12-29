@@ -4,7 +4,7 @@ import { rm, readFile, writeFile } from 'node:fs/promises';
 const out = 'public/levelup/lab';
 await rm(out,{recursive:true,force:true});
 await build({
-  entryPoints:['levelup-lab/index.jsx'], outdir:out, format:'esm',
+  entryPoints:['levelup-lab/index.jsx','levelup-lab/brief-fx.js'], outdir:out, format:'esm',
   bundle:true, splitting:true, chunkNames:'[name]-[hash]', jsx:'automatic',
   loader:{'.svg':'text'}, target:['es2020'], minify:true, legalComments:'inline',
   define:{'process.env.NODE_ENV':'"production"'}

@@ -1,10 +1,19 @@
-# Memento Design Studio · DEF71 + Seta XXI
+# Memento Design Studio · DEF72 + Seta XXII
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-## DEF71 Clean
+## DEF72 Clean
+
+Per un’installazione completa estrai `DEF72-Clean.zip` in una cartella vuota. Se hai già i sorgenti di DEF71, puoi estrarre `DEF72-Patch-per-DEF71.zip` nella loro radice e sovrascrivere i file omonimi. La build rimuove le 74 immagini usate esclusivamente dagli slider dei domini.
+
+- **Home**. Quando apri una pagina, i due fasci di seta si ripiegano dai lati verso il centro. La luce prende il colore della destinazione. La chiusura dura 760 ms e funziona anche con Canvas 2D. Con il movimento ridotto la pagina si apre subito.
+- **Player**. In Portfolio e LevelUP il bagliore segue i tagli diagonali della cornice. La maschera resta sui contenuti del player. A schermo intero il bordo si disattiva.
+- **Start**. Tra il viaggio dalla Via Lattea e le FAQ trovi lo stesso percorso di LevelUP. Le tre scelte compongono un messaggio modificabile. Puoi copiarlo, azzerarlo o usarlo per email e WhatsApp.
+- **Servizi**. Restano i bundle e i cataloghi digitali e fisici. I collegamenti ai sei domini puntano alla prima scheda pertinente nel catalogo.
+
+## Cronologia · DEF71 Clean
 
 Per una nuova installazione estrai `DEF71-Clean.zip` in una cartella vuota. Se parti dai sorgenti di DEF70 puoi usare solo `DEF71-Patch-per-DEF70.zip`. Estrai la patch nella radice di DEF70, sovrascrivi i file omonimi e ripeti la build.
 

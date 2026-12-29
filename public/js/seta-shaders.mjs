@@ -1,4 +1,4 @@
-// SETA XXI · Passes for silk, type, glass, reflection and cinematic grading.
+// SETA XXII · Passes for silk, type, glass, reflection and cinematic grading.
 export const shaders = {
     common: `precision highp float;
 precision highp int;
@@ -21,6 +21,12 @@ float random(vec2 p){
 }
 vec2 rotate(vec2 p,float a){return vec2(cos(a)*p.x-sin(a)*p.y,sin(a)*p.x+cos(a)*p.y);}
 
+ // Two fronts travel from the edges to the optical centre. x is signed,
+ // in screen widths. A slight phase offset lets one fold cross the other.
+float closingCrest(float x){
+ float radius=sqrt(x*x+.00045);
+ return (collapse-.648+1.08*radius-.072*x)/.216;
+}
  // Fronte di luce: lo stesso istante per seta, glifi e lettere.
 float crest(float x){
  return (progress-.30-.40*x)/.25;
@@ -86,7 +92,31 @@ vec2 thread(float t,float v,float group,float t0){
  vec2 parallax=(.025+.032*z)*vec2(pointer.x,-pointer.y);
  axis.y+=.36*torque*cos(1.39*k-.55*torque+group)+1.85*q*pulse;
  axis.x+=.121*torque+.09*pulse*signY;
- return (axis+bend+sheet+parallax)*vec2(.595,amplitude)*(.93+.07*enter)*(1.+.071*z)*lens;
+ vec2 p=(axis+bend+sheet+parallax)*vec2(.595,amplitude)*(.93+.07*enter)*(1.+.071*z)*lens;
+ if(collapse<=0.)return p;
+
+ // Carry the current curves into two counter-rotating folds. The parametric
+ // coordinate stays monotone even where an idle ribbon turns back on itself.
+ float x=.5*t;
+ float phase=closingCrest(x)+.10*(group-.5)+.055*v;
+ float draw=smoothstep(.0,.24,collapse);
+ float roll=draw*smoothstep(-1.32,.44,phase);
+ float close=smoothstep(.59,1.02,collapse);
+ float peak=exp(-sq(phase)*1.24);
+ float angle=twist+signY*(2.45*peak+2.35*close);
+ float waist=.22+.78*peak;
+ float curl=sin(phase*3.13+.58+group*.31+1.8*x);
+ float ribs=v*(.20+.13*cos(3.2*k-a))*sin(angle)+.061*v*v*cos(angle*2.1);
+ float fall=exp(-sq(max(0.,phase-.38))*1.04);
+ float lift=min(.94*amplitude,.31*res.y/unit);
+ float crestY=signY*(.63*curl+.11*cos(k*2.+group))+.25*sin(2.1*k+2.5*collapse-.8);
+ vec2 fold=vec2(x+.047*v*cos(angle)*waist+.024*signY*peak,
+                (crestY*peak+ribs*waist+.13*fall*sin(3.6*k+a+3.1*close))*lift*unit/res.y);
+ fold*=res/unit;
+ p=mix(p,fold,roll);
+ p.x*=1.-.95*close;
+ p.y*=1.-.94*close;
+ return p;
 }
 vec3 silkColor(float t,float v,float g){
  float x=t+.065*v;
@@ -109,10 +139,7 @@ void main(){
  vec2 pos=thread(t,sheet,group,time);
  vec2 dp=thread(t+.002,sheet,group,time)-pos;
  if(front>0.){pos=pos*2.25+vec2(-.16,.05)+vec2(pointer.x,-pointer.y)*.055;dp*=2.25;}
- // Flatten both bundles into a single horizontal filament at the horizon.
- float height=1.-.997*collapse;
- pos.y*=height;
- dp.y*=height;
+ float surge=0.;
  vec2 perp=normalize(vec2(-dp.y,dp.x)+.00000001);
  float lit=pow(.5+.5*sin(v*4.4-t*3.2+time*.134+group),4.);
  float glow=pow(.5+.5*cos(v*12.7+t*4.+time*.22),8.);
@@ -127,10 +154,25 @@ void main(){
  strength*=1.+pulse*1.97+.19*abs(torque);
  strength*=mix(1.55,.72,smoothstep(.04,.46,length(pos)));
  if(front>0.){strength=.020*front*(.45+.55*lit)*(.6+.4*sin(t*3.+time*.2))*enter*(1.-smoothstep(.62,1.02,abs(pos.x*unit/res.x)*2.));fiber=unit*(.018+.016*jitter+.010*sin(t*2.));}
- strength*=sqrt(height);
- if(front>0.){strength*=1.-collapse;fiber*=height;}
+ if(collapse>0.){
+   float phase=closingCrest(.5*t);
+   float fold=smoothstep(0.,.24,collapse);
+   float join=smoothstep(.59,1.02,collapse);
+   surge=fold*exp(-sq(phase)*2.1);
+   float trail=smoothstep(.0,1.56,phase);
+   float knot=exp(-sq((collapse-.70)/.122)-sq(t/.28));
+   // Carry colour through the centre, then let the outer strands die first.
+   float ember=1.-smoothstep(.74,.999,collapse+.147*abs(t));
+   float highlight=1.+1.78*surge+.88*knot;
+   strength*=mix(1.,.07,trail*fold)*highlight*ember*(1.-.84*join);
+   if(front>0.){strength*=1.-fold;fiber*=1.-fold;}
+   else{
+     strength+=light*(.67*surge+.32*knot)*fade*ember*(1.-.79*join)*sqrt(unit/1250.)*94./count;
+     fiber*=1.+.18*surge;
+   }
+ }
  across=float(gl_VertexID&1)*2.-1.;
- ink=mix(silkColor(t,v,group),vec3(.97,.90,1.),.43*pulse)*strength*mix(1.,1.62,portrait);
+ ink=mix(silkColor(t,v,group),vec3(.97,.90,1.),.43*pulse+.13*surge)*strength*mix(1.,1.62,portrait);
  gl_Position=vec4((pos*unit+perp*across*fiber)*2./res,0.,1.);
 }
 `,
@@ -157,6 +199,12 @@ void main(){
  vec2 p=vec2(x+.0038*cos(phase),row*.87+lift);
  p+=vec2(pointer.x,-pointer.y)*(.003+.007*b);
  float energyWave=travel*exp(-sq(crest(x+.5))*1.77);
+ if(collapse>0.){
+   float q=closingCrest(x);
+   float trail=smoothstep(-1.,1.,q)*smoothstep(0.,.26,collapse);
+   energyWave+=.66*exp(-sq(q)*2.)*smoothstep(.0,.17,collapse);
+   p*=vec2(1.-.78*trail,1.-.92*trail);
+ }
  p+=vec2(torque*(.032+.06*b),.065*torque*sin(5.5*x+row*4.)+.086*energyWave*cos(phase));
  float size=(1.15+1.94*b*b)*clamp(unit/1200.,.62,1.52);
  coord=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*2.-1.;
@@ -416,6 +464,12 @@ void main(){
  if(d<-.96*melt.y){color=vec4(0.);return;}
  float across=p.x/span*place.z+.5;
  float wave=travel*exp(-sq(crest(across))*1.55);
+ float shutter=1.;
+ if(collapse>0.){
+   float phase=closingCrest(uv.x-.5)+.23+.46*(uv.y-.5);
+   wave+=.89*smoothstep(.0,.16,collapse)*exp(-sq(phase+.48)*2.15);
+   shutter=1.-smoothstep(-.57,.43,phase);
+ }
  vec2 e=vec2(.0085,0.);
  vec2 grad=vec2(F(p+e.xy)-F(p-e.xy),F(p+e.yx)-F(p-e.yx));
  vec2 n=-grad/max(length(grad),1e-4);
@@ -491,7 +545,7 @@ void main(){
    c=mix(c,lit,surface.a);
    aura+=surface.a*white*.095*exp(-out0/.021);
  }
- color=vec4(mix(aura,c,cover),cover)*voice*shown;
+ color=vec4(mix(aura,c,cover),cover)*voice*shown*shutter;
 }
 `,
     glassPatch: `uniform vec4 rect;
@@ -756,6 +810,11 @@ void main(){
  c+=white*(.39*lobe+.11*roll+.1*glint)+.058*dye;
  c+=max(base-.82,0.)*mix(.29,.17,icon.a);
  c+=(random(floor(gl_FragCoord.xy))-.5)*.021;
+ if(collapse>0.){
+   float phase=closingCrest(uv.x-.5)+.26+.53*(uv.y-.5);
+   c+=mix(dye,white,.40)*.32*exp(-sq(phase+.42)*3.9);
+   body*=1.-smoothstep(-.34,.66,phase);
+ }
  color=vec4(clamp(c,0.,1.)*body,body)*glass;
 }
 `,

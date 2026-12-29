@@ -33,6 +33,11 @@ const superseded = [
   'public/assets/og/project-cardoheaven-c05b48046e.jpg',
 ];
 for (const path of superseded) await rm(new URL(path,root), {force:true});
+// DEF72 incremental upgrade. Only the six removed service decks used these
+// light maps. Keep the bundle maps and the artwork in the two catalogues.
+const retiredDecks = ["app-dedicata", "branding", "brochure", "catalogo", "configuratore", "ecommerce", "esperienza-digitale", "espositori", "foto-emozionali", "foto-food", "foto-prodotti", "foto-spazi", "grafica-spazi", "grafiche-pubblicitarie", "guida-brand", "insegne", "landing", "logo-animato", "menu-digitale", "menu-listini", "merchandising", "modello-3d", "motion", "presentazione", "realta-aumentata", "render-animazione", "scatole", "showroom", "sito", "teaser", "template-social", "trailer", "vetrina", "video-aziendali", "video-esplicativi", "video-lancio", "video-social"];
+for (const id of retiredDecks) for (const aspect of ['square','wide'])
+  await rm(new URL(`public/services/assets/details/${id}/slider-${aspect}.webp`, root), {force:true});
 await import('./check-home.mjs');
 await import('./check-start.mjs');
 await import('./check-levelup.mjs');

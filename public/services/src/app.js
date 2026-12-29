@@ -1,7 +1,7 @@
 import { measureInk, fitOnResize } from '../../js/fit-ink.mjs';
 import { mountChapterTitles } from '../../js/chapter-titles.mjs';
 import { catalogue } from './content.js';
-import { getItem, boards, categories, grid, dots } from './render.js';
+import { boards, grid, dots } from './render.js';
 import { Slider, bindDots } from '../../js/slider.mjs';
 import { createDialogs } from './dialogs.js';
 
@@ -30,27 +30,6 @@ function mountSlider(element, controls, items) {
 
 const bundleCarousel = mountSlider($('#bundle-boards'), $('#bundle-controls'), catalogue.bundles);
 const dialogs = createDialogs(bundleCarousel);
-if (!$('#category-sections').firstElementChild) $('#category-sections').innerHTML = categories();
-const categoryList = $('#category-sections');
-const pendingCategories = new Map(catalogue.categories.map(section => [section.id, section]));
-function activateCategory(element) {
-  const section = element && pendingCategories.get(element.id);
-  if (!section) return;
-  pendingCategories.delete(section.id);
-  nearCategory?.unobserve(element);
-  mountSlider($(`#carousel-${section.id}`), $(`#controls-${section.id}`), section.featured.map(getItem));
-}
-const nearCategory = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-  for (const entry of entries) if (entry.isIntersecting) activateCategory(entry.target);
-}, {rootMargin:'360px 0px'}) : null;
-for (const section of categoryList.querySelectorAll('.category-section')) {
-  if (nearCategory) nearCategory.observe(section);
-  else activateCategory(section);
-}
-// Focus or a direct gesture takes precedence over the next observer delivery.
-for (const type of ['focusin','pointerdown','click','keydown']) {
-  categoryList.addEventListener(type, event => activateCategory(event.target.closest('.category-section')), {capture:true, passive:true});
-}
 
 // The two editorial lines share a size, including in English. Fit both to
 // the widest line without taking measurements from transformed slides.

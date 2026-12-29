@@ -68,7 +68,13 @@ main {position:relative;isolation:isolate;overflow:clip;}
 }
 
 .location-section {padding-top:clamp(64px,6vw,110px);}
-.faq-section {margin-top:clamp(88px,17svh,240px);scroll-margin-bottom:16px;}
+#start .steps-section,.faq-section {margin-top:clamp(88px,17svh,240px);scroll-margin-bottom:16px;}
+#start .steps-section {scroll-margin-top:var(--memento-safe-top);font-size:1rem;line-height:normal;}
+#start .steps-section .section-heading {margin-bottom:0;}
+#start .lead-head button {border:0;padding:0;}
+#start .lead-card {box-sizing:border-box;}
+#start .lead-ink {user-select:none;-webkit-user-drag:none;}
+#start .steps-section :is(button,a) {-webkit-tap-highlight-color:transparent;}
 #start .mm-chapter {margin:0 auto clamp(16px,2.2vw,34px);}
 #start .hero-title,#start .explore-words {--fit-tracking:-.055;padding-bottom:0;}
 .location-card {display:block;--panel-pad:clamp(10px,4cqw,52px);touch-action:manipulation;}
