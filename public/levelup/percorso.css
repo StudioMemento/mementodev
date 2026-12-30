@@ -58,7 +58,7 @@
  content:'';position:absolute;z-index:-1;inset:0 calc(-1 * var(--pad));pointer-events:none;
  background:linear-gradient(92deg,var(--tint),transparent 82%);opacity:0;transition:opacity .32s ease
 }
-.lead-options button span{transition:transform .32s cubic-bezier(.15,.83,.28,1)}
+.lead-options button span{text-wrap:balance;transition:transform .32s cubic-bezier(.15,.83,.28,1)}
 .lead-options button[aria-pressed=true]:before{opacity:.23}
 .lead-chevron{height:.84em;width:.47em;opacity:.72;flex:none;transition:opacity .2s,transform .28s}
 #progetto .lead-options button[aria-pressed=true]{color:var(--accent-ink);font-weight:550}

@@ -10,7 +10,6 @@ const contact = document.getElementById('mm-email-studio');
 const idea = (params.get('idea') || '').trim().slice(0, 2000);
 const service = params.get('servizio');
 if (service) contact.href += '?subject=' + encodeURIComponent(t('Informazioni') + ' · ' + service.slice(0,100));
-else if (params.get('from') === 'levelup' && idea) contact.href += '?body=' + encodeURIComponent(idea);
 
 for (const panel of document.querySelectorAll('.faq-section')) {
   const tabs = [...panel.querySelectorAll('[role=tab]')];
@@ -48,6 +47,7 @@ for (const panel of document.querySelectorAll('.faq-section')) {
 // backgrounds as LevelUP when the user approaches them.
 const list = document.getElementById('memento-percorso');
 mountBrief(list, {
+  contact,
   initialText: params.get('from') === 'levelup' ? idea : '',
   service: (service || '').trim().slice(0,100)
 });

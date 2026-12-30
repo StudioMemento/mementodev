@@ -52,6 +52,22 @@ function Page({index,dish,choose,ghost=false}){
 function Book({page,dish,choose,swipe}){
  const [open,settle]=useState(page)
  const moving=open!==page,forward=page>open,leaf=useRef()
+ const cover=useRef()
+ useLayoutEffect(()=>{
+  // Measure the outer box, never the rotating leaf. Scale the complete
+  // desktop spread so small-font rounding cannot reflow individual dishes.
+  const book=cover.current
+  if(!('ResizeObserver' in window))return
+  const fit=w=>{
+   if(w<=0)return
+   book.style.setProperty('--print-scale',w/1024)
+   book.toggleAttribute('data-print-fit',true)
+  }
+  fit(book.clientWidth)
+  const resize=new ResizeObserver(([entry])=>fit(entry.contentRect.width))
+  resize.observe(book)
+  return ()=>resize.disconnect()
+ },[])
  useLayoutEffect(()=>{
   if(!moving)return
   const el=leaf.current
@@ -68,12 +84,14 @@ function Book({page,dish,choose,swipe}){
   return <Page key={idx} index={idx} dish={dish} choose={choose} ghost={ghost}/>
  }
  const a=forward?open:page,b=forward?page:open
- return <div className="tasting-book" {...swipe}>
-  {[print(a),print(b+1)]}
-  {moving&&<div className="paper-turn" ref={leaf} aria-hidden="true">
-   {print(a+1,true)}
-   {print(b,true)}
-  </div>}
+ return <div className="tasting-book" ref={cover} {...swipe}>
+  <div className="paper-spread">
+   {[print(a),print(b+1)]}
+   {moving&&<div className="paper-turn" ref={leaf} aria-hidden="true">
+    {print(a+1,true)}
+    {print(b,true)}
+   </div>}
+  </div>
  </div>
 }
 function arrow(next){

@@ -1,10 +1,19 @@
-# Memento Design Studio · DEF72 + Seta XXII
+# Memento Design Studio · DEF73 + Seta XXII
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-## DEF72 Clean
+## DEF73 Clean
+
+Per una nuova installazione estrai `DEF73-Clean.zip` in una cartella vuota. Se hai già i sorgenti di DEF72, puoi invece estrarre `DEF73-Patch-per-DEF72.zip` nella loro radice, sovrascrivere i file omonimi e ripetere la build.
+
+- Il box email di Start e il pulsante del brief aprono lo stesso selettore per l’app di posta, Gmail e Outlook. Senza risposte puoi scrivere direttamente allo studio. Dopo la prima scelta o una modifica, entrambi i punti di accesso usano la bozza aggiornata. L’invio resta a carico del visitatore nella sua app.
+- Su Start e LevelUP, “Partiamo dal tuo obiettivo!” propone il lancio di un prodotto o servizio, il rinnovo del brand, l’aumento delle vendite e il rafforzamento della presenza online. Titolo, opzioni e composizione del messaggio sono condivisi in entrambe le lingue.
+- I titoli grandi conservano Inter e la luce ambra con una trama meno contrastata. Sotto i 2 pixel fisici per pixel CSS, i browser compatibili utilizzano una maschera di contorno a quattro campioni. Se la maschera è indisponibile o le misure dei caratteri differiscono, rimane il testo nativo.
+- Il menù cartaceo mantiene due pagine quadrate affiancate anche su telefono. Su schermi compatti l’intera doppia pagina si riduce in proporzione, inclusi ingredienti, prezzi, immagini e accompagnamenti. Le categorie e il dettaglio del piatto conservano le dimensioni per il tocco.
+
+## Cronologia · DEF72 Clean
 
 Per un’installazione completa estrai `DEF72-Clean.zip` in una cartella vuota. Se hai già i sorgenti di DEF71, puoi estrarre `DEF72-Patch-per-DEF71.zip` nella loro radice e sovrascrivere i file omonimi. La build rimuove le 74 immagini usate esclusivamente dagli slider dei domini.
 

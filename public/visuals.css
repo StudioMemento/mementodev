@@ -349,6 +349,39 @@ html[data-memento-native] .mm-type {
   }
 }
 
+/* Keep the optical master fixed when sampling display type. The URL and
+   weight match the preloaded face, so the font file is shared. */
+@font-face {
+  font-family:"Inter Contour";src:url("/assets/fonts/InterVariable-61fb6b13d8.woff2") format("woff2");
+  font-weight:normal;font-style:normal;font-variation-settings:"opsz" 14,"wght" 350;
+}
+@media (forced-colors:none) {
+  html:is([data-memento-native=start],[data-memento-native=levelup]) .mm-type:is([data-fit],.hero-title,.explore-link) {
+    font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  }
+  /* Reduce the high-frequency contrast of the amber flecks, without
+     blurring the letters or flattening the light that follows the pointer. */
+  html:is([data-memento-native=start],[data-memento-native=levelup]) .mm-type:is([data-fit],.hero-title,.explore-link)[data-lit] {
+    --glaze:linear-gradient(to top,#c3580099,#ff821099 14%,#ffa05f99 30%,#ffd0b099 46%,#ffe6d499 62%);
+    --tile:clamp(54px,var(--ink-tile,8cqw),184px);
+    background-image:var(--ink-cover),var(--lens),var(--glaze),var(--mm-facets),var(--mm-title-lit);
+    background-repeat:no-repeat,no-repeat,no-repeat,repeat,no-repeat;
+    background-size:100% 100%,100% 100%,100% 100%,var(--tile) var(--tile),100% 100%;
+    filter:none;
+  }
+}
+@media screen and (forced-colors:none) and (max-resolution:1.99dppx) {
+  html[data-memento-native] .mm-type[data-contour] {
+    -webkit-background-clip:border-box;background-clip:border-box;
+    mask:var(--contour) center / 100% 100% no-repeat;
+  }
+  html[data-memento-native=start] .explore-link[data-contour] {
+    mask:var(--contour) center / 100% 100% no-repeat,
+         url("/start/icons/chevron-giu.svg") center bottom / var(--arrow-size) auto no-repeat;
+  }
+  .explore-link[data-contour]>.explore-chevron {visibility:hidden;}
+}
+
 /* Diffuse only the artwork. Both extra passes are masked blur, with no
    coloured veil. They leave the play control and live document untouched. */
 .mm-preview {container-type:size;}

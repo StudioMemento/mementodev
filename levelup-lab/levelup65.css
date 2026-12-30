@@ -55,12 +55,10 @@
 #lu-merch .lu-arrival i+i{color:#ff945f;background:linear-gradient(145deg,#373636,#141314);rotate:7deg;margin-left:-7%}
 #lu-layout .lu-arrival i{width:94%;aspect-ratio:1.92;max-height:84%;color:#ff7950;background:linear-gradient(100deg,#18171a 54%,#292729 54%);border-top:2.4cqw solid #383636}
 #lu-menu-food .lu-arrival{gap:0}
-#lu-menu-food .lu-arrival i{width:34%;aspect-ratio:3/4;color:#29241c;background:linear-gradient(95deg,#efebda,#fdfcf4 85%,#b4ab96);clip-path:none}
-#lu-menu-food .lu-arrival i+i{background:var(--lu-dish) center/94% auto no-repeat,linear-gradient(85deg,#c8c0ab,#faf9ea 13%,#efebda)}
+#lu-menu-food .lu-arrival i{width:50%;aspect-ratio:1;color:#ffcd8b;background:linear-gradient(95deg,#1b1b1b,#131313 86%,#090909);clip-path:none}
+#lu-menu-food .lu-arrival i+i{background:var(--lu-dish) center/94% auto no-repeat,linear-gradient(85deg,#090909,#131313 14%,#1b1b1b)}
 @media(max-width:767px){
  #lu-layout .lu-arrival i{width:60%;aspect-ratio:9/17}
- #lu-menu-food .lu-arrival{align-items:flex-start}
- #lu-menu-food .lu-arrival i{width:48%}
  #lu-montaggio .lu-arrival i:first-child{display:none}
  #lu-montaggio .lu-arrival i+i{width:66%}
 }

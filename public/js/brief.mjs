@@ -2,7 +2,7 @@ import {sharpChevron} from './interface-icons.mjs'
 import {isEnglish} from './lang.mjs'
 const t=(a,b)=>isEnglish?b:a
 const steps=[
- t(['Lanciare un prodotto','Ricevere richieste','Rinnovare il brand','Aumentare le prenotazioni'],['Launch a product','Get enquiries','Refresh my brand','Get more bookings']),
+ t(['Lanciare un prodotto o servizio','Rinnovare il brand','Aumentare le vendite','Rafforzare la presenza online'],['Launch a product or service','Refresh my brand','Increase sales','Grow my online presence']),
  t(['Appena possibile','Entro un mese','Entro tre mesi','Sto pianificando'],['As soon as possible','Within a month','Within three months','Still planning']),
  t(['Fino a 1.500 €','1.500 – 5.000 €','Oltre 5.000 €','Da definire'],['Up to €1,500','€1,500 – €5,000','Over €5,000','Undecided'])
 ]
@@ -14,12 +14,13 @@ const el=(tag,cls,label)=>{
 }
 // Keep the native mailto link for clients without a dialog. Never send or
 // prefetch the draft. The user chooses where to open it and confirms there.
-function mailOptions(mail,addr){
+function mailOptions(addr,...links){
  const dialog=el('dialog','lead-compose')
  if(typeof dialog.showModal!=='function')return
+ let opener
  dialog.id='lead-compose'
  const panel=el('div','compose-panel')
- const heading=el('h3','',t('Da dove vuoi inviare?','Choose your email app'))
+ const heading=el('h3','',t('Seleziona la tua app di posta','Choose your email app'))
  heading.id='compose-title'
  dialog.setAttribute('aria-labelledby',heading.id)
  const native=el('a','compose-app',t('App di posta','Email app'))
@@ -38,29 +39,41 @@ function mailOptions(mail,addr){
  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
  dialog.onclose=()=>{
   for(const a of [native,gmail,outlook])a.removeAttribute('href')
-  mail.focus({preventScroll:true})
+  opener?.focus({preventScroll:true})
+  opener=null
  }
- mail.setAttribute('aria-haspopup','dialog')
- mail.setAttribute('aria-controls',dialog.id)
- mail.addEventListener('click',event=>{
-  if(!mail.hasAttribute('href')||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
+ function open(event){
+  const mail=event.currentTarget
+  if(!mail.hasAttribute('href')||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||dialog.open)return
   const fields=new URL(mail.href).searchParams
-  const query='to='+encodeURIComponent(addr)+'&subject='+encodeURIComponent(fields.get('subject'))+'&body='+encodeURIComponent(fields.get('body'))
+  const query=new URLSearchParams({to:addr})
+  if(fields.get('body'))query.set('body',fields.get('body'))
+  const subject=fields.get('subject')
   native.href=mail.href
-  gmail.href='https://mail.google.com/mail/?view=cm&fs=1&'+query.replace('&subject=','&su=')
+  if(subject)query.set('subject',subject)
   outlook.href='https://outlook.live.com/mail/0/deeplink/compose?'+query
+  query.delete('subject')
+  if(subject)query.set('su',subject)
+  gmail.href='https://mail.google.com/mail/?view=cm&fs=1&'+query
+  opener=mail
   dialog.showModal()
   event.preventDefault()
- })
+ }
+ for(const link of links){
+  if(!link)continue
+  link.setAttribute('aria-haspopup','dialog')
+  link.setAttribute('aria-controls',dialog.id)
+  link.addEventListener('click',open)
+ }
 }
-export function mountBrief(list,{forward,initialText='',service=''}={}){
+export function mountBrief(list,{forward,initialText='',service='',contact}={}){
 
  const cards=Array.from(list.querySelectorAll('article'))
  const section=list.closest('section')
  const draft=el('div','lead-draft'),text=el('textarea','lead-text')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const pad=el('div','lead-pad')
- text.setAttribute('aria-label',t('Bozza del progetto','Project draft'));text.id='lead-message';text.dataset.noKeyCue='';text.rows=1;text.maxLength=Math.max(1200,initialText.length);text.placeholder=t('Raccontaci la tua idea…','Tell us about your idea…')
+ text.setAttribute('aria-label',t('Bozza del progetto','Project draft'));text.id='lead-message';text.dataset.noKeyCue='';text.rows=1;text.maxLength=Math.max(1200,initialText.length);text.placeholder=t('Raccontaci cosa vuoi ottenere…','Tell us what you want to achieve…')
  const addr=section.dataset.mail.trim(),digits=section.dataset.wa.replace(/\D/g,'')
  const phone='+'+digits.replace(/^(39)(\d{3})(\d{3})(\d{4})$/,'$1 $2 $3 $4')
  const links=el('div','lead-links'),wa=el('a','lead-whatsapp'),mail=el('a','lead-mail')
@@ -81,7 +94,8 @@ export function mountBrief(list,{forward,initialText='',service=''}={}){
    a.append(label);a.insertAdjacentHTML('beforeend',sharpChevron('right','lead-arrow'))
  }
  mail.target='_self'
- mailOptions(mail,addr)
+ const directMail=contact?.href
+ mailOptions(addr,mail,contact)
  const head=el('div','lead-head')
  head.append(copy,reset)
  // A fixed, translated eight-line example wraps in the same font and
@@ -145,7 +159,10 @@ export function mountBrief(list,{forward,initialText='',service=''}={}){
   revision++
   restoreCopy()
   const body=text.value,hasBody=!!body.trim(),goal=steps[0][picks[0]]
-  if(forward)forward(example,hasBody&&(picks.some(x=>x!==-1)||custom||example||bag)?body:'')
+  const hasDraft=hasBody&&(picks.some(x=>x!==-1)||custom||example||bag)
+  if(forward)forward(example,hasDraft?body:'')
+  // The contact card also works before the first choice and after a reset.
+  if(contact&&!hasDraft)contact.href=directMail
   copy.disabled=!hasBody
   for(const link of [wa,mail])link.setAttribute('aria-disabled',String(!hasBody))
   if(!hasBody){for(const link of [wa,mail])link.removeAttribute('href');return}
@@ -153,6 +170,7 @@ export function mountBrief(list,{forward,initialText='',service=''}={}){
   const enc=encodeURIComponent,txt=enc(body.replace(/\r?\n/g,'\r\n'))
   wa.href='https://wa.me/'+digits+'?text='+enc(body)
   mail.href='mailto:'+addr+'?subject='+enc(subject)+'&body='+txt
+  if(contact&&hasDraft)contact.href=mail.href
  }
  function update(){
   const at=picks.indexOf(-1),values=picks.map((v,i)=>steps[i][v])

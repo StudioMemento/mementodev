@@ -15,7 +15,7 @@ export function projectBrief(contact, onStart = false) {
   const heading = onStart ? 'mm-chapter' : 'gradient-text fitted-heading';
   return `<section id="progetto" data-wa="${attribute(contact.whatsapp)}" data-mail="${attribute(contact.email)}" class="steps-section ${width}" aria-labelledby="steps-title">
       <div class="steps-sticky">
-        <header class="section-heading"><h2 id="steps-title" class="${heading} chapter-title mm-type" data-fit><span class="fit-line chapter-phrase"><span>Partiamo dalla</span> <span>tua idea?</span></span></h2></header>
+        <header class="section-heading"><h2 id="steps-title" class="${heading} chapter-title mm-type" data-fit><span class="fit-line chapter-phrase"><span>Partiamo dal</span> <span>tuo obiettivo!</span></span></h2></header>
         <div class="lead-visuals"><ol class="steps-grid" id="memento-percorso">${stepMarkup()}</ol></div>
       </div>
     </section>`;
