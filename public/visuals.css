@@ -775,6 +775,20 @@ html[data-memento-native] .mm-chevron-glow {
 }
 [data-mm-strip][data-mm-near] [data-slide-visible] {will-change:transform}
 
+/* Keep the print, dock and header live while fitting the first frame.
+   Never animate scale or filter on text, including in a page snapshot. */
+@media screen and (forced-colors:none) {
+  html[data-mm-arrival=prepare] .mm-page > :is(main,#catalogue-shell) {opacity:0;}
+}
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  html[data-mm-arrival=enter] .mm-page > :is(main,#catalogue-shell) {
+    animation:mm-content-in 290ms cubic-bezier(.22,.61,.36,1) backwards;
+  }
+  @media (pointer:coarse) {
+    html[data-mm-arrival=enter] .mm-type[data-lit] {transition:--mm-warm 180ms ease-out;}
+  }
+}
+
 /* One opaque root remains at full intensity. Even a cross-fade between
    identical dark pixels can round to a different shade. Only moving sparks
    get their own short tail. Pages retain their separate scroll offsets. */
@@ -798,8 +812,10 @@ html[data-memento-native] .mm-chevron-glow {
   html[data-memento-native=studio]::view-transition-old(root) {opacity:1;}
   html[data-memento-native=studio]::view-transition-new(root) {opacity:0;}
   ::view-transition-old(mm-sparks) {animation:mm-content-out 265ms ease-in-out both;}
-  ::view-transition-old(mm-outgoing) {animation:mm-content-out 175ms cubic-bezier(.38,.04,.32,1) both;}
-  ::view-transition-new(mm-incoming) {animation:mm-content-in 245ms cubic-bezier(.26,.64,.34,1) 28ms both;}
+  ::view-transition-old(mm-outgoing) {animation:mm-content-out 225ms cubic-bezier(.38,.04,.32,1) both;}
+  ::view-transition-new(mm-incoming) {animation:mm-content-in 290ms cubic-bezier(.22,.61,.36,1) both;}
+  /* The incoming main already fades from its final layout in the live snapshot. */
+  html[data-mm-arrival]::view-transition-new(mm-incoming) {animation:none;}
 }
 @keyframes mm-content-out {from {opacity:1}to {opacity:0}}
 @keyframes mm-content-in {from {opacity:0}to {opacity:1}}

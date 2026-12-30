@@ -9,17 +9,15 @@ const layer = document.querySelector('.mm-glyph-field');
 const levelupLight=root.dataset.mementoNative==='levelup'&&(matchMedia(MEDIA.coarse+', '+MEDIA.phone).matches||navigator.connection?.saveData)
 export const field = layer && !levelupLight ? mountGlyphField(layer) : null;
 const optionalEffectFailed=error=>console.warn('Memento · effetto opzionale non disponibile',error);
-// Paint fitted display lines after their DOM metrics settle, on every page
-// that uses them. Small or free-flowing copy stays in the native font engine.
-if (document.querySelector('.mm-type[data-fit],.legal-page-head,.mm-ready-line')) {
-  document.fonts.ready.then(()=>import('./heading-contours.mjs'))
-    .then(({mountContours})=>mountContours(document)).catch(optionalEffectFailed);
-}
 if (field && root.dataset.mementoNative!=='home') import('./effects/neon-depth.mjs').then(({mountNeonDepth}) => mountNeonDepth(field, layer)).catch(optionalEffectFailed);
 
 // The optional light module never blocks navigation, language selection or the reveal.
 if(levelupLight)root.setAttribute('data-mm-intro','done');
-else if (root.getAttribute('data-mm-intro')==='') playIntro(field);
+else if (root.getAttribute('data-mm-intro')==='') {
+  if (root.dataset.mmArrival==='prepare')
+    document.addEventListener('memento:arrival',()=>playIntro(field),{once:true});
+  else playIntro(field);
+}
 if(!levelupLight && root.dataset.mementoNative!=='home')import('./effects/surfaces.mjs').then(({mountSurfaces}) => mountSurfaces(field)).catch(optionalEffectFailed);
 const nativeBackdrop=CSS.supports('backdrop-filter','blur(1px)') || CSS.supports('-webkit-backdrop-filter','blur(1px)');
 let foreground=null,lastDialog=null;

@@ -9,16 +9,16 @@
   "format": "Disegno di prodotto",
   "layout": "square",
   "cover": {
-    "src": "/projects/assets/hyperknife-concept/cover.webp?v=75",
+    "src": "/projects/assets/hyperknife-concept/cover.webp?v=76",
     "width": 768,
     "height": 768,
-    "small": "/projects/assets/hyperknife-concept/cover-small.webp?v=75",
+    "small": "/projects/assets/hyperknife-concept/cover-small.webp?v=76",
     "smallWidth": 352,
     "wide": {
-      "src": "/projects/assets/hyperknife-concept/tile-wide.webp?v=75",
+      "src": "/projects/assets/hyperknife-concept/tile-wide.webp?v=76",
       "width": 1200,
       "height": 600,
-      "small": "/projects/assets/hyperknife-concept/tile-wide-small.webp?v=75",
+      "small": "/projects/assets/hyperknife-concept/tile-wide-small.webp?v=76",
       "smallWidth": 640
     }
   },

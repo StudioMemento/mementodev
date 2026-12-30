@@ -74,9 +74,9 @@ async function coverage(heading, box, dpr) {
   }
 }
 
-export function mountContours(root) {
+export function mountContours(root,pending=()=>true) {
   if (!('IntersectionObserver' in window && 'ResizeObserver' in window && CSS.supports('mask-image','none'))) return;
-  const near = new Set(), states = new WeakMap();
+  const near = new Set(), states = new WeakMap(), opening=[];
   function clear(title) {
     const state=states.get(title);
     if (!state) return;
@@ -86,34 +86,48 @@ export function mountContours(root) {
     title.style.removeProperty('--contour');
     if (state.url) URL.revokeObjectURL(state.url);
   }
-  async function paint(title,state) {
+  async function paint(title,state,first) {
+    let url;
+    const previous=state.url;
+    const current=()=>states.get(title)===state && (!first || pending());
     try {
       const line=linesOf(title)[0];
-      if (!line || !(await document.fonts.load(face(getComputedStyle(line).fontWeight))).length ||
-          states.get(title)!==state) return;
+      if (!line || !current() || !(await document.fonts.load(face(getComputedStyle(line).fontWeight))).length ||
+          !current()) return;
       const blob = await coverage(title,title.getBoundingClientRect(),devicePixelRatio);
-      if (!blob || states.get(title)!==state) return;
+      if (!blob || !current()) return;
       const mask = new Image();
-      state.url = mask.src = URL.createObjectURL(blob);
+      url=URL.createObjectURL(blob);
+      mask.src=url;
       await mask.decode();
-      if (states.get(title)!==state) return;
-      title.style.setProperty('--contour','url("'+state.url+'")');
+      if (!current()) return;
+      // Commit the new source and clipping mode in one paint. Keep the
+      // previous decoded mask live during a resize, including rapid turns.
+      title.style.setProperty('--contour','url("'+url+'")');
       title.setAttribute('data-contour','');
+      state.url=url;
+      url=null;
+      if(previous) URL.revokeObjectURL(previous);
     } catch {
-      // Keep native clipped text when the browser cannot decode an alpha mask.
-      if (states.get(title)===state) clear(title);
+      // The unmasked CSS text is also the decode/unsupported fallback.
+    } finally {
+      if (url) URL.revokeObjectURL(url);
+      if (states.get(title)===state && previous && state.url===previous)
+        clear(title);
     }
   }
-  function update(title) {
+  function update(title,first=false) {
     if (!canPaint.matches) return clear(title);
     const {width,height}=title.getBoundingClientRect();
     const key=[width,height,devicePixelRatio,title.textContent].join('/');
-    if (states.get(title)?.key===key) return;
-    clear(title);
-    if (!near.has(title) || !width || !height) return;
-    const state={key};
+    const old=states.get(title);
+    if (old?.key===key) return;
+    if (!near.has(title) || !width || !height) return clear(title);
+    if (old) clearTimeout(old.timer);
+    const state={key,url:old?.url};
     states.set(title,state);
-    state.timer=setTimeout(()=>paint(title,state),100);
+    if (first || !old) return paint(title,state,first);
+    state.timer=setTimeout(()=>paint(title,state,false),80);
   }
   const visible=new IntersectionObserver(entries=>{
     for(const {target,isIntersecting} of entries){
@@ -123,13 +137,23 @@ export function mountContours(root) {
   },{rootMargin:'380px'});
   const resize=new ResizeObserver(entries=>entries.forEach(({target})=>update(target)));
   const titles=root.querySelectorAll('.mm-type[data-fit],#start .hero-title,#start .explore-link,.legal-page-head .mm-type,.mm-ready-line');
-  for(const title of titles){visible.observe(title);resize.observe(title)}
-  canPaint.addEventListener('change',()=>titles.forEach(update));
+  for (const title of titles) {
+    const b=title.getBoundingClientRect();
+    if (b.width>1 && b.height>1 && b.bottom>0 && b.top<innerHeight && b.right>0 && b.left<innerWidth) {
+      near.add(title);
+      opening.push(update(title,true));
+    }
+    visible.observe(title);
+    resize.observe(title);
+  }
+  const refresh=()=>titles.forEach(title=>update(title));
+  canPaint.addEventListener('change',refresh);
   // A move to another display can change DPR without changing the CSS box.
   let density=devicePixelRatio;
   window.addEventListener('resize',()=>{
     if (density===devicePixelRatio) return;
     density=devicePixelRatio;
-    titles.forEach(update);
+    refresh();
   },{passive:true});
+  return Promise.all(opening);
 }

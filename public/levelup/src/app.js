@@ -1,6 +1,5 @@
 import { mountBrief } from './brief.js';
 
-import { mountChapterTitles } from '../../js/chapter-titles.mjs';
 import { escape, benefitMarkup, benefitArrows } from './benefit-markup.js';
 import { benefits, experiences } from './content.js';
 
@@ -63,4 +62,3 @@ init('experiences',()=>mountExperiencePlayer($('.experience-player'), experience
 
 
 init("touch focus",mountPhoneFocus);
-mountChapterTitles();

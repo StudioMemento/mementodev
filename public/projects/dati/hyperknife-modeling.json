@@ -9,16 +9,16 @@
   "format": "Modellazione di prodotto",
   "layout": "tall",
   "cover": {
-    "src": "/projects/assets/hyperknife-modeling/cover.webp?v=75",
+    "src": "/projects/assets/hyperknife-modeling/cover.webp?v=76",
     "width": 768,
     "height": 768,
-    "small": "/projects/assets/hyperknife-modeling/cover-small.webp?v=75",
+    "small": "/projects/assets/hyperknife-modeling/cover-small.webp?v=76",
     "smallWidth": 352,
     "tall": {
-      "src": "/projects/assets/hyperknife-modeling/cover-tall.webp?v=75",
-      "width": 640,
-      "height": 1280,
-      "small": "/projects/assets/hyperknife-modeling/cover-tall-small.webp?v=75",
+      "src": "/projects/assets/hyperknife-modeling/cover-tall.webp?v=76",
+      "width": 432,
+      "height": 864,
+      "small": "/projects/assets/hyperknife-modeling/cover-tall-small.webp?v=76",
       "smallWidth": 320
     }
   },

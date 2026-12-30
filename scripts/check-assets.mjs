@@ -74,6 +74,14 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
         if(!html.includes('href="/navigation/'+icon+'.svg?v=71"'))throw Error('Cursore non precaricato in '+from);
       }
       if(!html.includes('@view-transition{navigation:auto}'))throw Error('Transizione assente in '+from);
+      if (/\sdata-fit[ >]|class="legal-page-head"/.test(html)) {
+        const gate=html.indexOf("dataset.mmArrival='prepare'");
+        const type=html.indexOf('<script type="module" src="/'+renamed.get('js/chapter-titles.mjs')+'"');
+        const site=html.indexOf('src="/'+renamed.get('js/site.mjs')+'"');
+        if (gate<0 || type<=gate || site<=type || site>html.indexOf('</head>') ||
+            type!==html.indexOf('<script type="module"'))
+          throw Error('Avvio dei titoli fuori sequenza in '+from);
+      }
       const rail=html.split('class="mm-dock"')[1].split('</nav>')[0];
       if(rail.includes('class="mm-nav-label"') || [...rail.matchAll(/<a class="mm-link" [^>]+aria-label="[^"]+"/g)].length!==slugs.length)
         throw Error('Nomi accessibili del dock mancanti in '+from);

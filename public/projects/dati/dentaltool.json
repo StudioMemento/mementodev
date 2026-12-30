@@ -11,17 +11,17 @@
   "format": "Catalogo odontoiatrico interattivo",
   "layout": "tall",
   "cover": {
-    "src": "/projects/assets/dentaltool/tile.webp?v=75",
-    "width": 768,
-    "height": 768,
-    "small": "/projects/assets/dentaltool/tile-small.webp?v=75",
+    "src": "/projects/assets/dentaltool/tile.webp?v=76",
+    "width": 666,
+    "height": 666,
+    "small": "/projects/assets/dentaltool/tile-small.webp?v=76",
     "smallWidth": 352,
     "tall": {
-      "src": "/projects/assets/dentaltool/cover-tall.webp?v=75",
-      "width": 640,
-      "height": 1280,
-      "small": "/projects/assets/dentaltool/cover-tall-small.webp?v=75",
-      "smallWidth": 320
+      "src": "/projects/assets/dentaltool/cover-tall.webp?v=76",
+      "width": 302,
+      "height": 604,
+      "small": "/projects/assets/dentaltool/cover-tall-small.webp?v=76",
+      "smallWidth": 230
     }
   },
   "gallery": [

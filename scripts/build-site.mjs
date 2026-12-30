@@ -108,6 +108,26 @@ function insert(html, anchor, markup, where = '', after = false) {
   const cut = after ? at + anchor.length : at;
   return html.slice(0, cut) + markup + html.slice(cut);
 }
+// Inlined on the five pages with fitted display type. Without JS the CSS
+// defaults to visible. A stalled module, input or history traversal must
+// never leave an invisible page or replay the entrance.
+function prepareArrival() {
+  const root=document.documentElement;
+  const clear=()=>root.removeAttribute('data-mm-arrival');
+  const show=()=>{
+    if (root.dataset.mmArrival!=='prepare') return;
+    root.dataset.mmArrival='enter';
+    document.dispatchEvent(new Event('memento:arrival'));
+    setTimeout(clear,480);
+  };
+  document.addEventListener('memento:type-ready',show,{once:true});
+  addEventListener('pagehide',clear,{once:true});
+  addEventListener('pageshow',e=>{if(e.persisted)clear()});
+  for (const name of ['keydown','pointerdown','wheel','focusin'])
+    addEventListener(name,show,{once:true,passive:true,capture:true});
+  setTimeout(show,850);
+  root.dataset.mmArrival='prepare';
+}
 async function output(file,html) {
   // Shared assets are written once, by the Italian build.
   if (isEnglish && (!file.endsWith('.html') || file === '404.html')) return;
@@ -135,6 +155,14 @@ async function output(file,html) {
     // Opt in before any asynchronous modules run, including an uncached arrival.
     if(html.includes('data-memento-native=')){
       html=html.replace('<head>', '<head><style>@media(prefers-reduced-motion:no-preference) and (forced-colors:none){@view-transition{navigation:auto}}</style>');
+    }
+    if (/\sdata-fit[ >]|class="legal-page-head"/.test(html)) {
+      // Some templates already contain app scripts before the shared head.
+      // Discover Inter first and let the heading module run before any app.
+      html=insert(html.replace(fontPreload,''),'</title>',fontPreload+
+        '<link rel="preload" as="image" href="/navigation/type-facets.svg" media="(pointer:coarse)" fetchpriority="low">',file,true);
+      html=insert(html,'<script type="module"',
+        '<script>('+prepareArrival.toString().replaceAll('\r\n','\n')+')()</script><script type="module" src="/js/chapter-titles.mjs"></script>',file);
     }
     if(html.includes('class="mm-dock"')){
       // Fixed backdrop and page content are siblings. Group the bands with

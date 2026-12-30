@@ -124,8 +124,9 @@ export function fitInk(line,width,maximum=width) {
   line.style.textIndent=(pad+ink.left*size).toFixed(3)+'px';
 }
 
-export function fitOnResize(containers,update) {
+export function fitOnResize(containers,update,{observeFonts=true}={}) {
   const elements=Array.from(containers);
+  if (!elements.length) return;
   const widths=new WeakMap();
   const size=el=>el.getBoundingClientRect().width;
   const refresh=()=>{for(const el of elements){const w=size(el);widths.set(el,w);update(el,w);}};
@@ -151,8 +152,14 @@ export function fitOnResize(containers,update) {
     });
     for(const el of elements)observer.observe(el);
   } else window.addEventListener('resize',refresh,{passive:true});
-  document.fonts?.ready.then(refresh);
-  document.fonts?.addEventListener('loadingdone',refresh);
+  // Display type is fitted after its own face has loaded. Loading another
+  // family (including Inter Contour) must not reset its tracking or indent.
+  if (observeFonts && document.fonts) {
+    if (document.fonts.status==='loading') document.fonts.ready.then(refresh);
+    document.fonts.addEventListener('loadingdone',event=>{
+      if (event.fontfaces.some(font=>font.family==='Inter')) refresh();
+    });
+  }
   refresh();
 }
 

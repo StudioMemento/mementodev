@@ -1,8 +1,7 @@
 import { mountBrief } from '../js/brief.mjs';
 import { mountJourney } from './atlas/journey.mjs';
 import { t } from '../js/lang.mjs';
-import { mountChapterTitles } from '../js/chapter-titles.mjs';
-import { fitInk, fitOnResize } from '../js/fit-ink.mjs';
+import { fitOnResize } from '../js/fit-ink.mjs';
 
 // Keep the enquiry associated with the experience or service that led here.
 const params = new URLSearchParams(location.search);
@@ -65,10 +64,6 @@ if ('IntersectionObserver' in window && !navigator.connection?.saveData) {
 }
 
 mountJourney(document.getElementById('atlante'));
-mountChapterTitles();
-fitOnResize(document.querySelectorAll('.hero-title,.explore-words'), (parent, width) => {
-  for (const line of parent.querySelectorAll('.hero-line,.explore-line')) fitInk(line,width);
-});
 
 // Keep one type size on all four lines; distribute only the missing width
 // between characters, using the loaded font and its real optical sizing.

@@ -1,5 +1,4 @@
 import { measureInk, fitOnResize } from '../../js/fit-ink.mjs';
-import { mountChapterTitles } from '../../js/chapter-titles.mjs';
 import { catalogue } from './content.js';
 import { boards, grid, dots } from './render.js';
 import { Slider, bindDots } from '../../js/slider.mjs';
@@ -49,6 +48,5 @@ function fitSlideTitles() {
 
 if (!$('#catalogue-groups').firstElementChild) $('#catalogue-groups').innerHTML = grid('digital').html + grid('physical').html;
 fitOnResize([$('#catalogo')], fitSlideTitles);
-mountChapterTitles();
 $('#start-link').href = catalogue.config.startUrl;
 dialogs.route();

@@ -1,10 +1,18 @@
-# Memento Design Studio · DEF75 + Seta XXII
+# Memento Design Studio · DEF76 + Seta XXII
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-## DEF75 Clean
+## DEF76 Clean
+
+Per una nuova installazione estrai `DEF76-Clean.zip` in una cartella vuota. Se usi già i sorgenti di DEF75, estrai solo `DEF76-Patch-per-DEF75.zip` nella radice di quel progetto, sovrascrivi i file omonimi e ripeti la build.
+
+- Il Portfolio usa ritagli delle immagini delle schede. Knives mostra Vertex, Memento Dental lo specchietto del catalogo e la poltrona nella variante quadrata. ProductVis usa l'editor, Via Roma la Margherita e HyperCity la veduta 17. HyperKnife Modeling mostra le tavole 01 e 07, HyperKnife Concept il disegno 05.
+- In Start, Portfolio, Services, LevelUp e nelle pagine legali le misure dei titoli vengono calcolate con Inter prima dell'ingresso. Il primo fotogramma usa i contorni già decodificati oppure il testo nativo. Il ridimensionamento mantiene la maschera precedente finché è pronta la nuova.
+- Il contenuto entra in 290 ms. Il fondo, il marchio e il menu restano visibili. Il movimento ridotto salta la dissolvenza. In caso di problemi di caricamento la pagina torna visibile automaticamente.
+
+## Cronologia · DEF75 Clean
 
 Per una nuova installazione estrai `DEF75-Clean.zip` in una cartella vuota. Se usi già i sorgenti di DEF74, estrai solo `DEF75-Patch-per-DEF74.zip` nella radice di quel progetto, sovrascrivi i file omonimi e ripeti la build.
 

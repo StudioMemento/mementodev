@@ -8,8 +8,6 @@ import {coverMedia} from './media.js';
 import {fitProjectTitle} from './title-fit.js';
 import {ExperiencePlayer} from './experience.js';
 
-import { mountChapterTitles } from '../js/chapter-titles.mjs';
-
 const view = document.querySelector('#project-view'), stack = view.querySelector('.project-stack');
 const pageTitle = document.title;
 const filters = document.querySelector('#filters'), grid = document.querySelector('#project-grid');
@@ -264,5 +262,3 @@ const saved = history.state?.mementoCatalogue;
 if (saved?.domain) updateCatalogue(saved.domain);
 route();
 document.fonts?.ready.then(checkTitle);
-
-mountChapterTitles();
