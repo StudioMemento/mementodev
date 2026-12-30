@@ -73,41 +73,93 @@ modalObserver.observe(document.body,{subtree:true,attributes:true,attributeFilte
 modalObserver.observe(root,{attributes:true,attributeFilter:['data-demo-expanded','data-overlay-open']});
 for (const name of ['fullscreenchange','webkitfullscreenchange','memento:overlay-change']) document.addEventListener(name,syncModal);
 syncModal();
+
+// Keep native link activation and the network request on the click itself.
+// Only the foreground fades. Its current opacity goes into the page snapshot.
+export function attenuatePage() {
+  if (matchMedia(MEDIA.still).matches || !Element.prototype.animate) return [];
+  const surfaces=document.querySelectorAll('.mm-page > :is(main,#catalogue-shell,.legal-foot)');
+  return Array.from(surfaces,el=>{
+    // A second click can arrive during the preceding page's entrance.
+    const from=Number(getComputedStyle(el).opacity);
+    return el.animate([{opacity:from},{opacity:.38}],{
+      duration:320,easing:'cubic-bezier(.3,.06,.22,1)',fill:'forwards'
+    });
+  });
+}
 const dock=document.querySelector('.mm-dock');
 if(dock){
   const prepared=new Set()
-  let restore=()=>{}
+  const home=root.dataset.mementoNative==='home'
+  let pending=null, fades=[], timer=0
+  const destination=event=>{
+    const link=event.target.closest('a[data-page][href]')
+    if(!link||root.hasAttribute('data-seta-preview')||link.hasAttribute('download')||
+       (link.target&&link.target!=='_self')||link.origin!==location.origin||
+       link.pathname.replace(/\/$/,'')===location.pathname.replace(/\/$/,''))return
+    return link
+  }
   const hint=event=>{
     if(event.type==='pointerover'&&event.pointerType==='touch')return
-    const link=event.target.closest('a[href]')
-    if(root.hasAttribute('data-seta-preview')||!link||link.href===location.href||prepared.has(link.href)||navigator.connection?.saveData)return
+    const link=destination(event)
+    if(!link||prepared.has(link.href)||navigator.connection?.saveData)return
     const hint=document.createElement('link')
     hint.rel='prefetch';hint.as='document';hint.href=link.href
     document.head.append(hint)
     prepared.add(link.href)
   }
+  function restore(instant=false){
+    if(!pending)return
+    clearTimeout(timer)
+    const {link,old,state}=pending
+    pending=null
+    link.removeAttribute('data-arriving')
+    if(old&&!dock.querySelector('[aria-current]'))old.setAttribute('aria-current',state)
+    for(const fade of fades){
+      const el=fade.effect.target
+      const opacity=instant?1:Number(getComputedStyle(el).opacity)
+      fade.cancel()
+      if(opacity<1 && !matchMedia(MEDIA.still).matches)
+        el.animate([{opacity},{opacity:1}],{duration:180,easing:'ease-out'})
+    }
+    fades=[]
+  }
   dock.addEventListener('pointerover',hint,{passive:true})
+  dock.addEventListener('pointerdown',hint,{passive:true})
   dock.addEventListener('focusin',hint)
   dock.addEventListener('click',event=>{
-    const link=event.target.closest('a[href]')
-    if(!link||event.defaultPrevented||event.button||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return
-    restore()
-    const old=dock.querySelector('[aria-current]'),state=old?.getAttribute('aria-current')
-    if(link===old)return
-    old?.removeAttribute('aria-current')
-    link.setAttribute('data-arriving','')
-    const timer=setTimeout(()=>restore(),3500)
-    restore=()=>{
-      clearTimeout(timer)
-      link.removeAttribute('data-arriving')
-      if(old&&!dock.querySelector('[aria-current]'))old.setAttribute('aria-current',state)
-      restore=()=>{}
+    if(event.defaultPrevented||event.button||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return
+    const link=destination(event)
+    if(!link){restore();return}
+    if(pending){
+      // Retarget a quick second tap without flashing the old content back in.
+      pending.link.removeAttribute('data-arriving')
+      pending.link=link
+    }else{
+      const old=dock.querySelector('[aria-current]')
+      pending={link,old,state:old?.getAttribute('aria-current')}
+      old?.removeAttribute('aria-current')
     }
+    link.setAttribute('data-arriving','')
+    clearTimeout(timer)
+    timer=setTimeout(restore,5000)
+    // Home already synchronizes its departure with the silk animation.
+    if(home)return
+    if(!fades.length)fades=attenuatePage()
+    requestAnimationFrame(()=>{if(event.defaultPrevented&&pending?.link===link)restore()})
   })
-  // Restore before the page is frozen too: a back swipe may paint the
-  // cached document before pageshow fires.
-  window.addEventListener('pagehide',()=>restore())
-  window.addEventListener('pageshow',()=>restore())
+  window.addEventListener('keydown',e=>{if(e.key==='Escape')restore()})
+  window.navigation?.addEventListener('navigateerror',event=>{
+    // Aborting a previous request is normal when retargeting the dock.
+    if(event.error?.name!=='AbortError')restore()
+  })
+  // Keep the captured frame intact. Restore a cached document before paint.
+  window.addEventListener('pagehide',()=>{
+    clearTimeout(timer)
+    if(!root.hasAttribute('data-mm-outgoing'))restore(true)
+  })
+  window.addEventListener('pagereveal',()=>restore(true))
+  window.addEventListener('pageshow',e=>{if(e.persisted)restore(true)})
 }
 dock?.addEventListener('keydown',event=>{
   if(event.ctrlKey||event.metaKey||event.altKey)return;

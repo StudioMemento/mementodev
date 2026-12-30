@@ -15,11 +15,11 @@
     "small": "/projects/assets/hyperknife-modeling/cover-small.webp?v=76",
     "smallWidth": 352,
     "tall": {
-      "src": "/projects/assets/hyperknife-modeling/cover-tall.webp?v=76",
-      "width": 432,
-      "height": 864,
-      "small": "/projects/assets/hyperknife-modeling/cover-tall-small.webp?v=76",
-      "smallWidth": 320
+      "src": "/projects/assets/hyperknife-modeling/cover-tall.webp?v=77",
+      "width": 530,
+      "height": 1060,
+      "small": "/projects/assets/hyperknife-modeling/cover-tall-small.webp?v=77",
+      "smallWidth": 352
     }
   },
   "gallery": [

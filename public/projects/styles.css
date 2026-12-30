@@ -108,7 +108,7 @@ html[data-memento-native=projects] .mm-dock .mm-link .mm-nav-symbol::after {filt
   --span:var(--s4,1);--rows:var(--r4,1);
   grid-column:span var(--span);grid-row:span var(--rows);
   position:relative;display:block;min-width:0;container-type:inline-size;
-  --cut:16px;--tile-inset:clamp(10px,.66em,24px);
+  --cut:16px;--tile-inset:clamp(10px,.7em,25px);
 }
 /* Clip the composite once. The bevel sits over the full-bleed picture,
    so fractional track sizes cannot reveal a strip of sharp pixels. */
@@ -116,20 +116,34 @@ html[data-memento-native=projects] .mm-dock .mm-link .mm-nav-symbol::after {filt
 .tile-frame::after {content:"";position:absolute;inset:0;z-index:2;pointer-events:none;clip-path:var(--frame-ring);background:var(--frame-gradient);}
 .tile-visual {position:absolute;inset:-1px;display:block;}
 .tile-visual :is(picture,img) {display:block;width:100%;height:100%;}
-.tile-visual img {object-fit:cover;transition:transform var(--dur-slow) var(--project-ease),filter var(--dur-slow) ease-out;}
-/* Transparent diffusion passes behind the caption. Only the blur varies
-   along the mask. Neither pass paints a colour over the photograph. */
-.tile-visual::before,.tile-visual::after {
-  content:'';position:absolute;inset:auto -4px -5px;z-index:1;pointer-events:none;
-  height:calc(5.3em + 5px);
+/* Pin the details that should stay still on hover and in fractional cells. */
+#tile-food {--subject:73% 41%;}
+#tile-knives {--subject:46% 50%;}
+#tile-dentaltool {--subject:44% 24%;}
+#tile-memento-fashion {--subject:56% 32%;}
+#tile-hyperknife-arctic {--subject:55% 22%;}
+#tile-hypercity {--subject:63% 55%;}
+#tile-hyperknife-concept {--subject:40% 32%;}
+.tile-visual img {
+  object-fit:cover;object-position:var(--subject,50% 44%);transform-origin:var(--subject,50% 44%);
+  transition:transform 540ms var(--project-ease);
+}
+/* Size both blur masks from the actual line box, including wrapped names.
+   The extra bleed stays inside the same bevel as the image. */
+.tile-caption {
+  position:absolute;inset:auto 0 0;display:block;padding:0 var(--tile-inset) var(--tile-inset);
+  pointer-events:none;
+}
+.tile-caption::before,.tile-caption::after {
+  content:'';position:absolute;inset:auto -4px -5px;z-index:1;
+  height:calc(100% + 2.45em + 5px);
   -webkit-backdrop-filter:blur(var(--diffusion));backdrop-filter:blur(var(--diffusion));
   -webkit-mask-image:var(--ramp);mask-image:var(--ramp);
 }
-.tile-visual::before {--diffusion:clamp(2px,.145em,5px);--ramp:linear-gradient(transparent,#000 63%);}
-.tile-visual::after {height:calc(4.05em + 5px);--diffusion:clamp(5px,.37em,12px);--ramp:linear-gradient(transparent,#000 79%);}
-.tile-caption {position:absolute;z-index:3;left:var(--tile-inset);right:var(--tile-inset);bottom:var(--tile-inset);display:flex;flex-direction:column;align-items:flex-start;gap:clamp(3px,.9cqw,6px);pointer-events:none;}
+.tile-caption::before {--diffusion:clamp(2px,.145em,5px);--ramp:linear-gradient(transparent,#0002 .65em,#000 2.6em);}
+.tile-caption::after {height:calc(100% + 1.55em + 5px);--diffusion:clamp(5px,.37em,12px);--ramp:linear-gradient(transparent,#0003 .72em,#000 2.35em);}
 .tile-caption .tile-name {
-  width:fit-content;max-width:100%;font-size:inherit;
+  position:relative;display:block;z-index:2;width:fit-content;max-width:100%;font-size:inherit;
   letter-spacing:.005em;line-height:1.12;font-weight:410;text-wrap:balance;overflow-wrap:normal;
   color:#fff;
   text-shadow:0 .04em .2em rgb(0 0 0 / .68),
@@ -137,8 +151,9 @@ html[data-memento-native=projects] .mm-dock .mm-link .mm-nav-symbol::after {filt
               0 .10em .96em rgb(0 0 0 / .50);
 }
 .project-tile:focus-visible {outline:2px solid var(--accent-focus);outline-offset:3px;}
-.tile-arrow {position:absolute;top:var(--tile-inset);right:var(--tile-inset);height:var(--chevron-corner-size);z-index:3;}
-@media (--fine-hover) {.project-tile:is(:hover,[data-mm-hover]) .tile-visual img {transform:scale(1.025);}}
+@media (--fine-hover) and (prefers-reduced-motion:no-preference) {
+  .project-tile:is(:hover,[data-mm-hover]) .tile-visual img {transform:scale(1.017);}
+}
 .empty-state,#project-error {padding:30px 0;color:var(--muted);}
 .empty-state button,#project-error a {margin-left:.5em;color:var(--ink);text-decoration:underline;}
 .cut-frame {clip-path:var(--clip);}

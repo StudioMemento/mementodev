@@ -16,10 +16,10 @@
     "small": "/projects/assets/hypercity/cover-small.webp?v=76",
     "smallWidth": 352,
     "tall": {
-      "src": "/projects/assets/hypercity/cover-tall.webp?v=76",
+      "src": "/projects/assets/hypercity/cover-tall.webp?v=77",
       "width": 640,
       "height": 1280,
-      "small": "/projects/assets/hypercity/cover-tall-small.webp?v=76",
+      "small": "/projects/assets/hypercity/cover-tall-small.webp?v=77",
       "smallWidth": 320
     }
   },

@@ -10,11 +10,11 @@
   "format": "Film di prodotto",
   "layout": "wide",
   "cover": {
-    "src": "/projects/assets/hyperknife-arctic/cover.webp",
-    "width": 640,
-    "height": 640,
-    "small": "/projects/assets/hyperknife-arctic/cover-small.webp",
-    "smallWidth": 320,
+    "src": "/projects/assets/hyperknife-arctic/cover.webp?v=77",
+    "width": 896,
+    "height": 896,
+    "small": "/projects/assets/hyperknife-arctic/cover-small.webp?v=77",
+    "smallWidth": 400,
     "wide": {
       "src": "/projects/assets/hyperknife-arctic/cover-wide.webp",
       "width": 960,

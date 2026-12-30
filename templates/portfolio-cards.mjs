@@ -1,6 +1,5 @@
 import {domains} from '../public/projects/catalogue.js';
 import {escapeHTML, coverPicture} from '../public/projects/media.js';
-import {chevronMark} from '../public/js/interface-icons.mjs';
 
 import { glassSymbol } from './navigation.mjs';
 import { filterRevision } from '../scripts/category-glass.mjs';
@@ -14,9 +13,10 @@ export function filtersMarkup() {
 export function tileMarkup(project, eager, spans) {
   const {id,title,layout,domains:tags} = project;
   return `<a class="project-tile ${layout}${project.mobileWide ? ' mobile-wide' : ''} mm-tab" id="tile-${id}" style="${tileStyle(spans)}" href="/portfolio/${id}/" data-action="open-project" data-id="${id}" ${project.pairNext?`data-pair="${project.pairNext}" `:''}${project.panorama?'data-panorama ':''}data-domains="${tags.join(' ')}" aria-label="Apri progetto ${escapeHTML(title)}" aria-haspopup="dialog" aria-controls="project-view">
-    <span class="tile-frame"><span class="tile-visual">${coverPicture(project,eager,spans)}</span></span>
-    ${chevronMark('diagonal','tile-arrow')}
-    <span class="tile-caption"><span class="tile-name">${escapeHTML(title)}</span></span></a>`;
+    <span class="tile-frame">
+      <span class="tile-visual">${coverPicture(project,eager,spans)}</span>
+      <span class="tile-caption"><span class="tile-name">${escapeHTML(title)}</span></span>
+    </span></a>`;
 }
 
 export function portfolioMarkup(projects) {

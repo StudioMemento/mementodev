@@ -57,6 +57,12 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
     cssURLs(text, from);
   }
   function interactiveViews(html, from) {
+    if (html.includes('id="project-grid"')) {
+      const tiles=html.match(/<a class="project-tile [\s\S]*?<\/a>/g)||[];
+      if(tiles.length!==portfolio.length || tiles.some(t=>/tile-arrow|data-chevron/.test(t) ||
+        !t.includes('class="tile-caption"') || !t.includes('class="tile-visual"')))
+        throw Error('Verifica delle copertine non superata in '+from);
+    }
     if (html.includes('class="mm-scrollbar"')) {
       for (const [,id] of html.matchAll(/class="mm-scrollbar" [^>]+aria-controls="([^"]+)"/g)) {
         if(!html.includes('id="'+id+'"'))throw Error('Destinazione della barra di scorrimento assente in '+from+' → '+id);
