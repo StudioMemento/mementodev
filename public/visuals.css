@@ -17,7 +17,7 @@ html[data-memento-native] {
   --mm-mark:var(--color-ink-1);
   --mm-mark-soft:color-mix(in srgb,var(--color-ink-1) 20%,transparent);
   --mm-facets:url("/navigation/type-facets.svg");
-  --glaze:linear-gradient(to top,#c35800cb,#ff8210cb 14%,#ffa05fcb 30%,#ffd0b0cb 46%,#ffe6d4cb 62%);
+  --glaze:linear-gradient(to top,#c358003d,#ff82103d 14%,#ffa05f3d 30%,#ffd0b03d 46%,#ffe6d43d 62%);
   --mm-title-ink:linear-gradient(to top,#6f6b66 0%,#8c8781 14%,#b9b4ad 30%,#ddd9d3 46%,#f0ede8 62%,#f0ede8 100%);
   --mm-title-lit:linear-gradient(to top,var(--amber-700) 0%,var(--amber-500) 14%,var(--amber-400) 30%,var(--amber-200) 46%,var(--amber-100) 62%,var(--amber-100) 100%);
   /* Every cut frame is neutral at rest and takes its amber corner under the pointer. */
@@ -346,7 +346,6 @@ html[data-memento-native] .mm-type {
     background-size:100% 100%,100% 100%,var(--ink-tile) var(--ink-tile),100% 100%;
     background-repeat:no-repeat,no-repeat,repeat,no-repeat;
     filter:drop-shadow(0 0 .026em rgb(255 130 16 / calc(var(--mm-warm) * .19)));
-    transition:--mm-warm 80ms ease-out;
   }
 }
 
@@ -356,10 +355,10 @@ html[data-memento-native] .mm-type {
   font-weight:100 900;font-style:normal;font-variation-settings:"opsz" 14;
 }
 @media (forced-colors:none) {
-  /* Reduce the high-frequency contrast of the amber flecks, without
-     blurring the letters or flattening the light that follows the pointer. */
+  /* The facet size follows the type. The contour mask is independent of
+     the fill, so the crystal can change without softening letter edges. */
   html[data-memento-native] .mm-type[data-lit] {
-    --tile:clamp(80px,var(--ink-tile,8cqw),196px);
+    --tile:clamp(84px,var(--ink-tile,8cqw),204px);
     background-image:var(--ink-cover),var(--lens),var(--glaze),var(--mm-facets),var(--mm-title-lit);
     background-repeat:no-repeat,no-repeat,no-repeat,repeat,no-repeat;
     background-size:100% 100%,100% 100%,100% 100%,var(--tile) var(--tile),100% 100%;

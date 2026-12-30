@@ -103,20 +103,30 @@ html[data-memento-native=projects] .mm-dock .mm-link .mm-nav-symbol::after {filt
 }
 /* Resolve the font on the tile, before its own container changes cqw.
    The same grid column drives every caption, including double-width covers. */
-.project-tile {font-size:clamp(16px,calc(var(--cell)*.095),39px);--span:var(--s4,1);grid-column:span var(--span);position:relative;display:block;min-width:0;container-type:inline-size;--cut:16px;--tile-inset:clamp(10px,.61em,24px);}
-.tile-frame {position:absolute;inset:0;display:block;padding:1px;background:var(--frame-gradient);clip-path:var(--clip);}
-.tile-visual {position:relative;display:block;width:100%;height:100%;clip-path:var(--clip);overflow:hidden;background:var(--color-surface);}
+.project-tile {
+  font-size:clamp(15px,calc(var(--cell)*.088),36px);
+  --span:var(--s4,1);--rows:var(--r4,1);
+  grid-column:span var(--span);grid-row:span var(--rows);
+  position:relative;display:block;min-width:0;container-type:inline-size;
+  --cut:16px;--tile-inset:clamp(10px,.66em,24px);
+}
+/* Clip the composite once. The bevel sits over the full-bleed picture,
+   so fractional track sizes cannot reveal a strip of sharp pixels. */
+.tile-frame {position:absolute;inset:0;display:block;clip-path:var(--clip);overflow:hidden;background:var(--color-surface);}
+.tile-frame::after {content:"";position:absolute;inset:0;z-index:2;pointer-events:none;clip-path:var(--frame-ring);background:var(--frame-gradient);}
+.tile-visual {position:absolute;inset:-1px;display:block;}
 .tile-visual :is(picture,img) {display:block;width:100%;height:100%;}
 .tile-visual img {object-fit:cover;transition:transform var(--dur-slow) var(--project-ease),filter var(--dur-slow) ease-out;}
 /* Transparent diffusion passes behind the caption. Only the blur varies
    along the mask. Neither pass paints a colour over the photograph. */
 .tile-visual::before,.tile-visual::after {
-  content:'';position:absolute;inset:54% 0 0;z-index:1;pointer-events:none;
+  content:'';position:absolute;inset:auto -4px -5px;z-index:1;pointer-events:none;
+  height:calc(5.3em + 5px);
   -webkit-backdrop-filter:blur(var(--diffusion));backdrop-filter:blur(var(--diffusion));
   -webkit-mask-image:var(--ramp);mask-image:var(--ramp);
 }
-.tile-visual::before {--diffusion:clamp(2px,.135em,5px);--ramp:linear-gradient(transparent,#000 63%);}
-.tile-visual::after {inset-block-start:65%;--diffusion:clamp(5px,.34em,12px);--ramp:linear-gradient(transparent,#000 81%);}
+.tile-visual::before {--diffusion:clamp(2px,.145em,5px);--ramp:linear-gradient(transparent,#000 63%);}
+.tile-visual::after {height:calc(4.05em + 5px);--diffusion:clamp(5px,.37em,12px);--ramp:linear-gradient(transparent,#000 79%);}
 .tile-caption {position:absolute;z-index:3;left:var(--tile-inset);right:var(--tile-inset);bottom:var(--tile-inset);display:flex;flex-direction:column;align-items:flex-start;gap:clamp(3px,.9cqw,6px);pointer-events:none;}
 .tile-caption .tile-name {
   width:fit-content;max-width:100%;font-size:inherit;
@@ -286,13 +296,13 @@ html .experience-dialog .experience-board:fullscreen,html .experience-dialog[ope
 
 @media (min-width:768px) and (max-width:1100px) {
   .project-grid {--columns:3;}
-  .project-tile {--span:var(--s3,1);}
+  .project-tile {--span:var(--s3,1);--rows:var(--r3,1);}
 }
 @media (--phone) {
   .catalogue-frame {--grid-gap:10px;}
   .catalogue-heading {padding:0 0 16px;}
   .project-grid {--columns:2;}
-  .project-tile {--span:var(--s2,1);--cut:10px;font-size:clamp(14px,calc(var(--cell)*.11),26px);}
+  .project-tile {--span:var(--s2,1);--rows:var(--r2,1);--cut:10px;font-size:clamp(13px,calc(var(--cell)*.102),24px);}
   .vision-section {aspect-ratio:1.68;}
   .vision-body {gap:clamp(52px,17cqw,94px);}
   .vision-look {grid-template-columns:21% 58% 21%;}

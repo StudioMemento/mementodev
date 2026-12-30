@@ -1,10 +1,19 @@
-# Memento Design Studio · DEF74 + Seta XXII
+# Memento Design Studio · DEF75 + Seta XXII
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-## DEF74 Clean
+## DEF75 Clean
+
+Per una nuova installazione estrai `DEF75-Clean.zip` in una cartella vuota. Se usi già i sorgenti di DEF74, estrai solo `DEF75-Patch-per-DEF74.zip` nella radice di quel progetto, sovrascrivi i file omonimi e ripeti la build.
+
+- Sui titoli si distinguono più chiaramente le sfaccettature del cristallo. Al passaggio del mouse la luce si accende in 110 ms e si spegne in 560 ms. Se il puntatore rientra, riparte dall’intensità raggiunta. La preferenza di movimento ridotto resta attiva.
+- Nel Portfolio le copertine di Knives, Memento Dental, HyperCity, HyperKnife Modeling, DIUT, KAI, RAGE e SEPH occupano una colonna e due righe. Le prime quattro hanno nuove immagini, come ProductVis, Via Roma e HyperKnife Concept. Per le altre quattro usiamo le foto verticali ricavate dalle gallerie. Memento Dental e Via Roma si scambiano di posto per alternare i formati.
+- I nomi dei progetti sono più piccoli del 7% circa. Conservano il bianco e l’ombra morbida. La sfocatura progressiva prosegue sotto il bordo della cornice.
+- In Start tutte le domande mantengono lo stesso peso anche da aperte. Alla domanda “Chi c’è dietro Memento?” la risposta è “Gian e Nuru, due giovani designer!”.
+
+## Cronologia · DEF74 Clean
 
 Per installare il sito completo estrai `DEF74-Clean.zip` in una cartella vuota. Se parti dai sorgenti di DEF73, estrai solo `DEF74-Patch-per-DEF73.zip` nella radice di quel progetto, sovrascrivi i file omonimi e ripeti la build.
 

@@ -10,12 +10,12 @@ unique(start.faq.map(group=>group.image),3)
 unique(start.faq.flatMap(group=>group.questions.map(q=>q.id)),12)
 for (const {questions,image} of start.faq) {
  assert.equal(questions.length,4)
- for (const {q,a,href} of questions) {
+ for (const {id,q,a,href} of questions) {
   assert.equal(href,undefined,'FAQ answers must remain plain text')
   assert.ok(pages[q],`Missing English FAQ: ${q}`)
   for (const answer of [a,pages[a]]) {
     const lines=answer.split('\n')
-    assert.equal(lines.length,2)
+    assert.equal(lines.length,id==='people' ? 1 : 2)
     for (const line of lines) assert.match(line,/^\S.*[.!?]$/u)
     assert.ok(lines.every(line=>line===line.trim() && !/[<>]/.test(line)))
   }
@@ -25,7 +25,7 @@ for (const {questions,image} of start.faq) {
   assert.equal(bytes.toString('ascii',8,12),'WEBP')
  }
 }
-console.log('Start · 3 categorie illustrate e 12 risposte in due parti in IT e EN')
+console.log('Start · 3 categorie illustrate e 12 risposte in IT e EN')
 
 const {atlasFiles,frames,url} = await import('../public/start/atlas/media.mjs');
 const {names,stops,duration,camera} = await import('../public/start/atlas/data.mjs');

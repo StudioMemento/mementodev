@@ -117,6 +117,10 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
     if (html.includes('id="project-view"')) {
       for (const project of portfolio) {
         add('/projects/dati/' + project.id + '.json', from);
+        for (const art of [project.cover,project.cover.wide,project.cover.tall]) {
+          if (art?.src) add(art.src,from);
+          if (art?.small) add(art.small,from);
+        }
         markup(detailMarkup(project), from);
         for (const [index, player] of project.players.entries()) {
           markup(playerMarkup(project,index), from);

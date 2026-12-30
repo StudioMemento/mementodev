@@ -85,6 +85,7 @@ const portfolio = await Promise.all(projectFiles.map(async name => {
     if (player.posterIndex != null && !project.gallery[player.posterIndex]) throw Error('Poster non disponibile per '+project.id);
   }
   if (project.layout === 'wide' && !project.cover.wide) throw Error('Manca la copertina orizzontale per '+project.id);
+  if (project.layout === 'tall' && !project.cover.tall) throw Error('Manca la copertina verticale per '+project.id);
   return localized;
 }));
 portfolio.sort((a,b) => a.order - b.order || a.id.localeCompare(b.id));

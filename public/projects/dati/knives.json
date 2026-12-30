@@ -9,13 +9,20 @@
     "video"
   ],
   "format": "Configuratore di prodotto 3D",
-  "layout": "square",
+  "layout": "tall",
   "cover": {
-    "src": "/projects/assets/knives/cover.webp?v=30",
+    "src": "/projects/assets/knives/cover.webp?v=75",
     "width": 768,
     "height": 768,
-    "small": "/projects/assets/knives/cover-small.webp?v=30",
-    "smallWidth": 352
+    "small": "/projects/assets/knives/cover-small.webp?v=75",
+    "smallWidth": 352,
+    "tall": {
+      "src": "/projects/assets/knives/cover-tall.webp?v=75",
+      "width": 640,
+      "height": 1280,
+      "small": "/projects/assets/knives/cover-tall-small.webp?v=75",
+      "smallWidth": 320
+    }
   },
   "gallery": [
     {

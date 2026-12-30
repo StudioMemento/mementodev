@@ -8,13 +8,20 @@
     "visual"
   ],
   "format": "Cinematica e breakdown",
-  "layout": "square",
+  "layout": "tall",
   "cover": {
-    "src": "/projects/assets/hypercity/cover.webp",
-    "width": 640,
-    "height": 640,
-    "small": "/projects/assets/hypercity/cover-small.webp",
-    "smallWidth": 320
+    "src": "/projects/assets/hypercity/cover.webp?v=75",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/hypercity/cover-small.webp?v=75",
+    "smallWidth": 352,
+    "tall": {
+      "src": "/projects/assets/hypercity/cover-tall.webp?v=75",
+      "width": 640,
+      "height": 1280,
+      "small": "/projects/assets/hypercity/cover-tall-small.webp?v=75",
+      "smallWidth": 320
+    }
   },
   "gallery": [
     {

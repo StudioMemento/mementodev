@@ -1,6 +1,6 @@
 {
   "id": "dentaltool",
-  "order": 8,
+  "order": 6,
   "title": "Memento Dental",
   "domains": [
     "web",
@@ -9,13 +9,20 @@
     "video"
   ],
   "format": "Catalogo odontoiatrico interattivo",
-  "layout": "square",
+  "layout": "tall",
   "cover": {
-    "src": "/projects/assets/dentaltool/cover.webp?v=30",
+    "src": "/projects/assets/dentaltool/tile.webp?v=75",
     "width": 768,
     "height": 768,
-    "small": "/projects/assets/dentaltool/cover-small.webp?v=30",
-    "smallWidth": 352
+    "small": "/projects/assets/dentaltool/tile-small.webp?v=75",
+    "smallWidth": 352,
+    "tall": {
+      "src": "/projects/assets/dentaltool/cover-tall.webp?v=75",
+      "width": 640,
+      "height": 1280,
+      "small": "/projects/assets/dentaltool/cover-tall-small.webp?v=75",
+      "smallWidth": 320
+    }
   },
   "gallery": [
     {

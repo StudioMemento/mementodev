@@ -1,6 +1,6 @@
 import {readFile,readdir} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {gridSpans} from '../public/projects/grid.js';
+import {catalogueLayout} from '../public/projects/grid.js';
 import {domains} from '../public/projects/catalogue.js';
 import {coverPicture} from '../public/projects/media.js';
 import {detailMarkup,playerMarkup,coverFits,fitGallery} from '../public/projects/project-layout.js';
@@ -10,17 +10,32 @@ const root=new URL('../public/projects/dati/',import.meta.url);
 const items=(await Promise.all((await readdir(root)).filter(f=>f.endsWith('.json')).map(async f=>JSON.parse(await readFile(new URL(f,root)))))).sort((a,b)=>a.order-b.order);
 for(const category of ['all',...Object.keys(domains)]) {
   const tiles=items.filter(p=>category==='all'||p.domains.includes(category));
+  const layout=catalogueLayout(tiles);
   for (const columns of [2,3,4]) {
-    const spans=gridSpans(tiles,columns);
-    let used=0;
-    for(const [i,s] of spans.entries()){
-      assert(s===1||s===2);
-      used+=s;
-      assert(used<=columns,'Empty slot in '+category+' before '+tiles[i].id);
-      if(tiles[i].pairNext===tiles[i+1]?.id && tiles[i].pairNext)assert(used<columns,'Split pair in '+category);
-      used%=columns;
+    const cells=new Set();
+    let slot=0,pairSlot=-1;
+    for (const [i,tile] of tiles.entries()) {
+      while (cells.has(slot)) slot++;
+      const {cols,rows}=layout[i][columns-2];
+      const label=category+' / '+columns+' / '+tile.id;
+      assert([1,2].includes(rows*cols) && slot%columns+cols<=columns,label);
+      if (pairSlot!==-1) assert.equal(slot,pairSlot,label);
+      pairSlot=tile.pairNext && tiles[i+1]?.id===tile.pairNext ? slot+1 : -1;
+      if (pairSlot!==-1) assert(pairSlot%columns!==0,label);
+      if (rows===2) {
+        assert.equal(tile.cover.tall.height,tile.cover.tall.width*2,label);
+        assert.match(coverPicture(tile,false,layout[i]),/data-axis="rows"/);
+      }
+      if (cols===2) assert.ok(tile.cover.wide,label+' needs a wide image');
+      for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) {
+        const key=slot+y*columns+x;
+        assert(!cells.has(key),label);
+        cells.add(key);
+      }
     }
-    assert.equal(used,0,category+' / '+columns);
+    assert.equal(Math.max(...cells)+1,cells.size,'Empty grid cell in '+category);
+    assert.equal(cells.size%columns,0,category+' / '+columns);
+    if (category==='all') assert(layout.some(spans=>spans[columns-2].rows===2));
   }
 }
 const shorts=new Set();

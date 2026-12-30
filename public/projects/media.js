@@ -20,15 +20,20 @@ export function photo(image, {gallery = false, eager = false, alt = '', classNam
     width="${image.width}" height="${image.height}" alt="${escapeHTML(alt)}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" draggable="false"${preview}>`;
 }
 
-// A category can move a project between a square and a two-column
-// slot. Let <picture> handle viewport changes without a resize listener.
+// The same project can have a different footprint in each category.
+// Let <picture> switch compositions without a resize listener.
 const layouts=['(max-width:767px)','(min-width:768px) and (max-width:1100px)','(min-width:1101px)'];
-export function wideMedia(spans) {
-  return layouts.filter((_,i)=>spans[i]===2).join(', ') || 'not all';
+export function coverMedia(spans,axis) {
+  return layouts.filter((_,i)=>spans[i][axis]===2).join(', ') || 'not all';
 }
 export function coverPicture(project, eager, spans) {
   const {cover} = project;
-  const media=spans?wideMedia(spans):project.mobileWide?'all':'(min-width:768px)';
-  const wide=cover.wide ? `<source media="${media}" srcset="${srcset(cover.wide)}" sizes="(max-width:767px) 80vw, ${wideSizes}">` : '';
-  return `<picture>${wide}${photo(cover, {eager, sizes:tileSizes,className:'mm-true-colour'})}</picture>`;
+  function source(image,axis,sizes) {
+    if (!image) return '';
+    const media=spans ? coverMedia(spans,axis) : 'not all';
+    return `<source data-axis="${axis}" media="${media}" srcset="${srcset(image)}" sizes="${sizes}">`;
+  }
+  const wide=source(cover.wide,'cols','(max-width:767px) 80vw, '+wideSizes);
+  const tall=source(cover.tall,'rows',tileSizes);
+  return `<picture>${tall}${wide}${photo(cover, {eager, sizes:tileSizes,className:'mm-true-colour'})}</picture>`;
 }

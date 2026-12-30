@@ -4,7 +4,7 @@ const {localize} = translator(isEnglish ? (await import('./strings-en.js')).dict
 import {detailMarkup, fitGallery} from './project-layout.js';
 import {Slider} from '../js/slider.mjs';
 import {catalogueLayout} from './grid.js';
-import {wideMedia} from './media.js';
+import {coverMedia} from './media.js';
 import {fitProjectTitle} from './title-fit.js';
 import {ExperiencePlayer} from './experience.js';
 
@@ -31,15 +31,20 @@ function updateCatalogue(next) {
   }
   const visible=matches.length;
   const layout=catalogueLayout(matches.map(tile=>({
-    id:tile.dataset.id,layout:tile.classList.contains('wide')?'wide':'square',
+    id:tile.dataset.id,layout:tile.classList.contains('tall')?'tall':tile.classList.contains('wide')?'wide':'square',
     mobileWide:tile.classList.contains('mobile-wide'),pairNext:tile.dataset.pair,
-    panorama:tile.hasAttribute('data-panorama')
+    panorama:tile.hasAttribute('data-panorama') || !!tile.querySelector('source[data-axis="cols"]')
   })));
   matches.forEach((tile,i)=>{
     const spans=layout[i];
-    spans.forEach((span,j)=>tile.style.setProperty('--s'+(j+2),span));
-    const source=tile.querySelector('picture source');
-    if(source && source.media!==wideMedia(spans)) source.media=wideMedia(spans);
+    spans.forEach(({cols,rows},j)=>{
+      tile.style.setProperty('--s'+(j+2),cols);
+      tile.style.setProperty('--r'+(j+2),rows);
+    });
+    for (const source of tile.querySelectorAll('picture source[data-axis]')) {
+      const media=coverMedia(spans,source.dataset.axis);
+      if (source.media!==media) source.media=media;
+    }
   });
   document.querySelector('#empty-state').hidden = visible !== 0;
   announce(visible + (visible === 1 ? t(' progetto') : t(' progetti')));

@@ -7,13 +7,20 @@
     "design"
   ],
   "format": "Modellazione di prodotto",
-  "layout": "square",
+  "layout": "tall",
   "cover": {
-    "src": "/projects/assets/hyperknife-modeling/cover.webp?v=30",
-    "width": 640,
-    "height": 640,
-    "small": "/projects/assets/hyperknife-modeling/cover-small.webp?v=30",
-    "smallWidth": 320
+    "src": "/projects/assets/hyperknife-modeling/cover.webp?v=75",
+    "width": 768,
+    "height": 768,
+    "small": "/projects/assets/hyperknife-modeling/cover-small.webp?v=75",
+    "smallWidth": 352,
+    "tall": {
+      "src": "/projects/assets/hyperknife-modeling/cover-tall.webp?v=75",
+      "width": 640,
+      "height": 1280,
+      "small": "/projects/assets/hyperknife-modeling/cover-tall-small.webp?v=75",
+      "smallWidth": 320
+    }
   },
   "gallery": [
     {

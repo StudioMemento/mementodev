@@ -7,13 +7,20 @@
     "design"
   ],
   "format": "Abbigliamento digitale",
-  "layout": "square",
+  "layout": "tall",
   "cover": {
     "src": "/projects/assets/clothing-rage/cover.webp",
     "width": 640,
     "height": 640,
     "small": "/projects/assets/clothing-rage/cover-small.webp",
-    "smallWidth": 320
+    "smallWidth": 320,
+    "tall": {
+      "src": "/projects/assets/clothing-rage/cover-tall.webp?v=75",
+      "width": 600,
+      "height": 1200,
+      "small": "/projects/assets/clothing-rage/cover-tall-small.webp?v=75",
+      "smallWidth": 320
+    }
   },
   "gallery": [
     {

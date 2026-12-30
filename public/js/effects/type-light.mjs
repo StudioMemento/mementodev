@@ -3,6 +3,7 @@ import { MEDIA } from '../media.mjs';
 
 const MAX_REACH = 180;
 const touchMarks = matchMedia(MEDIA.touchAny);
+const still = matchMedia(MEDIA.still);
 const smooth = t => t*t*(3-2*t);
 
 export function phoneLightBand() {
@@ -38,23 +39,64 @@ function measure(title, box) {
 
 export function typeLight(titles, eligible = acceptsLight) {
   let metrics = new WeakMap();
-  const lit = new Set(), cooling = new Map();
+  const lit = new Map();
+  let frame = 0;
   function remove(title) {
-    clearTimeout(cooling.get(title));
-    cooling.delete(title); lit.delete(title);
+    lit.delete(title);
     title.removeAttribute('data-lit');
     for (const prop of ['--mm-warm','--ink-x','--ink-y','--ink-tile']) title.style.removeProperty(prop);
   }
+  // Keep the entire layered fill until the neutral ink is opaque. A new
+  // pointer sample picks up the last painted value, even during release.
+  function paint(title,state,value) {
+    state.value=value;
+    title.style.setProperty('--mm-warm',value.toFixed(4));
+  }
+  function sample(s,now) {
+    const t=still.matches ? 1 : Math.max(0,Math.min(1,(now-s.start)/s.duration));
+    if (t===1) return s.to;
+    const mix=s.to>s.from ? 1-(1-t)**3 : 1-(1-t)**2;
+    return s.from+(s.to-s.from)*mix;
+  }
+  function animate(now) {
+    frame=0;
+    for (const [title,s] of lit) {
+      if (!title.isConnected) {remove(title);continue;}
+      if (s.value===s.to) continue;
+      const value=sample(s,now);
+      if (value===0 && !s.to) remove(title);
+      else paint(title,s,value);
+      if (value!==s.to && !frame) frame=requestAnimationFrame(animate);
+    }
+  }
+  function intensity(title,level) {
+    const s=lit.get(title);
+    if (!title.isConnected || still.matches || touchMarks.matches || !title.matches('.mm-type')) {
+      if (level && title.isConnected) {s.to=level;paint(title,s,level);}
+      else remove(title);
+      return;
+    }
+    if (level===s.to) return;
+    const now=performance.now();
+    // Pointer moves may run before this frame's paint callback.
+    if (s.value!==s.to) paint(title,s,sample(s,now));
+    if (!level && !s.value) {remove(title);return;}
+    s.from=s.value;
+    s.to=level;
+    s.start=now;
+    s.duration=level>s.value ? 110 : 560;
+    if (!frame) frame=requestAnimationFrame(animate);
+  }
   function warm(title, level, x, y, em) {
-    clearTimeout(cooling.get(title)); cooling.delete(title);
     if (!lit.has(title)) {
-      lit.add(title);
+      lit.set(title,{value:0,to:0});
+      title.style.setProperty('--mm-warm','0');
       title.setAttribute('data-lit','');
     }
     title.style.setProperty('--ink-x',x.toFixed(1)+'px');
     title.style.setProperty('--ink-y',y.toFixed(1)+'px');
     title.style.setProperty('--ink-tile',Math.max(18,em*.60).toFixed(1)+'px');
-    title.style.setProperty('--mm-warm',level.toFixed(3));
+    intensity(title,level);
   }
   function target(point, {focus=null,scope=null,band=0,contact=null} = {}) {
     const next = new Set();
@@ -103,14 +145,14 @@ export function typeLight(titles, eligible = acceptsLight) {
       }
       warm(title,level,local.x,local.y,m.em);
     }
-    for (const title of lit) {
-      if (!title.isConnected) {remove(title);continue;}
-      if (next.has(title) || cooling.has(title)) continue;
-      title.style.setProperty('--mm-warm','0');
-      cooling.set(title,setTimeout(() => remove(title),110));
+    for (const title of lit.keys()) if (!next.has(title)) intensity(title,0);
+  }
+  function clear() {
+    for (const title of lit.keys()) {
+      if (document.hidden) remove(title);
+      else intensity(title,0);
     }
   }
-  function clear() {for (const title of lit) remove(title);}
   function invalidate() {metrics = new WeakMap();}
   return {target,clear,invalidate};
 }

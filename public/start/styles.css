@@ -162,7 +162,7 @@ main {position:relative;isolation:isolate;overflow:clip;}
   font-size:clamp(16px,2.52cqw,40px);font-weight:350;letter-spacing:-.034em;line-height:1.18;
   color:#aaa9ae;cursor:pointer;text-wrap:pretty;touch-action:manipulation;transition:color .22s ease;
 }
-.faq-item[open] summary {font-weight:600;color:#ffad7c;}
+.faq-item[open] summary {color:#ffad7c;}
 .faq-item[open] .faq-mark {color:#ffb48e;}
 html[data-memento-native=start] #faq .faq-question {
   width:fit-content;max-width:100%;background:none;color:inherit;-webkit-text-fill-color:currentColor;filter:none;
