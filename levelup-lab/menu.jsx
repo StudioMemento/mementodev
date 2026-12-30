@@ -52,22 +52,6 @@ function Page({index,dish,choose,ghost=false}){
 function Book({page,dish,choose,swipe}){
  const [open,settle]=useState(page)
  const moving=open!==page,forward=page>open,leaf=useRef()
- const cover=useRef()
- useLayoutEffect(()=>{
-  // Measure the outer box, never the rotating leaf. Scale the complete
-  // desktop spread so small-font rounding cannot reflow individual dishes.
-  const book=cover.current
-  if(!('ResizeObserver' in window))return
-  const fit=w=>{
-   if(w<=0)return
-   book.style.setProperty('--print-scale',w/1024)
-   book.toggleAttribute('data-print-fit',true)
-  }
-  fit(book.clientWidth)
-  const resize=new ResizeObserver(([entry])=>fit(entry.contentRect.width))
-  resize.observe(book)
-  return ()=>resize.disconnect()
- },[])
  useLayoutEffect(()=>{
   if(!moving)return
   const el=leaf.current
@@ -84,7 +68,7 @@ function Book({page,dish,choose,swipe}){
   return <Page key={idx} index={idx} dish={dish} choose={choose} ghost={ghost}/>
  }
  const a=forward?open:page,b=forward?page:open
- return <div className="tasting-book" ref={cover} {...swipe}>
+ return <div className="tasting-book" {...swipe}>
   <div className="paper-spread">
    {[print(a),print(b+1)]}
    {moving&&<div className="paper-turn" ref={leaf} aria-hidden="true">
@@ -168,16 +152,12 @@ export default function Food({active,warm}){
     aria-label={title(c)} title={title(c)} aria-pressed={i===course} onClick={()=>choose(sections[i][0])}
     dangerouslySetInnerHTML={{__html:icons[i]}}/>)}
    <button type="button" className="paper-arrow" aria-label={tr('Pagina successiva','Next page')} onClick={()=>flip(1)}>{arrow(true)}</button>
-   <span className="folio-live" aria-live="polite">{title(courses[course])+' · '+(page+1)+' – '+(page+2)}</span>
+   <span className="folio-live" aria-live="polite">{title(courses[course])+' · '+(page+1)+' – '+(page+2)+' · '+title(dish)}</span>
   </nav>
   <a className="tasting-link" href={site} target="_blank" rel="noopener noreferrer"
    aria-label={tr('Apri il menù di Memento Food','Open the Memento Food menu')}>
     <img draggable="false" alt="" src={foodQR+'?v=36'}/>
   </a>
-  <div className="tasting-selection" aria-live="polite" aria-atomic="true">
-   <strong>{title(dish)}</strong>
-   <span>{ingredients(dish,false)}</span>
-  </div>
   <div className="tasting-pocket" data-ready={ready}>
    <Phone className="menu-device">
     <img className="tasting-mark" src={signature} alt=""/>

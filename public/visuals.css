@@ -17,6 +17,7 @@ html[data-memento-native] {
   --mm-mark:var(--color-ink-1);
   --mm-mark-soft:color-mix(in srgb,var(--color-ink-1) 20%,transparent);
   --mm-facets:url("/navigation/type-facets.svg");
+  --glaze:linear-gradient(to top,#c35800cb,#ff8210cb 14%,#ffa05fcb 30%,#ffd0b0cb 46%,#ffe6d4cb 62%);
   --mm-title-ink:linear-gradient(to top,#6f6b66 0%,#8c8781 14%,#b9b4ad 30%,#ddd9d3 46%,#f0ede8 62%,#f0ede8 100%);
   --mm-title-lit:linear-gradient(to top,var(--amber-700) 0%,var(--amber-500) 14%,var(--amber-400) 30%,var(--amber-200) 46%,var(--amber-100) 62%,var(--amber-100) 100%);
   /* Every cut frame is neutral at rest and takes its amber corner under the pointer. */
@@ -324,7 +325,7 @@ html[data-memento-native=services] dialog[open]::backdrop {background:color-mix(
 @media (--forced-colors) {html[data-memento-native] .mm-chevron {background:ButtonText;forced-color-adjust:none;}}
 /* Use the bundled optical master for both measurement and paint. */
 html[data-memento-native] .mm-type {
-  font-optical-sizing:none;font-kerning:normal;text-rendering:geometricPrecision;
+  font-optical-sizing:none;font-kerning:normal;text-rendering:geometricPrecision;font-synthesis:none;
 }
 .mm-type:is(h1,h2,h3,p),.fit-line,.explore-line,.hero-line,.legal-line {min-width:0;}
 /* The actual glyphs carry the pigment and the light, including inside transformed slides. */
@@ -349,28 +350,23 @@ html[data-memento-native] .mm-type {
   }
 }
 
-/* Keep the optical master fixed when sampling display type. The URL and
-   weight match the preloaded face, so the font file is shared. */
+/* Fix the optical master for canvas and reuse the preloaded variable font. */
 @font-face {
   font-family:"Inter Contour";src:url("/assets/fonts/InterVariable-61fb6b13d8.woff2") format("woff2");
-  font-weight:normal;font-style:normal;font-variation-settings:"opsz" 14,"wght" 350;
+  font-weight:100 900;font-style:normal;font-variation-settings:"opsz" 14;
 }
 @media (forced-colors:none) {
-  html:is([data-memento-native=start],[data-memento-native=levelup]) .mm-type:is([data-fit],.hero-title,.explore-link) {
-    font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
-  }
   /* Reduce the high-frequency contrast of the amber flecks, without
      blurring the letters or flattening the light that follows the pointer. */
-  html:is([data-memento-native=start],[data-memento-native=levelup]) .mm-type:is([data-fit],.hero-title,.explore-link)[data-lit] {
-    --glaze:linear-gradient(to top,#c3580099,#ff821099 14%,#ffa05f99 30%,#ffd0b099 46%,#ffe6d499 62%);
-    --tile:clamp(54px,var(--ink-tile,8cqw),184px);
+  html[data-memento-native] .mm-type[data-lit] {
+    --tile:clamp(80px,var(--ink-tile,8cqw),196px);
     background-image:var(--ink-cover),var(--lens),var(--glaze),var(--mm-facets),var(--mm-title-lit);
     background-repeat:no-repeat,no-repeat,no-repeat,repeat,no-repeat;
     background-size:100% 100%,100% 100%,100% 100%,var(--tile) var(--tile),100% 100%;
     filter:none;
   }
 }
-@media screen and (forced-colors:none) and (max-resolution:1.99dppx) {
+@media screen and (forced-colors:none) {
   html[data-memento-native] .mm-type[data-contour] {
     -webkit-background-clip:border-box;background-clip:border-box;
     mask:var(--contour) center / 100% 100% no-repeat;

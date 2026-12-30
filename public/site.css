@@ -73,6 +73,7 @@ html[data-memento-native] :is(img,a,svg) {-webkit-user-drag:none;}
 html[data-memento-native] ::-moz-focus-inner {border:0;}
 html[data-memento-native] {
   -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-kerning:normal;
   /* Keep pinch zoom and native scrolling. A second tap mustn't zoom a heading. */
   touch-action:manipulation;
   --content-width:60vw;scroll-padding:var(--memento-safe-top) 0 var(--memento-safe-bottom);background:var(--ground);

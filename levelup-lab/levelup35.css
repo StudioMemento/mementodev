@@ -100,14 +100,14 @@
  transform:translateX(var(--paper-shift)) rotate(-1.6deg);aspect-ratio:2
 }
 .tasting-book{
- touch-action:pan-y pinch-zoom;
+ min-width:0;touch-action:pan-y pinch-zoom;-webkit-text-size-adjust:none;text-size-adjust:none;
  box-shadow:0 .09cqw #484848,0 .23cqw #131313,0 .33cqw #292929,0 1.4cqw 2.8cqw #000d
 }
 .paper-spread{
- position:relative;display:flex;width:100%;height:100%;perspective:138cqw;transform-origin:top left
+ position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:100%;perspective:138cqw
 }
 .tasting-book .folio{
- isolation:isolate;width:50%;height:100%;aspect-ratio:1;container-type:inline-size;position:relative;
+ isolation:isolate;min-width:0;width:100%;height:100%;aspect-ratio:1;container-type:inline-size;position:relative;
  background:linear-gradient(162deg,#1b1b1b,#131313 62%,#111);
  color:#f6f5f2;overflow:hidden
 }
@@ -116,7 +116,7 @@
 .folio:before{z-index:-1;background-image:var(--grain);background-size:50%;filter:grayscale(1);mix-blend-mode:soft-light;opacity:.29}
 .folio:after{background:linear-gradient(to left,#000b,transparent 7%,#ffffff04 10%,transparent 18%);box-shadow:inset 0 0 0 .11cqw #ffffff10}
 .recto:after{transform:scaleX(-1)}
-.paper-layout{height:100%;box-sizing:border-box;padding:5.2% 7% 5.6%;display:grid;grid-template-rows:14% minmax(0,1fr);font:400 3.12cqw/1.16 Inter,sans-serif}
+.paper-layout{height:100%;box-sizing:border-box;padding:5.2% 7% 5.6%;display:grid;grid-template-rows:14% minmax(0,1fr);font:400 3.12cqw/1.16 Inter,sans-serif;font-optical-sizing:none;text-rendering:geometricPrecision}
 .paper-layout[data-shared=true]{grid-template-rows:13% minmax(0,1fr) 7%}
 .food-sides{align-self:end;color:var(--gold);font:500 .78em/1.1 Inter,sans-serif;letter-spacing:-.01em}
 .paper-layout[data-art=true] .folio-top{position:relative;z-index:1}
@@ -142,8 +142,8 @@
 .tasting-dish b[data-long=true]{font-size:1.10em}
 .tasting-dish em{font:500 1em/1.15 Inter,sans-serif;color:var(--gold);white-space:nowrap;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
 .tasting-dish b:after{
- content:"";flex:1;min-width:0;height:1px;align-self:baseline;
- background:repeating-linear-gradient(90deg,#f3e5d245 0 1px,transparent 1px max(5px,.37em))
+ content:"";flex:1;min-width:0;height:max(.5px,.052em);align-self:baseline;
+ background:repeating-linear-gradient(90deg,#f3e5d245 0 .065em,transparent .065em .37em)
 }
 .tasting-dish small{
  grid-column:1/-1;width:71%;min-width:0;color:#d4d3d1;font:400 .78em/1.21 Inter,sans-serif;
@@ -161,7 +161,6 @@
 .food-nav .food-tab[aria-pressed=true]{color:var(--gold);filter:none}
 .food-nav .paper-arrow svg{width:31%;height:auto}
 .folio-live{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
-.tasting-selection{display:none}
 .tasting-pocket{width:21.45%;right:2.05%;top:3.3%;transform:rotate(3deg)}
 .tasting-link{
  display:block;position:absolute;z-index:4;width:7.55%;aspect-ratio:1;right:27.4%;bottom:2.2%;
@@ -175,21 +174,25 @@
  .tasting-dish:hover b,.food-nav button:hover{color:var(--gold)}
 }
 @media(max-width:767px),(max-width:1023px) and (pointer:coarse){
- /* Only move the controls and phone. Keep the desktop typesetting,
-    illustrations, ingredients and shared sides on the printed pages. */
+ /* Reserve the same two squares while the module loads. The print, controls
+    and digital menu then occupy three independent rows in normal flow. */
  #lu-menu-food .lu-stage{
-  --paper-w:min(100cqw,572px);--paper-y:9px;--paper-x:50%;--paper-shift:-50%;--phone-w:min(54cqw,268px);
-  height:calc(var(--page-h) + 77px + var(--phone-w) * 2.2);scroll-margin-block-end:68px
+  --paper-w:min(98cqw,572px);--paper-y:10px;--paper-x:50%;--paper-shift:-50%;--phone-w:min(54cqw,268px);
+  height:auto;min-height:calc(var(--page-h) + 84px + var(--phone-w) * 2.12);scroll-margin-block-end:68px
  }
- .tasting-book[data-print-fit] .paper-spread{
-  width:1024px;height:512px;perspective:1974px;transform:scale(var(--print-scale))
+ #lu-menu-food .lu-stage .tasting{
+  position:relative;inset:auto;display:grid;place-items:center;align-content:start;
+  grid-template-columns:1fr min(36cqw,176px) var(--phone-w) 1fr;
+  grid-template-rows:max-content 44px max-content;row-gap:11px;padding-block:10px;
  }
- .tasting-selection{position:absolute;display:grid;gap:6px;left:calc(50% - min(47cqw,233px));width:min(35cqw,174px);top:calc(var(--page-h) + 75px + var(--phone-w) * .87);font-size:clamp(11px,3.8cqw,15px);line-height:1.32;color:#d4d3d1;letter-spacing:-.014em;overflow-wrap:anywhere}
- .tasting-selection strong{color:var(--gold);font-size:1.15em;line-height:1.1;font-weight:520}
- .tasting .food-nav{width:min(102%,478px);top:calc(var(--page-h) + 18px);height:44px;left:50%;transform:translateX(-50%)}
+ #lu-menu-food .tasting .tasting-book{
+  position:relative;inset:auto;grid-area:1/1/2/-1;width:min(98%,572px);height:auto;aspect-ratio:2/1;
+  transform:rotate(-1.6deg)
+ }
+ .tasting .food-nav{position:relative;inset:auto;grid-area:2/1/3/-1;width:min(100%,478px);height:44px}
  .food-nav .food-tab svg{width:80%}
  .food-nav .paper-arrow svg{width:53%}
- .tasting-pocket{width:var(--phone-w);right:calc(50% - min(45cqw,216px));top:calc(var(--page-h) + 72px)}
- .tasting-link{width:min(26%,119px);left:calc(50% - min(41cqw,195px));right:auto;top:calc(var(--page-h) + 68px + var(--phone-w) * .16);bottom:auto;padding:.85%}
+ .tasting-pocket{position:relative;inset:auto;grid-area:3/3;width:100%}
+ .tasting-link{position:relative;inset:auto;grid-area:3/2;justify-self:start;width:75%;padding:2%}
 }
 @media(prefers-reduced-motion:reduce){.tasting-link{transition:none}}

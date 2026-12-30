@@ -9,6 +9,12 @@ const layer = document.querySelector('.mm-glyph-field');
 const levelupLight=root.dataset.mementoNative==='levelup'&&(matchMedia(MEDIA.coarse+', '+MEDIA.phone).matches||navigator.connection?.saveData)
 export const field = layer && !levelupLight ? mountGlyphField(layer) : null;
 const optionalEffectFailed=error=>console.warn('Memento · effetto opzionale non disponibile',error);
+// Paint fitted display lines after their DOM metrics settle, on every page
+// that uses them. Small or free-flowing copy stays in the native font engine.
+if (document.querySelector('.mm-type[data-fit],.legal-page-head,.mm-ready-line')) {
+  document.fonts.ready.then(()=>import('./heading-contours.mjs'))
+    .then(({mountContours})=>mountContours(document)).catch(optionalEffectFailed);
+}
 if (field && root.dataset.mementoNative!=='home') import('./effects/neon-depth.mjs').then(({mountNeonDepth}) => mountNeonDepth(field, layer)).catch(optionalEffectFailed);
 
 // The optional light module never blocks navigation, language selection or the reveal.

@@ -1,10 +1,18 @@
-# Memento Design Studio · DEF73 + Seta XXII
+# Memento Design Studio · DEF74 + Seta XXII
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-## DEF73 Clean
+## DEF74 Clean
+
+Per installare il sito completo estrai `DEF74-Clean.zip` in una cartella vuota. Se parti dai sorgenti di DEF73, estrai solo `DEF74-Patch-per-DEF73.zip` nella radice di quel progetto, sovrascrivi i file omonimi e ripeti la build.
+
+- Su LevelUP ogni pagina del menù occupa esattamente metà della doppia pagina. La composizione è la stessa su desktop e telefono. Su mobile il libro, le categorie e la coppia QR e smartphone occupano tre righe diverse. Sotto il QR è stato eliminato il secondo elenco degli ingredienti.
+- I titoli in Inter mantengono la luce ambra con una trama più leggera. Per i titoli adattati alla larghezza del contenitore, i browser compatibili calcolano una maschera a risoluzione maggiorata. Il testo rimane nel documento anche quando la maschera è attiva. Le misure incompatibili e le modalità ad alto contrasto mantengono il testo nativo.
+- In Portfolio aumenta lo spazio tra le lettere dei nomi dei progetti. La foto dietro al nome si sfoca gradualmente senza velature. Tutti i nomi restano bianchi e hanno un’ombra diffusa che segue il contorno delle lettere.
+
+## Cronologia · DEF73 Clean
 
 Per una nuova installazione estrai `DEF73-Clean.zip` in una cartella vuota. Se hai già i sorgenti di DEF72, puoi invece estrarre `DEF73-Patch-per-DEF72.zip` nella loro radice, sovrascrivere i file omonimi e ripetere la build.
 

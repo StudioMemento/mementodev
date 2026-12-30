@@ -195,11 +195,11 @@ html[data-memento-native=start] #faq .faq-question {
   @media (forced-colors:none) {
     html[data-memento-native=start] #faq .faq-item[open] .faq-question,
     html[data-memento-native=start] #faq .faq-item:not([open]) summary:hover .faq-question {
-      background-image:radial-gradient(ellipse 2.4em 1.15em at var(--ink-x,42%) var(--ink-y,45%),#fff1d959,transparent),var(--mm-facets),var(--mm-title-lit);
-      background-size:100% 100%,var(--ink-tile,18px) var(--ink-tile,18px),100% 100%;
-      background-repeat:no-repeat,repeat,no-repeat;
+      background-image:radial-gradient(ellipse 2.4em 1.15em at var(--ink-x,42%) var(--ink-y,45%),#fff1d959,transparent),var(--glaze),var(--mm-facets),var(--mm-title-lit);
+      background-size:100% 100%,100% 100%,80px 80px,100% 100%;
+      background-repeat:no-repeat,no-repeat,repeat,no-repeat;
       -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
-      filter:drop-shadow(0 0 .044em #ff821028);
+      filter:none;
     }
   }
 }

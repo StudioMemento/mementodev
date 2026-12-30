@@ -28,9 +28,6 @@ export function mountChapterTitles(root=document) {
   // Refine the lettering after Inter is ready, including subsequent layout changes.
   document.fonts.ready.then(() => {
     fitOnResize(headings, fitHeading);
-    if (document.documentElement.matches('[data-memento-native=start],[data-memento-native=levelup]')) {
-      import('./heading-contours.mjs').then(({mountContours})=>mountContours(root)).catch(()=>{});
-    }
     for(const [heading,query] of stacked)
       query.addEventListener('change',()=>fitHeading(heading,heading.clientWidth));
     phone.addEventListener('change', () => {
