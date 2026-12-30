@@ -17,11 +17,11 @@
     "small": "/projects/assets/knives/cover-small.webp?v=76",
     "smallWidth": 352,
     "tall": {
-      "src": "/projects/assets/knives/cover-tall.webp?v=77",
-      "width": 508,
-      "height": 1016,
-      "small": "/projects/assets/knives/cover-tall-small.webp?v=77",
-      "smallWidth": 320
+      "src": "/projects/assets/knives/cover-tall.webp?v=78",
+      "width": 768,
+      "height": 1536,
+      "small": "/projects/assets/knives/cover-tall-small.webp?v=78",
+      "smallWidth": 384
     }
   },
   "gallery": [

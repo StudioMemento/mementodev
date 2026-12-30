@@ -1,10 +1,19 @@
-# Memento Design Studio · DEF77 + Seta XXII
+# Memento Design Studio · DEF78 + Seta XXII
 
 Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
 Dopo aver estratto il pacchetto completo, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
 
-## DEF77 Clean
+## DEF78 Clean
+
+Per una nuova installazione estrai `DEF78-Clean.zip` in una cartella vuota. Se usi già i sorgenti di DEF77, estrai solo `DEF78-Patch-per-DEF77.zip` nella radice di quel progetto, sovrascrivi i file omonimi e ripeti la build.
+
+- Nei titoli grandi il contorno di Inter viene calcolato a fasce, con più campioni per pixel sui display a bassa densità. La finitura del cristallo resta separata dal contorno.
+- La pagina entrante sfuma in 520 ms nelle transizioni native e in 490 ms quando viene mostrato il contenuto locale. La richiesta parte al clic. La preferenza di movimento ridotto resta attiva.
+- Nel Portfolio i nomi restano bianchi a riposo e si illuminano di arancione sul passaggio del puntatore o con il focus da tastiera. Le tre nuove copertine sono rielaborazioni dei visual di Knives, Memento Dental e Via Roma. I file delle gallerie sono invariati.
+- Nei menù a doppia pagina le copertine conservano la propria luce mentre girano. Il bordo è più leggero. Le guide digitali hanno il taglio diagonale sul foglio visibile anche quando cambia il formato della pagina.
+
+## Cronologia · DEF77 Clean
 
 Per una nuova installazione estrai `DEF77-Clean.zip` in una cartella vuota. Se usi già i sorgenti di DEF76, estrai solo `DEF77-Patch-per-DEF76.zip` nella radice di quel progetto, sovrascrivi i file omonimi e ripeti la build.
 

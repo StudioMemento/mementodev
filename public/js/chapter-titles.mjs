@@ -58,7 +58,7 @@ async function prepareTitles() {
   const painted=mountContours(document,pending);
   if (pending() && painted) {
     let timer;
-    await Promise.race([painted,new Promise(resolve=>{timer=setTimeout(resolve,150)})]);
+    await Promise.race([painted,new Promise(resolve=>{timer=setTimeout(resolve,210)})]);
     clearTimeout(timer);
   }
 }

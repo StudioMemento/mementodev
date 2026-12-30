@@ -17,11 +17,11 @@
     "small": "/projects/assets/dentaltool/tile-small.webp?v=76",
     "smallWidth": 352,
     "tall": {
-      "src": "/projects/assets/dentaltool/cover-tall.webp?v=77",
-      "width": 704,
-      "height": 1408,
-      "small": "/projects/assets/dentaltool/cover-tall-small.webp?v=77",
-      "smallWidth": 352
+      "src": "/projects/assets/dentaltool/cover-tall.webp?v=78",
+      "width": 768,
+      "height": 1536,
+      "small": "/projects/assets/dentaltool/cover-tall-small.webp?v=78",
+      "smallWidth": 384
     }
   },
   "gallery": [

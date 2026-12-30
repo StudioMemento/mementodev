@@ -53,6 +53,10 @@ for (const item of items) {
     }
     if (m.type==='pdf') {
       assert(m.pages.length>0);
+      assert(m.pages.every(page=>page.width>0 && page.height>0),item.id+' · formato pagina');
+      const guide=m.single || m.pages[0].width/m.pages[0].height>1.3;
+      assert(playerMarkup(item,index).includes('data-document="'+(guide?'single':'spread')+'"'));
+      if (!guide) assert(m.pages.every(p=>p.width===p.height),item.id+' · fogli a doppia pagina');
       for (const single of [false,true]) assert.deepEqual(spreadsFor(m.pages.length,single).flat().filter(Boolean),m.pages.map((_,i)=>i+1));
     }
     if (m.type==='web') assert(m.previews?.every(([ratio,path])=>ratio>0 && path.endsWith('.webp')), item.id);

@@ -781,8 +781,9 @@ html[data-memento-native] .mm-chevron-glow {
   html[data-mm-arrival=prepare] .mm-page > :is(main,#catalogue-shell) {opacity:0;}
 }
 @media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  html[data-mm-arrival=enter] .mm-page > :is(main,#catalogue-shell) {
-    animation:mm-content-in 290ms cubic-bezier(.22,.61,.36,1) backwards;
+  html[data-mm-arrival=enter] .mm-page > :is(main,#catalogue-shell),
+  html[data-mm-plain] .mm-page > :is(main:not(.is-entering),.legal-foot) {
+    animation:mm-content-in 490ms cubic-bezier(.36,.02,.25,1) backwards;
   }
   @media (pointer:coarse) {
     html[data-mm-arrival=enter] .mm-type[data-lit] {transition:--mm-warm 180ms ease-out;}
@@ -812,10 +813,10 @@ html[data-memento-native] .mm-chevron-glow {
   html[data-memento-native=studio]::view-transition-old(root) {opacity:1;}
   html[data-memento-native=studio]::view-transition-new(root) {opacity:0;}
   ::view-transition-old(mm-sparks) {animation:mm-content-out 265ms ease-in-out both;}
-  ::view-transition-old(mm-outgoing) {animation:mm-content-out 225ms cubic-bezier(.38,.04,.32,1) both;}
-  ::view-transition-new(mm-incoming) {animation:mm-content-in 290ms cubic-bezier(.22,.61,.36,1) both;}
-  /* The incoming main already fades from its final layout in the live snapshot. */
-  html[data-mm-arrival]::view-transition-new(mm-incoming) {animation:none;}
+  /* Always fade the new snapshot. The DOM entrance may already have
+     completed by the time the browser lets the new document paint. */
+  ::view-transition-old(mm-outgoing) {animation:mm-content-out 340ms cubic-bezier(.29,.03,.35,1) both;}
+  ::view-transition-new(mm-incoming) {animation:mm-content-in 520ms cubic-bezier(.36,.02,.25,1) both;}
 }
 @keyframes mm-content-out {from {opacity:1}to {opacity:0}}
 @keyframes mm-content-in {from {opacity:0}to {opacity:1}}

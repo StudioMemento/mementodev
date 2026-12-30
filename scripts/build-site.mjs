@@ -114,11 +114,21 @@ function insert(html, anchor, markup, where = '', after = false) {
 function prepareArrival() {
   const root=document.documentElement;
   const clear=()=>root.removeAttribute('data-mm-arrival');
-  const show=()=>{
+  let queued=false;
+  const enter=()=>{
     if (root.dataset.mmArrival!=='prepare') return;
     root.dataset.mmArrival='enter';
     document.dispatchEvent(new Event('memento:arrival'));
-    setTimeout(clear,480);
+    setTimeout(clear,950);
+  };
+  const show=()=>{
+    if (queued || root.dataset.mmArrival!=='prepare') return;
+    queued=true;
+    if (matchMedia('(prefers-reduced-motion:reduce),(forced-colors:active)').matches) return enter();
+    // Let the fitted layout paint before starting the visible entrance.
+    // Do not spend the fade while blocking modules still own the first frame.
+    requestAnimationFrame(()=>requestAnimationFrame(enter));
+    setTimeout(enter,200);
   };
   document.addEventListener('memento:type-ready',show,{once:true});
   addEventListener('pagehide',clear,{once:true});
@@ -163,6 +173,9 @@ async function output(file,html) {
         '<link rel="preload" as="image" href="/navigation/type-facets.svg" media="(pointer:coarse)" fetchpriority="low">',file,true);
       html=insert(html,'<script type="module"',
         '<script>('+prepareArrival.toString().replaceAll('\r\n','\n')+')()</script><script type="module" src="/js/chapter-titles.mjs"></script>',file);
+    } else if (html.includes('class="mm-dock"')) {
+      // Studio and the detail pages have no fitted heading to signal readiness.
+      html=html.replace('<html ','<html data-mm-plain ');
     }
     if(html.includes('class="mm-dock"')){
       // Fixed backdrop and page content are siblings. Group the bands with

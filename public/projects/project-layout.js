@@ -24,7 +24,7 @@ export function playerMarkup(project, index = 0) {
     <button class="experience-tool" type="button" data-action="experience-expand" aria-label="${t('Espandi')} ${name}" title="${t('Espandi')}">${icon('expand')}</button>
   </div>
   <dialog class="experience-dialog" role="group" aria-label="${name}">
-    <div class="experience-board cut-frame mm-tab" data-type="${media.type}" ${paper ? `data-document="${paper.width/paper.height>1.3?'single':'spread'}"` : ''} aria-label="${name}" role="group">
+    <div class="experience-board cut-frame mm-tab" data-type="${media.type}" ${paper ? `data-document="${media.single||paper.width/paper.height>1.3?'single':'spread'}"` : ''} aria-label="${name}" role="group">
       ${preview ? `<div class="experience-poster mm-preview" aria-hidden="true"><span class="mm-preview-photo">${preview}</span><span class="mm-preview-focus"></span></div>` : ''}
       <div class="experience-stage"></div>
       <button class="experience-start" type="button" data-action="experience-start" aria-label="${escapeHTML(start)} · ${name}"><span class="experience-play">${playerMark(mark)}</span></button>

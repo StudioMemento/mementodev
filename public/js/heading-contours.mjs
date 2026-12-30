@@ -11,66 +11,92 @@ function linesOf(heading) {
   return [...heading.querySelectorAll('.hero-line,.explore-line,.fit-line,.legal-line')].filter(el=>el.clientWidth > 1);
 }
 
+// On a low-density display an isolated diagonal step can jump straight
+// from black to white. Reconstruct only pixels that cross an oblique edge.
+// Straight stems, counters and the interior crystal retain their sharpness.
+function reconstructEdges(ctx,w,h,dpr) {
+  if (dpr>=2) return;
+  const frame=ctx.getImageData(0,0,w,h), rgba=frame.data;
+  const a=new Uint8Array(w*h);
+  for (let i=0;i<a.length;i++) a[i]=rgba[4*i+3];
+  const k=.125/Math.max(1,dpr);
+  for (let i=w+1,end=w*(h-1)-1;i<end;i++) {
+    const diff=a[i-1]+a[i+1]+a[i-w]+a[i+w]-4*a[i];
+    if (!diff) continue;
+    const dx=Math.abs(a[i-1]-a[i+1])+Math.abs(a[i-w-1]-a[i-w+1])+Math.abs(a[i+w-1]-a[i+w+1]);
+    const dy=Math.abs(a[i-w]-a[i+w])+Math.abs(a[i-w-1]-a[i+w-1])+Math.abs(a[i-w+1]-a[i+w+1]);
+    const slope=Math.min(1,dx/96,dy/96);
+    rgba[4*i+3]=a[i]+diff*k*slope;
+  }
+  ctx.putImageData(frame,0,0);
+}
+
 async function coverage(heading, box, dpr) {
-  const lines = linesOf(heading);
-  const w = Math.round(box.width*dpr), h = Math.round(box.height*dpr);
-  if (!lines.length || !w || !h || Math.max(w,h)>4096 || w*h>1900000) return;
+  const lines=linesOf(heading);
+  const w=Math.round(box.width*dpr), h=Math.round(box.height*dpr);
+  if (!lines.length || !w || !h || Math.max(w,h)>4096 || w*h>3200000) return;
   const styles=lines.map(line=>getComputedStyle(line));
-  const weight = styles[0].fontWeight;
+  const weight=styles[0].fontWeight;
   if (!['350','380'].includes(weight) || styles.some(css=>parseFloat(css.fontSize)<32 ||
       css.fontWeight!==weight || css.whiteSpace!=='nowrap')) return;
-  // Keep the largest temporary surface below 8 MP. A phone at 3x already
-  // has nine device pixels per CSS pixel, so a single reduction suffices.
-  const factor = dpr<=1.5 && Math.max(w,h)<=2048 && w*h<=500000 ? 4 : 2;
-  const src = document.createElement('canvas'), dst = document.createElement('canvas');
-  src.width = factor*w; src.height = factor*h;
-  dst.width = w; dst.height = h;
+  // Finer sampling helps small glyphs. Bound memory on oversized displays
+  // by reusing a band whose height is an integer number of output pixels.
+  const factor=dpr<=1.5 && w<=2048 && w*h<=500000 ? 4 : 2;
+  const rows=Math.min(h,Math.floor(8000000/(factor*factor*w)));
+  const src=document.createElement('canvas'), dst=document.createElement('canvas');
+  const half=factor===4 ? document.createElement('canvas') : src;
+  src.width=factor*w; src.height=factor*rows;
+  if (half!==src) { half.width=2*w; half.height=2*rows; }
+  dst.width=w; dst.height=h;
   try {
-    const ink = src.getContext('2d'), out = dst.getContext('2d');
-    if (!ink || !out || !('letterSpacing' in ink)) return;
-    ink.scale(src.width/box.width,src.height/box.height);
-    ink.font = face(weight);
-    ink.fontKerning = 'normal';
-    ink.textRendering = 'geometricPrecision';
-    const range = document.createRange();
+    const ink=src.getContext('2d'), out=dst.getContext('2d',{willReadFrequently:dpr<2});
+    const down=half!==src ? half.getContext('2d') : null;
+    if (!ink || !out || (half!==src && !down) || !('letterSpacing' in ink)) return;
+    ink.font=face(weight);
+    ink.fontKerning='normal';
+    ink.textRendering='geometricPrecision';
+    const range=document.createRange(), runs=[];
     for (const [i,line] of lines.entries()) {
-      const css = styles[i], size = parseFloat(css.fontSize);
-      const text = line.textContent.trim();
+      const css=styles[i], size=parseFloat(css.fontSize);
+      const text=line.textContent.trim();
       range.selectNodeContents(line);
-      const rect = range.getBoundingClientRect();
-      ink.letterSpacing = (parseFloat(css.letterSpacing)||0)*128/size+'px';
-      const advance = ink.measureText(text).width;
-      // A fallback font or a different shaping engine must never change the layout.
+      const rect=range.getBoundingClientRect();
+      const tracking=(parseFloat(css.letterSpacing)||0)*128/size+'px';
+      ink.letterSpacing=tracking;
+      const advance=ink.measureText(text).width;
       if (!advance || Math.abs(rect.width - advance*size/128)>Math.max(1,rect.width*.005)) return;
+      const top=line.getBoundingClientRect().top-box.top;
       // Inter's ascender and descender are 1984 and -494 on a 2048 unit em.
-      const baseline = line.getBoundingClientRect().top + parseFloat(css.lineHeight)/2 + size*(1984-494)/4096;
+      const baseline=top+parseFloat(css.lineHeight)/2+size*(1984-494)/4096;
       if (!Number.isFinite(baseline) || !rect.width) return;
-      ink.save();
-      ink.translate(rect.left-box.left,baseline-box.top);
-      ink.scale(rect.width/advance,size/128);
-      ink.fillText(text,0,0);
-      ink.restore();
+      runs.push({text,tracking,baseline,x:rect.left-box.left,sx:rect.width/advance,sy:size/128,size});
     }
-    // Reduce in exact 2:1 steps, keeping partial coverage on curves and dots.
-    // Downsampling a 4x surface in one bilinear pass skips twelve samples.
-    let half=src;
-    if (factor===4) {
-      half=document.createElement('canvas');
-      half.width=2*w;half.height=2*h;
-      const down=half.getContext('2d');
-      if (!down) return;
-      down.imageSmoothingEnabled=true;
-      down.imageSmoothingQuality='low';
-      down.drawImage(src,0,0,2*w,2*h);
-      src.width=0;
+    // Two exact 2:1 passes preserve every sample. Every band shares the same
+    // transform measured from the complete title, including at fractional DPR.
+    for (let y=0;y<h;y+=rows) {
+      const n=Math.min(rows,h-y);
+      if (y) ink.clearRect(0,0,src.width,src.height);
+      for (const run of runs) {
+        if ((run.baseline+run.size*.4)*h/box.height<y || (run.baseline-run.size)*h/box.height>y+n) continue;
+        ink.save();
+        ink.translate(0,-factor*y);
+        ink.scale(factor*w/box.width,factor*h/box.height);
+        ink.translate(run.x,run.baseline);
+        ink.scale(run.sx,run.sy);
+        ink.letterSpacing=run.tracking;
+        ink.fillText(run.text,0,0);
+        ink.restore();
+      }
+      if (down) {
+        down.globalCompositeOperation='copy';
+        down.drawImage(src,0,0,2*w,2*rows);
+      }
+      out.drawImage(half,0,0,2*w,2*n,0,y,w,n);
     }
-    out.imageSmoothingEnabled=true;
-    out.imageSmoothingQuality='low';
-    out.drawImage(half,0,0,w,h);
-    half.width=0;
+    reconstructEdges(out,w,h,dpr);
     return await new Promise(resolve=>dst.toBlob(resolve));
   } finally {
-    src.width = dst.width = 0;
+    src.width=half.width=dst.width=0;
   }
 }
 

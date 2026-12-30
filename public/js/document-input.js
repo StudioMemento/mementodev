@@ -10,8 +10,21 @@
     event.viewTransition.finished.then(resetPage, resetPage);
   });
   // Back/forward cache restores a live document, sometimes before pageshow.
-  window.addEventListener('pagereveal', resetPage);
+  window.addEventListener('pagereveal',event=>{
+    resetPage();
+    const swap=event.viewTransition;
+    if (!swap) return;
+    // At native frame zero, let the incoming snapshot own the whole fade.
+    // If fonts are still pending, retain the separate live reveal for them.
+    swap.ready.then(()=>{
+      if (ROOT.dataset.mmArrival==='enter') ROOT.dataset.mmArrival='swap';
+      ROOT.removeAttribute('data-mm-plain');
+    },()=>{ /* A skipped transition keeps the normal document entrance. */ });
+  });
   window.addEventListener('pageshow', resetPage);
+  // A restored Home can remove .is-entering after the history swipe. It
+  // must not match the first-load animation again as it resumes the scene.
+  window.addEventListener('pagehide',()=>ROOT.removeAttribute('data-mm-plain'),{once:true});
   // The intro flag (first page of a visit) is set by a small inline script in <head>;
   // this file loads with defer and only handles input.
   // Readable copy, links and fields keep the browser's own menu and selection.

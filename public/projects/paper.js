@@ -14,8 +14,10 @@ export function spreadsFor(count, single=false) {
 
 export function documentReader(media) {
   const count=media.pages.length, first=media.pages[0];
+  const digital=!!media.single || first.width/first.height>1.3;
   const reader=document.createElement('div');
   reader.className='paper-reader';
+  reader.classList.toggle('paper-digital',digital);
   reader.setAttribute('role','group');
   reader.setAttribute('aria-label',media.label);
   reader.innerHTML=`
@@ -39,6 +41,10 @@ export function documentReader(media) {
     const sheet=document.createElement('div'), page=media.pages[n-1];
     sheet.className='paper-page '+side;
     sheet.dataset.page=String(n);
+    // The cover keeps its finish as it moves between the stack and the leaf.
+    // A guide can also change aspect ratio from one page to the next.
+    if(digital)sheet.style.setProperty('--page-ratio',String(page.width/page.height));
+    else if(n===1 || n===count)sheet.dataset.cover='';
     const img=new Image();
     img.className='mm-true-colour';
     img.alt=label(n);
@@ -90,7 +96,7 @@ export function documentReader(media) {
   }
   async function layout(width) {
     if (!width || disposed) return;
-    const useSingle=media.single || first.width/first.height>1.3 || width<540;
+    const useSingle=digital || width<540;
     if(single===useSingle)return;
     const page=spreads?.[index]?.find(Boolean) || 1;
     const current=++generation;
@@ -130,13 +136,18 @@ export function documentReader(media) {
         if(!single && (forward ? r && nl : l && nr) && Math.abs(index-to)===1){
           const leaf=document.createElement('div');
           leaf.className='paper-turn';
+          leaf.classList.toggle('over-left',!!(forward?l:nl));
+          leaf.classList.toggle('over-right',!!(forward?nr:r));
           leaf.setAttribute('aria-hidden','true');
           leaf.append(...(forward?[r,nl]:[nr,l]));
           book.replaceChildren(...(forward?[l,nr]:[nl,r]).filter(Boolean),leaf);
+          // One clock drives the hinge, the sheet's thickness and the light.
+          // Reversing the turn reverses the complete lighting curve as well.
           animation=leaf.animate([
-            {transform:'rotateY(0deg)'},{transform:'rotateY(-86deg) skewY(-2deg)',offset:.52},
-            {transform:'rotateY(-180deg)'}
-          ],{direction:forward?'normal':'reverse',duration:480,fill:'both',easing:'cubic-bezier(.36,.03,.24,1)'});
+            {transform:'rotateY(0deg)','--paper-lift':'0'},
+            {transform:'rotateY(-90deg) skewY(-1.25deg)','--paper-lift':'1',offset:.5},
+            {transform:'rotateY(-180deg)','--paper-lift':'0'}
+          ],{direction:forward?'normal':'reverse',duration:580,fill:'both',easing:'cubic-bezier(.4,0,.26,1)'});
         }else{
           book.replaceChildren(...[nl,nr].filter(Boolean));
           animation=book.animate([{opacity:.35},{opacity:1}],
